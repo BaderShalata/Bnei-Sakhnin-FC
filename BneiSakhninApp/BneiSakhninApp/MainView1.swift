@@ -1,66 +1,142 @@
 import SwiftUI
 
 struct MainView1: View {
+    @State private var selectedTab = 0
+    @State private var showMoreMenu = false
+    @State private var showSearch = false
+    @State private var searchText = ""
+
     init() {
         UITabBar.appearance().unselectedItemTintColor = UIColor(Color("RedSakh1"))
     }
 
     var body: some View {
-        VStack{
-        TabView {
-            // View 1
-            Home()
-                .tabItem
-                {
-                    Image(systemName: "house.fill")
-                    Text("Home")
+        NavigationStack {
+            ZStack(alignment: .topTrailing) {
+                VStack(spacing: 0) {
+                    // Top-right buttons
+                    HStack {
+                        Spacer()
+
+                        if showSearch {
+                            TextField("Search", text: $searchText)
+                                .textFieldStyle(RoundedBorderTextFieldStyle())
+                                .frame(width: 160)
+                                .padding(.trailing, 4)
+                        }
+
+                        Button(action: {
+                            withAnimation {
+                                showSearch.toggle()
+                                if !showSearch { searchText = "" }
+                            }
+                        }) {
+                            Image(systemName: "magnifyingglass")
+                                .resizable()
+                                .frame(width: 20, height: 20)
+                                .foregroundColor(Color("RedSakh"))
+                                .padding(6)
+                                .background(Color.white)
+                                .clipShape(Circle())
+                                .shadow(radius: 1)
+                        }
+
+                        NavigationLink(destination: SignInView()) {
+                            Image(systemName: "person.crop.circle.fill")
+                                .resizable()
+                                .frame(width: 24, height: 24)
+                                .foregroundColor(Color("RedSakh"))
+                                .padding(6)
+                                .background(Color.white)
+                                .clipShape(Circle())
+                                .shadow(radius: 1)
+                        }
+                    }
+                    .padding(.top, 8)
+                    .padding(.horizontal, 16)
+
+                    // Sponsor logo bar directly under buttons
+                    HStack(spacing: 30) {
+                        Image("white")
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .frame(width: 80, height: 28)
+
+                        Image("waleed")
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .frame(width: 50, height: 28)
+                    }
+
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .background(Color.black)
+
+                    // Main content: tabs
+                    ZStack {
+                        TabView(selection: $selectedTab) {
+                            Home()
+                                .tabItem {
+                                    Image(systemName: "house.fill")
+                                    Text("Home")
+                                }
+                                .tag(0)
+
+                            Fixtures()
+                                .tabItem {
+                                    Image(systemName: "calendar.circle.fill")
+                                    Text("Fixtures")
+                                }
+                                .tag(1)
+
+                            Videos()
+                                .tabItem {
+                                    Image(systemName: "video")
+                                    Text("Videos")
+                                }
+                                .tag(2)
+
+                            Shop()
+                                .tabItem {
+                                    Image(systemName: "basket.fill")
+                                    Text("Shop")
+                                }
+                                .tag(3)
+
+                            Text("") // Placeholder
+                                .tabItem {
+                                    Image(systemName: "plus")
+                                    Text("More")
+                                }
+                                .tag(4)
+                        }
+                        .onChange(of: selectedTab) { newValue in
+                            if newValue == 4 {
+                                selectedTab = 0
+                                showMoreMenu = true
+                            }
+                        }
+
+                        if showMoreMenu {
+                            MoreMenuView(showMenu: $showMoreMenu)
+                                .transition(.move(edge: .bottom))
+                        }
+                    }
                 }
-                .tag(0)
-            
-            // View 2
-            Fixtures()
-                .tabItem
-                {
-                    Image(systemName: "calendar.circle.fill")
-                    Text("Fixtures")
-                }
-                .tag(1)
-            
-            // View 3
-            Videos()
-                .tabItem {
-                    Image(systemName: "video")
-                    Text("Videos")
-                }
-                .tag(2)
-                .padding(10)
-            
-            // View 4
-            Shop()
-                .tabItem {
-                    Image(systemName: "basket.fill")
-                    Text("Shop")
-                }
-                .tag(3)
-            
-            // View 5
-            More()
-                .tabItem {
-                    Image(systemName: "plus")
-                    Text("More")
-                }
+            }
+            .onAppear {
+                UITabBar.appearance().backgroundColor = UIColor(Color("RedSakh"))
+            }
+            .tint(.white)
         }
-    }
-    .onAppear()
-        {
-        UITabBar.appearance().backgroundColor = UIColor(Color("RedSakh"))
-        }
-        .tint(Color.white)
     }
 }
 
-struct MainView1_Previews: PreviewProvider {
-    static var previews: some View {
-        MainView1()
-    }
-}
+
+
+
+
+
+
+
+

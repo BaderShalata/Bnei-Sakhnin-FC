@@ -32,7 +32,7 @@ struct SignInView: View
             }
             NavigationLink
             {
-                MainView()
+                MainView1()
                     .navigationBarBackButtonHidden(true)
             }
             label:
@@ -64,6 +64,7 @@ struct SignInView: View
             NavigationLink
                 {
                     SignUpView()
+                        .navigationBarBackButtonHidden(true)
                 }
                 
                 
@@ -85,15 +86,3 @@ struct ContentView_Previews: PreviewProvider {
     }
 }
 
-//NavigationLink{
-//    RegisterView()
-//        .navigationBarBackButtonHidden(true)
-//}label: {
-//    HStack(spacing:3){
-//        Text("Don't have an account?")
-//            .foregroundColor(Color(.darkGray))
-//            .fontWeight(.semibold)
-//        Text("Sign up")
-//            .fontWeight(.bold)
-//            .foregroundColor(Color("RedSakh"))
-//    }

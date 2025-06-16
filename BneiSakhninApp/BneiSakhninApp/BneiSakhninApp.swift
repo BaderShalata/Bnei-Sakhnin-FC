@@ -10,7 +10,7 @@ struct BneiSakhninApp: App {
     
     var body: some Scene {
         WindowGroup {
-            SignInView()
+            MainView()
         }
     }
 }
