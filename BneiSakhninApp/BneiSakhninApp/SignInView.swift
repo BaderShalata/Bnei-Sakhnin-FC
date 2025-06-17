@@ -1,13 +1,16 @@
-//import GoogleSignIn
 import SwiftUI
+import Firebase
 import FirebaseAuth
-import FirebaseCore
+import GoogleSignIn
+import GoogleSignInSwift
 import AuthenticationServices
+import CryptoKit
 
 struct SignInView: View {
     @State private var email = ""
     @State private var password = ""
     @State private var isLoggedIn = false
+    @State private var currentNonce: String?
 
     var body: some View {
         NavigationStack {
@@ -16,7 +19,6 @@ struct SignInView: View {
                     .resizable()
                     .aspectRatio(contentMode: .fit)
                     .frame(width: 200, height: 200)
-                    .clipped()
                     .padding(.bottom, 23)
 
                 Text("Sign In")
@@ -27,35 +29,37 @@ struct SignInView: View {
                               title: "Email Address",
                               placeholder: "name@example.com")
                         .autocapitalization(.none)
+                    
                     InputView(text: $password,
                               title: "Password",
                               placeholder: "Enter your password",
                               isSecureField: true)
                 }
 
-                Button(action: {
-                    loginWithEmail()
-                }) {
+                // Email/Password Sign In (example only)
+                Button {
+                    Auth.auth().signIn(withEmail: email, password: password) { result, error in
+                        if let error = error {
+                            print("Email sign-in failed: \(error.localizedDescription)")
+                        } else {
+                            isLoggedIn = true
+                        }
+                    }
+                } label: {
                     HStack(spacing: 24) {
                         Text("Sign In")
                         Image(systemName: "arrow.right")
                     }
                     .frame(width: UIScreen.main.bounds.width - 32, height: 48)
                     .foregroundColor(.white)
-                    .fontWeight(.bold)
                     .background(Color("RedSakh"))
                     .cornerRadius(10)
                     .padding(.top, 25)
                 }
 
-                HStack(spacing: 2) {
-                    Text("Forgot password?")
-                        .foregroundColor(Color("RedSakh"))
-                }
-
-                // 🔵 Google Sign-In
+                // Google Sign-In Button
                 Button(action: {
-//                    signInWithGoogle()
+                    signInWithGoogle()
                 }) {
                     HStack {
                         Image(systemName: "globe")
@@ -70,113 +74,144 @@ struct SignInView: View {
                 }
                 .padding(.top, 20)
 
-                // ⚫️ Apple Sign-In
-                SignInWithAppleButton(.signIn, onRequest: { request in
+                SignInWithAppleButton(.signIn) { request in
+                    let nonce = randomNonceString()
+                    currentNonce = nonce
                     request.requestedScopes = [.fullName, .email]
-                }, onCompletion: { result in
-                    handleAppleSignIn(result: result)
-                })
+                    request.nonce = sha256(nonce)
+                } onCompletion: { result in
+                    switch result {
+                    case .success(let authResults):
+                        if let appleIDCredential = authResults.credential as? ASAuthorizationAppleIDCredential,
+                           let nonce = currentNonce {
+                            handleAppleSignIn(credential: appleIDCredential, nonce: nonce)
+                        } else {
+                            print("Apple Sign In Failed: invalid credentials or nonce")
+                        }
+                    case .failure(let error):
+                        print("Apple Sign In Failed: \(error.localizedDescription)")
+                    }
+                }
+                .signInWithAppleButtonStyle(.black)
                 .frame(height: 50)
-                .cornerRadius(10)
-                .padding(.top, 10)
 
                 Spacer()
 
-                HStack(spacing: 2) {
+                HStack {
                     Text("Don't have an account?")
-                        .foregroundColor(Color(.black))
-                        .padding(1)
-                    NavigationLink {
+                    NavigationLink("Sign Up!") {
                         SignUpView()
-                            .navigationBarBackButtonHidden(true)
-                    } label: {
-                        Text("Sign Up!")
-                            .fontWeight(.bold)
-                            .foregroundColor(Color("RedSakh"))
                     }
-                }
-
-                // 🔁 Navigate after login
-                NavigationLink(destination: MainView1().navigationBarBackButtonHidden(true), isActive: $isLoggedIn) {
-                    EmptyView()
+                    .fontWeight(.bold)
+                    .foregroundColor(Color("RedSakh"))
                 }
             }
             .padding()
         }
     }
 
-    // 🔐 Email/Password login
-    func loginWithEmail() {
-        Auth.auth().signIn(withEmail: email, password: password) { authResult, error in
+    func signInWithGoogle() {
+        guard let clientID = FirebaseApp.app()?.options.clientID else { return }
+
+        GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientID)
+
+        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let rootVC = windowScene.windows.first?.rootViewController else {
+            return
+        }
+
+        GIDSignIn.sharedInstance.signIn(withPresenting: rootVC) { signInResult, error in
             if let error = error {
-                print("Email login failed: \(error.localizedDescription)")
+                print("Google sign-in error: \(error.localizedDescription)")
                 return
             }
-            isLoggedIn = true
-        }
-    }
 
-//     🌐 Google Sign-In
-//    func signInWithGoogle() {
-//        guard let clientID = FirebaseApp.app()?.options.clientID else { return }
-//
-//        let config = GIDConfiguration(clientID: clientID)
-//
-//        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-//              let rootVC = windowScene.windows.first?.rootViewController else {
-//            return
-//        }
-//
-//        GIDSignIn.sharedInstance.signIn(with: config, presenting: rootVC) { user, error in
-//            if let error = error {
-//                print("Google sign-in error: \(error.localizedDescription)")
-//                return
-//            }
-//
-//            guard let authentication = user?.authentication,
-//                  let idToken = authentication.idToken else { return }
-//
-//            let credential = GoogleAuthProvider.credential(withIDToken: idToken,
-//                                                           accessToken: authentication.accessToken)
-//
-//            Auth.auth().signIn(with: credential) { result, error in
-//                if let error = error {
-//                    print("Firebase Google login failed: \(error.localizedDescription)")
-//                    return
-//                }
-//                isLoggedIn = true
-//            }
-//        }
-//    }
+            guard let user = signInResult?.user,
+                  let idToken = user.idToken?.tokenString else {
+                print("Missing Google credentials")
+                return
+            }
 
-    // 🍎 Apple Sign-In
-    func handleAppleSignIn(result: Result<ASAuthorization, Error>) {
-        switch result {
-        case .success(let authResults):
-            if let appleIDCredential = authResults.credential as? ASAuthorizationAppleIDCredential,
-               let identityToken = appleIDCredential.identityToken,
-               let tokenString = String(data: identityToken, encoding: .utf8) {
+            let accessToken = user.accessToken.tokenString
 
-                let credential = OAuthProvider.credential(withProviderID: "apple.com",
-                                                          idToken: tokenString,
-                                                          rawNonce: nil)
+            let credential = GoogleAuthProvider.credential(withIDToken: idToken,
+                                                           accessToken: accessToken)
 
-                Auth.auth().signIn(with: credential) { authResult, error in
-                    if let error = error {
-                        print("Apple sign-in failed: \(error.localizedDescription)")
-                        return
-                    }
+            Auth.auth().signIn(with: credential) { result, error in
+                if let error = error {
+                    print("Firebase Google login failed: \(error.localizedDescription)")
+                } else {
                     isLoggedIn = true
                 }
             }
-        case .failure(let error):
-            print("Apple Sign-In Failed: \(error.localizedDescription)")
         }
     }
-}
 
-struct ContentView_Previews: PreviewProvider {
-    static var previews: some View {
-        SignInView()
+    func handleAppleSignIn(credential: ASAuthorizationAppleIDCredential, nonce: String) {
+        guard let tokenData = credential.identityToken else {
+            print("Unable to fetch identity token")
+            return
+        }
+
+        guard let idTokenString = String(data: tokenData, encoding: .utf8) else {
+            print("Unable to serialize token string from data")
+            return
+        }
+
+        let credential = OAuthProvider.credential(
+            providerID: .apple,
+            idToken: idTokenString,
+            rawNonce: nonce,
+            accessToken: nil
+        )
+
+        Auth.auth().signIn(with: credential) { authResult, error in
+            if let error = error {
+                print("Firebase Apple sign-in failed: \(error.localizedDescription)")
+                return
+            }
+
+            // Success
+            print("Signed in with Apple: \(authResult?.user.uid ?? "no uid")")
+        }
+    }
+
+
+    // Nonce generators
+    func randomNonceString(length: Int = 32) -> String {
+        let charset: Array<Character> =
+            Array("0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._")
+        var result = ""
+        var remainingLength = length
+
+        while remainingLength > 0 {
+            let randoms: [UInt8] = (0..<16).map { _ in
+                var random: UInt8 = 0
+                let errorCode = SecRandomCopyBytes(kSecRandomDefault, 1, &random)
+                if errorCode != errSecSuccess {
+                    fatalError("Unable to generate nonce")
+                }
+                return random
+            }
+
+            randoms.forEach { random in
+                if remainingLength == 0 {
+                    return
+                }
+
+                if random < charset.count {
+                    result.append(charset[Int(random % UInt8(charset.count))])
+                    remainingLength -= 1
+                }
+            }
+        }
+
+        return result
+    }
+
+    func sha256(_ input: String) -> String {
+        let inputData = Data(input.utf8)
+        let hashed = SHA256.hash(data: inputData)
+        return hashed.map { String(format: "%02x", $0) }.joined()
     }
 }
