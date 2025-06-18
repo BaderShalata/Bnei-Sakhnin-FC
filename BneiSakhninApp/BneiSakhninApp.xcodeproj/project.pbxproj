@@ -44,6 +44,9 @@
 		BC34BAF32AC61DC10040D3C2 /* MainView1.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC34BAF22AC61DC10040D3C2 /* MainView1.swift */; };
 		BC61D0582AC484AD008B0745 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = BC61D0572AC484AD008B0745 /* GoogleService-Info.plist */; };
 		BC61D05F2AC48E18008B0745 /* InputView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC61D05E2AC48E18008B0745 /* InputView.swift */; };
+		BCD109052E02CE0F008B3B6C /* Inject in Frameworks */ = {isa = PBXBuildFile; productRef = BCD109042E02CE0F008B3B6C /* Inject */; };
+		BCD109072E02F406008B3B6C /* ProfileSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCD109062E02F406008B3B6C /* ProfileSetupView.swift */; };
+		BCD109102E0317D9008B3B6C /* ProfileDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCD1090F2E0317D9008B3B6C /* ProfileDetails.swift */; };
 		BCF014AF2AC6E9310065B7AA /* Home.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCF014AE2AC6E9310065B7AA /* Home.swift */; };
 		BCF014B12AC6E93B0065B7AA /* Fixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCF014B02AC6E93B0065B7AA /* Fixtures.swift */; };
 		BCF014B32AC6E9460065B7AA /* Videos.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCF014B22AC6E9460065B7AA /* Videos.swift */; };
@@ -65,6 +68,8 @@
 		BC34BAF22AC61DC10040D3C2 /* MainView1.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView1.swift; sourceTree = "<group>"; };
 		BC61D0572AC484AD008B0745 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		BC61D05E2AC48E18008B0745 /* InputView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputView.swift; sourceTree = "<group>"; };
+		BCD109062E02F406008B3B6C /* ProfileSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileSetupView.swift; sourceTree = "<group>"; };
+		BCD1090F2E0317D9008B3B6C /* ProfileDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileDetails.swift; sourceTree = "<group>"; };
 		BCF014AE2AC6E9310065B7AA /* Home.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Home.swift; sourceTree = "<group>"; };
 		BCF014B02AC6E93B0065B7AA /* Fixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Fixtures.swift; sourceTree = "<group>"; };
 		BCF014B22AC6E9460065B7AA /* Videos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Videos.swift; sourceTree = "<group>"; };
@@ -83,6 +88,7 @@
 				6C05CD3E2E01F41E00174627 /* FirebaseAnalyticsIdentitySupport in Frameworks */,
 				6C05CD682E01F41E00174627 /* FirebaseStorage in Frameworks */,
 				6C05CD422E01F41E00174627 /* FirebaseAnalyticsWithoutAdIdSupport in Frameworks */,
+				BCD109052E02CE0F008B3B6C /* Inject in Frameworks */,
 				6C05CD4C2E01F41E00174627 /* FirebaseCore in Frameworks */,
 				6C05CD3A2E01F41E00174627 /* FirebaseAnalytics in Frameworks */,
 				6C05CD702E01F51600174627 /* GoogleSignInSwift in Frameworks */,
@@ -139,7 +145,9 @@
 				BC22B2402AC47D4F00B7C3BD /* SignUpView.swift */,
 				BC22B23C2AC47C0600B7C3BD /* MainView.swift */,
 				BC34BAF22AC61DC10040D3C2 /* MainView1.swift */,
+				BCD1090F2E0317D9008B3B6C /* ProfileDetails.swift */,
 				BC61D05E2AC48E18008B0745 /* InputView.swift */,
+				BCD109062E02F406008B3B6C /* ProfileSetupView.swift */,
 				BCF014AD2AC6E9120065B7AA /* FiveMainPages */,
 				BC22B2312AC4793000B7C3BD /* Assets.xcassets */,
 				BC22B2332AC4793000B7C3BD /* BneiSakhninDB.entitlements */,
@@ -207,6 +215,7 @@
 				6C05CD6B2E01F41E00174627 /* FirebaseVertexAI */,
 				6C05CD6D2E01F51600174627 /* GoogleSignIn */,
 				6C05CD6F2E01F51600174627 /* GoogleSignInSwift */,
+				BCD109042E02CE0F008B3B6C /* Inject */,
 			);
 			productName = LogInDB;
 			productReference = BC22B22A2AC4793000B7C3BD /* Bnei Sakhnin.app */;
@@ -239,6 +248,7 @@
 			packageReferences = (
 				6C05CD352E01D95D00174627 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 				6C05CD362E01F30300174627 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				BCD109032E02CE0F008B3B6C /* XCRemoteSwiftPackageReference "Inject" */,
 			);
 			productRefGroup = BC22B22B2AC4793000B7C3BD /* Products */;
 			projectDirPath = "";
@@ -266,8 +276,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BCD109102E0317D9008B3B6C /* ProfileDetails.swift in Sources */,
 				BC22B2412AC47D4F00B7C3BD /* SignUpView.swift in Sources */,
 				BC22B2302AC4793000B7C3BD /* SignInView.swift in Sources */,
+				BCD109072E02F406008B3B6C /* ProfileSetupView.swift in Sources */,
 				BC61D05F2AC48E18008B0745 /* InputView.swift in Sources */,
 				BCF014B52AC6E94B0065B7AA /* Shop.swift in Sources */,
 				BCF014B12AC6E93B0065B7AA /* Fixtures.swift in Sources */,
@@ -426,6 +438,11 @@
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 13.3;
 				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = "";
+				"OTHER_LDFLAGS[arch=*]" = (
+					"-Xlinker",
+					"-interposable",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.BneiSakhninApp;
 				PRODUCT_NAME = "Bnei Sakhnin";
 				SDKROOT = auto;
@@ -513,6 +530,14 @@
 			requirement = {
 				kind = upToNextMajorVersion;
 				minimumVersion = 11.14.0;
+			};
+		};
+		BCD109032E02CE0F008B3B6C /* XCRemoteSwiftPackageReference "Inject" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/krzysztofzablocki/Inject.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.5.2;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -662,6 +687,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 6C05CD352E01D95D00174627 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
 			productName = GoogleSignInSwift;
+		};
+		BCD109042E02CE0F008B3B6C /* Inject */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BCD109032E02CE0F008B3B6C /* XCRemoteSwiftPackageReference "Inject" */;
+			productName = Inject;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -1,10 +1,12 @@
 import SwiftUI
+import Inject
 
 struct MainView: View {
+    @ObserveInjection var inject
     @State private var navigateToHome = false
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ZStack {
                 Color.white.ignoresSafeArea() // White background
 
@@ -34,22 +36,21 @@ struct MainView: View {
                     .padding(.bottom, 120) // Lift sponsors up from the bottom
                 }
 
-                // Auto navigation to MainView1 after 2 seconds
+                // Invisible NavigationLink triggered programmatically after delay
                 NavigationLink(destination: MainView1().navigationBarBackButtonHidden(true), isActive: $navigateToHome) {
                     EmptyView()
                 }
             }
             .onAppear {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                    navigateToHome = true
+                    withAnimation {
+                        navigateToHome = true
+                    }
                 }
             }
         }
     }
 }
-
-
-
 
 
 struct MainView_Previews: PreviewProvider {

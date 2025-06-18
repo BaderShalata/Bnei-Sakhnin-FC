@@ -1,10 +1,14 @@
 import SwiftUI
+import Inject
+import FirebaseAuth
 
 struct MainView1: View {
+    @ObserveInjection var inject
     @State private var selectedTab = 0
     @State private var showMoreMenu = false
     @State private var showSearch = false
     @State private var searchText = ""
+    @State private var isLoggedIn = Auth.auth().currentUser != nil
 
     init() {
         UITabBar.appearance().unselectedItemTintColor = UIColor(Color("RedSakh1"))
@@ -41,7 +45,15 @@ struct MainView1: View {
                                 .shadow(radius: 1)
                         }
 
-                        NavigationLink(destination: SignInView()) {
+                        NavigationLink(
+                            destination: Group {
+                                if isLoggedIn {
+                                    ProfileDetails()
+                                } else {
+                                    SignInView()
+                                }
+                            }
+                        ) {
                             Image(systemName: "person.crop.circle.fill")
                                 .resizable()
                                 .frame(width: 24, height: 24)
@@ -51,26 +63,16 @@ struct MainView1: View {
                                 .clipShape(Circle())
                                 .shadow(radius: 1)
                         }
-                    }
+                        .onAppear {
+                            // Update login state when this view appears
+                            isLoggedIn = Auth.auth().currentUser != nil
+                        }
+                }
                     .padding(.top, 8)
                     .padding(.horizontal, 16)
-
-                    // Sponsor logo bar directly under buttons
-                    HStack(spacing: 30) {
-                        Image("white")
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
-                            .frame(width: 80, height: 28)
-
-                        Image("waleed")
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
-                            .frame(width: 50, height: 28)
-                    }
-
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
-                    .background(Color.black)
+                    .background(Color("RedSakh"))
 
                     // Main content: tabs
                     ZStack {
@@ -128,7 +130,7 @@ struct MainView1: View {
                 UITabBar.appearance().backgroundColor = UIColor(Color("RedSakh"))
             }
             .tint(.white)
-        }
+        }.enableInjection()
     }
 }
 

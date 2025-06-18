@@ -70,11 +70,6 @@ struct SignUpView: View {
     }
 }
 
-struct SignInView_Preview: View {
-    var body: some View {
-        SignInView()
-    }
-}
 
 struct SignUpView_Previews: PreviewProvider {
     static var previews: some View {
