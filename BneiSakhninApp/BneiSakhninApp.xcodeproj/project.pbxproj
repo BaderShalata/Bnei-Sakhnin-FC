@@ -44,6 +44,8 @@
 		BC34BAF32AC61DC10040D3C2 /* MainView1.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC34BAF22AC61DC10040D3C2 /* MainView1.swift */; };
 		BC61D0582AC484AD008B0745 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = BC61D0572AC484AD008B0745 /* GoogleService-Info.plist */; };
 		BC61D05F2AC48E18008B0745 /* InputView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC61D05E2AC48E18008B0745 /* InputView.swift */; };
+		BC8301D72E4E46960038E329 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = BC8301D52E4E46960038E329 /* Localizable.strings */; };
+		BC8301DD2E4E4AE90038E329 /* Bundle+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC8301DC2E4E4AE50038E329 /* Bundle+Extension.swift */; };
 		BCD109052E02CE0F008B3B6C /* Inject in Frameworks */ = {isa = PBXBuildFile; productRef = BCD109042E02CE0F008B3B6C /* Inject */; };
 		BCD109072E02F406008B3B6C /* ProfileSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCD109062E02F406008B3B6C /* ProfileSetupView.swift */; };
 		BCD109102E0317D9008B3B6C /* ProfileDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCD1090F2E0317D9008B3B6C /* ProfileDetails.swift */; };
@@ -68,6 +70,10 @@
 		BC34BAF22AC61DC10040D3C2 /* MainView1.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView1.swift; sourceTree = "<group>"; };
 		BC61D0572AC484AD008B0745 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		BC61D05E2AC48E18008B0745 /* InputView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputView.swift; sourceTree = "<group>"; };
+		BC8301D62E4E46960038E329 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		BC8301D82E4E46B60038E329 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/Localizable.strings; sourceTree = "<group>"; };
+		BC8301D92E4E47120038E329 /* he */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = he; path = he.lproj/Localizable.strings; sourceTree = "<group>"; };
+		BC8301DC2E4E4AE50038E329 /* Bundle+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Bundle+Extension.swift"; sourceTree = "<group>"; };
 		BCD109062E02F406008B3B6C /* ProfileSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileSetupView.swift; sourceTree = "<group>"; };
 		BCD1090F2E0317D9008B3B6C /* ProfileDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileDetails.swift; sourceTree = "<group>"; };
 		BCF014AE2AC6E9310065B7AA /* Home.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Home.swift; sourceTree = "<group>"; };
@@ -138,6 +144,7 @@
 		BC22B22C2AC4793000B7C3BD /* BneiSakhninApp */ = {
 			isa = PBXGroup;
 			children = (
+				BC8301DC2E4E4AE50038E329 /* Bundle+Extension.swift */,
 				6CEA30662E020D93000D8EE6 /* Info.plist */,
 				6C05CD712E01FC7100174627 /* BneiSakhninApp.entitlements */,
 				BC22B22D2AC4793000B7C3BD /* BneiSakhninApp.swift */,
@@ -152,6 +159,7 @@
 				BC22B2312AC4793000B7C3BD /* Assets.xcassets */,
 				BC22B2332AC4793000B7C3BD /* BneiSakhninDB.entitlements */,
 				BC61D0572AC484AD008B0745 /* GoogleService-Info.plist */,
+				BC8301D52E4E46960038E329 /* Localizable.strings */,
 			);
 			path = BneiSakhninApp;
 			sourceTree = "<group>";
@@ -243,6 +251,8 @@
 			knownRegions = (
 				en,
 				Base,
+				ar,
+				he,
 			);
 			mainGroup = BC22B2212AC4792F00B7C3BD;
 			packageReferences = (
@@ -265,6 +275,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BC22B2322AC4793000B7C3BD /* Assets.xcassets in Resources */,
+				BC8301D72E4E46960038E329 /* Localizable.strings in Resources */,
 				BC61D0582AC484AD008B0745 /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -277,6 +288,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BCD109102E0317D9008B3B6C /* ProfileDetails.swift in Sources */,
+				BC8301DD2E4E4AE90038E329 /* Bundle+Extension.swift in Sources */,
 				BC22B2412AC47D4F00B7C3BD /* SignUpView.swift in Sources */,
 				BC22B2302AC4793000B7C3BD /* SignInView.swift in Sources */,
 				BCD109072E02F406008B3B6C /* ProfileSetupView.swift in Sources */,
@@ -294,6 +306,19 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXVariantGroup section */
+		BC8301D52E4E46960038E329 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				BC8301D62E4E46960038E329 /* en */,
+				BC8301D82E4E46B60038E329 /* ar */,
+				BC8301D92E4E47120038E329 /* he */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		BC22B2372AC4793000B7C3BD /* Debug */ = {

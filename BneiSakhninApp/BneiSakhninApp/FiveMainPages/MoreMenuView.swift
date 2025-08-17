@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - Model for Menu Item
 struct MoreMenuItem: Identifiable {
     let id = UUID()
-    let title: String
+    let titleKey: LocalizedStringKey
     let icon: String
     let destination: AnyView
 }
@@ -12,13 +12,16 @@ struct MoreMenuItem: Identifiable {
 struct MoreMenuView: View {
     @Binding var showMenu: Bool
 
-     var menuItems: [MoreMenuItem] = [
-        MoreMenuItem(title: "Settings", icon: "gearshape.fill", destination: AnyView(SettingsView())),
-        MoreMenuItem(title: "Notifications", icon: "bell.fill", destination: AnyView(NotificationsView())),
-        MoreMenuItem(title: "Fan Page", icon: "person.3.fill", destination: AnyView(FanPageView())),
-        MoreMenuItem(title: "Tickets", icon: "ticket.fill", destination: AnyView(TicketsView())),
-        MoreMenuItem(title: "Sakhnin Junior", icon: "person.fill", destination: AnyView(SakhninJuniorView()))
-    ]
+    // Computed property so it always reads current localization
+    var menuItems: [MoreMenuItem] {
+        [
+            MoreMenuItem(titleKey: "Settings", icon: "gearshape.fill", destination: AnyView(SettingsView())),
+            MoreMenuItem(titleKey: "Notifications", icon: "bell.fill", destination: AnyView(NotificationsView())),
+            MoreMenuItem(titleKey: "Fan Page", icon: "person.3.fill", destination: AnyView(FanPageView())),
+            MoreMenuItem(titleKey: "Tickets", icon: "ticket.fill", destination: AnyView(TicketsView())),
+            MoreMenuItem(titleKey: "Sakhnin Junior", icon: "person.fill", destination: AnyView(SakhninJuniorView()))
+        ]
+    }
 
     var body: some View {
         ZStack {
@@ -42,7 +45,7 @@ struct MoreMenuView: View {
                                     .font(.system(size: 20))
                                     .frame(width: 30)
 
-                                Text(item.title)
+                                Text(item.titleKey) // SwiftUI updates automatically
                                     .foregroundColor(.black)
                                     .font(.system(size: 16, weight: .medium))
 
@@ -65,7 +68,7 @@ struct MoreMenuView: View {
                         showMenu = false
                     }
                 }) {
-                    Text("Close")
+                    Text(LocalizedStringKey("Close"))
                         .foregroundColor(.white)
                         .fontWeight(.semibold)
                         .frame(width: 120, height: 44)
@@ -80,12 +83,7 @@ struct MoreMenuView: View {
     }
 }
 
-// MARK: - Example Destination Views
-
-
-
 // MARK: - Preview
-
 struct MoreMenuView_Previews: PreviewProvider {
     static var previews: some View {
         NavigationStack {
@@ -93,4 +91,3 @@ struct MoreMenuView_Previews: PreviewProvider {
         }
     }
 }
-
