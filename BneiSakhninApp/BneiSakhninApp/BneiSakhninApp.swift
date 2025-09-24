@@ -1,13 +1,39 @@
 import SwiftUI
 import FirebaseCore
-import AuthenticationServices
+import FacebookCore
+import GoogleSignIn
 
-// MARK: - AppDelegate for Firebase
+// MARK: - AppDelegate for Firebase + Facebook + Google
 class AppDelegate: NSObject, UIApplicationDelegate {
-    func application(_ application: UIApplication,
-                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil
+    ) -> Bool {
+        // Firebase
         FirebaseApp.configure()
+
+        // Google Sign-In config (from GoogleService-Info.plist via Firebase)
+        if let clientID = FirebaseApp.app()?.options.clientID {
+            GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientID)
+        }
+
+        // Facebook
+        ApplicationDelegate.shared.application(
+            application,
+            didFinishLaunchingWithOptions: launchOptions
+        )
+
         return true
+    }
+
+    // URL handlers (Google first, then Facebook)
+    func application(
+        _ app: UIApplication,
+        open url: URL,
+        options: [UIApplication.OpenURLOptionsKey : Any] = [:]
+    ) -> Bool {
+        if GIDSignIn.sharedInstance.handle(url) { return true }
+        return ApplicationDelegate.shared.application(app, open: url, options: options)
     }
 }
 
@@ -16,9 +42,8 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 struct BneiSakhninApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @AppStorage("appLanguage") private var appLanguage: String = "en"
-    
+
     init() {
-        // Load saved language or default to English
         let savedLanguage = UserDefaults.standard.string(forKey: "appLanguage") ?? "en"
         Bundle.setLanguage(savedLanguage)
     }
@@ -31,25 +56,35 @@ struct BneiSakhninApp: App {
                     \.layoutDirection,
                     isRTLLanguage(Locale(identifier: appLanguage)) ? .rightToLeft : .leftToRight
                 )
-                .id(appLanguage) // Force reload on language change
+                .id(appLanguage)
         }
     }
-    
+
     private func isRTLLanguage(_ locale: Locale) -> Bool {
         guard let code = locale.languageCode else { return false }
         return code == "ar" || code == "he"
     }
 }
 
-// MARK: - RootView that reloads MainView
+// MARK: - RootView
 struct RootView: View {
     @AppStorage("appLanguage") private var appLanguage: String = "en"
-    
+
     var body: some View {
         NavigationStack {
-            MainView()
+            MainView() // or MainView1()
                 .navigationBarBackButtonHidden(true)
         }
-        .id(appLanguage) // Rebuild view when language changes
+        .id(appLanguage)
+        .onOpenURL { url in
+            // Google first
+            if GIDSignIn.sharedInstance.handle(url) { return }
+            // Facebook fallback
+            _ = ApplicationDelegate.shared.application(
+                UIApplication.shared,
+                open: url,
+                options: [:]
+            )
+        }
     }
 }
