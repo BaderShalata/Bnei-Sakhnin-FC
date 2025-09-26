@@ -36,6 +36,9 @@
 		6C05CD6C2E01F41E00174627 /* FirebaseVertexAI in Frameworks */ = {isa = PBXBuildFile; productRef = 6C05CD6B2E01F41E00174627 /* FirebaseVertexAI */; };
 		6C05CD6E2E01F51600174627 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 6C05CD6D2E01F51600174627 /* GoogleSignIn */; };
 		6C05CD702E01F51600174627 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 6C05CD6F2E01F51600174627 /* GoogleSignInSwift */; };
+		6C2F2CB12E86BA4A00FA648F /* FacebookCore in Frameworks */ = {isa = PBXBuildFile; productRef = 6C2F2CB02E86BA4A00FA648F /* FacebookCore */; };
+		6C2F2CB32E86BA4A00FA648F /* FacebookLogin in Frameworks */ = {isa = PBXBuildFile; productRef = 6C2F2CB22E86BA4A00FA648F /* FacebookLogin */; };
+		6C2F2CB52E86BA4A00FA648F /* FacebookShare in Frameworks */ = {isa = PBXBuildFile; productRef = 6C2F2CB42E86BA4A00FA648F /* FacebookShare */; };
 		BC22B22E2AC4793000B7C3BD /* BneiSakhninApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC22B22D2AC4793000B7C3BD /* BneiSakhninApp.swift */; };
 		BC22B2302AC4793000B7C3BD /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC22B22F2AC4793000B7C3BD /* SignInView.swift */; };
 		BC22B2322AC4793000B7C3BD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BC22B2312AC4793000B7C3BD /* Assets.xcassets */; };
@@ -89,6 +92,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6C2F2CB32E86BA4A00FA648F /* FacebookLogin in Frameworks */,
 				6C05CD582E01F41E00174627 /* FirebaseFunctions in Frameworks */,
 				6C05CD502E01F41E00174627 /* FirebaseDatabase in Frameworks */,
 				6C05CD3E2E01F41E00174627 /* FirebaseAnalyticsIdentitySupport in Frameworks */,
@@ -98,6 +102,7 @@
 				6C05CD4C2E01F41E00174627 /* FirebaseCore in Frameworks */,
 				6C05CD3A2E01F41E00174627 /* FirebaseAnalytics in Frameworks */,
 				6C05CD702E01F51600174627 /* GoogleSignInSwift in Frameworks */,
+				6C2F2CB12E86BA4A00FA648F /* FacebookCore in Frameworks */,
 				6C05CD602E01F41E00174627 /* FirebaseMLModelDownloader in Frameworks */,
 				6C05CD522E01F41E00174627 /* FirebaseDynamicLinks in Frameworks */,
 				6C05CD402E01F41E00174627 /* FirebaseAnalyticsOnDeviceConversion in Frameworks */,
@@ -116,6 +121,7 @@
 				6C05CD642E01F41E00174627 /* FirebasePerformance in Frameworks */,
 				6C05CD4E2E01F41E00174627 /* FirebaseCrashlytics in Frameworks */,
 				6C05CD462E01F41E00174627 /* FirebaseAppDistribution-Beta in Frameworks */,
+				6C2F2CB52E86BA4A00FA648F /* FacebookShare in Frameworks */,
 				6C05CD4A2E01F41E00174627 /* FirebaseAuthCombine-Community in Frameworks */,
 				6C05CD622E01F41E00174627 /* FirebaseMessaging in Frameworks */,
 				6C05CD5E2E01F41E00174627 /* FirebaseInstallations in Frameworks */,
@@ -224,6 +230,9 @@
 				6C05CD6D2E01F51600174627 /* GoogleSignIn */,
 				6C05CD6F2E01F51600174627 /* GoogleSignInSwift */,
 				BCD109042E02CE0F008B3B6C /* Inject */,
+				6C2F2CB02E86BA4A00FA648F /* FacebookCore */,
+				6C2F2CB22E86BA4A00FA648F /* FacebookLogin */,
+				6C2F2CB42E86BA4A00FA648F /* FacebookShare */,
 			);
 			productName = LogInDB;
 			productReference = BC22B22A2AC4793000B7C3BD /* Bnei Sakhnin.app */;
@@ -259,6 +268,7 @@
 				6C05CD352E01D95D00174627 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 				6C05CD362E01F30300174627 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				BCD109032E02CE0F008B3B6C /* XCRemoteSwiftPackageReference "Inject" */,
+				6C2F2CAF2E86BA4A00FA648F /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */,
 			);
 			productRefGroup = BC22B22B2AC4793000B7C3BD /* Products */;
 			projectDirPath = "";
@@ -557,6 +567,14 @@
 				minimumVersion = 11.14.0;
 			};
 		};
+		6C2F2CAF2E86BA4A00FA648F /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/facebook/facebook-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 14.1.0;
+			};
+		};
 		BCD109032E02CE0F008B3B6C /* XCRemoteSwiftPackageReference "Inject" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/krzysztofzablocki/Inject.git";
@@ -712,6 +730,21 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 6C05CD352E01D95D00174627 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
 			productName = GoogleSignInSwift;
+		};
+		6C2F2CB02E86BA4A00FA648F /* FacebookCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6C2F2CAF2E86BA4A00FA648F /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */;
+			productName = FacebookCore;
+		};
+		6C2F2CB22E86BA4A00FA648F /* FacebookLogin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6C2F2CAF2E86BA4A00FA648F /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */;
+			productName = FacebookLogin;
+		};
+		6C2F2CB42E86BA4A00FA648F /* FacebookShare */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6C2F2CAF2E86BA4A00FA648F /* XCRemoteSwiftPackageReference "facebook-ios-sdk" */;
+			productName = FacebookShare;
 		};
 		BCD109042E02CE0F008B3B6C /* Inject */ = {
 			isa = XCSwiftPackageProductDependency;
