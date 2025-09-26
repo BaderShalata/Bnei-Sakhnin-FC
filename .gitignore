@@ -1,7 +1,8 @@
-# macOS
+# macOS Finder
 .DS_Store
+*/.DS_Store
 
-# Xcode user settings
+# Xcode user data
 *.xcuserstate
 *.xcuserdata/
 
