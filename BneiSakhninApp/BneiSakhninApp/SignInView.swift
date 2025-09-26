@@ -6,17 +6,23 @@ import GoogleSignInSwift
 import AuthenticationServices
 import CryptoKit
 import Inject
+import FacebookCore
+import FacebookLogin
 
 struct SignInView: View {
     @ObserveInjection var inject
+
     @State private var email = ""
     @State private var password = ""
     @State private var isLoggedIn = false
     @State private var currentNonce: String?
-    
+
     @State private var showProfileSetup = false
     @State private var userUID: String? = nil
-    
+
+    // 👇 keep a handle so we can remove the listener
+    @State private var authHandle: AuthStateDidChangeListenerHandle?
+
     var body: some View {
         NavigationStack {
             VStack {
@@ -25,31 +31,41 @@ struct SignInView: View {
                     .aspectRatio(contentMode: .fit)
                     .frame(width: 200, height: 200)
                     .padding(.bottom, 23)
-                
+
                 Text("Sign In")
                     .fontWeight(.heavy)
-                
+
                 VStack(spacing: 24) {
                     InputView(text: $email,
                               title: "Email Address",
                               placeholder: "name@example.com")
-                    .autocapitalization(.none)
-                    
+                        .autocapitalization(.none)
+
                     InputView(text: $password,
                               title: "Password",
                               placeholder: "Enter your password",
                               isSecureField: true)
                 }
-                
-                
-                // Google Sign-In Button
-                Button(action: {
-                    signInWithGoogle()
-                }) {
+
+                // Facebook Sign-In
+                Button(action: { signInWithFacebook() }) {
+                    HStack {
+                        Image(systemName: "f.square")
+                        Text("Continue with Facebook").fontWeight(.medium)
+                    }
+                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .background(Color(.systemBlue))
+                    .foregroundColor(.white)
+                    .cornerRadius(8)
+                }
+                .padding(.top, 12)
+
+                // Google Sign-In
+                Button(action: { signInWithGoogle() }) {
                     HStack {
                         Image(systemName: "globe")
-                        Text("Sign in with Google")
-                            .fontWeight(.medium)
+                        Text("Sign in with Google").fontWeight(.medium)
                     }
                     .padding()
                     .frame(maxWidth: .infinity)
@@ -58,8 +74,8 @@ struct SignInView: View {
                     .cornerRadius(8)
                 }
                 .padding(.top, 20)
-                
-                // Apple Sign In Button
+
+                // Apple Sign-In
                 SignInWithAppleButton(.signIn) { request in
                     let nonce = randomNonceString()
                     currentNonce = nonce
@@ -79,19 +95,17 @@ struct SignInView: View {
                 .signInWithAppleButtonStyle(.black)
                 .frame(height: 50)
                 .padding(.top, 20)
-                
+
                 Spacer()
-                
+
                 HStack {
                     Text("Don't have an account?")
-                    NavigationLink("Sign Up!") {
-                        SignUpView()
-                    }
-                    .fontWeight(.bold)
-                    .foregroundColor(Color("RedSakh"))
+                    NavigationLink("Sign Up!") { SignUpView() }
+                        .fontWeight(.bold)
+                        .foregroundColor(Color("RedSakh"))
                 }
-                
-                // NavigationLink triggered programmatically to show profile setup
+
+                // Hidden nav to ProfileSetup when profile is missing
                 NavigationLink(
                     destination: Group {
                         if let uid = userUID {
@@ -104,162 +118,187 @@ struct SignInView: View {
                         }
                     },
                     isActive: $showProfileSetup
-                ) {
-                    EmptyView()
-                }
-                .padding()
+                ) { EmptyView() }
             }
-            // NavigationLink triggered programmatically to go to MainView when logged in
+            .padding()
+
+            // Hidden nav to Main when fully signed-in & has profile
             NavigationLink(
-                destination: MainView1()
-                    .navigationBarBackButtonHidden(true),
+                destination: MainView1().navigationBarBackButtonHidden(true),
                 isActive: $isLoggedIn
-            ) {
-                EmptyView()
+            ) { EmptyView() }
+        }
+        // 👇 Register/remove the Firebase auth-state listener
+        .onAppear {
+            if authHandle == nil {
+                authHandle = Auth.auth().addStateDidChangeListener { _, user in
+                    guard let uid = user?.uid else { return }
+                    self.userUID = uid
+                    self.checkUserProfile(uid: uid)   // drives navigation
+                }
+            }
+        }
+        .onDisappear {
+            if let h = authHandle {
+                Auth.auth().removeStateDidChangeListener(h)
+                authHandle = nil
+            }
+        }
+        .enableInjection()
+    }
+
+    // MARK: - Sign In Methods
+
+    func signInWithFacebook() {
+        guard
+            let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+            let rootVC = windowScene.windows.first?.rootViewController
+        else { return }
+
+        let manager = LoginManager()
+        manager.logIn(permissions: ["public_profile", "email"], from: rootVC) { result, error in
+            if let error = error {
+                print("Facebook login error: \(error.localizedDescription)")
+                return
+            }
+            if result?.isCancelled == true {
+                print("Facebook login cancelled.")
+                return
+            }
+            guard let tokenString = AccessToken.current?.tokenString else {
+                print("Facebook access token not found.")
+                return
             }
 
-            .padding()
-            .enableInjection()
+            let credential = FacebookAuthProvider.credential(withAccessToken: tokenString)
+            Auth.auth().signIn(with: credential) { authResult, error in
+                if let error = error {
+                    print("Firebase Facebook login failed: \(error.localizedDescription)")
+                    return
+                }
+                guard let user = authResult?.user else { return }
+                checkUserProfile(uid: user.uid)
+            }
         }
     }
-    
-    // MARK: - Sign In Methods
-    
+
     func signInWithGoogle() {
         guard let clientID = FirebaseApp.app()?.options.clientID else { return }
-        
         GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientID)
-        
+
         guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
               let rootVC = windowScene.windows.first?.rootViewController else {
+            print("No root VC")
             return
         }
-        
-        GIDSignIn.sharedInstance.signIn(withPresenting: rootVC) { signInResult, error in
+
+        GIDSignIn.sharedInstance.signIn(withPresenting: rootVC) { result, error in
             if let error = error {
                 print("Google sign-in error: \(error.localizedDescription)")
                 return
             }
-            
-            guard let user = signInResult?.user,
+
+            guard let user = result?.user,
                   let idToken = user.idToken?.tokenString else {
-                print("Missing Google credentials")
+                print("Missing Google idToken")
                 return
             }
-            
-            let accessToken = user.accessToken.tokenString
-            
-            let credential = GoogleAuthProvider.credential(withIDToken: idToken,
-                                                           accessToken: accessToken)
-            
-            Auth.auth().signIn(with: credential) { result, error in
+
+            let credential = GoogleAuthProvider.credential(
+                withIDToken: idToken,
+                accessToken: user.accessToken.tokenString
+            )
+
+            Auth.auth().signIn(with: credential) { authResult, error in
                 if let error = error {
                     print("Firebase Google login failed: \(error.localizedDescription)")
-                } else if let user = result?.user {
-                    // Instead of directly setting showProfileSetup = true
-                    checkUserProfile(uid: user.uid)  // <-- call your function here
+                    return
                 }
+                guard let uid = authResult?.user.uid else { return }
+                self.checkUserProfile(uid: uid)
             }
         }
     }
-    
+
     func handleAppleSignIn(credential: ASAuthorizationAppleIDCredential, nonce: String) {
-        guard let tokenData = credential.identityToken else {
-            print("Unable to fetch identity token")
+        guard let tokenData = credential.identityToken,
+              let idTokenString = String(data: tokenData, encoding: .utf8) else {
+            print("Unable to fetch/serialize identity token")
             return
         }
-        
-        guard let idTokenString = String(data: tokenData, encoding: .utf8) else {
-            print("Unable to serialize token string from data")
-            return
-        }
-        
+
         let credential = OAuthProvider.credential(
             providerID: .apple,
             idToken: idTokenString,
             rawNonce: nonce,
             accessToken: nil
         )
-        
+
         Auth.auth().signIn(with: credential) { authResult, error in
             if let error = error {
                 print("Firebase Apple sign-in failed: \(error.localizedDescription)")
                 return
             }
-            
             if let user = authResult?.user {
                 userUID = user.uid
                 showProfileSetup = true
             }
         }
     }
-    
+
     // MARK: - Nonce helpers
-    
+
     func randomNonceString(length: Int = 32) -> String {
-        let charset: Array<Character> =
-        Array("0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._")
+        let charset = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._")
         var result = ""
-        var remainingLength = length
-        
-        while remainingLength > 0 {
-            let randoms: [UInt8] = (0..<16).map { _ in
-                var random: UInt8 = 0
-                let errorCode = SecRandomCopyBytes(kSecRandomDefault, 1, &random)
-                if errorCode != errSecSuccess {
-                    fatalError("Unable to generate nonce")
-                }
-                return random
-            }
-            
-            randoms.forEach { random in
-                if remainingLength == 0 {
-                    return
-                }
-                
-                if random < charset.count {
-                    result.append(charset[Int(random % UInt8(charset.count))])
-                    remainingLength -= 1
-                }
+        var remaining = length
+        while remaining > 0 {
+            var random: UInt8 = 0
+            let status = SecRandomCopyBytes(kSecRandomDefault, 1, &random)
+            if status != errSecSuccess { fatalError("Unable to generate nonce") }
+            if random < charset.count {
+                result.append(charset[Int(random % UInt8(charset.count))])
+                remaining -= 1
             }
         }
-        
         return result
     }
-    
+
     func sha256(_ input: String) -> String {
         let inputData = Data(input.utf8)
-        let hashed = SHA256.hash(data: inputData)
-        return hashed.map { String(format: "%02x", $0) }.joined()
+        return SHA256.hash(data: inputData).map { String(format: "%02x", $0) }.joined()
     }
-    // After successful Firebase sign-in, call this function:
+
+    // MARK: - Profile check
 
     func checkUserProfile(uid: String) {
         let db = Firestore.firestore()
-        let docRef = db.collection("users").document(uid)
-        docRef.getDocument { document, error in
-            if let document = document, document.exists {
-                let data = document.data()
+        db.collection("users").document(uid).getDocument { document, error in
+            if let error = error {
+                print("Profile read error: \(error.localizedDescription)")
+                userUID = uid
+                showProfileSetup = true
+                isLoggedIn = false
+                return
+            }
+
+            if let doc = document, doc.exists {
+                let data = doc.data()
                 let hasUsername = data?["username"] as? String != nil
                 let hasDOB = data?["dateOfBirth"] != nil
+                userUID = uid
                 if hasUsername && hasDOB {
-                    // User profile exists, navigate directly to MainView
-                    userUID = uid
                     isLoggedIn = true
                     showProfileSetup = false
                 } else {
-                    // Missing profile data, show profile setup
-                    userUID = uid
                     showProfileSetup = true
                     isLoggedIn = false
                 }
             } else {
-                // No document, treat as new user, show profile setup
                 userUID = uid
                 showProfileSetup = true
                 isLoggedIn = false
             }
         }
     }
-
 }
