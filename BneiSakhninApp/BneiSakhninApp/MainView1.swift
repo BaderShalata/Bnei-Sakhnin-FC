@@ -8,7 +8,10 @@ struct MainView1: View {
     @State private var showMoreMenu = false
     @State private var showSearch = false
     @State private var searchText = ""
+
+    // Auth state
     @State private var isLoggedIn = Auth.auth().currentUser != nil
+    @State private var authHandle: AuthStateDidChangeListenerHandle?
 
     init() {
         UITabBar.appearance().unselectedItemTintColor = UIColor(Color("RedSakh1"))
@@ -18,7 +21,7 @@ struct MainView1: View {
         NavigationStack {
             ZStack(alignment: .topTrailing) {
                 VStack(spacing: 0) {
-                    // Top-right buttons
+                    // Top-right bar
                     HStack {
                         Spacer()
 
@@ -63,11 +66,7 @@ struct MainView1: View {
                                 .clipShape(Circle())
                                 .shadow(radius: 1)
                         }
-                        .onAppear {
-                            // Update login state when this view appears
-                            isLoggedIn = Auth.auth().currentUser != nil
-                        }
-                }
+                    }
                     .padding(.top, 8)
                     .padding(.horizontal, 16)
                     .frame(maxWidth: .infinity)
@@ -78,38 +77,23 @@ struct MainView1: View {
                     ZStack {
                         TabView(selection: $selectedTab) {
                             Home()
-                                .tabItem {
-                                    Image(systemName: "house.fill")
-                                    Text("Home")
-                                }
+                                .tabItem { Image(systemName: "house.fill"); Text("Home") }
                                 .tag(0)
 
                             Fixtures()
-                                .tabItem {
-                                    Image(systemName: "calendar.circle.fill")
-                                    Text("Fixtures")
-                                }
+                                .tabItem { Image(systemName: "calendar.circle.fill"); Text("Fixtures") }
                                 .tag(1)
 
                             Videos()
-                                .tabItem {
-                                    Image(systemName: "video")
-                                    Text("Videos")
-                                }
+                                .tabItem { Image(systemName: "video"); Text("Videos") }
                                 .tag(2)
 
                             Shop()
-                                .tabItem {
-                                    Image(systemName: "basket.fill")
-                                    Text("Shop")
-                                }
+                                .tabItem { Image(systemName: "basket.fill"); Text("Shop") }
                                 .tag(3)
 
-                            Text("") // Placeholder
-                                .tabItem {
-                                    Image(systemName: "plus")
-                                    Text("More")
-                                }
+                            Text("") // Placeholder for More
+                                .tabItem { Image(systemName: "plus"); Text("More") }
                                 .tag(4)
                         }
                         .onChange(of: selectedTab) { newValue in
@@ -128,17 +112,23 @@ struct MainView1: View {
             }
             .onAppear {
                 UITabBar.appearance().backgroundColor = UIColor(Color("RedSakh"))
+                // Start auth-state listener (once)
+                if authHandle == nil {
+                    authHandle = Auth.auth().addStateDidChangeListener { _, user in
+                        withAnimation { isLoggedIn = (user != nil) }
+                    }
+                }
+            }
+            .onDisappear {
+                // Clean up listener to avoid leaks / duplicate callbacks
+                if let h = authHandle {
+                    Auth.auth().removeStateDidChangeListener(h)
+                    authHandle = nil
+                }
             }
             .tint(.white)
-        }.enableInjection()
+        }
+        .enableInjection()
     }
 }
-
-
-
-
-
-
-
-
 

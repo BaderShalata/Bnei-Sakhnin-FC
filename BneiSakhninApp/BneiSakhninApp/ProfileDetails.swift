@@ -29,6 +29,8 @@ struct ProfileHeroHeader: View {
 
 // MARK: - Profile Details
 struct ProfileDetails: View {
+    @Environment(\.dismiss) private var dismiss
+
     // Shown on screen (no labels): FirstName<TAB>LastName, and the date text
     @State private var firstName: String = ""
     @State private var lastName: String = ""
@@ -125,7 +127,6 @@ struct ProfileDetails: View {
                                                 .font(.title2.weight(.semibold))
                                         }
                                         if !lastName.isEmpty {
-             
                                             Text(lastName)
                                                 .font(.title2.weight(.semibold))
                                         }
@@ -304,10 +305,20 @@ struct ProfileDetails: View {
         }
     }
 
-    // MARK: - Sign out
+    // MARK: - Sign out (clear state and pop)
     private func signOut() {
         do {
             try Auth.auth().signOut()
+
+            // Clear local UI state so nothing lingers visually
+            username = ""; firstName = ""; lastName = ""; gender = ""; phone = ""
+            dateOfBirthText = ""; dobDate = nil
+            photoURL = nil; selectedImageData = nil
+            isLoading = false; errorMessage = nil
+
+            // Pop back to previous screen (e.g., MainView1)
+            DispatchQueue.main.async { dismiss() }
+
             print("User signed out successfully.")
         } catch {
             print("Error signing out: \(error)")
@@ -646,6 +657,4 @@ private extension UIImage {
         return img ?? self
     }
 }
-
-
 
