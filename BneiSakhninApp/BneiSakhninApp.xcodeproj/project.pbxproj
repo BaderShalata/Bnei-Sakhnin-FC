@@ -36,6 +36,7 @@
 		6C05CD6C2E01F41E00174627 /* FirebaseVertexAI in Frameworks */ = {isa = PBXBuildFile; productRef = 6C05CD6B2E01F41E00174627 /* FirebaseVertexAI */; };
 		6C05CD6E2E01F51600174627 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 6C05CD6D2E01F51600174627 /* GoogleSignIn */; };
 		6C05CD702E01F51600174627 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 6C05CD6F2E01F51600174627 /* GoogleSignInSwift */; };
+		6C1EFEF12E943A0B00372004 /* BneiSakhninApp.device.entitlements in Resources */ = {isa = PBXBuildFile; fileRef = 6C1EFEF02E943A0B00372004 /* BneiSakhninApp.device.entitlements */; };
 		6C2F2CB12E86BA4A00FA648F /* FacebookCore in Frameworks */ = {isa = PBXBuildFile; productRef = 6C2F2CB02E86BA4A00FA648F /* FacebookCore */; };
 		6C2F2CB32E86BA4A00FA648F /* FacebookLogin in Frameworks */ = {isa = PBXBuildFile; productRef = 6C2F2CB22E86BA4A00FA648F /* FacebookLogin */; };
 		6C2F2CB52E86BA4A00FA648F /* FacebookShare in Frameworks */ = {isa = PBXBuildFile; productRef = 6C2F2CB42E86BA4A00FA648F /* FacebookShare */; };
@@ -62,6 +63,7 @@
 
 /* Begin PBXFileReference section */
 		6C05CD712E01FC7100174627 /* BneiSakhninApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BneiSakhninApp.entitlements; sourceTree = "<group>"; };
+		6C1EFEF02E943A0B00372004 /* BneiSakhninApp.device.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BneiSakhninApp.device.entitlements; sourceTree = "<group>"; };
 		6CEA30662E020D93000D8EE6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		BC22B22A2AC4793000B7C3BD /* Bnei Sakhnin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Bnei Sakhnin.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		BC22B22D2AC4793000B7C3BD /* BneiSakhninApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BneiSakhninApp.swift; sourceTree = "<group>"; };
@@ -150,6 +152,7 @@
 		BC22B22C2AC4793000B7C3BD /* BneiSakhninApp */ = {
 			isa = PBXGroup;
 			children = (
+				6C1EFEF02E943A0B00372004 /* BneiSakhninApp.device.entitlements */,
 				BC8301DC2E4E4AE50038E329 /* Bundle+Extension.swift */,
 				6CEA30662E020D93000D8EE6 /* Info.plist */,
 				6C05CD712E01FC7100174627 /* BneiSakhninApp.entitlements */,
@@ -286,6 +289,7 @@
 			files = (
 				BC22B2322AC4793000B7C3BD /* Assets.xcassets in Resources */,
 				BC8301D72E4E46960038E329 /* Localizable.strings in Resources */,
+				6C1EFEF12E943A0B00372004 /* BneiSakhninApp.device.entitlements in Resources */,
 				BC61D0582AC484AD008B0745 /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -331,6 +335,111 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		6C1EFEF22E943B2900372004 /* Debug-Device */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = "Debug-Device";
+		};
+		6C1EFEF32E943B2900372004 /* Debug-Device */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = BneiSakhninApp/BneiSakhninApp.device.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_ASSET_PATHS = "\"BneiSakhninApp/PreviewContent\"";
+				DEVELOPMENT_TEAM = VH74KQBZPN;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BneiSakhninApp/Info.plist;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 13.3;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = "";
+				"OTHER_LDFLAGS[arch=*]" = (
+					"-Xlinker",
+					"-interposable",
+				);
+				OTHER_SWIFT_FLAGS = "-DDEVICE_BUILD";
+				PRODUCT_BUNDLE_IDENTIFIER = com.BneiSakhninApp;
+				PRODUCT_NAME = "Bnei Sakhnin";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = "Debug-Device";
+		};
 		BC22B2372AC4793000B7C3BD /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -534,6 +643,7 @@
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				BC22B2372AC4793000B7C3BD /* Debug */,
+				6C1EFEF22E943B2900372004 /* Debug-Device */,
 				BC22B2382AC4793000B7C3BD /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
@@ -543,6 +653,7 @@
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				BC22B23A2AC4793000B7C3BD /* Debug */,
+				6C1EFEF32E943B2900372004 /* Debug-Device */,
 				BC22B23B2AC4793000B7C3BD /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;

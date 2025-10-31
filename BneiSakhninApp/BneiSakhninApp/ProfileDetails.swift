@@ -4,6 +4,7 @@ import FirebaseAuth
 import FirebaseFirestore
 import FirebaseStorage
 import UIKit
+import UserNotifications
 
 // MARK: - Photo-only hero header (no title, no red line)
 struct ProfileHeroHeader: View {
@@ -169,6 +170,10 @@ struct ProfileDetails: View {
                                         dobDate   = newDOB
                                         let f = DateFormatter(); f.dateStyle = .medium
                                         dateOfBirthText = f.string(from: newDOB)
+
+                                        // Schedule/refresh yearly birthday notification at 12:00
+                                        let fullName = [newFirst, newLast].filter { !$0.isEmpty }.joined(separator: " ")
+                                        Task { await BirthdayNotifier.scheduleBirthday(for: newDOB, fullName: fullName, uid: uid) }
                                     }
                                 } label: {
                                     HStack(spacing: 8) {
@@ -216,7 +221,11 @@ struct ProfileDetails: View {
                     .padding()
                 }
             }
-            .onAppear { fetchUserProfile() }
+            .onAppear {
+                // Request notifications permission (gentle) and load profile
+                Task { _ = await BirthdayNotifier.requestAuthorizationIfNeeded() }
+                fetchUserProfile()
+            }
             .onChange(of: selectedPhotoItem) { newItem in
                 Task {
                     guard let newItem else { return }
@@ -296,19 +305,32 @@ struct ProfileDetails: View {
                 let f = DateFormatter(); f.dateStyle = .medium
                 dateOfBirthText = f.string(from: date)
             } else if let dobString = data["dateOfBirth"] as? String {
+                // If DOB was stored as string previously, show it; scheduling requires a Date
                 dateOfBirthText = dobString
+                dobDate = nil
             } else {
                 dateOfBirthText = ""
+                dobDate = nil
             }
 
             photoURL = data["photoURL"] as? String
+
+            // Schedule/refresh yearly birthday notification at 12:00 if DOB is available
+            if let dob = dobDate {
+                let fullName = [firstName, lastName].filter { !$0.isEmpty }.joined(separator: " ")
+                Task { await BirthdayNotifier.scheduleBirthday(for: dob, fullName: fullName, uid: uid) }
+            }
         }
     }
 
     // MARK: - Sign out (clear state and pop)
     private func signOut() {
+        let oldUID = Auth.auth().currentUser?.uid  // capture before signOut
         do {
             try Auth.auth().signOut()
+
+            // Cancel any scheduled birthday notification for this user
+            if let oldUID { BirthdayNotifier.cancel(for: oldUID) }
 
             // Clear local UI state so nothing lingers visually
             username = ""; firstName = ""; lastName = ""; gender = ""; phone = ""
@@ -655,6 +677,58 @@ private extension UIImage {
         let img = UIGraphicsGetImageFromCurrentImageContext()
         UIGraphicsEndImageContext()
         return img ?? self
+    }
+}
+
+// MARK: - Birthday Notifications
+struct BirthdayNotifier {
+    static func requestAuthorizationIfNeeded() async -> Bool {
+        let center = UNUserNotificationCenter.current()
+        let settings = await center.notificationSettings()
+        if settings.authorizationStatus == .notDetermined {
+            do {
+                let granted = try await center.requestAuthorization(options: [.alert, .sound, .badge])
+                return granted
+            } catch { return false }
+        }
+        return settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
+    }
+
+    /// Schedule a yearly local notification for month/day at 12:00 local time.
+    static func scheduleBirthday(for dob: Date, fullName: String?, uid: String) async {
+        guard await requestAuthorizationIfNeeded() else { return }
+        let center = UNUserNotificationCenter.current()
+
+        // Always clear any previous birthday notification for this user
+        let id = "birthday-\(uid)"
+        center.removePendingNotificationRequests(withIdentifiers: [id])
+
+        // Build the trigger: month/day at 12:00
+        let cal = Calendar.current
+        let comps = cal.dateComponents([.month, .day], from: dob)
+        var triggerComps = DateComponents()
+        triggerComps.month  = comps.month
+        triggerComps.day    = comps.day
+        triggerComps.hour   = 12
+        triggerComps.minute = 0
+
+        let content = UNMutableNotificationContent()
+        let name = (fullName?.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { $0.isEmpty ? nil : $0 }
+        content.title = "🎉 Happy Birthday\(name != nil ? ", \(name!)" : "")!"
+        content.body  = "Wishing you a fantastic year ahead."
+        content.sound = .default
+
+        let trigger = UNCalendarNotificationTrigger(dateMatching: triggerComps, repeats: true)
+        let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
+        do {
+            try await center.add(request)
+        } catch {
+            print("Failed to schedule birthday notification: \(error)")
+        }
+    }
+
+    static func cancel(for uid: String) {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["birthday-\(uid)"])
     }
 }
 
