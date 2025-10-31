@@ -3,7 +3,9 @@ import Firebase
 import FirebaseAuth
 import GoogleSignIn
 import GoogleSignInSwift
+#if !DEVICE_BUILD
 import AuthenticationServices
+#endif
 import CryptoKit
 import Inject
 import FacebookCore
@@ -75,7 +77,8 @@ struct SignInView: View {
                 }
                 .padding(.top, 20)
 
-                // Apple Sign-In
+                #if !DEVICE_BUILD
+                // Apple Sign-In (excluded on device debug build)
                 SignInWithAppleButton(.signIn) { request in
                     let nonce = randomNonceString()
                     currentNonce = nonce
@@ -95,6 +98,7 @@ struct SignInView: View {
                 .signInWithAppleButtonStyle(.black)
                 .frame(height: 50)
                 .padding(.top, 20)
+                #endif
 
                 Spacer()
 
@@ -134,7 +138,7 @@ struct SignInView: View {
                 authHandle = Auth.auth().addStateDidChangeListener { _, user in
                     guard let uid = user?.uid else { return }
                     self.userUID = uid
-                    self.checkUserProfile(uid: uid)   // drives navigation
+                    self.checkUserProfile(uid: uid)
                 }
             }
         }
@@ -220,6 +224,7 @@ struct SignInView: View {
         }
     }
 
+    #if !DEVICE_BUILD
     func handleAppleSignIn(credential: ASAuthorizationAppleIDCredential, nonce: String) {
         guard let tokenData = credential.identityToken,
               let idTokenString = String(data: tokenData, encoding: .utf8) else {
@@ -245,6 +250,7 @@ struct SignInView: View {
             }
         }
     }
+    #endif
 
     // MARK: - Nonce helpers
 
