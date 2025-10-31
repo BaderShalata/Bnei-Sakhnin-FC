@@ -5,4 +5,41 @@
 # Xcode user data
 *.xcuserstate
 *.xcuserdata/
+xcuserdata/
+
+# Build products
+build/
+DerivedData/
+*.o
+*.LinkFileList
+*.hmap
+
+# Swift Package Manager
+.swiftpm/
+.build/
+
+# CocoaPods
+Pods/
+Podfile.lock
+
+# Carthage
+Carthage/Build/
+
+# Accidental backups
+*.orig
+*.rej
+
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots
+
+# Xcode project schemes (shared are okay, user ones are not)
+xcshareddata/WorkspaceSettings.xcsettings
+
+# Firebase, GoogleService files (keep manually if needed)
+# GoogleService-Info.plist  <-- remove the '#' if you keep this private
+
+# Optional: ignore environment-specific settings
+*.xcodeproj/project.xcworkspace/
 
