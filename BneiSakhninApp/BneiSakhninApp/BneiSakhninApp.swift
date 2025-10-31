@@ -2,9 +2,11 @@ import SwiftUI
 import FirebaseCore
 import FacebookCore
 import GoogleSignIn
+import UserNotifications
 
-// MARK: - AppDelegate for Firebase + Facebook + Google
-class AppDelegate: NSObject, UIApplicationDelegate {
+// MARK: - AppDelegate for Firebase + Facebook + Google + Notifications
+class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil
@@ -18,35 +20,53 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         }
 
         // Facebook
-        ApplicationDelegate.shared.application(
-            application,
-            didFinishLaunchingWithOptions: launchOptions
-        )
+        ApplicationDelegate.shared.application(application, didFinishLaunchingWithOptions: launchOptions)
+
+        // 🔔 Local notifications: set delegate so alerts show in foreground
+        let center = UNUserNotificationCenter.current()
+        center.delegate = self
+
+        // (Optional) Ask for permission early; you also ask elsewhere, this is harmless
+        center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, err in
+            if let err { print("Notification auth error:", err.localizedDescription) }
+            print("Notification permission granted? \(granted)")
+        }
 
         return true
     }
 
-    // URL handlers (Google first, then Facebook)
-    func application(
-        _ app: UIApplication,
-        open url: URL,
-        options: [UIApplication.OpenURLOptionsKey : Any] = [:]
-    ) -> Bool {
+    // Support deep links when app is launched cold via URL (redundant with .onOpenURL but safe)
+    func application(_ app: UIApplication, open url: URL,
+                     options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
         if GIDSignIn.sharedInstance.handle(url) { return true }
-        return ApplicationDelegate.shared.application(app, open: url, options: options)
+        let handled = ApplicationDelegate.shared.application(app, open: url, options: options)
+        return handled
+    }
+
+    // Foreground presentation: show banner/list/sound even when app is open
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
+    }
+
+    // (Optional) Tap handling when the user opens a delivered notification
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                didReceive response: UNNotificationResponse,
+                                withCompletionHandler completionHandler: @escaping () -> Void) {
+        // TODO: Route to a screen if needed (e.g., open profile or notifications center)
+        completionHandler()
     }
 }
 
-// MARK: - Main App
+// MARK: - Root SwiftUI App
 @main
 struct BneiSakhninApp: App {
-    @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
-    @AppStorage("appLanguage") private var appLanguage: String = "en"
+    // Bridge UIKit AppDelegate
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
-    init() {
-        let savedLanguage = UserDefaults.standard.string(forKey: "appLanguage") ?? "en"
-        Bundle.setLanguage(savedLanguage)
-    }
+    // Persisted language preference (keep existing key if you already use one)
+    @AppStorage("appLanguage") private var appLanguage: String = Locale.current.identifier
 
     var body: some Scene {
         WindowGroup {
@@ -57,14 +77,27 @@ struct BneiSakhninApp: App {
                     isRTLLanguage(Locale(identifier: appLanguage)) ? .rightToLeft : .leftToRight
                 )
                 .id(appLanguage)
+                .onOpenURL { url in
+                    // Google first
+                    if GIDSignIn.sharedInstance.handle(url) { return }
+                    // Facebook fallback
+                    _ = ApplicationDelegate.shared.application(
+                        UIApplication.shared,
+                        open: url,
+                        options: [:]
+                    )
+                }
         }
     }
 
     private func isRTLLanguage(_ locale: Locale) -> Bool {
-        guard let code = locale.languageCode else { return false }
-        return code == "ar" || code == "he"
+        guard let langCode = locale.language.languageCode?.identifier.lowercased() else { return false }
+        // Common RTL languages
+        let rtl = ["ar", "he", "fa", "ur"]
+        return rtl.contains(langCode)
     }
 }
+
 
 // MARK: - RootView
 struct RootView: View {
