@@ -3,7 +3,9 @@ import Firebase
 import FirebaseAuth
 import GoogleSignIn
 import GoogleSignInSwift
+#if !DEVICE_BUILD
 import AuthenticationServices
+#endif
 import CryptoKit
 import Inject
 import FacebookCore
@@ -83,7 +85,8 @@ struct SignInView: View {
                 }
                 .padding(.top, 20)
 
-                // Apple Sign-In
+                #if !DEVICE_BUILD
+                // Apple Sign-In (excluded on device debug build)
                 SignInWithAppleButton(.signIn) { request in
                     let nonce = randomNonceString()
                     currentNonce = nonce
@@ -103,6 +106,7 @@ struct SignInView: View {
                 .signInWithAppleButtonStyle(.black)
                 .frame(height: 50)
                 .padding(.top, 20)
+                #endif
 
                 Spacer()
 
@@ -135,15 +139,22 @@ struct SignInView: View {
                 ) { EmptyView() }
             }
             .padding()
+            
 
-            // Firebase auth-state listener
-            .onAppear {
-                if authHandle == nil {
-                    authHandle = Auth.auth().addStateDidChangeListener { _, user in
-                        guard let user = user else { return }
-                        self.userUID = user.uid
-                        self.checkUserProfile(uid: user.uid)
-                    }
+            // Hidden nav to Main when fully signed-in & has profile
+            NavigationLink(
+                destination: MainView1().navigationBarBackButtonHidden(true),
+                isActive: $isLoggedIn
+            ) { EmptyView() }
+        }
+        // 👇 Register/remove the Firebase auth-state listener
+                    .onAppear {
+                        if authHandle == nil {
+                            authHandle = Auth.auth().addStateDidChangeListener { _, user in
+                                guard let user = user else { return }
+                                self.userUID = user.uid
+                                self.checkUserProfile(uid: user.uid)
+                            }
                 }
             }
             .onDisappear {
@@ -237,6 +248,7 @@ struct SignInView: View {
         }
     }
 
+    #if !DEVICE_BUILD
     func handleAppleSignIn(credential: ASAuthorizationAppleIDCredential, nonce: String) {
         guard let tokenData = credential.identityToken,
               let idTokenString = String(data: tokenData, encoding: .utf8) else {
@@ -263,6 +275,7 @@ struct SignInView: View {
             }
         }
     }
+    #endif
 
     // MARK: - Nonce helpers
     func randomNonceString(length: Int = 32) -> String {
