@@ -141,12 +141,6 @@ struct SignInView: View {
             .padding()
             
 
-            // Hidden nav to Main when fully signed-in & has profile
-            NavigationLink(
-                destination: MainView1().navigationBarBackButtonHidden(true),
-                isActive: $isLoggedIn
-            ) { EmptyView() }
-        }
         // 👇 Register/remove the Firebase auth-state listener
                     .onAppear {
                         if authHandle == nil {
@@ -331,5 +325,4 @@ struct SignInView: View {
         }
     }
 }
-
 
