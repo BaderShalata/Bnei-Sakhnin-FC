@@ -1,4 +1,5 @@
 import SwiftUI
+
 import Inject
 
 struct MainView: View {

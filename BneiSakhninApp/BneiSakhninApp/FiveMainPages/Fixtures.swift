@@ -1,14 +1,25 @@
 import SwiftUI
 
 struct Fixtures: View {
-    var body: some View {
-        Text("Hello, Fixtures!")
-            .padding()
-    }
-}
+    @StateObject private var viewModel = FixturesViewModel()
 
-struct Fixtures_Previews: PreviewProvider {
-    static var previews: some View {
-        Fixtures()
+    var body: some View {
+        ScrollView {
+            LazyVStack(spacing: 12) {
+                if let nextMatch = viewModel.nextFixture,
+                   let matchDate = ISO8601DateFormatter().date(from: nextMatch.fixture.date) {
+                    CountdownView(targetDate: matchDate)
+                    Text("\(nextMatch.teams.home.name) vs \(nextMatch.teams.away.name)")
+                }
+
+                ForEach(viewModel.fixtures) { fixture in
+                    FixtureRow(fixture: fixture)
+                }
+            }
+            .padding()
+        }
+        .task {
+            await viewModel.fetchFixtures()
+        }
     }
 }

@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 56;
+	objectVersion = 70;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -48,6 +48,8 @@
 		BC34BAF32AC61DC10040D3C2 /* MainView1.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC34BAF22AC61DC10040D3C2 /* MainView1.swift */; };
 		BC61D0582AC484AD008B0745 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = BC61D0572AC484AD008B0745 /* GoogleService-Info.plist */; };
 		BC61D05F2AC48E18008B0745 /* InputView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC61D05E2AC48E18008B0745 /* InputView.swift */; };
+		BC6908352EB76FE800078653 /* FixtureRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC6908342EB76FE800078653 /* FixtureRow.swift */; };
+		BC6908372EB7700300078653 /* CountdownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC6908362EB7700300078653 /* CountdownView.swift */; };
 		BC8301D72E4E46960038E329 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = BC8301D52E4E46960038E329 /* Localizable.strings */; };
 		BC8301DD2E4E4AE90038E329 /* Bundle+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC8301DC2E4E4AE50038E329 /* Bundle+Extension.swift */; };
 		BCD109052E02CE0F008B3B6C /* Inject in Frameworks */ = {isa = PBXBuildFile; productRef = BCD109042E02CE0F008B3B6C /* Inject */; };
@@ -75,6 +77,8 @@
 		BC34BAF22AC61DC10040D3C2 /* MainView1.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView1.swift; sourceTree = "<group>"; };
 		BC61D0572AC484AD008B0745 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		BC61D05E2AC48E18008B0745 /* InputView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputView.swift; sourceTree = "<group>"; };
+		BC6908342EB76FE800078653 /* FixtureRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FixtureRow.swift; sourceTree = "<group>"; };
+		BC6908362EB7700300078653 /* CountdownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountdownView.swift; sourceTree = "<group>"; };
 		BC8301D62E4E46960038E329 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		BC8301D82E4E46B60038E329 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/Localizable.strings; sourceTree = "<group>"; };
 		BC8301D92E4E47120038E329 /* he */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = he; path = he.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -88,6 +92,10 @@
 		BCF014B62AC6E94E0065B7AA /* More.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = More.swift; sourceTree = "<group>"; };
 		FDBA143D2DE7D516004D5F58 /* MoreMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreMenuView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		BC6908332EB76FCB00078653 /* api */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = api; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		BC22B2272AC4793000B7C3BD /* Frameworks */ = {
@@ -152,6 +160,7 @@
 		BC22B22C2AC4793000B7C3BD /* BneiSakhninApp */ = {
 			isa = PBXGroup;
 			children = (
+				BC6908332EB76FCB00078653 /* api */,
 				6C1EFEF02E943A0B00372004 /* BneiSakhninApp.device.entitlements */,
 				BC8301DC2E4E4AE50038E329 /* Bundle+Extension.swift */,
 				6CEA30662E020D93000D8EE6 /* Info.plist */,
@@ -169,6 +178,8 @@
 				BC22B2332AC4793000B7C3BD /* BneiSakhninDB.entitlements */,
 				BC61D0572AC484AD008B0745 /* GoogleService-Info.plist */,
 				BC8301D52E4E46960038E329 /* Localizable.strings */,
+				BC6908342EB76FE800078653 /* FixtureRow.swift */,
+				BC6908362EB7700300078653 /* CountdownView.swift */,
 			);
 			path = BneiSakhninApp;
 			sourceTree = "<group>";
@@ -200,6 +211,9 @@
 			buildRules = (
 			);
 			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				BC6908332EB76FCB00078653 /* api */,
 			);
 			name = BneiSakhninApp;
 			packageProductDependencies = (
@@ -311,7 +325,9 @@
 				BCF014B12AC6E93B0065B7AA /* Fixtures.swift in Sources */,
 				BCF014B72AC6E94E0065B7AA /* More.swift in Sources */,
 				FDBA143E2DE7D584004D5F58 /* MoreMenuView.swift in Sources */,
+				BC6908352EB76FE800078653 /* FixtureRow.swift in Sources */,
 				BC22B23D2AC47C0600B7C3BD /* MainView.swift in Sources */,
+				BC6908372EB7700300078653 /* CountdownView.swift in Sources */,
 				BC22B22E2AC4793000B7C3BD /* BneiSakhninApp.swift in Sources */,
 				BCF014B32AC6E9460065B7AA /* Videos.swift in Sources */,
 				BC34BAF32AC61DC10040D3C2 /* MainView1.swift in Sources */,
@@ -405,7 +421,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"BneiSakhninApp/PreviewContent\"";
-				DEVELOPMENT_TEAM = VH74KQBZPN;
+				DEVELOPMENT_TEAM = LH9NZKH82D;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = BneiSakhninApp/Info.plist;
@@ -563,7 +579,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"BneiSakhninApp/PreviewContent\"";
-				DEVELOPMENT_TEAM = VH74KQBZPN;
+				DEVELOPMENT_TEAM = LH9NZKH82D;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = BneiSakhninApp/Info.plist;
@@ -607,7 +623,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"BneiSakhninApp/PreviewContent\"";
-				DEVELOPMENT_TEAM = VH74KQBZPN;
+				DEVELOPMENT_TEAM = LH9NZKH82D;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = BneiSakhninApp/Info.plist;
