@@ -6,11 +6,17 @@ import FirebaseStorage
 import UIKit
 import UserNotifications
 
+// MARK: - Admin config (email list detection)
+private let ADMIN_EMAILS: Set<String> = [
+    "yazanbasher2012@gmail.com",
+    "bnei.sakhnin.91@gmail.com"
+]
+
 // MARK: - Photo-only hero header (no title, no red line)
 struct ProfileHeroHeader: View {
     var height: CGFloat = 190
     var body: some View {
-        Image("FansBg") // change if your banner asset has a different name
+        Image("FansBg")
             .resizable()
             .scaledToFill()
             .frame(height: height)
@@ -28,11 +34,15 @@ struct ProfileHeroHeader: View {
     }
 }
 
-// MARK: - Profile Details
+// MARK: - Profile Details (Layout A) + Admin Mode button
 struct ProfileDetails: View {
     @Environment(\.dismiss) private var dismiss
 
-    // Shown on screen (no labels): FirstName<TAB>LastName, and the date text
+    // Admin mode UI state
+    @AppStorage("isAdminMode") private var isAdminMode: Bool = false
+    @State private var isAdminAccount: Bool = false
+
+    // Shown on screen (no username label): First/Last name + DOB text
     @State private var firstName: String = ""
     @State private var lastName: String = ""
     @State private var dateOfBirthText: String = ""
@@ -55,130 +65,147 @@ struct ProfileDetails: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 0) {
+            ZStack {
+                ScrollView {
+                    VStack(spacing: 0) {
 
-                    // 1) Photo header only
-                    ProfileHeroHeader(height: 190)
+                        // 1) Photo header only
+                        ProfileHeroHeader(height: 190)
 
-                    // 2) Avatar overlapping the header
-                    ZStack(alignment: .bottomTrailing) {
-                        Group {
-                            if let data = selectedImageData, let ui = UIImage(data: data) {
-                                Image(uiImage: ui).resizable()
-                            } else if let urlStr = photoURL,
-                                      let url = URL(string: urlStr), !urlStr.isEmpty {
-                                AsyncImage(url: url) { phase in
-                                    switch phase {
-                                    case .empty: ProgressView()
-                                    case .success(let image): image.resizable()
-                                    case .failure: Image("Sakhnin").resizable()
-                                    @unknown default: Image("Sakhnin").resizable()
+                        // 2) Avatar overlapping the header
+                        ZStack(alignment: .bottomTrailing) {
+                            Group {
+                                if let data = selectedImageData, let ui = UIImage(data: data) {
+                                    Image(uiImage: ui).resizable()
+                                } else if let urlStr = photoURL,
+                                          let url = URL(string: urlStr), !urlStr.isEmpty {
+                                    AsyncImage(url: url) { phase in
+                                        switch phase {
+                                        case .empty: ProgressView()
+                                        case .success(let image): image.resizable()
+                                        case .failure: Image("Sakhnin").resizable()
+                                        @unknown default: Image("Sakhnin").resizable()
+                                        }
+                                    }
+                                } else {
+                                    Image("Sakhnin").resizable() // default logo
+                                }
+                            }
+                            .scaledToFill()
+                            .frame(width: 140, height: 140)
+                            .clipShape(Circle())
+                            .overlay(Circle().stroke(.white, lineWidth: 6))
+                            .shadow(radius: 6)
+                            .overlay {
+                                if isUploadingPhoto {
+                                    ZStack {
+                                        Color.black.opacity(0.25).clipShape(Circle())
+                                        ProgressView().progressViewStyle(.circular)
                                     }
                                 }
+                            }
+
+                            PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
+                                Image(systemName: "camera.fill")
+                                    .font(.system(size: 16, weight: .bold))
+                                    .padding(10)
+                                    .background(Color("RedSakh"))
+                                    .foregroundColor(.white)
+                                    .clipShape(Circle())
+                                    .shadow(radius: 1)
+                            }
+                            .padding(6)
+                        }
+                        .offset(y: -70)
+                        .padding(.bottom, -70)
+
+                        // 3) Content
+                        VStack(spacing: 20) {
+                            if isLoading {
+                                ProgressView("Loading profile...")
+                            } else if let errorMessage {
+                                Text("Error: \(errorMessage)")
+                                    .foregroundColor(.red)
+                                    .multilineTextAlignment(.center)
+                                    .padding(.horizontal)
                             } else {
-                                Image("Sakhnin").resizable() // default logo
-                            }
-                        }
-                        .scaledToFill()
-                        .frame(width: 140, height: 140)
-                        .clipShape(Circle())
-                        .overlay(Circle().stroke(.white, lineWidth: 6))
-                        .shadow(radius: 6)
-                        .overlay {
-                            if isUploadingPhoto {
-                                ZStack {
-                                    Color.black.opacity(0.25).clipShape(Circle())
-                                    ProgressView().progressViewStyle(.circular)
-                                }
-                            }
-                        }
-
-                        PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
-                            Image(systemName: "camera.fill")
-                                .font(.system(size: 16, weight: .bold))
-                                .padding(10)
-                                .background(Color("RedSakh"))
-                                .foregroundColor(.white)
-                                .clipShape(Circle())
-                                .shadow(radius: 1)
-                        }
-                        .padding(6)
-                    }
-                    .offset(y: -70)
-                    .padding(.bottom, -70)
-
-                    // 3) Content
-                    VStack(spacing: 20) {
-                        if isLoading {
-                            ProgressView("Loading profile...")
-                        } else if let errorMessage {
-                            Text("Error: \(errorMessage)")
-                                .foregroundColor(.red)
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal)
-                        } else {
-                            // Neat card with compact name gap + DOB pill
-                            Card {
-                                VStack(alignment: .leading, spacing: 10) {
-                                    // Smaller than a tab: fixed 8pt gap
-                                    HStack(spacing: 8) {
-                                        if !firstName.isEmpty {
-                                            Text(firstName)
-                                                .font(.title2.weight(.semibold))
-                                        }
-                                        if !lastName.isEmpty {
-                                            Text(lastName)
-                                                .font(.title2.weight(.semibold))
-                                        }
-                                    }
-
-                                    if !dateOfBirthText.isEmpty {
+                                // Neat card with compact name gap + DOB pill (Layout A)
+                                Card {
+                                    VStack(alignment: .leading, spacing: 10) {
                                         HStack(spacing: 8) {
-                                            Image(systemName: "calendar")
-                                                .font(.footnote.weight(.semibold))
-                                            Text(dateOfBirthText)
-                                                .font(.subheadline.weight(.medium))
+                                            if !firstName.isEmpty {
+                                                Text(firstName)
+                                                    .font(.title2.weight(.semibold))
+                                            }
+                                            if !lastName.isEmpty {
+                                                Text(lastName)
+                                                    .font(.title2.weight(.semibold))
+                                            }
                                         }
-                                        .padding(.vertical, 8)
-                                        .padding(.horizontal, 12)
-                                        .background(
-                                            Capsule().fill(Color("RedSakh").opacity(0.12))
-                                        )
-                                        .foregroundColor(Color("RedSakh"))
+
+                                        if !dateOfBirthText.isEmpty {
+                                            HStack(spacing: 8) {
+                                                Image(systemName: "calendar")
+                                                    .font(.footnote.weight(.semibold))
+                                                Text(dateOfBirthText)
+                                                    .font(.subheadline.weight(.medium))
+                                            }
+                                            .padding(.vertical, 8)
+                                            .padding(.horizontal, 12)
+                                            .background(
+                                                Capsule().fill(Color("RedSakh").opacity(0.12))
+                                            )
+                                            .foregroundColor(Color("RedSakh"))
+                                        }
                                     }
                                 }
-                            }
-                            // MANAGE PROFILE
-                            if let uid = Auth.auth().currentUser?.uid {
-                                NavigationLink {
-                                    ManageProfileView(
-                                        uid: uid,
-                                        initialUsername: username,
-                                        initialFirstName: firstName,
-                                        initialLastName: lastName,
-                                        initialGender: gender,
-                                        initialPhone: phone,
-                                        initialDOB: dobDate
-                                    ) { newUsername, newFirst, newLast, newDOB, newGender, newPhone in
-                                        // reflect changes locally
-                                        username  = newUsername
-                                        firstName = newFirst
-                                        lastName  = newLast
-                                        gender    = newGender
-                                        phone     = newPhone
-                                        dobDate   = newDOB
-                                        let f = DateFormatter(); f.dateStyle = .medium
-                                        dateOfBirthText = f.string(from: newDOB)
 
-                                        // Schedule/refresh yearly birthday notification at 12:00
-                                        let fullName = [newFirst, newLast].filter { !$0.isEmpty }.joined(separator: " ")
-                                        Task { await BirthdayNotifier.scheduleBirthday(for: newDOB, fullName: fullName, uid: uid) }
+                                // MANAGE PROFILE
+                                if let uid = Auth.auth().currentUser?.uid {
+                                    NavigationLink {
+                                        ManageProfileView(
+                                            uid: uid,
+                                            initialUsername: username,
+                                            initialFirstName: firstName,
+                                            initialLastName: lastName,
+                                            initialGender: gender,
+                                            initialPhone: phone,
+                                            initialDOB: dobDate
+                                        ) { newUsername, newFirst, newLast, newDOB, newGender, newPhone in
+                                            // reflect changes locally
+                                            username  = newUsername
+                                            firstName = newFirst
+                                            lastName  = newLast
+                                            gender    = newGender
+                                            phone     = newPhone
+                                            dobDate   = newDOB
+                                            let f = DateFormatter(); f.dateStyle = .medium
+                                            dateOfBirthText = f.string(from: newDOB)
+
+                                            // Schedule/refresh yearly birthday notification at 12:00
+                                            let fullName = [newFirst, newLast].filter { !$0.isEmpty }.joined(separator: " ")
+                                            Task { await BirthdayNotifier.scheduleBirthday(for: newDOB, fullName: fullName, uid: uid) }
+                                        }
+                                    } label: {
+                                        HStack(spacing: 8) {
+                                            Image(systemName: "pencil")
+                                            Text("MANAGE PROFILE")
+                                                .fontWeight(.semibold)
+                                        }
+                                        .foregroundColor(.white)
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 14)
+                                        .background(Capsule().fill(Color("RedSakh")))
                                     }
+                                }
+
+                                // MY TICKETS
+                                NavigationLink {
+                                    MyTicketsView()
                                 } label: {
                                     HStack(spacing: 8) {
-                                        Image(systemName: "pencil")
-                                        Text("MANAGE PROFILE")
+                                        Image(systemName: "ticket")
+                                        Text("MY TICKETS")
                                             .fontWeight(.semibold)
                                     }
                                     .foregroundColor(.white)
@@ -188,41 +215,54 @@ struct ProfileDetails: View {
                                 }
                             }
 
-                            // MY TICKETS
-                            NavigationLink {
-                                MyTicketsView()
+                            // LOG OUT
+                            Button(action: signOut) {
+                                Text("LOG OUT")
+                                    .fontWeight(.semibold)
+                                    .foregroundColor(.black)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 14)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 24)
+                                            .stroke(Color.black, lineWidth: 2)
+                                    )
+                            }
+                            .padding(.top, 12)
+                        }
+                        .padding()
+                    }
+                }
+
+                // ADMIN MODE floating button + sheet (email list detection)
+                if isAdminAccount {
+                    VStack {
+                        HStack {
+                            Spacer()
+                            Button {
+                                isAdminMode = true
                             } label: {
                                 HStack(spacing: 8) {
-                                    Image(systemName: "ticket")
-                                    Text("MY TICKETS")
-                                        .fontWeight(.semibold)
+                                    Image(systemName: "shield.lefthalf.fill")
+                                    Text("Admin Mode")
                                 }
+                                .font(.system(size: 14, weight: .semibold))
                                 .foregroundColor(.white)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 14)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 8)
                                 .background(Capsule().fill(Color("RedSakh")))
+                                .shadow(radius: 3)
                             }
+                            .padding([.top, .trailing], 10)
                         }
-
-                        // LOG OUT
-                        Button(action: signOut) {
-                            Text("LOG OUT")
-                                .fontWeight(.semibold)
-                                .foregroundColor(.black)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 14)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 24)
-                                        .stroke(Color.black, lineWidth: 2)
-                                )
-                        }
-                        .padding(.top, 12)
+                        Spacer()
                     }
-                    .padding()
+                    .sheet(isPresented: $isAdminMode) {
+                        // Ensure AdminDashboardView exists in your project.
+                        AdminDashboardView()
+                    }
                 }
             }
             .onAppear {
-                // Request notifications permission (gentle) and load profile
                 Task { _ = await BirthdayNotifier.requestAuthorizationIfNeeded() }
                 fetchUserProfile()
             }
@@ -272,12 +312,21 @@ struct ProfileDetails: View {
         }
     }
 
-    // MARK: - Fetch profile
+    // MARK: - Fetch profile (email list admin detection)
     private func fetchUserProfile() {
         guard let uid = Auth.auth().currentUser?.uid else {
             errorMessage = "User not logged in."
             isLoading = false
             return
+        }
+
+        // Admin by email list
+        if let email = Auth.auth().currentUser?.email {
+            isAdminAccount = ADMIN_EMAILS.contains(email)
+            if !isAdminAccount { isAdminMode = false }
+        } else {
+            isAdminAccount = false
+            isAdminMode = false
         }
 
         Firestore.firestore().collection("users").document(uid).getDocument { document, error in
@@ -305,7 +354,6 @@ struct ProfileDetails: View {
                 let f = DateFormatter(); f.dateStyle = .medium
                 dateOfBirthText = f.string(from: date)
             } else if let dobString = data["dateOfBirth"] as? String {
-                // If DOB was stored as string previously, show it; scheduling requires a Date
                 dateOfBirthText = dobString
                 dobDate = nil
             } else {
@@ -325,20 +373,20 @@ struct ProfileDetails: View {
 
     // MARK: - Sign out (clear state and pop)
     private func signOut() {
-        let oldUID = Auth.auth().currentUser?.uid  // capture before signOut
+        let oldUID = Auth.auth().currentUser?.uid
         do {
             try Auth.auth().signOut()
 
-            // Cancel any scheduled birthday notification for this user
             if let oldUID { BirthdayNotifier.cancel(for: oldUID) }
 
-            // Clear local UI state so nothing lingers visually
+            // Clear local UI state
             username = ""; firstName = ""; lastName = ""; gender = ""; phone = ""
             dateOfBirthText = ""; dobDate = nil
             photoURL = nil; selectedImageData = nil
             isLoading = false; errorMessage = nil
+            isAdminMode = false
+            isAdminAccount = false
 
-            // Pop back to previous screen (e.g., MainView1)
             DispatchQueue.main.async { dismiss() }
 
             print("User signed out successfully.")
@@ -348,7 +396,7 @@ struct ProfileDetails: View {
     }
 }
 
-// MARK: - Manage Profile (now with username + more fields)
+// MARK: - Manage Profile (kept with full form; gender = enum -> rawValue to Firestore)
 struct ManageProfileView: View {
     let uid: String
     let initialUsername: String
@@ -709,8 +757,8 @@ struct BirthdayNotifier {
         var triggerComps = DateComponents()
         triggerComps.month  = comps.month
         triggerComps.day    = comps.day
-        triggerComps.hour   = 12
-        triggerComps.minute = 0
+        triggerComps.hour   = 23
+        triggerComps.minute = 06
 
         let content = UNMutableNotificationContent()
         let name = (fullName?.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { $0.isEmpty ? nil : $0 }
@@ -731,4 +779,3 @@ struct BirthdayNotifier {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["birthday-\(uid)"])
     }
 }
-

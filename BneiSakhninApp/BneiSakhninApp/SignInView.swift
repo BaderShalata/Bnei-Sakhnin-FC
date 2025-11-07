@@ -17,13 +17,21 @@ struct SignInView: View {
     @State private var email = ""
     @State private var password = ""
     @State private var isLoggedIn = false
+    @State private var isAdmin = false   // 👈 added admin mode flag
     @State private var currentNonce: String?
 
     @State private var showProfileSetup = false
     @State private var userUID: String? = nil
 
-    // 👇 keep a handle so we can remove the listener
+    // Firebase listener handle
     @State private var authHandle: AuthStateDidChangeListenerHandle?
+
+    // 👇 Define allowed admin emails
+    let adminEmails = [
+        "yazanbasher2012@gmail.com",       // example
+        "bnei.sakhnin.91@gmail.com" ,
+        "yazanbasher2012@gmail.com"// add yours here
+    ]
 
     var body: some View {
         NavigationStack {
@@ -123,32 +131,40 @@ struct SignInView: View {
                     },
                     isActive: $showProfileSetup
                 ) { EmptyView() }
+
+                // Hidden nav to Main when fully signed-in & has profile
+                NavigationLink(
+                    destination: MainView1(isAdmin: isAdmin).navigationBarBackButtonHidden(true),
+                    isActive: $isLoggedIn
+                ) { EmptyView() }
             }
             .padding()
+            
 
-            // Hidden nav to Main when fully signed-in & has profile
-            NavigationLink(
-                destination: MainView1().navigationBarBackButtonHidden(true),
-                isActive: $isLoggedIn
-            ) { EmptyView() }
-        }
         // 👇 Register/remove the Firebase auth-state listener
-        .onAppear {
-            if authHandle == nil {
-                authHandle = Auth.auth().addStateDidChangeListener { _, user in
-                    guard let uid = user?.uid else { return }
-                    self.userUID = uid
-                    self.checkUserProfile(uid: uid)
+                    .onAppear {
+                        if authHandle == nil {
+                            authHandle = Auth.auth().addStateDidChangeListener { _, user in
+                                guard let user = user else { return }
+                                self.userUID = user.uid
+                                self.checkUserProfile(uid: user.uid)
+                            }
                 }
             }
-        }
-        .onDisappear {
-            if let h = authHandle {
-                Auth.auth().removeStateDidChangeListener(h)
-                authHandle = nil
+            .onDisappear {
+                if let h = authHandle {
+                    Auth.auth().removeStateDidChangeListener(h)
+                    authHandle = nil
+                }
             }
+            .enableInjection()
         }
-        .enableInjection()
+    }
+
+    // MARK: - Admin Check
+    func checkIfAdmin(email: String?) {
+        guard let email = email else { return }
+        isAdmin = adminEmails.contains(email)
     }
 
     // MARK: - Sign In Methods
@@ -181,6 +197,7 @@ struct SignInView: View {
                     return
                 }
                 guard let user = authResult?.user else { return }
+                checkIfAdmin(email: user.email)
                 checkUserProfile(uid: user.uid)
             }
         }
@@ -218,8 +235,9 @@ struct SignInView: View {
                     print("Firebase Google login failed: \(error.localizedDescription)")
                     return
                 }
-                guard let uid = authResult?.user.uid else { return }
-                self.checkUserProfile(uid: uid)
+                guard let firebaseUser = authResult?.user else { return }
+                checkIfAdmin(email: firebaseUser.email)
+                checkUserProfile(uid: firebaseUser.uid)
             }
         }
     }
@@ -245,6 +263,7 @@ struct SignInView: View {
                 return
             }
             if let user = authResult?.user {
+                checkIfAdmin(email: user.email)
                 userUID = user.uid
                 showProfileSetup = true
             }
@@ -253,7 +272,6 @@ struct SignInView: View {
     #endif
 
     // MARK: - Nonce helpers
-
     func randomNonceString(length: Int = 32) -> String {
         let charset = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._")
         var result = ""
@@ -276,7 +294,6 @@ struct SignInView: View {
     }
 
     // MARK: - Profile check
-
     func checkUserProfile(uid: String) {
         let db = Firestore.firestore()
         db.collection("users").document(uid).getDocument { document, error in
@@ -308,3 +325,4 @@ struct SignInView: View {
         }
     }
 }
+

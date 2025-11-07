@@ -1,18 +1,45 @@
 import SwiftUI
+import FirebaseFirestore
 
 struct Home: View {
     @StateObject private var vm = StandingsViewModel()
-    
+    @State private var showMoreMenu = false
+    @State private var news: [AdminItem] = []
+    @State private var isLoadingNews = true
+
     var body: some View {
         NavigationView {
             ScrollView {
-                VStack(spacing: 8) {
+                VStack(spacing: 16) {
+                    
+                    // MARK: - News Section
+                    if isLoadingNews {
+                        ProgressView("Loading news...")
+                            .padding(.top, 20)
+                    } else if news.isEmpty {
+                        Text("No news yet.")
+                            .foregroundColor(.gray)
+                            .padding(.top, 20)
+                    } else {
+                        LazyVStack(spacing: 16) {
+                            ForEach(news) { item in
+                                NavigationLink(destination: ItemDetailView(item: item)) {
+                                    NewsCardView(item: item)
+                                }
+                            }
+                        }
+                        .padding(.horizontal)
+                    }
+
+                    Divider().padding(.vertical, 10)
+
+                    // MARK: - Standings Section
                     if vm.standings.isEmpty {
                         ProgressView("Loading Standings...")
                             .task {
                                 await vm.fetchStandings()
                             }
-                            .padding(.top, 100)
+                            .padding(.top, 20)
                     } else {
                         // League header
                         HStack(spacing: 8) {
@@ -30,9 +57,9 @@ struct Home: View {
                                 .font(.headline)
                                 .bold()
                         }
-                        .padding(.top, 12)
+                        .padding(.horizontal)
                         
-                        // Header Row
+                        // Standings Header Row
                         HStack(spacing: 6) {
                             Text("#").frame(width: 20)
                             Text("Team")
@@ -48,16 +75,12 @@ struct Home: View {
                         
                         Divider().padding(.horizontal, 8)
                         
-                        // Compact Table
+                        // Standings List
                         VStack(spacing: 4) {
                             ForEach(vm.standings) { team in
                                 HStack(spacing: 6) {
-                                    // Rank
-                                    Text("\(team.rank)")
-                                        .frame(width: 20)
-                                        .foregroundColor(.gray)
+                                    Text("\(team.rank)").frame(width: 20).foregroundColor(.gray)
                                     
-                                    // Logo + Name
                                     HStack(spacing: 4) {
                                         AsyncImage(url: URL(string: team.team.logo)) { img in
                                             img.resizable().scaledToFit()
@@ -68,30 +91,15 @@ struct Home: View {
                                         .clipShape(Circle())
                                         
                                         Text(team.team.name)
-                                            .font(.system(size: 14)) // 16pt bold font
+                                            .font(.system(size: 14))
                                             .lineLimit(1)
                                     }
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     
-                                    // MP
-                                    Text("\(team.all.played)")
-                                        .font(.system(size: 14)) // 16pt bold font
-                                        .frame(width: 28)
-                                    
-                                    // Goals (for–against)
-                                    Text("\(team.all.goals.forGoals)-\(team.all.goals.against)")
-                                        .font(.system(size: 14)) // 16pt bold font
-                                        .frame(width: 50)
-                                    
-                                    // GD
-                                    Text("\(team.goalsDiff)")
-                                        .font(.system(size: 14)) // 16pt bold font
-                                        .frame(width: 28)
-                                    
-                                    // Points
-                                    Text("\(team.points)")
-                                        .font(.system(size: 14)) // 16pt bold font
-                                        .frame(width: 28)
+                                    Text("\(team.all.played)").font(.system(size: 14)).frame(width: 28)
+                                    Text("\(team.all.goals.forGoals)-\(team.all.goals.against)").font(.system(size: 14)).frame(width: 50)
+                                    Text("\(team.goalsDiff)").font(.system(size: 14)).frame(width: 28)
+                                    Text("\(team.points)").font(.system(size: 14)).frame(width: 28)
                                 }
                                 .padding(.vertical, 2)
                                 .padding(.horizontal, 8)
@@ -99,11 +107,44 @@ struct Home: View {
                                 .cornerRadius(6)
                             }
                         }
+                        .padding(.bottom, 30)
                     }
                 }
-                .padding(.bottom, 30)
             }
-            .navigationTitle("🏆 Standings")
+            .navigationTitle("Home")
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(action: { showMoreMenu = true }) {
+                        Image(systemName: "ellipsis.circle")
+                    }
+                }
+            }
+            .onAppear {
+                fetchNews()
+            }
         }
+    }
+
+    // MARK: - Fetch News from Firestore
+    func fetchNews() {
+        let db = Firestore.firestore()
+        db.collection("news")
+            .order(by: "createdAt", descending: true)
+            .getDocuments { snapshot, error in
+                isLoadingNews = false
+                guard let docs = snapshot?.documents else {
+                    print("Error loading news:", error?.localizedDescription ?? "")
+                    return
+                }
+                self.news = docs.compactMap { doc in
+                    let data = doc.data()
+                    return AdminItem(
+                        id: doc.documentID,
+                        title: data["title"] as? String ?? "",
+                        description: data["description"] as? String ?? "",
+                        imageURL: data["imageURL"] as? String ?? ""
+                    )
+                }
+            }
     }
 }
