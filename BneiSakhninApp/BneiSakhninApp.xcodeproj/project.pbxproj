@@ -53,7 +53,6 @@
 		BC8301D72E4E46960038E329 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = BC8301D52E4E46960038E329 /* Localizable.strings */; };
 		BC8301DD2E4E4AE90038E329 /* Bundle+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC8301DC2E4E4AE50038E329 /* Bundle+Extension.swift */; };
 		BCD109052E02CE0F008B3B6C /* Inject in Frameworks */ = {isa = PBXBuildFile; productRef = BCD109042E02CE0F008B3B6C /* Inject */; };
-		BCD109072E02F406008B3B6C /* ProfileSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCD109062E02F406008B3B6C /* ProfileSetupView.swift */; };
 		BCD109102E0317D9008B3B6C /* ProfileDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCD1090F2E0317D9008B3B6C /* ProfileDetails.swift */; };
 		BCF014AF2AC6E9310065B7AA /* Home.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCF014AE2AC6E9310065B7AA /* Home.swift */; };
 		BCF014B12AC6E93B0065B7AA /* Fixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCF014B02AC6E93B0065B7AA /* Fixtures.swift */; };
@@ -89,7 +88,6 @@
 		BC8301D82E4E46B60038E329 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/Localizable.strings; sourceTree = "<group>"; };
 		BC8301D92E4E47120038E329 /* he */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = he; path = he.lproj/Localizable.strings; sourceTree = "<group>"; };
 		BC8301DC2E4E4AE50038E329 /* Bundle+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Bundle+Extension.swift"; sourceTree = "<group>"; };
-		BCD109062E02F406008B3B6C /* ProfileSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileSetupView.swift; sourceTree = "<group>"; };
 		BCD1090F2E0317D9008B3B6C /* ProfileDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileDetails.swift; sourceTree = "<group>"; };
 		BCF014AE2AC6E9310065B7AA /* Home.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Home.swift; sourceTree = "<group>"; };
 		BCF014B02AC6E93B0065B7AA /* Fixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Fixtures.swift; sourceTree = "<group>"; };
@@ -186,7 +184,6 @@
 				BC34BAF22AC61DC10040D3C2 /* MainView1.swift */,
 				BCD1090F2E0317D9008B3B6C /* ProfileDetails.swift */,
 				BC61D05E2AC48E18008B0745 /* InputView.swift */,
-				BCD109062E02F406008B3B6C /* ProfileSetupView.swift */,
 				BCF014AD2AC6E9120065B7AA /* FiveMainPages */,
 				BC22B2312AC4793000B7C3BD /* Assets.xcassets */,
 				BC22B2332AC4793000B7C3BD /* BneiSakhninDB.entitlements */,
@@ -338,7 +335,6 @@
 				BC8301DD2E4E4AE90038E329 /* Bundle+Extension.swift in Sources */,
 				BC22B2412AC47D4F00B7C3BD /* SignUpView.swift in Sources */,
 				BC22B2302AC4793000B7C3BD /* SignInView.swift in Sources */,
-				BCD109072E02F406008B3B6C /* ProfileSetupView.swift in Sources */,
 				BC61D05F2AC48E18008B0745 /* InputView.swift in Sources */,
 				BCF014B52AC6E94B0065B7AA /* Shop.swift in Sources */,
 				BCF014B12AC6E93B0065B7AA /* Fixtures.swift in Sources */,
@@ -603,7 +599,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"BneiSakhninApp/PreviewContent\"";
-				DEVELOPMENT_TEAM = LH9NZKH82D;
+				DEVELOPMENT_TEAM = 63RB6XD76Z;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = BneiSakhninApp/Info.plist;
@@ -647,7 +643,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"BneiSakhninApp/PreviewContent\"";
-				DEVELOPMENT_TEAM = LH9NZKH82D;
+				DEVELOPMENT_TEAM = 63RB6XD76Z;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = BneiSakhninApp/Info.plist;
