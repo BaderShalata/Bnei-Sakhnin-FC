@@ -321,9 +321,16 @@ struct ProfileDetails: View {
         }
 
         // Admin by email list
-        if let email = Auth.auth().currentUser?.email {
-            isAdminAccount = ADMIN_EMAILS.contains(email)
-            if !isAdminAccount { isAdminMode = false }
+        // Check admin status from Firestore (not hardcoded)
+        if let email = Auth.auth().currentUser?.email?.lowercased() {
+            Firestore.firestore().collection("adminEmails").document(email).getDocument { doc, error in
+                if let doc, doc.exists {
+                    isAdminAccount = true
+                } else {
+                    isAdminAccount = false
+                    isAdminMode = false
+                }
+            }
         } else {
             isAdminAccount = false
             isAdminMode = false
@@ -407,6 +414,7 @@ struct ManageProfileView: View {
     let initialDOB: Date?
     /// onSaved(username, firstName, lastName, dob, gender, phone)
     var onSaved: (String, String, String, Date, String, String) -> Void
+    var isFirstTimeSetup: Bool = false      // 👈 new flag here
 
     @Environment(\.dismiss) private var dismiss
 
@@ -438,6 +446,7 @@ struct ManageProfileView: View {
         initialGender: String?,
         initialPhone: String?,
         initialDOB: Date?,
+        isFirstTimeSetup: Bool = false,   // 👈 added here (BEFORE onSaved)
         onSaved: @escaping (String, String, String, Date, String, String) -> Void
     ) {
         self.uid = uid
@@ -447,6 +456,7 @@ struct ManageProfileView: View {
         self.initialGender = initialGender
         self.initialPhone = initialPhone
         self.initialDOB = initialDOB
+        self.isFirstTimeSetup = isFirstTimeSetup   // 👈 store it
         self.onSaved = onSaved
 
         _username  = State(initialValue: initialUsername)
@@ -456,6 +466,7 @@ struct ManageProfileView: View {
         _dob       = State(initialValue: initialDOB ?? Date())
         _gender    = State(initialValue: (initialGender?.lowercased() == "female") ? .female : .male)
     }
+
 
     private var isUsernameValid: Bool {
         username.trimmingCharacters(in: .whitespacesAndNewlines).count >= 2
@@ -598,19 +609,22 @@ struct ManageProfileView: View {
         }
         .safeAreaInset(edge: .bottom) {
             HStack(spacing: 12) {
-                Button { dismiss() } label: {
-                    Text("Cancel")
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(
-                            RoundedRectangle(cornerRadius: 14)
-                                .stroke(Color.gray.opacity(0.4), lineWidth: 1)
-                        )
+                if !isFirstTimeSetup {
+                    Button { dismiss() } label: {
+                        Text("Cancel")
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(
+                                RoundedRectangle(cornerRadius: 14)
+                                    .stroke(Color.gray.opacity(0.4), lineWidth: 1)
+                            )
+                    }
                 }
+
                 Button(action: save) {
                     HStack(spacing: 8) {
                         if saving { ProgressView() }
-                        Text("Save Changes").bold()
+                        Text(isFirstTimeSetup ? "Save & Continue" : "Save Changes").bold()
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
@@ -626,6 +640,7 @@ struct ManageProfileView: View {
             .padding(.vertical, 10)
             .background(.ultraThinMaterial)
         }
+
         .sheet(isPresented: $showDatePickerSheet) {
             VStack {
                 HStack {

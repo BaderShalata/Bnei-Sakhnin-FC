@@ -3,6 +3,7 @@ import FirebaseCore
 import FacebookCore
 import GoogleSignIn
 import UserNotifications
+import FirebaseFirestore   // 👈 Added for Firestore admin bootstrap
 
 // MARK: - AppDelegate for Firebase + Facebook + Google + Notifications
 class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
@@ -13,6 +14,9 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     ) -> Bool {
         // Firebase
         FirebaseApp.configure()
+
+        // ✅ Ensure default admin exists
+        ensureDefaultAdmin()
 
         // Google Sign-In config (from GoogleService-Info.plist via Firebase)
         if let clientID = FirebaseApp.app()?.options.clientID {
@@ -35,7 +39,35 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         return true
     }
 
-    // Support deep links when app is launched cold via URL (redundant with .onOpenURL but safe)
+    // ✅ Helper: automatically ensures at least one admin exists
+    private func ensureDefaultAdmin() {
+        let db = Firestore.firestore()
+        let defaultAdmin = "bnei.sakhnin.91@gmail.com"
+
+        db.collection("adminEmails").getDocuments { snapshot, error in
+            if let error = error {
+                print("⚠️ Failed to check adminEmails:", error.localizedDescription)
+                return
+            }
+
+            if let snapshot = snapshot, snapshot.documents.isEmpty {
+                print("🚀 No admins found — creating default admin:", defaultAdmin)
+                db.collection("adminEmails").document(defaultAdmin).setData([
+                    "createdAt": Timestamp(date: Date())
+                ]) { err in
+                    if let err = err {
+                        print("❌ Failed to add default admin:", err.localizedDescription)
+                    } else {
+                        print("✅ Default admin added successfully:", defaultAdmin)
+                    }
+                }
+            } else {
+                print("ℹ️ Admin list already exists — skipping bootstrap")
+            }
+        }
+    }
+
+    // Support deep links when app is launched cold via URL
     func application(_ app: UIApplication, open url: URL,
                      options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
         if GIDSignIn.sharedInstance.handle(url) { return true }
@@ -50,11 +82,10 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         completionHandler([.banner, .list, .sound])
     }
 
-    // (Optional) Tap handling when the user opens a delivered notification
+    // Tap handling for notifications
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
-        // TODO: Route to a screen if needed (e.g., open profile or notifications center)
         completionHandler()
     }
 }
@@ -62,10 +93,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 // MARK: - Root SwiftUI App
 @main
 struct BneiSakhninApp: App {
-    // Bridge UIKit AppDelegate
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
-
-    // Persisted language preference (keep existing key if you already use one)
     @AppStorage("appLanguage") private var appLanguage: String = Locale.current.identifier
 
     var body: some Scene {
@@ -78,9 +106,7 @@ struct BneiSakhninApp: App {
                 )
                 .id(appLanguage)
                 .onOpenURL { url in
-                    // Google first
                     if GIDSignIn.sharedInstance.handle(url) { return }
-                    // Facebook fallback
                     _ = ApplicationDelegate.shared.application(
                         UIApplication.shared,
                         open: url,
@@ -92,12 +118,10 @@ struct BneiSakhninApp: App {
 
     private func isRTLLanguage(_ locale: Locale) -> Bool {
         guard let langCode = locale.language.languageCode?.identifier.lowercased() else { return false }
-        // Common RTL languages
         let rtl = ["ar", "he", "fa", "ur"]
         return rtl.contains(langCode)
     }
 }
-
 
 // MARK: - RootView
 struct RootView: View {
@@ -105,14 +129,12 @@ struct RootView: View {
 
     var body: some View {
         NavigationStack {
-            MainView() // or MainView1()
+            MainView() // 👈 or MainView depending on your project
                 .navigationBarBackButtonHidden(true)
         }
         .id(appLanguage)
         .onOpenURL { url in
-            // Google first
             if GIDSignIn.sharedInstance.handle(url) { return }
-            // Facebook fallback
             _ = ApplicationDelegate.shared.application(
                 UIApplication.shared,
                 open: url,

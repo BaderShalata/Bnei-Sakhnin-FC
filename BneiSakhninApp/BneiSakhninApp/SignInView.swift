@@ -20,152 +20,165 @@ struct SignInView: View {
     @State private var isAdmin = false   // 👈 added admin mode flag
     @State private var currentNonce: String?
 
-    @State private var showProfileSetup = false
+    @State private var needsProfileSetup = false
     @State private var userUID: String? = nil
+    
 
     // Firebase listener handle
     @State private var authHandle: AuthStateDidChangeListenerHandle?
 
     // 👇 Define allowed admin emails
     let adminEmails = [
-        "yazanbasher2012@gmail.com",       // example
-        "bnei.sakhnin.91@gmail.com" ,
-        "yazanbasher2012@gmail.com"// add yours here
-    ]
+           "yazanbasher2012@gmail.com",
+           "bnei.sakhnin.91@gmail.com"
+       ]
 
-    var body: some View {
-        NavigationStack {
-            VStack {
-                Image("Sakhnin")
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: 200, height: 200)
-                    .padding(.bottom, 23)
+       var body: some View {
+           NavigationStack {
+               VStack {
+                   Image("Sakhnin")
+                       .resizable()
+                       .aspectRatio(contentMode: .fit)
+                       .frame(width: 200, height: 200)
+                       .padding(.bottom, 23)
 
-                Text("Sign In")
-                    .fontWeight(.heavy)
+                   Text("Sign In")
+                       .fontWeight(.heavy)
 
-                VStack(spacing: 24) {
-                    InputView(text: $email,
-                              title: "Email Address",
-                              placeholder: "name@example.com")
-                        .autocapitalization(.none)
+                   VStack(spacing: 24) {
+                       InputView(text: $email,
+                                 title: "Email Address",
+                                 placeholder: "name@example.com")
+                           .autocapitalization(.none)
 
-                    InputView(text: $password,
-                              title: "Password",
-                              placeholder: "Enter your password",
-                              isSecureField: true)
-                }
+                       InputView(text: $password,
+                                 title: "Password",
+                                 placeholder: "Enter your password",
+                                 isSecureField: true)
+                   }
 
-                // Facebook Sign-In
-                Button(action: { signInWithFacebook() }) {
-                    HStack {
-                        Image(systemName: "f.square")
-                        Text("Continue with Facebook").fontWeight(.medium)
-                    }
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .background(Color(.systemBlue))
-                    .foregroundColor(.white)
-                    .cornerRadius(8)
-                }
-                .padding(.top, 12)
+                   // Facebook Sign-In
+                   Button(action: { signInWithFacebook() }) {
+                       HStack {
+                           Image(systemName: "f.square")
+                           Text("Continue with Facebook").fontWeight(.medium)
+                       }
+                       .padding()
+                       .frame(maxWidth: .infinity)
+                       .background(Color(.systemBlue))
+                       .foregroundColor(.white)
+                       .cornerRadius(8)
+                   }
+                   .padding(.top, 12)
 
-                // Google Sign-In
-                Button(action: { signInWithGoogle() }) {
-                    HStack {
-                        Image(systemName: "globe")
-                        Text("Sign in with Google").fontWeight(.medium)
-                    }
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .background(Color.red)
-                    .foregroundColor(.white)
-                    .cornerRadius(8)
-                }
-                .padding(.top, 20)
+                   // Google Sign-In
+                   Button(action: { signInWithGoogle() }) {
+                       HStack {
+                           Image(systemName: "globe")
+                           Text("Sign in with Google").fontWeight(.medium)
+                       }
+                       .padding()
+                       .frame(maxWidth: .infinity)
+                       .background(Color.red)
+                       .foregroundColor(.white)
+                       .cornerRadius(8)
+                   }
+                   .padding(.top, 20)
 
-                #if !DEVICE_BUILD
-                // Apple Sign-In (excluded on device debug build)
-                SignInWithAppleButton(.signIn) { request in
-                    let nonce = randomNonceString()
-                    currentNonce = nonce
-                    request.requestedScopes = [.fullName, .email]
-                    request.nonce = sha256(nonce)
-                } onCompletion: { result in
-                    switch result {
-                    case .success(let authResults):
-                        if let appleIDCredential = authResults.credential as? ASAuthorizationAppleIDCredential,
-                           let nonce = currentNonce {
-                            handleAppleSignIn(credential: appleIDCredential, nonce: nonce)
-                        }
-                    case .failure(let error):
-                        print("Apple Sign In Failed: \(error.localizedDescription)")
-                    }
-                }
-                .signInWithAppleButtonStyle(.black)
-                .frame(height: 50)
-                .padding(.top, 20)
-                #endif
+                   #if !DEVICE_BUILD
+                   // Apple Sign-In
+                   SignInWithAppleButton(.signIn) { request in
+                       let nonce = randomNonceString()
+                       currentNonce = nonce
+                       request.requestedScopes = [.fullName, .email]
+                       request.nonce = sha256(nonce)
+                   } onCompletion: { result in
+                       switch result {
+                       case .success(let authResults):
+                           if let appleIDCredential = authResults.credential as? ASAuthorizationAppleIDCredential,
+                              let nonce = currentNonce {
+                               handleAppleSignIn(credential: appleIDCredential, nonce: nonce)
+                           }
+                       case .failure(let error):
+                           print("Apple Sign In Failed: \(error.localizedDescription)")
+                       }
+                   }
+                   .signInWithAppleButtonStyle(.black)
+                   .frame(height: 50)
+                   .padding(.top, 20)
+                   #endif
 
-                Spacer()
+                   Spacer()
 
-                HStack {
-                    Text("Don't have an account?")
-                    NavigationLink("Sign Up!") { SignUpView() }
-                        .fontWeight(.bold)
-                        .foregroundColor(Color("RedSakh"))
-                }
+                   HStack {
+                       Text("Don't have an account?")
+                       NavigationLink("Sign Up!") { SignUpView() }
+                           .fontWeight(.bold)
+                           .foregroundColor(Color("RedSakh"))
+                   }
 
-                // Hidden nav to ProfileSetup when profile is missing
-                NavigationLink(
-                    destination: Group {
-                        if let uid = userUID {
-                            ProfileSetupView(userUID: uid) {
-                                showProfileSetup = false
-                                isLoggedIn = true
-                            }
-                        } else {
-                            EmptyView()
-                        }
-                    },
-                    isActive: $showProfileSetup
-                ) { EmptyView() }
+                   // ⬇️ NEW: Navigation for first-time setup → ManageProfileView
+                   NavigationLink(
+                       destination: Group {
+                           if let uid = userUID {
+                               ManageProfileView(
+                                   uid: uid,
+                                   initialUsername: "",
+                                   initialFirstName: "",
+                                   initialLastName: "",
+                                   initialGender: nil,
+                                   initialPhone: nil,
+                                   initialDOB: nil,
+                                   isFirstTimeSetup: true    // 👈 added flag
+                               ) { _, _, _, _, _, _ in
+                                   needsProfileSetup = false
+                                   isLoggedIn = true
+                               }
+                           } else {
+                               EmptyView()
+                           }
+                       },
+                       isActive: $needsProfileSetup
+                   ) { EmptyView() }
 
-                // Hidden nav to Main when fully signed-in & has profile
-                NavigationLink(
-                    destination: MainView1(isAdmin: isAdmin).navigationBarBackButtonHidden(true),
-                    isActive: $isLoggedIn
-                ) { EmptyView() }
+                   // Normal main navigation
+                   NavigationLink(
+                       destination: MainView1(isAdmin: isAdmin).navigationBarBackButtonHidden(true),
+                       isActive: $isLoggedIn
+                   ) { EmptyView() }
+               }
+               .padding()
+               .onAppear {
+                   if authHandle == nil {
+                       authHandle = Auth.auth().addStateDidChangeListener { _, user in
+                           guard let user = user else { return }
+                           self.userUID = user.uid
+                           self.checkUserProfile(uid: user.uid)
+                       }
+                   }
+               }
+               .onDisappear {
+                   if let h = authHandle {
+                       Auth.auth().removeStateDidChangeListener(h)
+                       authHandle = nil
+                   }
+               }
+               .enableInjection()
+           }
+       }
+    // MARK: - Admin Check
+    private func checkIfAdmin(email: String?) {
+        guard let email = email?.lowercased() else { return }
+        let db = Firestore.firestore()
+        db.collection("adminEmails").document(email).getDocument { doc, error in
+            if let doc, doc.exists {
+                isAdmin = true
+            } else {
+                isAdmin = false
             }
-            .padding()
-            
-
-        // 👇 Register/remove the Firebase auth-state listener
-                    .onAppear {
-                        if authHandle == nil {
-                            authHandle = Auth.auth().addStateDidChangeListener { _, user in
-                                guard let user = user else { return }
-                                self.userUID = user.uid
-                                self.checkUserProfile(uid: user.uid)
-                            }
-                }
-            }
-            .onDisappear {
-                if let h = authHandle {
-                    Auth.auth().removeStateDidChangeListener(h)
-                    authHandle = nil
-                }
-            }
-            .enableInjection()
         }
     }
 
-    // MARK: - Admin Check
-    func checkIfAdmin(email: String?) {
-        guard let email = email else { return }
-        isAdmin = adminEmails.contains(email)
-    }
 
     // MARK: - Sign In Methods
 
@@ -265,7 +278,7 @@ struct SignInView: View {
             if let user = authResult?.user {
                 checkIfAdmin(email: user.email)
                 userUID = user.uid
-                showProfileSetup = true
+                needsProfileSetup = true
             }
         }
     }
@@ -295,34 +308,34 @@ struct SignInView: View {
 
     // MARK: - Profile check
     func checkUserProfile(uid: String) {
-        let db = Firestore.firestore()
-        db.collection("users").document(uid).getDocument { document, error in
-            if let error = error {
-                print("Profile read error: \(error.localizedDescription)")
-                userUID = uid
-                showProfileSetup = true
-                isLoggedIn = false
-                return
-            }
+          let db = Firestore.firestore()
+          db.collection("users").document(uid).getDocument { document, error in
+              if let error = error {
+                  print("Profile read error: \(error.localizedDescription)")
+                  userUID = uid
+                  needsProfileSetup = true   // first time
+                  isLoggedIn = false
+                  return
+              }
 
-            if let doc = document, doc.exists {
-                let data = doc.data()
-                let hasUsername = data?["username"] as? String != nil
-                let hasDOB = data?["dateOfBirth"] != nil
-                userUID = uid
-                if hasUsername && hasDOB {
-                    isLoggedIn = true
-                    showProfileSetup = false
-                } else {
-                    showProfileSetup = true
-                    isLoggedIn = false
-                }
-            } else {
-                userUID = uid
-                showProfileSetup = true
-                isLoggedIn = false
-            }
-        }
-    }
-}
+              if let doc = document, doc.exists {
+                  let data = doc.data()
+                  let hasUsername = data?["username"] as? String != nil
+                  let hasDOB = data?["dateOfBirth"] != nil
+                  userUID = uid
+                  if hasUsername && hasDOB {
+                      isLoggedIn = true
+                      needsProfileSetup = false
+                  } else {
+                      needsProfileSetup = true   // go to ManageProfileView
+                      isLoggedIn = false
+                  }
+              } else {
+                  userUID = uid
+                  needsProfileSetup = true
+                  isLoggedIn = false
+              }
+          }
+      }
+  }
 

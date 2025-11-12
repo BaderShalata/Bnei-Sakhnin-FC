@@ -10,47 +10,125 @@ import FirebaseStorage
 import Firebase
 import PhotosUI
 
-// MARK: - Admin Dashboard (single file, iOS 15+ compatible)
+// MARK: - Admin Dashboard
 struct AdminDashboardView: View {
+    @State private var newAdminEmail = ""
+    @State private var showSuccess = false
+    @State private var errorMessage: String?
+    @State private var isAdding = false
+
     var body: some View {
         NavigationView {
-            VStack(spacing: 20) {
-                Text("Admin Dashboard")
-                    .font(.largeTitle)
-                    .bold()
-                    .padding(.top, 20)
+            ScrollView {
+                VStack(spacing: 20) {
+                    Text("Admin Dashboard")
+                        .font(.largeTitle)
+                        .bold()
+                        .padding(.top, 20)
 
-                Text("Manage content for your app")
-                    .foregroundColor(.gray)
+                    Text("Manage content and admin access")
+                        .foregroundColor(.gray)
 
-                Divider()
-                    .padding(.vertical, 10)
+                    Divider().padding(.vertical, 10)
 
-                // Sections
-                ForEach(AdminSection.allCases, id: \.self) { section in
-                    NavigationLink(destination: AdminSectionDetailView(section: section)) {
-                        HStack {
-                            Image(systemName: section.icon)
-                                .font(.title2)
-                            Text(section.title)
-                                .font(.headline)
-                            Spacer()
-                            Image(systemName: "chevron.right")
+                    // --- Existing sections ---
+                    ForEach(AdminSection.allCases, id: \.self) { section in
+                        NavigationLink(destination: AdminSectionDetailView(section: section)) {
+                            HStack {
+                                Image(systemName: section.icon)
+                                    .font(.title2)
+                                Text(section.title)
+                                    .font(.headline)
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                            }
+                            .padding()
+                            .background(Color("RedSakh").opacity(0.1))
+                            .cornerRadius(12)
                         }
-                        .padding()
-                        .background(Color("RedSakh").opacity(0.1))
-                        .cornerRadius(12)
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
-                }
 
-                Spacer()
+                    Divider().padding(.vertical, 16)
+
+                    // --- Add new admin section ---
+                    VStack(spacing: 12) {
+                        Text("Add New Admin")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+
+                        TextField("Enter Gmail address", text: $newAdminEmail)
+                            .keyboardType(.emailAddress)
+                            .autocapitalization(.none)
+                            .padding()
+                            .background(Color(.secondarySystemBackground))
+                            .cornerRadius(8)
+
+                        Button(action: addAdminEmail) {
+                            if isAdding {
+                                ProgressView()
+                                    .progressViewStyle(.circular)
+                                    .frame(maxWidth: .infinity)
+                            } else {
+                                Text("Add Admin")
+                                    .fontWeight(.semibold)
+                                    .frame(maxWidth: .infinity)
+                                    .padding()
+                                    .background(Color("RedSakh"))
+                                    .foregroundColor(.white)
+                                    .cornerRadius(8)
+                            }
+                        }
+                        .disabled(newAdminEmail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }
+                    .padding()
+                    .background(Color(.systemBackground))
+                    .cornerRadius(12)
+                    .shadow(color: .black.opacity(0.05), radius: 6, y: 3)
+
+                    Spacer(minLength: 40)
+                }
+                .padding()
             }
-            .padding()
             .navigationTitle("Admin Panel")
+            .alert(isPresented: $showSuccess) {
+                Alert(title: Text("✅ Success"),
+                      message: Text("New admin added successfully."),
+                      dismissButton: .default(Text("OK")))
+            }
+            .alert("❌ Error", isPresented: .constant(errorMessage != nil), actions: {
+                Button("OK") { errorMessage = nil }
+            }, message: {
+                Text(errorMessage ?? "Unknown error")
+            })
+
+        }
+    }
+
+    // MARK: - Add new admin to Firestore
+    private func addAdminEmail() {
+        let email = newAdminEmail.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !email.isEmpty, email.contains("@") else {
+            errorMessage = "Please enter a valid email."
+            return
+        }
+
+        isAdding = true
+        let db = Firestore.firestore()
+        let ref = db.collection("adminEmails").document(email)
+
+        ref.setData(["createdAt": Timestamp(date: Date())], merge: true) { error in
+            isAdding = false
+            if let error = error {
+                errorMessage = "Failed to add admin: \(error.localizedDescription)"
+            } else {
+                showSuccess = true
+                newAdminEmail = ""
+            }
         }
     }
 }
+
 
 // MARK: - Admin section enum
 enum AdminSection: String, CaseIterable, Identifiable {
