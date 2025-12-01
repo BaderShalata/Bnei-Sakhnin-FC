@@ -398,28 +398,28 @@ struct AddItemView: View {
     let section: AdminSection
     @Binding var items: [AdminItem]
     @Environment(\.dismiss) var dismiss
-
+    
     @State private var title = ""
     @State private var description = ""
-
+    
     // Images
     @State private var mainImage: UIImage? = nil
     @State private var extraImages: [UIImage] = []
     @State private var showMainImagePicker = false
     @State private var showExtraImagesPicker = false
-
+    
     // Video
     @State private var video: URL? = nil
     @State private var showVideoPicker = false
-
+    
     // Shop-only
     @State private var price: String = ""
     @State private var selectedSizes: [String] = []
-
+    
     @State private var isUploading = false
-
+    
     private let allSizes = ["XS", "S", "M", "L", "XL", "XXL"]
-
+    
     var body: some View {
         NavigationView {
             Form {
@@ -429,7 +429,7 @@ struct AddItemView: View {
                     TextEditor(text: $description)
                         .frame(height: 120)
                 }
-
+                
                 // MAIN IMAGE
                 Section(header: Text("Main Image (shown in shop list)")) {
                     if let img = mainImage {
@@ -440,7 +440,7 @@ struct AddItemView: View {
                     }
                     Button("Select Main Image") { showMainImagePicker = true }
                 }
-
+                
                 // EXTRA IMAGES (for gallery – especially shop)
                 Section(header: Text("Extra Images (gallery inside item details)")) {
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -453,7 +453,7 @@ struct AddItemView: View {
                                     .clipped()
                                     .cornerRadius(10)
                             }
-
+                            
                             Button {
                                 showExtraImagesPicker = true
                             } label: {
@@ -470,7 +470,7 @@ struct AddItemView: View {
                         }
                     }
                 }
-
+                
                 // VIDEO (only for .videos)
                 if section == .videos {
                     Section(header: Text("Video File")) {
@@ -482,14 +482,14 @@ struct AddItemView: View {
                         Button("Select Video") { showVideoPicker = true }
                     }
                 }
-
+                
                 // SHOP-ONLY: PRICE + SIZES
                 if section == .shop {
                     Section(header: Text("Price")) {
                         TextField("Price (e.g. 150)", text: $price)
                             .keyboardType(.decimalPad)
                     }
-
+                    
                     Section(header: Text("Available Sizes")) {
                         ForEach(allSizes, id: \.self) { size in
                             Toggle(size, isOn: Binding(
@@ -517,7 +517,7 @@ struct AddItemView: View {
                             .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                 }
-
+                
                 // CANCEL BUTTON
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
@@ -534,12 +534,12 @@ struct AddItemView: View {
             }
         }
     }
-
+    
     // MARK: - Save item to Firestore
     func saveItem() {
         isUploading = true
         let db = Firestore.firestore()
-
+        
         func uploadMainImageIfNeeded(completion: @escaping (String?) -> Void) {
             if let img = mainImage {
                 uploadImage(img, completion: completion)
@@ -547,7 +547,7 @@ struct AddItemView: View {
                 completion(nil)
             }
         }
-
+        
         func uploadVideoIfNeeded(completion: @escaping (String?) -> Void) {
             if let file = video {
                 uploadVideo(file, completion: completion)
@@ -555,15 +555,15 @@ struct AddItemView: View {
                 completion(nil)
             }
         }
-
+        
         func uploadExtraImagesIfNeeded(completion: @escaping ([String]) -> Void) {
             uploadExtraImages(extraImages, completion: completion)
         }
-
+        
         uploadMainImageIfNeeded { mainURL in
             uploadVideoIfNeeded { videoURL in
                 uploadExtraImagesIfNeeded { extraURLs in
-
+                    
                     // Base data
                     var data: [String: Any] = [
                         "title": title,
@@ -573,25 +573,25 @@ struct AddItemView: View {
                         "videoURL": videoURL ?? "",
                         "createdAt": Timestamp(date: Date())
                     ]
-
+                    
                     if section == .shop {
                         if let priceValue = Double(price) {
                             data["price"] = priceValue
                         }
                         data["sizes"] = selectedSizes
                     }
-
+                    
                     var ref: DocumentReference?
-
+                    
                     ref = db.collection(section.collectionName)
                         .addDocument(data: data) { error in
                             isUploading = false
-
+                            
                             if let error = error {
                                 print("❌ Error saving document:", error.localizedDescription)
                                 return
                             }
-
+                            
                             if let id = ref?.documentID {
                                 let newItem = AdminItem(
                                     id: id,
@@ -603,72 +603,72 @@ struct AddItemView: View {
                                     price: section == .shop ? Double(price) : nil,
                                     sizes: selectedSizes
                                 )
-
+                                
                                 items.insert(newItem, at: 0)
                             }
-
+                            
                             dismiss()
                         }
                 }
             }
         }
     }
-
+    
     // MARK: - Upload main/extra images
-
+    
     func uploadImage(_ image: UIImage, completion: @escaping (String?) -> Void) {
         let ref = Storage.storage().reference()
             .child("\(section.collectionName)/images/\(UUID().uuidString).jpg")
-
+        
         guard let data = image.jpegData(compressionQuality: 0.8) else {
             print("❌ Image compression failed")
             completion(nil)
             return
         }
-
+        
         ref.putData(data, metadata: nil) { _, error in
             if let error = error {
                 print("❌ Image upload error:", error.localizedDescription)
                 completion(nil)
                 return
             }
-
+            
             ref.downloadURL { url, _ in
                 completion(url?.absoluteString)
             }
         }
     }
-
+    
     /// Upload multiple extra images, return array of URLs
     func uploadExtraImages(_ images: [UIImage], completion: @escaping ([String]) -> Void) {
         guard !images.isEmpty else {
             completion([])
             return
         }
-
+        
         let storage = Storage.storage()
         var urls: [String] = []
         let group = DispatchGroup()
-
+        
         for img in images {
             group.enter()
-
+            
             let ref = storage.reference()
                 .child("\(section.collectionName)/images/\(UUID().uuidString).jpg")
-
+            
             guard let data = img.jpegData(compressionQuality: 0.8) else {
                 print("❌ Extra image compression failed")
                 group.leave()
                 continue
             }
-
+            
             ref.putData(data, metadata: nil) { _, error in
                 if let error = error {
                     print("❌ Extra image upload error:", error.localizedDescription)
                     group.leave()
                     return
                 }
-
+                
                 ref.downloadURL { url, _ in
                     if let urlStr = url?.absoluteString {
                         urls.append(urlStr)
@@ -677,165 +677,186 @@ struct AddItemView: View {
                 }
             }
         }
-
+        
         group.notify(queue: .main) {
             completion(urls)
         }
     }
-
+    
     // MARK: - Upload video
     func uploadVideo(_ videoURL: URL, completion: @escaping (String?) -> Void) {
-        let ref = Storage.storage().reference()
+        let storage = Storage.storage(url: "gs://bnei-sakhnin.firebasestorage.app")
+        let ref = storage.reference()
             .child("\(section.collectionName)/videos/\(UUID().uuidString).mp4")
-
-        ref.putFile(from: videoURL, metadata: nil) { _, error in
+        
+        let metadata = StorageMetadata()
+        metadata.contentType = "video/mp4"
+        
+        ref.putFile(from: videoURL, metadata: metadata) { _, error in
             if let error = error {
                 print("❌ Video upload failed:", error.localizedDescription)
                 completion(nil)
                 return
             }
-
+            
             ref.downloadURL { url, _ in
                 completion(url?.absoluteString)
             }
         }
     }
-}
-
-// MARK: - Single ImagePicker (main image)
-struct ImagePicker: UIViewControllerRepresentable {
-    @Binding var selectedImage: UIImage?
-    @Environment(\.dismiss) var dismiss
-
-    func makeUIViewController(context: Context) -> UIImagePickerController {
-        let picker = UIImagePickerController()
-        picker.delegate = context.coordinator
-        picker.allowsEditing = true
-        picker.sourceType = .photoLibrary
-        return picker
-    }
-
-    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) { }
-
-    func makeCoordinator() -> Coordinator { Coordinator(self) }
-
-    class Coordinator: NSObject, UINavigationControllerDelegate, UIImagePickerControllerDelegate {
-        let parent: ImagePicker
-        init(_ parent: ImagePicker) { self.parent = parent }
-
-        func imagePickerController(
-            _ picker: UIImagePickerController,
-            didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]
-        ) {
-            if let edited = info[.editedImage] as? UIImage {
-                parent.selectedImage = edited
-            } else if let original = info[.originalImage] as? UIImage {
-                parent.selectedImage = original
-            }
-            picker.dismiss(animated: true)
+    
+    
+    // MARK: - Single ImagePicker (main image)
+    struct ImagePicker: UIViewControllerRepresentable {
+        @Binding var selectedImage: UIImage?
+        @Environment(\.dismiss) var dismiss
+        
+        func makeUIViewController(context: Context) -> UIImagePickerController {
+            let picker = UIImagePickerController()
+            picker.delegate = context.coordinator
+            picker.allowsEditing = true
+            picker.sourceType = .photoLibrary
+            return picker
         }
-
-        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-            picker.dismiss(animated: true)
-        }
-    }
-}
-
-// MARK: - MultiImagePicker (extra gallery images)
-struct MultiImagePicker: UIViewControllerRepresentable {
-    @Binding var selectedImages: [UIImage]
-    @Environment(\.dismiss) var dismiss
-
-    func makeUIViewController(context: Context) -> PHPickerViewController {
-        var config = PHPickerConfiguration()
-        config.filter = .images
-        config.selectionLimit = 0   // 0 = unlimited
-
-        let picker = PHPickerViewController(configuration: config)
-        picker.delegate = context.coordinator
-        return picker
-    }
-
-    func updateUIViewController(_ uiViewController: PHPickerViewController, context: Context) { }
-
-    func makeCoordinator() -> Coordinator { Coordinator(self) }
-
-    class Coordinator: NSObject, PHPickerViewControllerDelegate {
-        let parent: MultiImagePicker
-        init(_ parent: MultiImagePicker) { self.parent = parent }
-
-        func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
-            guard !results.isEmpty else {
+        
+        func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) { }
+        
+        func makeCoordinator() -> Coordinator { Coordinator(self) }
+        
+        class Coordinator: NSObject, UINavigationControllerDelegate, UIImagePickerControllerDelegate {
+            let parent: ImagePicker
+            init(_ parent: ImagePicker) { self.parent = parent }
+            
+            func imagePickerController(
+                _ picker: UIImagePickerController,
+                didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]
+            ) {
+                if let edited = info[.editedImage] as? UIImage {
+                    parent.selectedImage = edited
+                } else if let original = info[.originalImage] as? UIImage {
+                    parent.selectedImage = original
+                }
                 picker.dismiss(animated: true)
-                return
             }
-
-            let group = DispatchGroup()
-            var newImages: [UIImage] = []
-
-            for result in results {
-                if result.itemProvider.canLoadObject(ofClass: UIImage.self) {
-                    group.enter()
-                    result.itemProvider.loadObject(ofClass: UIImage.self) { object, error in
-                        defer { group.leave() }
-                        if let img = object as? UIImage {
-                            newImages.append(img)
+            
+            func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+                picker.dismiss(animated: true)
+            }
+        }
+    }
+    
+    // MARK: - MultiImagePicker (extra gallery images)
+    struct MultiImagePicker: UIViewControllerRepresentable {
+        @Binding var selectedImages: [UIImage]
+        @Environment(\.dismiss) var dismiss
+        
+        func makeUIViewController(context: Context) -> PHPickerViewController {
+            var config = PHPickerConfiguration()
+            config.filter = .images
+            config.selectionLimit = 0   // 0 = unlimited
+            
+            let picker = PHPickerViewController(configuration: config)
+            picker.delegate = context.coordinator
+            return picker
+        }
+        
+        func updateUIViewController(_ uiViewController: PHPickerViewController, context: Context) { }
+        
+        func makeCoordinator() -> Coordinator { Coordinator(self) }
+        
+        class Coordinator: NSObject, PHPickerViewControllerDelegate {
+            let parent: MultiImagePicker
+            init(_ parent: MultiImagePicker) { self.parent = parent }
+            
+            func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+                guard !results.isEmpty else {
+                    picker.dismiss(animated: true)
+                    return
+                }
+                
+                let group = DispatchGroup()
+                var newImages: [UIImage] = []
+                
+                for result in results {
+                    if result.itemProvider.canLoadObject(ofClass: UIImage.self) {
+                        group.enter()
+                        result.itemProvider.loadObject(ofClass: UIImage.self) { object, error in
+                            defer { group.leave() }
+                            if let img = object as? UIImage {
+                                newImages.append(img)
+                            }
                         }
                     }
                 }
-            }
-
-            group.notify(queue: .main) {
-                self.parent.selectedImages.append(contentsOf: newImages)
-                picker.dismiss(animated: true)
-            }
-        }
-    }
-}
-
-// MARK: - VideoPicker (existing)
-struct VideoPicker: UIViewControllerRepresentable {
-    @Binding var selectedVideoURL: URL?
-    @Environment(\.dismiss) var dismiss
-
-    func makeUIViewController(context: Context) -> PHPickerViewController {
-        var config = PHPickerConfiguration()
-        config.filter = .videos
-        config.selectionLimit = 1
-
-        let picker = PHPickerViewController(configuration: config)
-        picker.delegate = context.coordinator
-        return picker
-    }
-
-    func updateUIViewController(_ uiViewController: PHPickerViewController, context: Context) { }
-
-    func makeCoordinator() -> Coordinator { Coordinator(self) }
-
-    class Coordinator: NSObject, PHPickerViewControllerDelegate {
-        let parent: VideoPicker
-        init(_ parent: VideoPicker) { self.parent = parent }
-
-        func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
-            guard let provider = results.first?.itemProvider else {
-                picker.dismiss(animated: true)
-                return
-            }
-
-            if provider.hasItemConformingToTypeIdentifier("public.movie") {
-                provider.loadFileRepresentation(forTypeIdentifier: "public.movie") { url, _ in
-                    if let url {
-                        let tempURL = URL(fileURLWithPath: NSTemporaryDirectory())
-                            .appendingPathComponent(UUID().uuidString + ".mp4")
-                        try? FileManager.default.copyItem(at: url, to: tempURL)
-                        DispatchQueue.main.async {
-                            self.parent.selectedVideoURL = tempURL
-                        }
-                    }
+                
+                group.notify(queue: .main) {
+                    self.parent.selectedImages.append(contentsOf: newImages)
                     picker.dismiss(animated: true)
                 }
-            } else {
-                picker.dismiss(animated: true)
+            }
+        }
+    }
+    
+    struct VideoPicker: UIViewControllerRepresentable {
+        @Binding var selectedVideoURL: URL?
+        @Environment(\.dismiss) var dismiss
+
+        func makeUIViewController(context: Context) -> PHPickerViewController {
+            var config = PHPickerConfiguration()
+            config.filter = .videos
+            config.selectionLimit = 1
+
+            let picker = PHPickerViewController(configuration: config)
+            picker.delegate = context.coordinator
+            return picker
+        }
+
+        func updateUIViewController(_ uiViewController: PHPickerViewController, context: Context) {}
+
+        func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+        class Coordinator: NSObject, PHPickerViewControllerDelegate {
+            let parent: VideoPicker
+            init(_ parent: VideoPicker) { self.parent = parent }
+
+            func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+
+                guard let provider = results.first?.itemProvider else {
+                    picker.dismiss(animated: true)
+                    return
+                }
+
+                provider.loadItem(forTypeIdentifier: "public.movie", options: nil) { item, error in
+
+                    if let error = error {
+                        print("❌ Failed to load video:", error.localizedDescription)
+                        DispatchQueue.main.async { picker.dismiss(animated: true) }
+                        return
+                    }
+
+                    guard let sourceURL = item as? URL else {
+                        print("❌ Could not cast loaded movie to URL")
+                        DispatchQueue.main.async { picker.dismiss(animated: true) }
+                        return
+                    }
+
+                    let tempURL = URL(fileURLWithPath: NSTemporaryDirectory())
+                        .appendingPathComponent(UUID().uuidString + ".mp4")
+
+                    do {
+                        try FileManager.default.copyItem(at: sourceURL, to: tempURL)
+                        DispatchQueue.main.async {
+                            self.parent.selectedVideoURL = tempURL
+                            picker.dismiss(animated: true)
+                        }
+                    } catch {
+                        print("⚠️ Copy failed — using original URL:", error.localizedDescription)
+                        DispatchQueue.main.async {
+                            self.parent.selectedVideoURL = sourceURL
+                            picker.dismiss(animated: true)
+                        }
+                    }
+                }
             }
         }
     }
