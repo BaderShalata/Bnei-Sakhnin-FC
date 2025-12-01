@@ -46,23 +46,20 @@ let away: Int?
 class FixturesViewModel: ObservableObject {
     @Published var fixtures: [Fixture] = []
     @Published var nextFixture: Fixture?
-    
+
+    // NEW
+    @Published var lastMatch: Fixture?
+    @Published var upcomingFixtures: [Fixture] = []
+    @Published var previousFixtures: [Fixture] = []
+
     private let fixturesKey = "cachedFixtures"
     private let lastFetchKey = "lastFetchDate"
 
     init() {
         loadCachedFixtures()
     }
-    
+
     func fetchFixtures() async {
-        // Check if we already fetched today
-        if let lastFetch = UserDefaults.standard.object(forKey: lastFetchKey) as? Date,
-           Calendar.current.isDateInToday(lastFetch) {
-            print("Using cached fixtures")
-            loadCachedFixtures()
-            return
-        }
-        
         let urlString = "https://v3.football.api-sports.io/fixtures?league=383&season=2025&team=4481"
         guard let url = URL(string: urlString) else { return }
 
@@ -75,20 +72,18 @@ class FixturesViewModel: ObservableObject {
             let decoder = JSONDecoder()
             decoder.keyDecodingStrategy = .convertFromSnakeCase
             let decoded = try decoder.decode(FixtureResponse.self, from: data)
-            
-            // Update published properties
+
             fixtures = decoded.response
+            splitFixtures()
             updateNextFixture()
-            
-            // Cache JSON data and fetch date
+
             UserDefaults.standard.set(data, forKey: fixturesKey)
             UserDefaults.standard.set(Date(), forKey: lastFetchKey)
-            
         } catch {
             print("Error fetching fixtures:", error)
         }
     }
-    
+
     private func loadCachedFixtures() {
         guard let data = UserDefaults.standard.data(forKey: fixturesKey) else { return }
         do {
@@ -96,12 +91,13 @@ class FixturesViewModel: ObservableObject {
             decoder.keyDecodingStrategy = .convertFromSnakeCase
             let decoded = try decoder.decode(FixtureResponse.self, from: data)
             fixtures = decoded.response
+            splitFixtures()
             updateNextFixture()
         } catch {
             print("Error loading cached fixtures:", error)
         }
     }
-    
+
     func updateNextFixture() {
         let upcoming = fixtures.filter { fixture in
             if let matchDate = ISO8601DateFormatter().date(from: fixture.fixture.date) {
@@ -109,11 +105,51 @@ class FixturesViewModel: ObservableObject {
             }
             return false
         }
-        
+
         nextFixture = upcoming.sorted { f1, f2 in
             let d1 = ISO8601DateFormatter().date(from: f1.fixture.date)!
             let d2 = ISO8601DateFormatter().date(from: f2.fixture.date)!
             return d1 < d2
         }.first
+    }
+
+    // NEW: split fixtures into last, upcoming, previous
+    func splitFixtures() {
+        let formatter = ISO8601DateFormatter()
+        let now = Date()
+
+        // Sort by date ascending
+        let sorted = fixtures.sorted {
+            guard let date1 = formatter.date(from: $0.fixture.date),
+                  let date2 = formatter.date(from: $1.fixture.date) else { return false }
+            return date1 < date2
+        }
+
+        // Last played match: latest fixture before now
+        lastMatch = sorted.last { fixture in
+            if let date = formatter.date(from: fixture.fixture.date) {
+                return date <= now
+            }
+            return false
+        }
+
+        // Upcoming matches: after now
+        upcomingFixtures = sorted.filter {
+            if let date = formatter.date(from: $0.fixture.date) {
+                return date > now
+            }
+            return false
+        }
+
+        // Previous matches: all fixtures before lastMatch
+        if let last = lastMatch,
+           let lastDate = formatter.date(from: last.fixture.date) {
+            previousFixtures = sorted.filter {
+                if let date = formatter.date(from: $0.fixture.date) {
+                    return date < lastDate
+                }
+                return false
+            }
+        }
     }
 }
