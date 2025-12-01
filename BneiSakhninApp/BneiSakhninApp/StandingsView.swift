@@ -2,19 +2,27 @@ import SwiftUI
 
 struct StandingsView: View {
     @StateObject private var vm = StandingsViewModel()
+    
+    // MARK: - Detect Bnei Sakhnin
+    func isBneiSakhnin(_ name: String) -> Bool {
+        let lower = name.lowercased()
+        return lower.contains("sakhnin") 
+    }
 
     var body: some View {
-        ScrollView { // optional: makes content scrollable
-            VStack(spacing: 8) {
+        ScrollView {
+            VStack(spacing: 2) {
+
                 if vm.standings.isEmpty {
                     ProgressView("Loading Standings...")
                         .task { await vm.fetchStandings() }
                         .padding(.top, 8)
                 } else {
-                    // League Header
+
+                    // MARK: - League Header
                     HStack(spacing: 8) {
-                        if let logoURL = URL(string: vm.leagueLogo) {
-                            AsyncImage(url: logoURL) { img in
+                        if let url = URL(string: vm.leagueLogo) {
+                            AsyncImage(url: url) { img in
                                 img.resizable().scaledToFit()
                             } placeholder: {
                                 Color.gray.opacity(0.2)
@@ -30,7 +38,7 @@ struct StandingsView: View {
                     .padding(.horizontal)
                     .padding(.top, 4)
 
-                    // Column headers
+                    // MARK: - Column Headers
                     HStack(spacing: 6) {
                         Text("#").frame(width: 20)
                         Text("Team").frame(maxWidth: .infinity, alignment: .leading)
@@ -45,11 +53,18 @@ struct StandingsView: View {
 
                     Divider().padding(.horizontal, 8)
 
-                    // Standings List
+                    // MARK: - Standings List
                     VStack(spacing: 4) {
                         ForEach(vm.standings) { team in
+                            
+                            let isSakhnin = isBneiSakhnin(team.team.name)
+
                             HStack(spacing: 6) {
-                                Text("\(team.rank)").frame(width: 20)
+                                Text("\(team.rank)")
+                                    .frame(width: 20)
+                                    .foregroundColor(isSakhnin ? .white : .primary)
+
+                                // TEAM LOGO + NAME
                                 HStack(spacing: 4) {
                                     AsyncImage(url: URL(string: team.team.logo)) { img in
                                         img.resizable().scaledToFit()
@@ -61,24 +76,35 @@ struct StandingsView: View {
 
                                     Text(team.team.name)
                                         .font(.system(size: 14))
+                                        .foregroundColor(isSakhnin ? .white : .primary)
                                         .lineLimit(1)
-                                        .foregroundColor(team.team.name.lowercased() == "bnei sakhnin" ? .white : .primary)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                                Text("\(team.all.played)").frame(width: 28)
-                                Text("\(team.all.goals.forGoals)-\(team.all.goals.against)").frame(width: 50)
-                                Text("\(team.goalsDiff)").frame(width: 28)
-                                Text("\(team.points)").frame(width: 28)
+                                Text("\(team.all.played)")
+                                    .frame(width: 28)
+                                    .foregroundColor(isSakhnin ? .white : .primary)
+
+                                Text("\(team.all.goals.forGoals)-\(team.all.goals.against)")
+                                    .frame(width: 50)
+                                    .foregroundColor(isSakhnin ? .white : .primary)
+
+                                Text("\(team.goalsDiff)")
+                                    .frame(width: 28)
+                                    .foregroundColor(isSakhnin ? .white : .primary)
+
+                                Text("\(team.points)")
+                                    .frame(width: 28)
+                                    .foregroundColor(isSakhnin ? .white : .primary)
                             }
-                            .padding(.vertical, 2)
+                            .padding(.vertical, 6)
                             .padding(.horizontal, 8)
                             .background(
-                                team.team.name.lowercased() == "bnei sakhnin"
-                                    ? Color("RedSakh")
-                                    : (team.rank % 2 == 0 ? Color(.systemGray6) : Color.white)
+                                isSakhnin
+                                ? Color("RedSakh")     // Your custom red
+                                : (team.rank % 2 == 0 ? Color(.systemGray6) : Color.white)
                             )
-                            .cornerRadius(6)
+                            .cornerRadius(8)
                         }
                     }
                     .padding(.bottom, 30)
