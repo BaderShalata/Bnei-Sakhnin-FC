@@ -2,7 +2,7 @@ import SwiftUI
 import FirebaseFirestore
 
 struct Home: View {
-    @StateObject private var vm = StandingsViewModel()
+    @StateObject private var fixturesVM = FixturesViewModel() // For next match
     @State private var showMoreMenu = false
     @State private var news: [AdminItem] = []
     @State private var isLoadingNews = true
@@ -13,6 +13,29 @@ struct Home: View {
                 VStack(spacing: 16) {
                     
                     // MARK: - NEWS SECTION
+                VStack(spacing: 8) {
+
+                    // ---------------------------------------------------------
+                    // MARK: - NEXT FIXTURE COUNTDOWN (TOP OF HOME)
+                    // ---------------------------------------------------------
+                    if let nextMatch = fixturesVM.nextFixture,
+                       let matchDate = ISO8601DateFormatter().date(from: nextMatch.fixture.date) {
+
+                        VStack(spacing: 4) {
+                            CountdownView(targetDate: matchDate)
+
+                            Text("\(nextMatch.teams.home.name) vs \(nextMatch.teams.away.name)")
+                                .font(.headline)
+                        }
+                    } else {
+                        ProgressView("Loading next match...")
+                    }
+
+                    Divider().padding(.vertical, 10)
+
+                    // ---------------------------------------------------------
+                    // MARK: - NEWS SECTION
+                    // ---------------------------------------------------------
                     if isLoadingNews {
                         ProgressView("Loading news...")
                             .padding(.top, 20)
@@ -76,6 +99,14 @@ struct Home: View {
     }
 
     // MARK: - FETCH NEWS
+            .task {
+                await fixturesVM.fetchFixtures()   // Fetch for countdown
+                fetchNews()
+            }
+        }
+    }
+
+    // MARK: - Fetch News
     func fetchNews() {
         Firestore.firestore()
             .collection("news")

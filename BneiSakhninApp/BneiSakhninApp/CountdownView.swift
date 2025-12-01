@@ -7,13 +7,14 @@ struct CountdownView: View {
     let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
     
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 8) {
             TimeBlock(value: timeRemaining.days, unit: "Days", color: Color("RedSakh"))
             TimeBlock(value: timeRemaining.hours, unit: "Hrs", color: Color("RedSakh"))
             TimeBlock(value: timeRemaining.minutes, unit: "Min", color: Color("RedSakh"))
             TimeBlock(value: timeRemaining.seconds, unit: "Sec", color: Color("RedSakh"))
         }
-        .padding(8)
+        .padding(.vertical ,4)
+        .padding(.horizontal,6)
         .background(Color(.systemBackground))
         .cornerRadius(20)
         .shadow(color: Color("RedSakh").opacity(0.2), radius: 6, x: 0, y: 3)
@@ -40,7 +41,7 @@ struct TimeBlock: View {
     let color: Color
     
     var body: some View {
-        VStack {
+        VStack(spacing:2) {
             Text("\(value)")
                 .font(.system(size: 28, weight: .bold, design: .rounded))
                 .foregroundColor(color)
