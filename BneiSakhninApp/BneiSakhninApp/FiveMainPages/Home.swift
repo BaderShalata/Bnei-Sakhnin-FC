@@ -8,28 +8,47 @@ struct Home: View {
     @State private var isLoadingNews = true
 
     var body: some View {
-        NavigationView {
+//        NavigationView {
             ScrollView {
-                VStack(spacing: 16) {
-                    
-                    // MARK: - NEWS SECTION
-                VStack(spacing: 8) {
+                VStack(spacing: 5) {
 
                     // ---------------------------------------------------------
-                    // MARK: - NEXT FIXTURE COUNTDOWN (TOP OF HOME)
+                    // MARK: - NEXT FIXTURE COUNTDOWN CARD
                     // ---------------------------------------------------------
+
                     if let nextMatch = fixturesVM.nextFixture,
                        let matchDate = ISO8601DateFormatter().date(from: nextMatch.fixture.date) {
 
-                        VStack(spacing: 4) {
-                            CountdownView(targetDate: matchDate)
-
-                            Text("\(nextMatch.teams.home.name) vs \(nextMatch.teams.away.name)")
+                        VStack(spacing: 12) {
+                            Text("Next Match Countdown")
                                 .font(.headline)
+                                .foregroundColor(.white)
+                            
+                            CountdownView(targetDate: matchDate)
+                                .font(.system(size: 32, weight: .bold, design: .rounded))
+                                .foregroundColor(.white)
+                            
+                            FixtureCardView(match: nextMatch)
                         }
+                        .padding()
+                        .background(
+                            RoundedRectangle(cornerRadius: 20)
+                                .fill(
+                                    LinearGradient(
+                                        colors: [Color.red, Color.black],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                        )
+                        .padding(.horizontal)
+                        .shadow(radius: 5)
+
                     } else {
                         ProgressView("Loading next match...")
+                            .padding(.top, 10)
                     }
+
 
                     Divider().padding(.vertical, 10)
 
@@ -46,15 +65,15 @@ struct Home: View {
                             .padding(.top, 20)
 
                     } else {
-
                         VStack(spacing: 25) {
 
-                            // 🔥 Featured top card
+                            // 🔥 Featured BIG top card
                             NavigationLink(destination: ItemDetailView(item: news.first!)) {
                                 FeaturedNewsCardView(item: news.first!)
                             }
+                            .buttonStyle(.plain)
 
-                            // 🔥 Remaining news in vertical list
+                            // 🔥 Remaining news
                             LazyVStack(spacing: 18) {
                                 ForEach(news.dropFirst()) { item in
                                     NavigationLink(destination: ItemDetailView(item: item)) {
@@ -67,25 +86,18 @@ struct Home: View {
                         }
                     }
 
-
-                    Divider().padding(.vertical, 10)
-
-                    // MARK: - STANDINGS
-                    if vm.standings.isEmpty {
-                        ProgressView("Loading Standings...")
-                            .task {
-                                await vm.fetchStandings()
-                            }
-                            .padding(.top, 20)
-                    } else {
-                        standingsSection
-                    }
                 }
             }
+            .padding(.top, 16)
+
+            // ---------------------------------------------------------
+            // MARK: - PULL-TO-REFRESH
+            // ---------------------------------------------------------
             .refreshable {
-                        fetchNews()
-                        Task { await vm.fetchStandings() }
-                    }
+                fetchNews()
+                await fixturesVM.fetchFixtures()
+            }
+
             .navigationTitle("Home")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -94,19 +106,18 @@ struct Home: View {
                     }
                 }
             }
-            .onAppear { fetchNews() }
-        }
-    }
 
-    // MARK: - FETCH NEWS
+            // Initial load
             .task {
-                await fixturesVM.fetchFixtures()   // Fetch for countdown
+                await fixturesVM.fetchFixtures()
                 fetchNews()
             }
-        }
+//        }
     }
 
-    // MARK: - Fetch News
+    // ---------------------------------------------------------
+    // MARK: - FETCH NEWS
+    // ---------------------------------------------------------
     func fetchNews() {
         Firestore.firestore()
             .collection("news")
@@ -122,77 +133,58 @@ struct Home: View {
                         title: d["title"] as? String ?? "",
                         description: d["description"] as? String ?? "",
                         imageURL: d["imageURL"] as? String ?? "",
-                        images: d["images"] as? [String] ?? [] ,
+                        images: d["images"] as? [String] ?? [],
                         createdAt: d["createdAt"] as? Timestamp
                     )
                 }
             }
     }
+}
 
-    // MARK: - STANDINGS VIEW
-    var standingsSection: some View {
-        VStack {
-            HStack(spacing: 8) {
-                if let logoURL = URL(string: vm.leagueLogo) {
-                    AsyncImage(url: logoURL) { img in
-                        img.resizable().scaledToFit()
+// ---------------------------------------------------------
+// MARK: - FIXTURE CARD VIEW
+// ---------------------------------------------------------
+struct FixtureCardView: View {
+    let match: Fixture
+
+    var body: some View {
+        HStack(spacing: 16) {
+            TeamView(team: match.teams.home)
+            Text("VS")
+                .font(.headline)
+                .foregroundColor(.white)
+            TeamView(team: match.teams.away)
+        }
+        .padding()
+        .background(Color.white.opacity(0.2))
+        .cornerRadius(15)
+    }
+}
+
+struct TeamView: View {
+    let team: Team
+
+    var body: some View {
+        VStack(spacing: 8) {
+                if let logoString = team.logo, let url = URL(string: logoString) {
+                    AsyncImage(url: url) { image in
+                        image
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 60, height: 60)
                     } placeholder: {
-                        Color.gray.opacity(0.2)
+                        ProgressView()
                     }
-                    .frame(width: 26, height: 26)
-                    .clipShape(Circle())
+                } else {
+                    Circle()
+                        .fill(Color.gray)
+                        .frame(width: 60, height: 60)
                 }
-                
-                Text(vm.leagueName).font(.headline).bold()
-            }
-            .padding(.horizontal)
 
-            HStack(spacing: 6) {
-                Text("#").frame(width: 20)
-                Text("Team").frame(maxWidth: .infinity, alignment: .leading)
-                Text("MP").frame(width: 28)
-                Text("Goals").frame(width: 50)
-                Text("GD").frame(width: 28)
-                Text("Pts").frame(width: 28)
-            }
-            .font(.caption.bold())
-            .foregroundColor(.gray)
-            .padding(.horizontal, 8)
 
-            Divider().padding(.horizontal, 8)
-
-            VStack(spacing: 4) {
-                ForEach(vm.standings) { team in
-                    HStack(spacing: 6) {
-                        Text("\(team.rank)").frame(width: 20).foregroundColor(.gray)
-
-                        HStack(spacing: 4) {
-                            AsyncImage(url: URL(string: team.team.logo)) { img in
-                                img.resizable().scaledToFit()
-                            } placeholder: {
-                                Color.gray.opacity(0.2)
-                            }
-                            .frame(width: 16, height: 16)
-                            .clipShape(Circle())
-
-                            Text(team.team.name)
-                                .font(.system(size: 14))
-                                .lineLimit(1)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-
-                        Text("\(team.all.played)").frame(width: 28)
-                        Text("\(team.all.goals.forGoals)-\(team.all.goals.against)").frame(width: 50)
-                        Text("\(team.goalsDiff)").frame(width: 28)
-                        Text("\(team.points)").frame(width: 28)
-                    }
-                    .padding(.vertical, 2)
-                    .padding(.horizontal, 8)
-                    .background(team.rank % 2 == 0 ? Color(.systemGray6) : Color.white)
-                    .cornerRadius(6)
-                }
-            }
-            .padding(.bottom, 30)
+            Text(team.name)
+                .font(.subheadline)
+                .foregroundColor(.white)
         }
     }
 }
