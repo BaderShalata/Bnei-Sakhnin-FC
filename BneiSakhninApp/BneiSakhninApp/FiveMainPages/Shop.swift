@@ -21,7 +21,10 @@ struct Shop: View {
                 } else {
                     LazyVGrid(columns: columns, spacing: 20) {
                         ForEach(shopItems) { item in
-                            ShopCardView(item: item)
+                            NavigationLink(destination: ShopItemDetailView(item: item)) {
+                                ShopCardView(item: item)
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
                     .padding()
@@ -51,8 +54,11 @@ struct Shop: View {
                         title: data["title"] as? String ?? "",
                         description: data["description"] as? String ?? "",
                         imageURL: data["imageURL"] as? String ?? "",
+                        images: data["images"] as? [String] ?? [],   // 👈 LOAD EXTRA IMAGES
                         videoURL: nil,
-                        price: data["price"] as? Double
+                        price: data["price"] as? Double,
+                        sizes: data["sizes"] as? [String] ?? []   // <-- IMPORTANT
+
                     )
                 }
             }

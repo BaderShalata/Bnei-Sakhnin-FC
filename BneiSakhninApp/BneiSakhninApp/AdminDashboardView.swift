@@ -4,6 +4,7 @@
 //
 //  Created by Yazan Basher on 26/10/2025.
 //
+
 import SwiftUI
 import FirebaseFirestore
 import FirebaseStorage
@@ -96,18 +97,26 @@ struct AdminDashboardView: View {
                       message: Text("New admin added successfully."),
                       dismissButton: .default(Text("OK")))
             }
-            .alert("❌ Error", isPresented: .constant(errorMessage != nil), actions: {
-                Button("OK") { errorMessage = nil }
-            }, message: {
-                Text(errorMessage ?? "Unknown error")
-            })
-
+            .alert("❌ Error",
+                   isPresented: Binding(
+                    get: { errorMessage != nil },
+                    set: { newValue in if !newValue { errorMessage = nil } }
+                   ),
+                   actions: {
+                        Button("OK") { errorMessage = nil }
+                   },
+                   message: {
+                        Text(errorMessage ?? "Unknown error")
+                   })
         }
     }
 
     // MARK: - Add new admin to Firestore
     private func addAdminEmail() {
-        let email = newAdminEmail.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let email = newAdminEmail
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
+
         guard !email.isEmpty, email.contains("@") else {
             errorMessage = "Please enter a valid email."
             return
@@ -128,7 +137,6 @@ struct AdminDashboardView: View {
         }
     }
 }
-
 
 // MARK: - Admin section enum
 enum AdminSection: String, CaseIterable, Identifiable {
@@ -164,33 +172,80 @@ enum AdminSection: String, CaseIterable, Identifiable {
     }
 }
 
+// MARK: - Simple model for items
+struct AdminItem: Identifiable {
+    var id: String
+    var title: String
+    var description: String
+    var imageURL: String?            // main image
+    var images: [String]             // extra gallery images
+    var videoURL: String?
+    var price: Double?
+    var sizes: [String]
+    var createdAt: Timestamp?
+
+    // Custom init with defaults so older calls still compile
+    init(
+        id: String,
+        title: String,
+        description: String,
+        imageURL: String? = nil,
+        images: [String] = [],
+        videoURL: String? = nil,
+        price: Double? = nil,
+        sizes: [String] = [],
+        createdAt: Timestamp? = nil
+        
+    ) {
+        self.id = id
+        self.title = title
+        self.description = description
+        self.imageURL = imageURL
+        self.images = images
+        self.videoURL = videoURL
+        self.price = price
+        self.sizes = sizes
+        self.createdAt = createdAt
+    }
+}
+
 // MARK: - Detail view for a section (expects AdminSection)
 struct AdminSectionDetailView: View {
     let section: AdminSection
     @State private var items: [AdminItem] = []
     @State private var showAddSheet = false
     @State private var isLoading = false
-    
+
     var body: some View {
         VStack {
             if isLoading {
                 ProgressView()
                     .padding()
             }
-            
+
             List {
                 ForEach(items) { item in
                     HStack {
-                        if let url = item.imageURL, !url.isEmpty {
-                            AsyncImage(url: URL(string: url)) { phase in
+                        if let urlString = item.imageURL,
+                           let url = URL(string: urlString),
+                           !urlString.isEmpty {
+
+                            AsyncImage(url: url) { phase in
                                 switch phase {
                                 case .empty:
-                                    Color.gray.frame(width: 64, height: 64).cornerRadius(8)
+                                    Color.gray
+                                        .frame(width: 64, height: 64)
+                                        .cornerRadius(8)
                                 case .success(let img):
-                                    img.resizable().scaledToFill()
-                                        .frame(width: 64, height: 64).clipped().cornerRadius(8)
+                                    img.resizable()
+                                        .scaledToFill()
+                                        .frame(width: 64, height: 64)
+                                        .clipped()
+                                        .cornerRadius(8)
                                 case .failure:
-                                    Color.red.frame(width: 64, height: 64).cornerRadius(8)
+                                    Color.red
+                                        .frame(width: 64, height: 64)
+                                        .cornerRadius(8)
                                 @unknown default:
                                     EmptyView()
                                 }
@@ -200,7 +255,7 @@ struct AdminSectionDetailView: View {
                                 .frame(width: 64, height: 64)
                                 .cornerRadius(8)
                         }
-                        
+
                         VStack(alignment: .leading, spacing: 4) {
                             Text(item.title).font(.headline)
                             Text(item.description)
@@ -213,9 +268,10 @@ struct AdminSectionDetailView: View {
                 .onDelete(perform: deleteItems)
             }
             .listStyle(.insetGrouped)
-            
+
             Button(action: { showAddSheet = true }) {
-                Label("Add \(section.title.replacingOccurrences(of: "Manage ", with: ""))", systemImage: "plus.circle.fill")
+                Label("Add \(section.title.replacingOccurrences(of: "Manage ", with: ""))",
+                      systemImage: "plus.circle.fill")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding()
@@ -234,7 +290,7 @@ struct AdminSectionDetailView: View {
             loadItems()
         }
     }
-    
+
     // MARK: - Firestore fetch
     func loadItems() {
         isLoading = true
@@ -244,40 +300,45 @@ struct AdminSectionDetailView: View {
             .getDocuments { snapshot, error in
                 isLoading = false
                 guard let snapshot = snapshot, error == nil else {
-                    print("Error fetching \(section.collectionName):", error?.localizedDescription ?? "unknown")
+                    print("Error fetching \(section.collectionName):",
+                          error?.localizedDescription ?? "unknown")
                     return
                 }
+
                 self.items = snapshot.documents.compactMap { doc -> AdminItem? in
                     let data = doc.data()
                     let title = data["title"] as? String ?? "(no title)"
                     let description = data["description"] as? String ?? ""
-                    let imageURL = data["imageURL"] as? String ?? ""
-                    let videoURL = data["videoURL"] as? String ?? ""
+                    let imageURL = data["imageURL"] as? String
+                    let images = data["images"] as? [String] ?? []
+                    let videoURL = data["videoURL"] as? String
                     let price = data["price"] as? Double
-                    
+                    let sizes = data["sizes"] as? [String] ?? []
+
                     return AdminItem(
                         id: doc.documentID,
                         title: title,
                         description: description,
                         imageURL: imageURL,
+                        images: images,
                         videoURL: videoURL,
-                        price: price
+                        price: price,
+                        sizes: sizes
                     )
                 }
             }
     }
-    
-    
+
     // MARK: - Delete (Firestore + Storage files)
     func deleteItems(at offsets: IndexSet) {
         let db = Firestore.firestore()
-        let storage = Storage.storage()  // Uses default bucket: firebasestorage.app
-        
+        let storage = Storage.storage()
+
         offsets.forEach { index in
             let item = items[index]
             let docRef = db.collection(section.collectionName).document(item.id)
-            
-            // 1️⃣ Delete image from Storage if valid and matches current bucket
+
+            // 1️⃣ Delete main image
             if let imageURL = item.imageURL, !imageURL.isEmpty {
                 if imageURL.contains("firebasestorage.app") {
                     let imageRef = storage.reference(forURL: imageURL)
@@ -290,8 +351,22 @@ struct AdminSectionDetailView: View {
                     print("⚠️ Skipped deleting image from old bucket:", imageURL)
                 }
             }
-            
-            // 2️⃣ Delete video from Storage if valid and matches current bucket
+
+            // 2️⃣ Delete extra gallery images
+            for urlString in item.images {
+                guard urlString.contains("firebasestorage.app") else {
+                    print("⚠️ Skipped deleting extra image from old bucket:", urlString)
+                    continue
+                }
+                let imgRef = storage.reference(forURL: urlString)
+                imgRef.delete { error in
+                    if let error = error {
+                        print("⚠️ Extra image delete failed:", error.localizedDescription)
+                    }
+                }
+            }
+
+            // 3️⃣ Delete video
             if let videoURL = item.videoURL, !videoURL.isEmpty {
                 if videoURL.contains("firebasestorage.app") {
                     let videoRef = storage.reference(forURL: videoURL)
@@ -304,8 +379,8 @@ struct AdminSectionDetailView: View {
                     print("⚠️ Skipped deleting video from old bucket:", videoURL)
                 }
             }
-            
-            // 3️⃣ Delete Firestore document
+
+            // 4️⃣ Delete Firestore document
             docRef.delete { error in
                 if let error = error {
                     print("❌ Firestore delete failed:", error.localizedDescription)
@@ -318,18 +393,7 @@ struct AdminSectionDetailView: View {
     }
 }
 
-// MARK: - Simple model for items
-struct AdminItem: Identifiable {
-    var id: String
-    var title: String
-    var description: String
-    var imageURL: String?
-    var videoURL: String?      // NEW: video support 🎥
-    var price: Double?
-}
-
-// MARK: - Add Item View (title, description, optional image + video)
-// MARK: - Add Item View (title, description, optional image + video)
+// MARK: - Add Item View
 struct AddItemView: View {
     let section: AdminSection
     @Binding var items: [AdminItem]
@@ -337,34 +401,77 @@ struct AddItemView: View {
 
     @State private var title = ""
     @State private var description = ""
-    @State private var image: UIImage? = nil
-    @State private var video: URL? = nil
 
-    @State private var showImagePicker = false
+    // Images
+    @State private var mainImage: UIImage? = nil
+    @State private var extraImages: [UIImage] = []
+    @State private var showMainImagePicker = false
+    @State private var showExtraImagesPicker = false
+
+    // Video
+    @State private var video: URL? = nil
     @State private var showVideoPicker = false
-    @State private var price: String = ""   // as text field
+
+    // Shop-only
+    @State private var price: String = ""
+    @State private var selectedSizes: [String] = []
 
     @State private var isUploading = false
+
+    private let allSizes = ["XS", "S", "M", "L", "XL", "XXL"]
 
     var body: some View {
         NavigationView {
             Form {
+                // DETAILS
                 Section(header: Text("Details")) {
                     TextField("Title", text: $title)
                     TextEditor(text: $description)
                         .frame(height: 120)
                 }
 
-                Section(header: Text("Image")) {
-                    if let image = image {
-                        Image(uiImage: image)
+                // MAIN IMAGE
+                Section(header: Text("Main Image (shown in shop list)")) {
+                    if let img = mainImage {
+                        Image(uiImage: img)
                             .resizable()
                             .scaledToFit()
                             .frame(height: 150)
                     }
-                    Button("Select Image") { showImagePicker = true }
+                    Button("Select Main Image") { showMainImagePicker = true }
                 }
 
+                // EXTRA IMAGES (for gallery – especially shop)
+                Section(header: Text("Extra Images (gallery inside item details)")) {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(extraImages, id: \.self) { img in
+                                Image(uiImage: img)
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(width: 90, height: 90)
+                                    .clipped()
+                                    .cornerRadius(10)
+                            }
+
+                            Button {
+                                showExtraImagesPicker = true
+                            } label: {
+                                VStack {
+                                    Image(systemName: "plus")
+                                        .font(.title2)
+                                    Text("Add Images")
+                                        .font(.footnote)
+                                }
+                                .frame(width: 90, height: 90)
+                                .background(Color(.secondarySystemBackground))
+                                .cornerRadius(10)
+                            }
+                        }
+                    }
+                }
+
+                // VIDEO (only for .videos)
                 if section == .videos {
                     Section(header: Text("Video File")) {
                         if let video = video {
@@ -375,16 +482,33 @@ struct AddItemView: View {
                         Button("Select Video") { showVideoPicker = true }
                     }
                 }
+
+                // SHOP-ONLY: PRICE + SIZES
                 if section == .shop {
                     Section(header: Text("Price")) {
                         TextField("Price (e.g. 150)", text: $price)
                             .keyboardType(.decimalPad)
                     }
-                }
 
+                    Section(header: Text("Available Sizes")) {
+                        ForEach(allSizes, id: \.self) { size in
+                            Toggle(size, isOn: Binding(
+                                get: { selectedSizes.contains(size) },
+                                set: { newValue in
+                                    if newValue {
+                                        selectedSizes.append(size)
+                                    } else {
+                                        selectedSizes.removeAll { $0 == size }
+                                    }
+                                }
+                            ))
+                        }
+                    }
+                }
             }
             .navigationTitle("Add \(section.title.replacingOccurrences(of: "Manage ", with: ""))")
             .toolbar {
+                // SAVE BUTTON
                 ToolbarItem(placement: .confirmationAction) {
                     if isUploading {
                         ProgressView()
@@ -393,12 +517,17 @@ struct AddItemView: View {
                             .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                 }
+
+                // CANCEL BUTTON
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
             }
-            .sheet(isPresented: $showImagePicker) {
-                ImagePicker(selectedImage: $image)
+            .sheet(isPresented: $showMainImagePicker) {
+                ImagePicker(selectedImage: $mainImage)
+            }
+            .sheet(isPresented: $showExtraImagesPicker) {
+                MultiImagePicker(selectedImages: $extraImages)
             }
             .sheet(isPresented: $showVideoPicker) {
                 VideoPicker(selectedVideoURL: $video)
@@ -411,8 +540,8 @@ struct AddItemView: View {
         isUploading = true
         let db = Firestore.firestore()
 
-        func uploadImageIfNeeded(completion: @escaping (String?) -> Void) {
-            if let img = image {
+        func uploadMainImageIfNeeded(completion: @escaping (String?) -> Void) {
+            if let img = mainImage {
                 uploadImage(img, completion: completion)
             } else {
                 completion(nil)
@@ -427,62 +556,79 @@ struct AddItemView: View {
             }
         }
 
-        uploadImageIfNeeded { uploadedImageURL in
-            uploadVideoIfNeeded { uploadedVideoURL in
+        func uploadExtraImagesIfNeeded(completion: @escaping ([String]) -> Void) {
+            uploadExtraImages(extraImages, completion: completion)
+        }
 
-                // Basic Firestore data
-                var data: [String: Any] = [
-                    "title": title,
-                    "description": description,
-                    "imageURL": uploadedImageURL ?? "",
-                    "videoURL": uploadedVideoURL ?? "",
-                    "createdAt": Timestamp(date: Date())
-                ]
+        uploadMainImageIfNeeded { mainURL in
+            uploadVideoIfNeeded { videoURL in
+                uploadExtraImagesIfNeeded { extraURLs in
 
-                // ✅ Add price ONLY for shop items
-                if section == .shop, let priceValue = Double(price) {
-                    data["price"] = priceValue
-                }
+                    // Base data
+                    var data: [String: Any] = [
+                        "title": title,
+                        "description": description,
+                        "imageURL": mainURL ?? "",
+                        "images": extraURLs,
+                        "videoURL": videoURL ?? "",
+                        "createdAt": Timestamp(date: Date())
+                    ]
 
-                var ref: DocumentReference? = nil
-                ref = db.collection(section.collectionName).addDocument(data: data) { error in
-                    isUploading = false
-                    if let error = error {
-                        print("Error saving Firestore doc:", error.localizedDescription)
-                        return
+                    if section == .shop {
+                        if let priceValue = Double(price) {
+                            data["price"] = priceValue
+                        }
+                        data["sizes"] = selectedSizes
                     }
 
-                    if let id = ref?.documentID {
-                        let newItem = AdminItem(
-                            id: id,
-                            title: title,
-                            description: description,
-                            imageURL: uploadedImageURL,
-                            videoURL: uploadedVideoURL,
-                            price: section == .shop ? Double(price) : nil // ✅ assign price locally
-                        )
-                        items.insert(newItem, at: 0)
-                    }
+                    var ref: DocumentReference?
 
-                    dismiss()
+                    ref = db.collection(section.collectionName)
+                        .addDocument(data: data) { error in
+                            isUploading = false
+
+                            if let error = error {
+                                print("❌ Error saving document:", error.localizedDescription)
+                                return
+                            }
+
+                            if let id = ref?.documentID {
+                                let newItem = AdminItem(
+                                    id: id,
+                                    title: title,
+                                    description: description,
+                                    imageURL: mainURL,
+                                    images: extraURLs,
+                                    videoURL: videoURL,
+                                    price: section == .shop ? Double(price) : nil,
+                                    sizes: selectedSizes
+                                )
+
+                                items.insert(newItem, at: 0)
+                            }
+
+                            dismiss()
+                        }
                 }
             }
         }
     }
 
+    // MARK: - Upload main/extra images
 
-    // MARK: - Upload image
     func uploadImage(_ image: UIImage, completion: @escaping (String?) -> Void) {
         let ref = Storage.storage().reference()
             .child("\(section.collectionName)/images/\(UUID().uuidString).jpg")
 
         guard let data = image.jpegData(compressionQuality: 0.8) else {
+            print("❌ Image compression failed")
             completion(nil)
             return
         }
 
         ref.putData(data, metadata: nil) { _, error in
             if let error = error {
+                print("❌ Image upload error:", error.localizedDescription)
                 completion(nil)
                 return
             }
@@ -493,7 +639,49 @@ struct AddItemView: View {
         }
     }
 
+    /// Upload multiple extra images, return array of URLs
+    func uploadExtraImages(_ images: [UIImage], completion: @escaping ([String]) -> Void) {
+        guard !images.isEmpty else {
+            completion([])
+            return
+        }
 
+        let storage = Storage.storage()
+        var urls: [String] = []
+        let group = DispatchGroup()
+
+        for img in images {
+            group.enter()
+
+            let ref = storage.reference()
+                .child("\(section.collectionName)/images/\(UUID().uuidString).jpg")
+
+            guard let data = img.jpegData(compressionQuality: 0.8) else {
+                print("❌ Extra image compression failed")
+                group.leave()
+                continue
+            }
+
+            ref.putData(data, metadata: nil) { _, error in
+                if let error = error {
+                    print("❌ Extra image upload error:", error.localizedDescription)
+                    group.leave()
+                    return
+                }
+
+                ref.downloadURL { url, _ in
+                    if let urlStr = url?.absoluteString {
+                        urls.append(urlStr)
+                    }
+                    group.leave()
+                }
+            }
+        }
+
+        group.notify(queue: .main) {
+            completion(urls)
+        }
+    }
 
     // MARK: - Upload video
     func uploadVideo(_ videoURL: URL, completion: @escaping (String?) -> Void) {
@@ -502,10 +690,11 @@ struct AddItemView: View {
 
         ref.putFile(from: videoURL, metadata: nil) { _, error in
             if let error = error {
-                print("Video upload failed:", error.localizedDescription)
+                print("❌ Video upload failed:", error.localizedDescription)
                 completion(nil)
                 return
             }
+
             ref.downloadURL { url, _ in
                 completion(url?.absoluteString)
             }
@@ -513,7 +702,7 @@ struct AddItemView: View {
     }
 }
 
-// MARK: - ImagePicker
+// MARK: - Single ImagePicker (main image)
 struct ImagePicker: UIViewControllerRepresentable {
     @Binding var selectedImage: UIImage?
     @Environment(\.dismiss) var dismiss
@@ -526,16 +715,23 @@ struct ImagePicker: UIViewControllerRepresentable {
         return picker
     }
 
-    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
+    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) { }
+
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     class Coordinator: NSObject, UINavigationControllerDelegate, UIImagePickerControllerDelegate {
         let parent: ImagePicker
         init(_ parent: ImagePicker) { self.parent = parent }
 
-        func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]) {
-            if let edited = info[.editedImage] as? UIImage { parent.selectedImage = edited }
-            else if let original = info[.originalImage] as? UIImage { parent.selectedImage = original }
+        func imagePickerController(
+            _ picker: UIImagePickerController,
+            didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]
+        ) {
+            if let edited = info[.editedImage] as? UIImage {
+                parent.selectedImage = edited
+            } else if let original = info[.originalImage] as? UIImage {
+                parent.selectedImage = original
+            }
             picker.dismiss(animated: true)
         }
 
@@ -545,7 +741,59 @@ struct ImagePicker: UIViewControllerRepresentable {
     }
 }
 
-// MARK: - VideoPicker (NEW 🎥)
+// MARK: - MultiImagePicker (extra gallery images)
+struct MultiImagePicker: UIViewControllerRepresentable {
+    @Binding var selectedImages: [UIImage]
+    @Environment(\.dismiss) var dismiss
+
+    func makeUIViewController(context: Context) -> PHPickerViewController {
+        var config = PHPickerConfiguration()
+        config.filter = .images
+        config.selectionLimit = 0   // 0 = unlimited
+
+        let picker = PHPickerViewController(configuration: config)
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ uiViewController: PHPickerViewController, context: Context) { }
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    class Coordinator: NSObject, PHPickerViewControllerDelegate {
+        let parent: MultiImagePicker
+        init(_ parent: MultiImagePicker) { self.parent = parent }
+
+        func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+            guard !results.isEmpty else {
+                picker.dismiss(animated: true)
+                return
+            }
+
+            let group = DispatchGroup()
+            var newImages: [UIImage] = []
+
+            for result in results {
+                if result.itemProvider.canLoadObject(ofClass: UIImage.self) {
+                    group.enter()
+                    result.itemProvider.loadObject(ofClass: UIImage.self) { object, error in
+                        defer { group.leave() }
+                        if let img = object as? UIImage {
+                            newImages.append(img)
+                        }
+                    }
+                }
+            }
+
+            group.notify(queue: .main) {
+                self.parent.selectedImages.append(contentsOf: newImages)
+                picker.dismiss(animated: true)
+            }
+        }
+    }
+}
+
+// MARK: - VideoPicker (existing)
 struct VideoPicker: UIViewControllerRepresentable {
     @Binding var selectedVideoURL: URL?
     @Environment(\.dismiss) var dismiss
@@ -560,7 +808,8 @@ struct VideoPicker: UIViewControllerRepresentable {
         return picker
     }
 
-    func updateUIViewController(_ uiViewController: PHPickerViewController, context: Context) {}
+    func updateUIViewController(_ uiViewController: PHPickerViewController, context: Context) { }
+
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     class Coordinator: NSObject, PHPickerViewControllerDelegate {
@@ -574,9 +823,8 @@ struct VideoPicker: UIViewControllerRepresentable {
             }
 
             if provider.hasItemConformingToTypeIdentifier("public.movie") {
-                provider.loadFileRepresentation(forTypeIdentifier: "public.movie") { url, error in
+                provider.loadFileRepresentation(forTypeIdentifier: "public.movie") { url, _ in
                     if let url {
-                        // Copy video to a temp URL (required)
                         let tempURL = URL(fileURLWithPath: NSTemporaryDirectory())
                             .appendingPathComponent(UUID().uuidString + ".mp4")
                         try? FileManager.default.copyItem(at: url, to: tempURL)
