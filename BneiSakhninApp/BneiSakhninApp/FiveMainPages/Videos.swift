@@ -39,6 +39,9 @@ struct Videos: View {
                     .padding(.top, 12)
                 }
             }
+            .refreshable {
+                            fetchVideos()
+                        }
             .navigationTitle("Videos")
         }
         .onAppear {

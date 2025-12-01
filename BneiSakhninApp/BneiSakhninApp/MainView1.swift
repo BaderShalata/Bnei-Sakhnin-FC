@@ -9,9 +9,8 @@ struct MainView1: View {
     @State private var showSearch = false
     @State private var searchText = ""
 
-    var isAdmin: Bool   // 👈 passed from SignInView
+    var isAdmin: Bool
 
-    // Auth state
     @State private var isLoggedIn = Auth.auth().currentUser != nil
     @State private var authHandle: AuthStateDidChangeListenerHandle?
 
@@ -24,10 +23,12 @@ struct MainView1: View {
         NavigationStack {
             ZStack(alignment: .topTrailing) {
                 VStack(spacing: 0) {
-                    // 🔝 Top bar with search + profile
+
+                    // 🔝 TOP BAR
                     HStack {
                         Spacer()
 
+                        // 🔍 Search
                         if showSearch {
                             TextField("Search", text: $searchText)
                                 .textFieldStyle(RoundedBorderTextFieldStyle())
@@ -51,15 +52,22 @@ struct MainView1: View {
                                 .shadow(radius: 1)
                         }
 
+                        // 👜 BAG (new!)
+                        NavigationLink(destination: BagView()) {
+                            Image(systemName: "bag.fill")
+                                .resizable()
+                                .frame(width: 22, height: 22)
+                                .foregroundColor(Color("RedSakh"))
+                                .padding(6)
+                                .background(Color.white)
+                                .clipShape(Circle())
+                                .shadow(radius: 1)
+                        }
+                        .padding(.leading, 4)
+
+                        // 👤 PROFILE
                         NavigationLink(
-                            destination: Group {
-                                if isLoggedIn {
-                                    // ✅ Both admin and user go here — but ProfileDetails can use isAdmin
-                                    ProfileDetails()
-                                } else {
-                                    SignInView()
-                                }
-                            }
+                            destination: isLoggedIn ? AnyView(ProfileDetails()) : AnyView(SignInView())
                         ) {
                             Image(systemName: "person.crop.circle.fill")
                                 .resizable()
@@ -73,11 +81,11 @@ struct MainView1: View {
                     }
                     .padding(.top, 8)
                     .padding(.horizontal, 16)
-                    .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity)
                     .background(Color("RedSakh"))
 
-                    // 🔻 Tabs (same for everyone)
+                    // 🔻 TAB BAR
                     ZStack {
                         TabView(selection: $selectedTab) {
                             Home()
@@ -96,7 +104,7 @@ struct MainView1: View {
                                 .tabItem { Image(systemName: "basket.fill"); Text("Shop") }
                                 .tag(3)
 
-                            Text("") // Placeholder for "More"
+                            Text("")
                                 .tabItem { Image(systemName: "plus"); Text("More") }
                                 .tag(4)
                         }
@@ -108,7 +116,6 @@ struct MainView1: View {
                         }
 
                         if showMoreMenu {
-                            // ✅ Admin flag is still passed — so More menu or Profile can show admin button
                             MoreMenuView(showMenu: $showMoreMenu, isAdmin: isAdmin)
                                 .transition(.move(edge: .bottom))
                         }

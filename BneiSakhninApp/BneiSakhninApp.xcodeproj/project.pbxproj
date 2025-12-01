@@ -59,9 +59,14 @@
 		BCF014B32AC6E9460065B7AA /* Videos.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCF014B22AC6E9460065B7AA /* Videos.swift */; };
 		BCF014B52AC6E94B0065B7AA /* Shop.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCF014B42AC6E94B0065B7AA /* Shop.swift */; };
 		BCF014B72AC6E94E0065B7AA /* More.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCF014B62AC6E94E0065B7AA /* More.swift */; };
+		FD5C26FC2EC81D580044076E /* ShopItemDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD5C26FB2EC81D540044076E /* ShopItemDetailView.swift */; };
+		FD5C26FE2EC81FA00044076E /* BagView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD5C26FD2EC81F9E0044076E /* BagView.swift */; };
+		FD5C27042ECE8BDC0044076E /* BagItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD5C27032ECE8BD80044076E /* BagItem.swift */; };
+		FD5C27082ECE95760044076E /* BagItemRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD5C27072ECE95730044076E /* BagItemRow.swift */; };
+		FD5C270A2ECE9E5E0044076E /* NewsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD5C27092ECE9E5B0044076E /* NewsViews.swift */; };
+		FD5C270C2ECE9F2C0044076E /* FeaturedNewsCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD5C270B2ECE9F280044076E /* FeaturedNewsCardView.swift */; };
 		FDA3C6FC2EB8256E00EEDFAE /* AdminDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDA3C6FB2EB8255C00EEDFAE /* AdminDashboardView.swift */; };
 		FDA3C7002EB8295200EEDFAE /* AdminManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDA3C6FF2EB8295200EEDFAE /* AdminManager.swift */; };
-		FDA3C7022EB829FA00EEDFAE /* NewsCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDA3C7012EB829FA00EEDFAE /* NewsCardView.swift */; };
 		FDA3C7042EB82A2300EEDFAE /* ItemDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDA3C7032EB82A2300EEDFAE /* ItemDetailView.swift */; };
 		FDA3C7062EB98D9700EEDFAE /* VideoCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDA3C7052EB98D9400EEDFAE /* VideoCardView.swift */; };
 		FDA3C7082EB991DD00EEDFAE /* VideoPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDA3C7072EB991D900EEDFAE /* VideoPlayerView.swift */; };
@@ -94,9 +99,14 @@
 		BCF014B22AC6E9460065B7AA /* Videos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Videos.swift; sourceTree = "<group>"; };
 		BCF014B42AC6E94B0065B7AA /* Shop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shop.swift; sourceTree = "<group>"; };
 		BCF014B62AC6E94E0065B7AA /* More.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = More.swift; sourceTree = "<group>"; };
+		FD5C26FB2EC81D540044076E /* ShopItemDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopItemDetailView.swift; sourceTree = "<group>"; };
+		FD5C26FD2EC81F9E0044076E /* BagView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BagView.swift; sourceTree = "<group>"; };
+		FD5C27032ECE8BD80044076E /* BagItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BagItem.swift; sourceTree = "<group>"; };
+		FD5C27072ECE95730044076E /* BagItemRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BagItemRow.swift; sourceTree = "<group>"; };
+		FD5C27092ECE9E5B0044076E /* NewsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsViews.swift; sourceTree = "<group>"; };
+		FD5C270B2ECE9F280044076E /* FeaturedNewsCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeaturedNewsCardView.swift; sourceTree = "<group>"; };
 		FDA3C6FB2EB8255C00EEDFAE /* AdminDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminDashboardView.swift; sourceTree = "<group>"; };
 		FDA3C6FF2EB8295200EEDFAE /* AdminManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminManager.swift; sourceTree = "<group>"; };
-		FDA3C7012EB829FA00EEDFAE /* NewsCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsCardView.swift; sourceTree = "<group>"; };
 		FDA3C7032EB82A2300EEDFAE /* ItemDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemDetailView.swift; sourceTree = "<group>"; };
 		FDA3C7052EB98D9400EEDFAE /* VideoCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoCardView.swift; sourceTree = "<group>"; };
 		FDA3C7072EB991D900EEDFAE /* VideoPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPlayerView.swift; sourceTree = "<group>"; };
@@ -170,6 +180,9 @@
 		BC22B22C2AC4793000B7C3BD /* BneiSakhninApp */ = {
 			isa = PBXGroup;
 			children = (
+				FD5C27072ECE95730044076E /* BagItemRow.swift */,
+				FD5C27032ECE8BD80044076E /* BagItem.swift */,
+				FD5C26FD2EC81F9E0044076E /* BagView.swift */,
 				BC6908332EB76FCB00078653 /* api */,
 				FDA3C6FF2EB8295200EEDFAE /* AdminManager.swift */,
 				FDA3C6FB2EB8255C00EEDFAE /* AdminDashboardView.swift */,
@@ -198,10 +211,12 @@
 		BCF014AD2AC6E9120065B7AA /* FiveMainPages */ = {
 			isa = PBXGroup;
 			children = (
+				FD5C270B2ECE9F280044076E /* FeaturedNewsCardView.swift */,
+				FD5C27092ECE9E5B0044076E /* NewsViews.swift */,
+				FD5C26FB2EC81D540044076E /* ShopItemDetailView.swift */,
 				FDA3C7072EB991D900EEDFAE /* VideoPlayerView.swift */,
 				FDA3C7052EB98D9400EEDFAE /* VideoCardView.swift */,
 				FDA3C7032EB82A2300EEDFAE /* ItemDetailView.swift */,
-				FDA3C7012EB829FA00EEDFAE /* NewsCardView.swift */,
 				FDBA143D2DE7D516004D5F58 /* MoreMenuView.swift */,
 				BCF014AE2AC6E9310065B7AA /* Home.swift */,
 				BCF014B02AC6E93B0065B7AA /* Fixtures.swift */,
@@ -333,21 +348,26 @@
 				FDA3C7042EB82A2300EEDFAE /* ItemDetailView.swift in Sources */,
 				BCD109102E0317D9008B3B6C /* ProfileDetails.swift in Sources */,
 				BC8301DD2E4E4AE90038E329 /* Bundle+Extension.swift in Sources */,
+				FD5C270A2ECE9E5E0044076E /* NewsViews.swift in Sources */,
 				BC22B2412AC47D4F00B7C3BD /* SignUpView.swift in Sources */,
+				FD5C27082ECE95760044076E /* BagItemRow.swift in Sources */,
 				BC22B2302AC4793000B7C3BD /* SignInView.swift in Sources */,
+				FD5C26FE2EC81FA00044076E /* BagView.swift in Sources */,
 				BC61D05F2AC48E18008B0745 /* InputView.swift in Sources */,
+				FD5C27042ECE8BDC0044076E /* BagItem.swift in Sources */,
 				BCF014B52AC6E94B0065B7AA /* Shop.swift in Sources */,
 				BCF014B12AC6E93B0065B7AA /* Fixtures.swift in Sources */,
 				FDA3C7002EB8295200EEDFAE /* AdminManager.swift in Sources */,
 				BCF014B72AC6E94E0065B7AA /* More.swift in Sources */,
 				FDBA143E2DE7D584004D5F58 /* MoreMenuView.swift in Sources */,
 				BC6908352EB76FE800078653 /* FixtureRow.swift in Sources */,
+				FD5C26FC2EC81D580044076E /* ShopItemDetailView.swift in Sources */,
 				BC22B23D2AC47C0600B7C3BD /* MainView.swift in Sources */,
 				BC6908372EB7700300078653 /* CountdownView.swift in Sources */,
-				FDA3C7022EB829FA00EEDFAE /* NewsCardView.swift in Sources */,
 				FDA3C7062EB98D9700EEDFAE /* VideoCardView.swift in Sources */,
 				BC22B22E2AC4793000B7C3BD /* BneiSakhninApp.swift in Sources */,
 				BCF014B32AC6E9460065B7AA /* Videos.swift in Sources */,
+				FD5C270C2ECE9F2C0044076E /* FeaturedNewsCardView.swift in Sources */,
 				BC34BAF32AC61DC10040D3C2 /* MainView1.swift in Sources */,
 				BCF014AF2AC6E9310065B7AA /* Home.swift in Sources */,
 				FDA3C6FC2EB8256E00EEDFAE /* AdminDashboardView.swift in Sources */,
