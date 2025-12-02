@@ -184,7 +184,7 @@ struct ProfileDetails: View {
 
                                             // Schedule/refresh yearly birthday notification at 12:00
                                             let fullName = [newFirst, newLast].filter { !$0.isEmpty }.joined(separator: " ")
-                                            Task { await BirthdayNotifier.scheduleBirthday(for: newDOB, fullName: fullName, uid: uid) }
+                                            Task {  NotificationManager.shared.scheduleYearlyBirthday(for: newDOB, fullName: fullName, uid: uid)}
                                         }
                                     } label: {
                                         HStack(spacing: 8) {
@@ -263,7 +263,7 @@ struct ProfileDetails: View {
                 }
             }
             .onAppear {
-                Task { _ = await BirthdayNotifier.requestAuthorizationIfNeeded() }
+                NotificationManager.shared.configure()
                 fetchUserProfile()
             }
             .onChange(of: selectedPhotoItem) { newItem in
@@ -373,7 +373,7 @@ struct ProfileDetails: View {
             // Schedule/refresh yearly birthday notification at 12:00 if DOB is available
             if let dob = dobDate {
                 let fullName = [firstName, lastName].filter { !$0.isEmpty }.joined(separator: " ")
-                Task { await BirthdayNotifier.scheduleBirthday(for: dob, fullName: fullName, uid: uid) }
+                Task { NotificationManager.shared.scheduleYearlyBirthday(for: dob, fullName: fullName, uid: uid)}
             }
         }
     }
@@ -384,7 +384,8 @@ struct ProfileDetails: View {
         do {
             try Auth.auth().signOut()
 
-            if let oldUID { BirthdayNotifier.cancel(for: oldUID) }
+            if let oldUID { UNUserNotificationCenter.current()
+                    .removePendingNotificationRequests(withIdentifiers: [AppNotificationKind.birthday(oldUID).id])}
 
             // Clear local UI state
             username = ""; firstName = ""; lastName = ""; gender = ""; phone = ""
@@ -740,57 +741,5 @@ private extension UIImage {
         let img = UIGraphicsGetImageFromCurrentImageContext()
         UIGraphicsEndImageContext()
         return img ?? self
-    }
-}
-
-// MARK: - Birthday Notifications
-struct BirthdayNotifier {
-    static func requestAuthorizationIfNeeded() async -> Bool {
-        let center = UNUserNotificationCenter.current()
-        let settings = await center.notificationSettings()
-        if settings.authorizationStatus == .notDetermined {
-            do {
-                let granted = try await center.requestAuthorization(options: [.alert, .sound, .badge])
-                return granted
-            } catch { return false }
-        }
-        return settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
-    }
-
-    /// Schedule a yearly local notification for month/day at 12:00 local time.
-    static func scheduleBirthday(for dob: Date, fullName: String?, uid: String) async {
-        guard await requestAuthorizationIfNeeded() else { return }
-        let center = UNUserNotificationCenter.current()
-
-        // Always clear any previous birthday notification for this user
-        let id = "birthday-\(uid)"
-        center.removePendingNotificationRequests(withIdentifiers: [id])
-
-        // Build the trigger: month/day at 12:00
-        let cal = Calendar.current
-        let comps = cal.dateComponents([.month, .day], from: dob)
-        var triggerComps = DateComponents()
-        triggerComps.month  = comps.month
-        triggerComps.day    = comps.day
-        triggerComps.hour   = 23
-        triggerComps.minute = 06
-
-        let content = UNMutableNotificationContent()
-        let name = (fullName?.trimmingCharacters(in: .whitespacesAndNewlines)).flatMap { $0.isEmpty ? nil : $0 }
-        content.title = "🎉 Happy Birthday\(name != nil ? ", \(name!)" : "")!"
-        content.body  = "Wishing you a fantastic year ahead."
-        content.sound = .default
-
-        let trigger = UNCalendarNotificationTrigger(dateMatching: triggerComps, repeats: true)
-        let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
-        do {
-            try await center.add(request)
-        } catch {
-            print("Failed to schedule birthday notification: \(error)")
-        }
-    }
-
-    static func cancel(for uid: String) {
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["birthday-\(uid)"])
     }
 }

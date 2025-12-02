@@ -2,42 +2,46 @@ import Foundation
 
 // MARK: - Data Models
 
+// FixturesAPI.swift — only the models changed here
+
 struct FixtureResponse: Codable {
-let response: [Fixture]
+    let response: [Fixture]
 }
 
 struct Fixture: Codable, Identifiable {
-let id = UUID()
-let fixture: FixtureDetails
-let teams: Teams
-let goals: Goals?
+    // Use the API fixture id for SwiftUI Identifiable
+    var id: Int { fixture.id }
+    let fixture: FixtureDetails
+    let teams: Teams
+    let goals: Goals?
 }
 
 struct FixtureDetails: Codable {
-let date: String
-let status: Status
+    let id: Int
+    let date: String
+    let status: Status
 }
 
 struct Status: Codable {
-let long: String
-let short: String
-let elapsed: Int?
+    let long: String
+    let short: String
+    let elapsed: Int?
 }
 
 struct Teams: Codable {
-let home: Team
-let away: Team
+    let home: Team
+    let away: Team
 }
 
 struct Team: Codable {
-let name: String
-let logo: String? // logo URL
-let winner: Bool? // optional
+    let name: String
+    let logo: String?
+    let winner: Bool?
 }
 
 struct Goals: Codable {
-let home: Int?
-let away: Int?
+    let home: Int?
+    let away: Int?
 }
 
 // MARK: - ViewModel
@@ -58,7 +62,6 @@ class FixturesViewModel: ObservableObject {
     init() {
         loadCachedFixtures()
     }
-
     func fetchFixtures() async {
         let urlString = "https://v3.football.api-sports.io/fixtures?league=383&season=2025&team=4481"
         guard let url = URL(string: urlString) else { return }
@@ -111,8 +114,50 @@ class FixturesViewModel: ObservableObject {
             let d2 = ISO8601DateFormatter().date(from: f2.fixture.date)!
             return d1 < d2
         }.first
-    }
 
+        // ⬇️ Dynamic dual reminders: D-1 (chill) and H-2 (hype) ⬇️
+        if let next = nextFixture,
+           let matchDate = ISO8601DateFormatter().date(from: next.fixture.date) {
+
+            // If your model doesn't have fixture.id, use: let fixtureId = next.fixture.date
+            let fixtureId = "\(next.fixture.id)" // adjust if needed
+
+            // ——— Pools ———
+            let dayBeforePool: [(String, String)] = [
+                ("🌅 The calm before the storm...",
+                 "⚽️ \(next.teams.home.name) 🆚 \(next.teams.away.name)\nOne day to go — charge your voice, Sakhnin family! ❤️🖤"),
+                ("🗓️ 24 hours left",
+                 "🏟️ \(next.teams.home.name) vs \(next.teams.away.name)\nGet your scarf ready — tomorrow we roar! 🥁"),
+                ("🧭 Countdown continues",
+                 "⚽️ Kickoff tomorrow: \(next.teams.home.name) vs \(next.teams.away.name)\nStay sharp, stay loud. ❤️🖤")
+            ]
+
+            let twoHoursPool: [(String, String)] = [
+                ("🔥 It’s almost time!",
+                 "⚡️ \(next.teams.home.name) ⚔️ \(next.teams.away.name)\nTwo hours to kickoff — let’s shake the stands! 🥁❤️🖤"),
+                ("📣 Final call, fans!",
+                 "🔥 \(next.teams.home.name) vs \(next.teams.away.name)\nBring the noise — Yalla Sakhnin! ⚽️"),
+                ("🚀 Matchday HYPE",
+                 "🥁 Drums are rolling! \(next.teams.home.name) 🆚 \(next.teams.away.name)\nSee you at kickoff! ❤️🖤")
+            ]
+
+            let d1 = max(Date().addingTimeInterval(5), matchDate.addingTimeInterval(-24*3600))
+            let h2 = max(Date().addingTimeInterval(5), matchDate.addingTimeInterval(-2*3600))
+
+            // Pick random vibes
+            let (d1Title, d1Body) = dayBeforePool.randomElement()!
+            let (h2Title, h2Body) = twoHoursPool.randomElement()!
+
+            // Schedule both
+            NotificationManager.shared.scheduleMatchReminder(
+                fixtureId: fixtureId, phase: "D1", at: d1, title: d1Title, body: d1Body
+            )
+            NotificationManager.shared.scheduleMatchReminder(
+                fixtureId: fixtureId, phase: "H2", at: h2, title: h2Title, body: h2Body
+            )
+        }
+
+    }
     // NEW: split fixtures into last, upcoming, previous
     func splitFixtures() {
         let formatter = ISO8601DateFormatter()

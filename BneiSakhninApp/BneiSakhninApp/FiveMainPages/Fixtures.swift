@@ -4,66 +4,102 @@ struct Fixtures: View {
     @StateObject private var viewModel = FixturesViewModel()
     @State private var showStandings = false
 
+    private let isoFormatter = ISO8601DateFormatter()
+
     var body: some View {
-        VStack(spacing: 0) {
+        NavigationStack {
+            VStack(spacing: 0) {
 
-            // Toggle Fixtures / Standings
-            Picker("Select View", selection: $showStandings) {
-                Text("Fixtures").tag(false)
-                Text("Standings").tag(true)
-            }
-            .pickerStyle(.segmented)
-            .padding()
-            .background(Color(.systemBackground))
-            .zIndex(1)
+                // Toggle Fixtures / Standings
+                Picker("Select View", selection: $showStandings) {
+                    Text("Fixtures").tag(false)
+                    Text("Standings").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .padding()
+                .background(Color(.systemBackground))
+                .zIndex(1)
 
-            // Content container
-            ZStack {
-                StandingsView()
-                    .opacity(showStandings ? 1 : 0)
-                    .animation(.easeInOut(duration: 0.3), value: showStandings)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // Content container
+                ZStack {
+                    // Standings
+                    StandingsView()
+                        .opacity(showStandings ? 1 : 0)
+                        .animation(.easeInOut(duration: 0.3), value: showStandings)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        VStack(spacing: 12) {
-                            ForEach(viewModel.previousFixtures) { fixture in
-                                FixtureRow(fixture: fixture)
+                    // Fixtures list
+                    ScrollViewReader { proxy in
+                        ScrollView {
+                            VStack(spacing: 12) {
+
+                                // Countdown + next match (from first version)
+                                if let nextMatch = viewModel.nextFixture,
+                                   let matchDate = isoFormatter.date(from: nextMatch.fixture.date) {
+                                    VStack(spacing: 4) {
+                                        CountdownView(targetDate: matchDate)
+                                        Text("\(nextMatch.teams.home.name) vs \(nextMatch.teams.away.name)")
+                                            .font(.headline)
+                                    }
+                                    .padding(.bottom, 8)
+                                }
+
+                                // Previous fixtures
+                                ForEach(viewModel.previousFixtures) { fixture in
+                                    NavigationLink {
+                                        MatchDetailView(fixture: fixture)
+                                    } label: {
+                                        FixtureRow(fixture: fixture)
+                                    }
+                                    .buttonStyle(.plain)
                                     .id(fixture.id)
-                            }
+                                }
 
-                            if let lastMatch = viewModel.lastMatch {
-                                FixtureRow(fixture: lastMatch)
+                                // Last match (center one)
+                                if let lastMatch = viewModel.lastMatch {
+                                    NavigationLink {
+                                        MatchDetailView(fixture: lastMatch)
+                                    } label: {
+                                        FixtureRow(fixture: lastMatch)
+                                    }
+                                    .buttonStyle(.plain)
                                     .id(lastMatch.id)
-                            }
+                                }
 
-                            ForEach(viewModel.upcomingFixtures) { fixture in
-                                FixtureRow(fixture: fixture)
+                                // Upcoming fixtures
+                                ForEach(viewModel.upcomingFixtures) { fixture in
+                                    NavigationLink {
+                                        MatchDetailView(fixture: fixture)
+                                    } label: {
+                                        FixtureRow(fixture: fixture)
+                                    }
+                                    .buttonStyle(.plain)
                                     .id(fixture.id)
+                                }
                             }
+                            .padding()
                         }
-                        .padding()
-                    }
-                    .opacity(showStandings ? 0 : 1)
-                    .animation(.easeInOut(duration: 0.3), value: showStandings)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .opacity(showStandings ? 0 : 1)
+                        .animation(.easeInOut(duration: 0.3), value: showStandings)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .task {
+                            await viewModel.fetchFixtures()
+                            viewModel.splitFixtures()
 
-                    .task { // Use .task to fetch data asynchronously
-                        await viewModel.fetchFixtures()
-                        viewModel.splitFixtures()
-
-                        // Scroll after a tiny delay to ensure IDs exist
-                        if let firstUpcoming = viewModel.upcomingFixtures.first {
-                            DispatchQueue.main.async {
-                                withAnimation {
-                                    proxy.scrollTo(firstUpcoming.id, anchor: .top)
+                            // Scroll to first upcoming after data is ready
+                            if let firstUpcoming = viewModel.upcomingFixtures.first {
+                                DispatchQueue.main.async {
+                                    withAnimation {
+                                        proxy.scrollTo(firstUpcoming.id, anchor: .top)
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
+            .navigationTitle("Fixtures")
+            .edgesIgnoringSafeArea(.bottom)
         }
-        .edgesIgnoringSafeArea(.bottom)
     }
 }
