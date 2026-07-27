@@ -1,0 +1,18 @@
+{
+  "name": "@sakhnin/firebase-rules",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Firestore and Storage security rules with tests (Phase 0.5 containment)",
+  "type": "module",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project sakhnin-rules-test \"vitest run\"",
+    "test:watch": "firebase emulators:exec --only firestore --project sakhnin-rules-test \"vitest\"",
+    "deploy:rules": "firebase deploy --only firestore:rules,storage"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.10.0",
+    "firebase-tools": "^13.29.1",
+    "vitest": "^2.1.8"
+  }
+}

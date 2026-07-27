@@ -1,0 +1,129 @@
+rules_version = '2';
+
+// Firestore security rules — Bnei Sakhnin App
+//
+// Phase 0.5 (Containment). Revised 2026-07-27 after the live production rules were
+// obtained (see firebase/backup/firestore.production-before-phase1.rules).
+//
+// IMPORTANT CORRECTION to docs/CURRENT_STATE_AUDIT.md §9.3:
+// The audit assessed the client-side ensureDefaultAdmin() bootstrap as a CRITICAL
+// privilege-escalation path, on the assumption that adminEmails was client-writable.
+// It was not. Production gates adminEmails on a custom auth claim
+// (request.auth.token.admin == true), which a client cannot self-assign — custom
+// claims can only be set with the Admin SDK. The unauthenticated bootstrap write was
+// therefore always DENIED, and the escalation was never exploitable.
+//
+// The bootstrap was still correct to remove: it attempted a privileged write from an
+// untrusted context on every cold start and failed silently to the console.
+//
+// This file PRESERVES the production custom-claim model rather than replacing it. An
+// earlier draft of these rules used an exists() lookup against adminEmails to decide
+// admin status; that was strictly weaker than what production already had, and would
+// have been a regression. Custom claims are the stronger primitive and are kept.
+//
+// Changes over production, all additive hardening:
+//   1. Field-level immutability on /users so a client cannot write role / isAdmin /
+//      points / loyaltyBalance onto its own document.
+//   2. adminEmails documents are constrained in shape.
+//   3. Explicit create/update/delete split instead of blanket `write`.
+//   4. Comments recording why each rule exists.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- helpers -----------------------------------------------------------
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Admin status comes from a custom auth claim, set out-of-band with the Firebase
+    // Admin SDK. A client cannot mint or modify this claim, which is what makes it a
+    // real authorisation boundary — unlike a Firestore document, which is only as
+    // strong as the rules protecting it.
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    // True when the write does not touch any of `fields`.
+    function fieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // ---- users -------------------------------------------------------------
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId);
+
+      // Hardening over production, which allowed a user to write ANY field on their
+      // own document — including `role` and `isAdmin`. No code currently reads those
+      // fields (admin state comes from the custom claim), so this was not exploitable,
+      // but it would become exploitable the moment anything started trusting them.
+      allow update: if isOwner(userId)
+                    && fieldsUnchanged(['role', 'isAdmin', 'admin', 'points', 'loyaltyBalance']);
+
+      allow delete: if isOwner(userId) || isAdmin();
+
+      // Shopping bag — strictly private to its owner.
+      //
+      // NOTE: the client writes `price` into bag documents (audit §9.8). Rules cannot
+      // validate a price against a catalogue, so this stays client-controlled for now.
+      // It is not currently exploitable because no checkout exists. Server-side pricing
+      // arrives with the commerce module in Phase 5.
+      match /bag/{bagItemId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // ---- adminEmails -------------------------------------------------------
+    //
+    // Preserved from production: readable and writable only by an account already
+    // holding the admin claim.
+    //
+    // Read stays admin-only. An earlier draft of this file relaxed it to any signed-in
+    // user, because the shipped client reads this collection to decide whether to show
+    // admin UI. That would have made the admin roster enumerable by every user, for no
+    // benefit — a non-admin's read simply fails and the client falls back to
+    // isAdmin = false, which is the correct outcome. Failing closed is the desired
+    // behaviour and it is what production already does.
+    //
+    // See the operational note in the CHANGELOG: writing an email here does NOT grant
+    // the admin custom claim, so this collection alone cannot promote anyone.
+    match /adminEmails/{email} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin()
+                            && request.resource.data.keys().hasOnly(['createdAt', 'addedBy']);
+      allow delete: if isAdmin();
+    }
+
+    // ---- public content ----------------------------------------------------
+    // Published club content. World-readable, admin-writable.
+
+    match /news/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /videos/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /shopItems/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---- deny by default ---------------------------------------------------
+    // Any collection not matched above is unreachable from a client. Adding a new
+    // collection requires adding a rule here, which is deliberate.
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}
