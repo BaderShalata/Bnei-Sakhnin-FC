@@ -46,7 +46,14 @@ xcshareddata/WorkspaceSettings.xcsettings
 # Per-developer build settings and secrets. NEVER commit.
 # Contains DEVELOPMENT_TEAM and FOOTBALL_API_KEY.
 # See docs/CURRENT_STATE_AUDIT.md §9.1 and §9.4.
-Config/Local.user.xcconfig
+#
+# Deliberately UNANCHORED (no leading path). A pattern containing a slash, such as
+# "Config/Local.user.xcconfig", is anchored to this file's directory and matches only
+# at the repository root. The Phase 1 monorepo restructure moved the file to
+# legacy/ios-swiftui/Config/ and silently un-ignored it — the secret became stageable.
+# A bare basename matches at any depth and survives future moves.
+Local.user.xcconfig
+**/Config/Local.user.xcconfig
 
 # Secret scanning / tooling output
 gitleaks-report.json

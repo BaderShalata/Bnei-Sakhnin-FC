@@ -68,22 +68,45 @@ jobs:
 
           if [ "$status" -ne 0 ]; then
             echo ""
-            echo "Secrets belong in Config/Local.user.xcconfig (git-ignored)."
+            echo "Secrets belong in a git-ignored Local.user.xcconfig, not in source."
             echo "See docs/CURRENT_STATE_AUDIT.md §9.1."
           fi
           exit "$status"
 
       - name: Verify secret config files are ignored
         run: |
-          set -e
-          for f in Config/Local.user.xcconfig; do
-            if git check-ignore -q "$f"; then
-              echo "OK: $f is git-ignored"
+          set -euo pipefail
+          # Discover the files by name rather than checking a hardcoded path.
+          #
+          # The earlier version of this step checked the literal path
+          # "Config/Local.user.xcconfig". When the monorepo restructure moved that file
+          # to legacy/ios-swiftui/Config/, the root-anchored .gitignore rule stopped
+          # matching AND this guard kept passing, because it was asserting about a path
+          # that no longer existed. A guard that goes green when its subject moves is
+          # worse than no guard. Search for the real files instead.
+          rc=0
+          found=0
+          while IFS= read -r f; do
+            found=1
+            rel="${f#./}"
+            if git check-ignore -q "$rel"; then
+              echo "OK: $rel is git-ignored"
             else
-              echo "::error::$f is NOT git-ignored — it can be committed by accident"
-              exit 1
+              echo "::error::$rel is NOT git-ignored — it can be committed by accident"
+              rc=1
             fi
-          done
+          done < <(find . -name 'Local.user.xcconfig' -not -path './.git/*')
+
+          if [ "$found" -eq 0 ]; then
+            echo "note: no Local.user.xcconfig present (expected on a clean CI checkout)"
+          fi
+
+          # Regardless of whether the file exists in this checkout, the ignore rule must.
+          if ! grep -qE '^\s*(\*\*/)?.*Local\.user\.xcconfig\s*$' .gitignore; then
+            echo "::error::.gitignore has no rule for Local.user.xcconfig"
+            rc=1
+          fi
+          exit "$rc"
 
   storage-deploy-block:
     name: Cloud Storage deployment block
