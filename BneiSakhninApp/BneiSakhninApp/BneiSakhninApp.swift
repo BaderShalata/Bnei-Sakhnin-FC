@@ -3,7 +3,6 @@ import FirebaseCore
 import FacebookCore
 import GoogleSignIn
 import UserNotifications
-import FirebaseFirestore   // 👈 Added for Firestore admin bootstrap
 
 // MARK: - AppDelegate for Firebase + Facebook + Google + Notifications
 class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
@@ -14,9 +13,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     ) -> Bool {
         // Firebase
         FirebaseApp.configure()
-
-        // ✅ Ensure default admin exists
-        ensureDefaultAdmin()
 
         // Google Sign-In config (from GoogleService-Info.plist via Firebase)
         if let clientID = FirebaseApp.app()?.options.clientID {
@@ -39,33 +35,16 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         return true
     }
 
-    // ✅ Helper: automatically ensures at least one admin exists
-    private func ensureDefaultAdmin() {
-        let db = Firestore.firestore()
-        let defaultAdmin = "bnei.sakhnin.91@gmail.com"
-
-        db.collection("adminEmails").getDocuments { snapshot, error in
-            if let error = error {
-                print("⚠️ Failed to check adminEmails:", error.localizedDescription)
-                return
-            }
-
-            if let snapshot = snapshot, snapshot.documents.isEmpty {
-                print("🚀 No admins found — creating default admin:", defaultAdmin)
-                db.collection("adminEmails").document(defaultAdmin).setData([
-                    "createdAt": Timestamp(date: Date())
-                ]) { err in
-                    if let err = err {
-                        print("❌ Failed to add default admin:", err.localizedDescription)
-                    } else {
-                        print("✅ Default admin added successfully:", defaultAdmin)
-                    }
-                }
-            } else {
-                print("ℹ️ Admin list already exists — skipping bootstrap")
-            }
-        }
-    }
+    // NOTE (Phase 0.5 — Containment, see docs/CURRENT_STATE_AUDIT.md §9.3):
+    // A client-side `ensureDefaultAdmin()` bootstrap was removed from this method.
+    // It ran unauthenticated on every cold start and wrote to the `adminEmails`
+    // Firestore collection, which is also the collection consulted to decide whether
+    // a signed-in user is an administrator. Any client could therefore grant itself
+    // admin privileges using nothing but the Firestore REST API.
+    //
+    // Administrator accounts are now provisioned exclusively through the Firebase
+    // console (and, from Phase 1, through backend-enforced RBAC). Client writes to
+    // `adminEmails` are denied by firebase/firestore.rules.
 
     // Support deep links when app is launched cold via URL
     func application(_ app: UIApplication, open url: URL,
