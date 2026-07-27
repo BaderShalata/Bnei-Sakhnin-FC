@@ -58,6 +58,7 @@
 		BC6908372EB7700300078653 /* CountdownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC6908362EB7700300078653 /* CountdownView.swift */; };
 		BC8301D72E4E46960038E329 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = BC8301D52E4E46960038E329 /* Localizable.strings */; };
 		BC8301DD2E4E4AE90038E329 /* Bundle+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC8301DC2E4E4AE50038E329 /* Bundle+Extension.swift */; };
+		BC8301F12E4E4AE90038E329 /* AppSecrets.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC8301F02E4E4AE50038E329 /* AppSecrets.swift */; };
 		BCD109052E02CE0F008B3B6C /* Inject in Frameworks */ = {isa = PBXBuildFile; productRef = BCD109042E02CE0F008B3B6C /* Inject */; };
 		BCD109102E0317D9008B3B6C /* ProfileDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCD1090F2E0317D9008B3B6C /* ProfileDetails.swift */; };
 		BCD5AA8A2EC9CAD10019C657 /* StandingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCD5AA892EC9CACD0019C657 /* StandingsView.swift */; };
@@ -106,6 +107,8 @@
 		BC8301D82E4E46B60038E329 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/Localizable.strings; sourceTree = "<group>"; };
 		BC8301D92E4E47120038E329 /* he */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = he; path = he.lproj/Localizable.strings; sourceTree = "<group>"; };
 		BC8301DC2E4E4AE50038E329 /* Bundle+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Bundle+Extension.swift"; sourceTree = "<group>"; };
+		BC8301F02E4E4AE50038E329 /* AppSecrets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSecrets.swift; sourceTree = "<group>"; };
+		BC8301F22E4E4AE50038E329 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Base.xcconfig; path = ../Config/Base.xcconfig; sourceTree = SOURCE_ROOT; };
 		BCD1090F2E0317D9008B3B6C /* ProfileDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileDetails.swift; sourceTree = "<group>"; };
 		BCD5AA892EC9CACD0019C657 /* StandingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StandingsView.swift; sourceTree = "<group>"; };
 		BCF014AE2AC6E9310065B7AA /* Home.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Home.swift; sourceTree = "<group>"; };
@@ -208,6 +211,8 @@
 				FDA3C6FB2EB8255C00EEDFAE /* AdminDashboardView.swift */,
 				6C1EFEF02E943A0B00372004 /* BneiSakhninApp.device.entitlements */,
 				BC8301DC2E4E4AE50038E329 /* Bundle+Extension.swift */,
+				BC8301F02E4E4AE50038E329 /* AppSecrets.swift */,
+				BC8301F22E4E4AE50038E329 /* Base.xcconfig */,
 				6CEA30662E020D93000D8EE6 /* Info.plist */,
 				6C05CD712E01FC7100174627 /* BneiSakhninApp.entitlements */,
 				BC22B22D2AC4793000B7C3BD /* BneiSakhninApp.swift */,
@@ -373,6 +378,7 @@
 				6C70CD582EDE58E7002DFCE1 /* StandingAPI.swift in Sources */,
 				6C70CD592EDE58E7002DFCE1 /* FixturesAPI.swift in Sources */,
 				BC8301DD2E4E4AE90038E329 /* Bundle+Extension.swift in Sources */,
+				BC8301F12E4E4AE90038E329 /* AppSecrets.swift in Sources */,
 				FD5C270A2ECE9E5E0044076E /* NewsViews.swift in Sources */,
 				BC22B2412AC47D4F00B7C3BD /* SignUpView.swift in Sources */,
 				FD5C27082ECE95760044076E /* BagItemRow.swift in Sources */,
@@ -421,6 +427,7 @@
 /* Begin XCBuildConfiguration section */
 		6C1EFEF22E943B2900372004 /* Debug-Device */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = BC8301F22E4E4AE50038E329 /* Base.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -526,6 +533,7 @@
 		};
 		BC22B2372AC4793000B7C3BD /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = BC8301F22E4E4AE50038E329 /* Base.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -586,6 +594,7 @@
 		};
 		BC22B2382AC4793000B7C3BD /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = BC8301F22E4E4AE50038E329 /* Base.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;

@@ -57,10 +57,16 @@ final class MatchStatsViewModel: ObservableObject {
     @Published var homeLogo: String?
     @Published var awayLogo: String?
 
-    func fetchStats(fixtureId: Int, apiKey: String = "7ed365ad8377071333d5d6a9302e2e44") async {
+    func fetchStats(fixtureId: Int, apiKey: String? = AppSecrets.footballAPIKey) async {
         isLoading = true
         error = nil
         mergedStats = []
+
+        guard let apiKey else {
+            self.error = "Match statistics are unavailable: FOOTBALL_API_KEY is not configured"
+            self.isLoading = false
+            return
+        }
 
         guard let url = URL(string: "https://v3.football.api-sports.io/fixtures/statistics?fixture=\(fixtureId)") else {
             self.error = "Invalid URL"
@@ -70,7 +76,7 @@ final class MatchStatsViewModel: ObservableObject {
 
         var req = URLRequest(url: url)
         req.setValue(apiKey, forHTTPHeaderField: "x-apisports-key")
-        req.setValue("v3.football.api-sports.io", forHTTPHeaderField: "x-rapidapi-host")
+        req.setValue(AppSecrets.footballAPIHost, forHTTPHeaderField: "x-rapidapi-host")
 
         do {
             let (data, _) = try await URLSession.shared.data(for: req)

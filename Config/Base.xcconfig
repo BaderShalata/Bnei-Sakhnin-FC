@@ -1,0 +1,38 @@
+// Base build settings, shared by all developers.
+//
+// Two bugs in the original version of this file were fixed in Phase 0.5:
+//
+//  1. The include path was "Config/Local.user.xcconfig". Include paths resolve
+//     relative to THIS file's directory, so it looked for Config/Config/... and
+//     silently never loaded. `#include?` is the optional form, so there was no
+//     error to notice.
+//
+//  2. The include sat at the TOP of the file, above these assignments. In an
+//     xcconfig the last assignment wins, so every value below would have
+//     overwritten the developer's local override anyway. The include must come
+//     LAST for "local overrides" to actually override.
+//
+// See docs/CURRENT_STATE_AUDIT.md §9.1 and §9.4.
+
+// --- Bundle identity ---------------------------------------------------------
+PRODUCT_BUNDLE_IDENTIFIER_BASE = com.BneiSakhninApp
+BUNDLE_SUFFIX =
+PRODUCT_BUNDLE_IDENTIFIER = $(PRODUCT_BUNDLE_IDENTIFIER_BASE)$(BUNDLE_SUFFIX)
+
+// NOTE: the target currently hardcodes PRODUCT_BUNDLE_IDENTIFIER in
+// project.pbxproj, which overrides the value above. Per ADR-016 the identifier
+// becomes com.sakhninfc.app in the new Flutter app; the legacy app keeps its
+// existing identifier so installed builds are not disturbed.
+
+// --- Signing -----------------------------------------------------------------
+// Set per-developer in Local.user.xcconfig.
+DEVELOPMENT_TEAM =
+
+// --- Secrets -----------------------------------------------------------------
+// Deliberately EMPTY here. Real values live only in Config/Local.user.xcconfig,
+// which is git-ignored. Never commit a value on the line below.
+FOOTBALL_API_KEY =
+
+// --- Per-developer overrides (MUST BE LAST) ----------------------------------
+// Everything above is a default; anything set in Local.user.xcconfig wins.
+#include? "Local.user.xcconfig"

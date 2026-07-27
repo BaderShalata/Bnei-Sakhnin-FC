@@ -56,10 +56,16 @@ final class MatchEventsViewModel: ObservableObject {
               .sorted { ($0.time.elapsed, $0.time.extra ?? 0) < ($1.time.elapsed, $1.time.extra ?? 0) }
     }
 
-    func fetchEvents(fixtureId: Int, apiKey: String = "7ed365ad8377071333d5d6a9302e2e44") async {
+    func fetchEvents(fixtureId: Int, apiKey: String? = AppSecrets.footballAPIKey) async {
         isLoading = true
         error = nil
         events = []
+
+        guard let apiKey else {
+            self.error = "Match events are unavailable: FOOTBALL_API_KEY is not configured"
+            self.isLoading = false
+            return
+        }
 
         guard let url = URL(string: "https://v3.football.api-sports.io/fixtures/events?fixture=\(fixtureId)") else {
             self.error = "Invalid URL"
@@ -69,7 +75,7 @@ final class MatchEventsViewModel: ObservableObject {
 
         var req = URLRequest(url: url)
         req.setValue(apiKey, forHTTPHeaderField: "x-apisports-key")
-        req.setValue("v3.football.api-sports.io", forHTTPHeaderField: "x-rapidapi-host")
+        req.setValue(AppSecrets.footballAPIHost, forHTTPHeaderField: "x-rapidapi-host")
 
         do {
             let (data, _) = try await URLSession.shared.data(for: req)

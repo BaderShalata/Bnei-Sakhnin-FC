@@ -59,10 +59,15 @@ class StandingsViewModel: ObservableObject {
         let urlString = "https://v3.football.api-sports.io/standings?league=383&season=2025"
         guard let url = URL(string: urlString) else { return }
         
+        guard let apiKey = AppSecrets.footballAPIKey else {
+            print("Standings unavailable: FOOTBALL_API_KEY is not configured")
+            return
+        }
+
         var request = URLRequest(url: url)
-        request.setValue("7ed365ad8377071333d5d6a9302e2e44", forHTTPHeaderField: "x-apisports-key")
-        request.setValue("v3.football.api-sports.io", forHTTPHeaderField: "x-rapidapi-host")
-        
+        request.setValue(apiKey, forHTTPHeaderField: "x-apisports-key")
+        request.setValue(AppSecrets.footballAPIHost, forHTTPHeaderField: "x-rapidapi-host")
+
         do {
             let (data, _) = try await URLSession.shared.data(for: request)
             let decoder = JSONDecoder()
