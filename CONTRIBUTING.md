@@ -1,0 +1,103 @@
+# Contributing
+
+## Branches
+
+`main` is the default branch and is protected. Work on short-lived branches and integrate often
+— the Phase 0 audit found branches sitting 30–39 commits behind `main`, which is how merges
+become archaeology.
+
+```
+feat/<short-description>     new capability
+fix/<short-description>      defect fix
+chore/<short-description>    tooling, dependencies, housekeeping
+docs/<short-description>     documentation only
+security/<short-description> security remediation
+```
+
+## Commits
+
+Conventional Commits, with a body that explains **why**, not what — the diff already says what.
+
+```
+security: move API-Sports key out of source into build configuration
+
+The key was hardcoded in four source files and present in git history across
+three commits. In two of them it was a default parameter value, so it was
+embedded in the API surface itself.
+...
+```
+
+If a commit fixes something the audit recorded, cite the section (`docs/CURRENT_STATE_AUDIT.md
+§9.1`). That link is what makes the reasoning findable in a year.
+
+## Before you push
+
+```bash
+# whichever apply to what you touched
+npm run format && npm run lint && npm run typecheck && npm test   # TS
+dart format . && flutter analyze && flutter test                  # Flutter
+cd firebase && npm test                                           # Firestore rules
+```
+
+CI runs format, lint, type-check, tests, dependency audit, and secret scanning. It will catch
+you; catching yourself is faster.
+
+## Secrets — read this once, properly
+
+**Never commit a secret. Not temporarily, not in a branch you intend to rebase.** Anything
+pushed must be treated as compromised and rotated, because history is public to anyone with
+repository access.
+
+Secrets belong in:
+
+- a git-ignored `Local.user.xcconfig` (legacy iOS app)
+- `.env` files, git-ignored, with a committed `.env.example` carrying names and shapes but
+  never values
+- a secret manager, in deployed environments
+
+**A subtlety that has already bitten this repository:** a `.gitignore` pattern containing a
+slash is *anchored to the repository root*. `Config/Local.user.xcconfig` matches only at the
+root — when that file moved into `legacy/`, it silently stopped being ignored. Prefer
+unanchored patterns (`Local.user.xcconfig`) or `**/`-prefixed ones for files that might move.
+
+Equally: **a guard that asserts about a hardcoded path goes green when the file moves.** If you
+write a check, make it discover its subject rather than assume where it lives.
+
+## Definition of done
+
+A change is not done until all of the following hold. This is the same list in
+`docs/IMPLEMENTATION_PLAN.md` §13 and it is not aspirational.
+
+- [ ] UI works, backend works, data persists correctly
+- [ ] Permissions enforced **server-side**, not just hidden in the UI
+- [ ] Arabic, Hebrew, and English supported where relevant; RTL and LTR both tested
+- [ ] Loading, empty, error, and offline states exist
+- [ ] Tests exist and pass
+- [ ] Documentation updated
+- [ ] Analytics events added where appropriate
+- [ ] Audit logging for administrative or financial actions
+- [ ] No secrets, no lint errors, no type errors
+- [ ] Failure handling exists; rollback or recovery exists where required
+- [ ] `CHANGELOG.md` updated
+- [ ] Works in staging
+- [ ] Meets accessibility expectations
+
+## Code review
+
+Reviewers should ask, in roughly this order:
+
+1. Can a client forge, tamper with, or bypass this?
+2. What happens when the network fails halfway through?
+3. Does this work in Arabic, right-to-left, at 200% text size?
+4. Is the failure path visible to the user, or does it fail silently?
+5. Would a colleague understand *why* this is written this way in six months?
+
+Question 4 deserves emphasis. The single most common defect class found in the Phase 0 audit was
+**silent failure** — `print()` to a console nobody reads, a `nil` coalesced to `""`, a document
+saved anyway. Publishing broken content while showing the operator a success screen is worse
+than crashing.
+
+## Legacy code
+
+`legacy/ios-swiftui/` is frozen. Security fixes only — no new features. If you find yourself
+wanting to build something there, it belongs in `apps/`.
