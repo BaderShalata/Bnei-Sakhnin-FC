@@ -43,3 +43,19 @@ xcshareddata/WorkspaceSettings.xcsettings
 # Optional: ignore environment-specific settings
 *.xcodeproj/project.xcworkspace/
 
+# Per-developer build settings and secrets. NEVER commit.
+# Contains DEVELOPMENT_TEAM and FOOTBALL_API_KEY.
+# See docs/CURRENT_STATE_AUDIT.md §9.1 and §9.4.
+Config/Local.user.xcconfig
+
+# Secret scanning / tooling output
+gitleaks-report.json
+
+# Node (firebase rules tests; later the monorepo apps)
+node_modules/
+npm-debug.log*
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+
