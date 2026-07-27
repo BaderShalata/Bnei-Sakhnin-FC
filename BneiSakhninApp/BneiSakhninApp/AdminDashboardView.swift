@@ -417,8 +417,36 @@ struct AddItemView: View {
     @State private var selectedSizes: [String] = []
     
     @State private var isUploading = false
-    
+
+    // Phase 0.5: surfaces upload failures to the operator. Previously a failed media
+    // upload was coalesced to an empty string and the item saved anyway, so content was
+    // published with no image and the operator was shown success.
+    // See docs/STORAGE_ASSESSMENT.md §5.2.
+    @State private var errorMessage: String?
+
     private let allSizes = ["XS", "S", "M", "L", "XL", "XXL"]
+
+    /// Result of an optional media upload.
+    ///
+    /// The previous code used `String?` for this, which conflated two very different
+    /// outcomes: "the operator selected no media" and "the upload failed". Both arrived
+    /// as `nil` and both were written to Firestore as `""`. This makes the distinction
+    /// explicit so a failure can abort the save.
+    private enum MediaUploadOutcome {
+        case notProvided
+        case uploaded(String)
+        case failed
+
+        var urlString: String {
+            if case .uploaded(let url) = self { return url }
+            return ""
+        }
+
+        var didFail: Bool {
+            if case .failed = self { return true }
+            return false
+        }
+    }
     
     var body: some View {
         NavigationView {
@@ -532,45 +560,89 @@ struct AddItemView: View {
             .sheet(isPresented: $showVideoPicker) {
                 VideoPicker(selectedVideoURL: $video)
             }
+            // Phase 0.5: media-upload and save failures are now surfaced instead of
+            // being printed to a console nobody reads.
+            .alert(
+                "Couldn't save",
+                isPresented: Binding(
+                    get: { errorMessage != nil },
+                    set: { if !$0 { errorMessage = nil } }
+                )
+            ) {
+                Button("OK") { errorMessage = nil }
+            } message: {
+                Text(errorMessage ?? "Unknown error")
+            }
         }
     }
-    
+
     // MARK: - Save item to Firestore
     func saveItem() {
         isUploading = true
         let db = Firestore.firestore()
-        
-        func uploadMainImageIfNeeded(completion: @escaping (String?) -> Void) {
-            if let img = mainImage {
-                uploadImage(img, completion: completion)
-            } else {
-                completion(nil)
+
+        func uploadMainImageIfNeeded(completion: @escaping (MediaUploadOutcome) -> Void) {
+            guard let img = mainImage else {
+                completion(.notProvided)
+                return
+            }
+            uploadImage(img) { url in
+                completion(url.map { MediaUploadOutcome.uploaded($0) } ?? .failed)
             }
         }
-        
-        func uploadVideoIfNeeded(completion: @escaping (String?) -> Void) {
-            if let file = video {
-                uploadVideo(file, completion: completion)
-            } else {
-                completion(nil)
+
+        func uploadVideoIfNeeded(completion: @escaping (MediaUploadOutcome) -> Void) {
+            guard let file = video else {
+                completion(.notProvided)
+                return
+            }
+            uploadVideo(file) { url in
+                completion(url.map { MediaUploadOutcome.uploaded($0) } ?? .failed)
             }
         }
-        
+
         func uploadExtraImagesIfNeeded(completion: @escaping ([String]) -> Void) {
             uploadExtraImages(extraImages, completion: completion)
         }
-        
-        uploadMainImageIfNeeded { mainURL in
-            uploadVideoIfNeeded { videoURL in
+
+        /// Abort the save, tell the operator why, and leave nothing behind in Firestore.
+        func abort(_ reason: String) {
+            isUploading = false
+            errorMessage = reason
+        }
+
+        uploadMainImageIfNeeded { mainOutcome in
+            if mainOutcome.didFail {
+                abort("The main image failed to upload, so nothing was saved. "
+                    + "Check your connection and try again.")
+                return
+            }
+
+            uploadVideoIfNeeded { videoOutcome in
+                if videoOutcome.didFail {
+                    abort("The video failed to upload, so nothing was saved. "
+                        + "Check your connection and try again.")
+                    return
+                }
+
                 uploadExtraImagesIfNeeded { extraURLs in
-                    
+
+                    // uploadExtraImages drops failures silently, so compare counts rather
+                    // than trusting the array length.
+                    if extraURLs.count != extraImages.count {
+                        let missing = extraImages.count - extraURLs.count
+                        abort("\(missing) of \(extraImages.count) extra images failed to "
+                            + "upload, so nothing was saved. Please try again.")
+                        return
+                    }
+
                     // Base data
                     var data: [String: Any] = [
                         "title": title,
                         "description": description,
-                        "imageURL": mainURL ?? "",
+                        "imageURL": mainOutcome.urlString,
                         "images": extraURLs,
-                        "videoURL": videoURL ?? "",
+                        "videoURL": videoOutcome.urlString,
                         "createdAt": Timestamp(date: Date())
                     ]
                     
@@ -586,27 +658,29 @@ struct AddItemView: View {
                     ref = db.collection(section.collectionName)
                         .addDocument(data: data) { error in
                             isUploading = false
-                            
+
                             if let error = error {
-                                print("❌ Error saving document:", error.localizedDescription)
+                                // Previously this returned silently, leaving the sheet open
+                                // with no explanation.
+                                errorMessage = "Failed to save: \(error.localizedDescription)"
                                 return
                             }
-                            
+
                             if let id = ref?.documentID {
                                 let newItem = AdminItem(
                                     id: id,
                                     title: title,
                                     description: description,
-                                    imageURL: mainURL,
+                                    imageURL: mainOutcome.urlString.isEmpty ? nil : mainOutcome.urlString,
                                     images: extraURLs,
-                                    videoURL: videoURL,
+                                    videoURL: videoOutcome.urlString.isEmpty ? nil : videoOutcome.urlString,
                                     price: section == .shop ? Double(price) : nil,
                                     sizes: selectedSizes
                                 )
-                                
+
                                 items.insert(newItem, at: 0)
                             }
-                            
+
                             dismiss()
                         }
                 }
