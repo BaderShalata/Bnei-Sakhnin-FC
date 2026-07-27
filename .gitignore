@@ -66,3 +66,13 @@ firebase-debug.log*
 firestore-debug.log*
 ui-debug.log*
 
+
+# Node / build output
+dist/
+.env
+.env.local
+*.tsbuildinfo
+
+# Stray copy of project.pbxproj (objectVersion 70) found at BneiSakhninApp/text during
+# the Phase 0 audit — build debris, not source. Ignored so it is not re-committed.
+legacy/ios-swiftui/BneiSakhninApp/text

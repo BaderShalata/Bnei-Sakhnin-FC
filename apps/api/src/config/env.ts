@@ -1,0 +1,136 @@
+import { z } from 'zod';
+
+/**
+ * Environment schema.
+ *
+ * This is validated once, at boot, before the application starts listening. A missing or
+ * malformed variable is a startup crash with a readable message — not a 500 at 3 a.m. on
+ * match day when some rarely-taken code path finally reads it.
+ *
+ * Rules for adding a variable here:
+ *   - No default that would be unsafe in production. `JWT_SECRET` has no default at all;
+ *     a development fallback would eventually ship.
+ *   - Secrets are validated for shape (length, format), never logged, and never given a
+ *     placeholder value that looks real.
+ *   - If production needs it, add it to the `superRefine` block below so a production boot
+ *     fails loudly rather than running degraded.
+ */
+
+const NodeEnv = z.enum(['development', 'test', 'staging', 'production']);
+
+export const envSchema = z
+  .object({
+    NODE_ENV: NodeEnv.default('development'),
+    PORT: z.coerce.number().int().positive().default(3000),
+
+    /** Public origin of this API, used to build absolute URLs (wallet passes, emails). */
+    API_PUBLIC_URL: z.string().url().default('http://localhost:3000'),
+
+    /** Comma-separated allowed origins for CORS. Never `*` in production. */
+    CORS_ORIGINS: z
+      .string()
+      .default('http://localhost:3001')
+      .transform((v) =>
+        v
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+      ),
+
+    DATABASE_URL: z.string().url(),
+    REDIS_URL: z.string().url(),
+
+    /**
+     * Signing secret for access tokens.
+     *
+     * No default, by design. 32 bytes minimum — short secrets are brute-forceable, and a
+     * JWT signing key is the credential that gates every authenticated request.
+     */
+    JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
+    JWT_ACCESS_TTL: z.string().default('15m'),
+    JWT_REFRESH_TTL_DAYS: z.coerce.number().int().positive().default(30),
+
+    /** Object storage (MinIO locally, any S3-compatible provider in deployed environments). */
+    S3_ENDPOINT: z.string().url().default('http://localhost:9000'),
+    S3_REGION: z.string().default('us-east-1'),
+    S3_BUCKET: z.string().default('sakhnin-media'),
+    S3_ACCESS_KEY: z.string().min(1),
+    S3_SECRET_KEY: z.string().min(1),
+    S3_FORCE_PATH_STYLE: z.coerce.boolean().default(true),
+
+    SMTP_HOST: z.string().default('localhost'),
+    SMTP_PORT: z.coerce.number().int().positive().default(1025),
+    SMTP_FROM: z.string().email().default('no-reply@sakhninfc.local'),
+
+    LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
+
+    /** Default locale. Arabic is the club's primary language — see docs/DESIGN_SYSTEM.md. */
+    DEFAULT_LOCALE: z.enum(['ar', 'he', 'en']).default('ar'),
+
+    RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().positive().default(60),
+    RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(120),
+
+    /**
+     * Optional content importer. Off by default in every environment, and must never run
+     * in production — enforced below. See docs/EXISTING_WEBSITE_RELATIONSHIP.md §6.
+     */
+    CONTENT_IMPORTER_ENABLED: z.coerce.boolean().default(false),
+  })
+  .superRefine((env, ctx) => {
+    if (env.NODE_ENV !== 'production') return;
+
+    const requireProd = (cond: boolean, path: string, message: string) => {
+      if (!cond) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
+    };
+
+    requireProd(
+      !env.CORS_ORIGINS.includes('*'),
+      'CORS_ORIGINS',
+      'CORS_ORIGINS must not contain "*" in production',
+    );
+    requireProd(
+      env.API_PUBLIC_URL.startsWith('https://'),
+      'API_PUBLIC_URL',
+      'API_PUBLIC_URL must use https in production',
+    );
+    requireProd(
+      env.JWT_SECRET.length >= 48,
+      'JWT_SECRET',
+      'JWT_SECRET must be at least 48 characters in production',
+    );
+    requireProd(
+      !env.CONTENT_IMPORTER_ENABLED,
+      'CONTENT_IMPORTER_ENABLED',
+      'The content importer must never run in production — see docs/EXISTING_WEBSITE_RELATIONSHIP.md §6',
+    );
+    requireProd(
+      !env.DATABASE_URL.includes('localhost'),
+      'DATABASE_URL',
+      'DATABASE_URL points at localhost in production',
+    );
+  });
+
+export type Env = z.infer<typeof envSchema>;
+
+/**
+ * Parse and validate `process.env`.
+ *
+ * Throws with every problem listed at once, rather than one per restart.
+ */
+export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
+  const result = envSchema.safeParse(source);
+
+  if (!result.success) {
+    const problems = result.error.issues
+      .map((i) => `  - ${i.path.join('.') || '(root)'}: ${i.message}`)
+      .join('\n');
+
+    throw new Error(
+      `Invalid environment configuration:\n${problems}\n\n` +
+        `See apps/api/.env.example for the expected variables.\n` +
+        `Never commit real values — use a secret manager in deployed environments.`,
+    );
+  }
+
+  return result.data;
+}

@@ -1,0 +1,88 @@
+# Local development stack.
+#
+# Nothing here is production configuration. Credentials are deliberately weak and
+# hardcoded because this stack is local-only and never exposed — see the port bindings,
+# which are all pinned to 127.0.0.1 so no service is reachable from the network.
+#
+#   docker compose -f infrastructure/docker/docker-compose.yml up -d
+#
+# Ports are offset from the defaults (5433, 6380, …) so this stack does not collide with
+# any Postgres or Redis already running on the machine.
+
+name: sakhnin
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sakhnin
+      POSTGRES_PASSWORD: sakhnin_local_dev
+      POSTGRES_DB: sakhnin
+      # Deterministic collation, so ORDER BY behaves identically for every developer
+      # and in CI. Arabic and Hebrew sorting is otherwise locale-dependent.
+      LANG: C.UTF-8
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U sakhnin -d sakhnin']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # Persistence on, so queued jobs survive a restart during development.
+    command: redis-server --appendonly yes
+    ports:
+      - '127.0.0.1:6380:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # S3-compatible object storage. Media never touches Firebase Storage — see
+  # docs/STORAGE_ASSESSMENT.md for why that stays disabled.
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: sakhnin_local
+      MINIO_ROOT_PASSWORD: sakhnin_local_dev
+    ports:
+      - '127.0.0.1:9000:9000'
+      - '127.0.0.1:9001:9001'
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ['CMD', 'mc', 'ready', 'local']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Catches all outbound mail locally. Nothing can accidentally email a real supporter
+  # from a development machine.
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:1025:1025' # SMTP
+      - '127.0.0.1:8025:8025' # web UI
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:

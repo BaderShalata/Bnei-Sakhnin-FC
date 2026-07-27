@@ -1,0 +1,438 @@
+// Sakhnin FC — database schema
+//
+// Phase 1 scope only: identity, access control, and the system tables the architecture
+// depends on (audit, outbox, idempotency, feature flags). Content, football, ticketing,
+// commerce and the rest are designed in docs/DATABASE_ERD.md and created by their own
+// phase's migrations. The schema is not built all at once.
+//
+// Conventions (docs/DATABASE_ERD.md §1):
+//   - UUIDv7 primary keys: time-sortable, index-friendly, non-enumerable
+//   - timestamptz everywhere, always UTC
+//   - deleted_at only where recovery or audit genuinely requires it
+//   - money as integer minor units (agorot) — no money in this phase yet
+//   - append-only audit_logs
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Identity
+// ---------------------------------------------------------------------------
+
+enum UserStatus {
+  active
+  suspended
+  deleted
+}
+
+enum AuthProvider {
+  password
+  google
+  apple
+  phone
+}
+
+enum DevicePlatform {
+  ios
+  android
+  web
+}
+
+model User {
+  id String @id @db.Uuid
+
+  // Both nullable: sign-up may be phone-only, or Apple private-relay only.
+  // A check constraint requiring at least one is added in the migration —
+  // Prisma cannot express it.
+  email String? @unique @db.Citext
+  phone String? @unique @db.VarChar(20)
+
+  // Nullable: social-only accounts have no password. Argon2id, never bcrypt.
+  passwordHash String? @map("password_hash")
+
+  emailVerifiedAt DateTime?  @map("email_verified_at") @db.Timestamptz(3)
+  phoneVerifiedAt DateTime?  @map("phone_verified_at") @db.Timestamptz(3)
+  status          UserStatus @default(active)
+
+  preferredLocale String @default("ar") @map("preferred_locale") @db.VarChar(5)
+
+  mfaEnabled         Boolean @default(false) @map("mfa_enabled")
+  mfaSecretEncrypted String? @map("mfa_secret_encrypted")
+
+  lastLoginAt      DateTime? @map("last_login_at") @db.Timestamptz(3)
+  failedLoginCount Int       @default(0) @map("failed_login_count")
+  lockedUntil      DateTime? @map("locked_until") @db.Timestamptz(3)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  profile                 UserProfile?
+  authIdentities          AuthIdentity[]
+  sessions                UserSession[]
+  devices                 Device[]
+  roles                   UserRole[]             @relation("UserRoleUser")
+  grantedRoles            UserRole[]             @relation("UserRoleGrantedBy")
+  notificationPreferences NotificationPreference?
+  consentRecords          ConsentRecord[]
+  auditLogs               AuditLog[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("users")
+}
+
+model UserProfile {
+  id     String @id @db.Uuid
+  userId String @unique @map("user_id") @db.Uuid
+
+  displayName String? @map("display_name") @db.VarChar(80)
+  avatarUrl   String? @map("avatar_url")
+
+  // Data minimisation: only collected where publicly available and consented.
+  // See docs/CURRENT_STATE_AUDIT.md §12 Q28.
+  dateOfBirth DateTime? @map("date_of_birth") @db.Date
+  city        String?   @db.VarChar(80)
+
+  contentInterests Json? @map("content_interests")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+model AuthIdentity {
+  id     String @id @db.Uuid
+  userId String @map("user_id") @db.Uuid
+
+  provider       AuthProvider
+  providerUserId String       @map("provider_user_id")
+
+  // Bridge for the legacy app's existing users. Firebase Auth is retained as an
+  // upstream social identity provider so existing sign-ins are not orphaned
+  // (ADR-005); it is not in the request path after token exchange.
+  firebaseUid String? @map("firebase_uid")
+
+  providerMetadata Json?    @map("provider_metadata")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerUserId])
+  @@index([userId])
+  @@index([firebaseUid])
+  @@map("auth_identities")
+}
+
+model UserSession {
+  id       String  @id @db.Uuid
+  userId   String  @map("user_id") @db.Uuid
+  deviceId String? @map("device_id") @db.Uuid
+
+  // The token itself is never stored — only a SHA-256 hash. A database leak must not
+  // yield usable sessions.
+  refreshTokenHash String @unique @map("refresh_token_hash")
+
+  // Refresh-token rotation with reuse detection: presenting an already-rotated token
+  // revokes the entire family and raises a suspicious-login event (threat T-24).
+  tokenFamilyId String @map("token_family_id") @db.Uuid
+
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(3)
+  revokedReason String?  @map("revoked_reason") @db.VarChar(120)
+
+  ipAddress String? @map("ip_address") @db.Inet
+  userAgent String? @map("user_agent")
+
+  lastUsedAt DateTime @default(now()) @map("last_used_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device Device? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  @@index([userId, revokedAt])
+  @@index([tokenFamilyId])
+  @@index([expiresAt])
+  @@map("user_sessions")
+}
+
+model Device {
+  id     String  @id @db.Uuid
+  userId String? @map("user_id") @db.Uuid
+
+  deviceIdentifier String         @map("device_identifier")
+  platform         DevicePlatform
+  fcmToken         String?        @map("fcm_token")
+  appVersion       String?        @map("app_version") @db.VarChar(20)
+  osVersion        String?        @map("os_version") @db.VarChar(40)
+  timezone         String         @default("Asia/Jerusalem") @db.VarChar(64)
+
+  lastSeenAt DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user     User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  sessions UserSession[]
+
+  @@unique([deviceIdentifier, userId])
+  @@index([userId])
+  @@index([fcmToken])
+  @@map("devices")
+}
+
+// ---------------------------------------------------------------------------
+// Access control
+//
+// Permission-based, not role-based, at the enforcement point. Guards check
+// permissions and never role names, so roles can be reorganised without touching
+// code. See docs/ARCHITECTURE.md §8.2.
+// ---------------------------------------------------------------------------
+
+model Role {
+  id  String @id @db.Uuid
+  key String @unique @db.VarChar(50)
+
+  name        String  @db.VarChar(80)
+  description String?
+
+  // System roles cannot be deleted through the admin UI.
+  isSystem Boolean @default(false) @map("is_system")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  users       UserRole[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id  String @id @db.Uuid
+  key String @unique @db.VarChar(60) // e.g. "article.publish", "ticket.refund"
+
+  description String?
+  domain      String  @db.VarChar(40) // grouping for the admin UI
+
+  roles RolePermission[]
+
+  @@index([domain])
+  @@map("permissions")
+}
+
+model UserRole {
+  userId String @map("user_id") @db.Uuid
+  roleId String @map("role_id") @db.Uuid
+
+  grantedBy   String? @map("granted_by") @db.Uuid
+  grantReason String? @map("grant_reason")
+
+  // Temporary elevation — e.g. a match-day operator for one fixture. Safer than a
+  // permanent grant that nobody remembers to remove.
+  expiresAt DateTime? @map("expires_at") @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user      User  @relation("UserRoleUser", fields: [userId], references: [id], onDelete: Cascade)
+  role      Role  @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  grantedByUser User? @relation("UserRoleGrantedBy", fields: [grantedBy], references: [id], onDelete: SetNull)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+  @@index([expiresAt])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  roleId       String @map("role_id") @db.Uuid
+  permissionId String @map("permission_id") @db.Uuid
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+// ---------------------------------------------------------------------------
+// Preferences and consent
+// ---------------------------------------------------------------------------
+
+model NotificationPreference {
+  id     String @id @db.Uuid
+  userId String @unique @map("user_id") @db.Uuid
+
+  news             Boolean @default(true)
+  matches          Boolean @default(true)
+  goals            Boolean @default(true)
+  tickets          Boolean @default(true)
+  store            Boolean @default(true)
+  community        Boolean @default(true)
+  favouritePlayers Boolean @default(true) @map("favourite_players")
+
+  // Opt-in, not opt-out. Marketing consent is separate from service notifications.
+  marketing Boolean @default(false)
+
+  quietHoursStart String? @map("quiet_hours_start") @db.VarChar(5) // "22:00"
+  quietHoursEnd   String? @map("quiet_hours_end") @db.VarChar(5)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+enum ConsentType {
+  privacy
+  terms
+  marketing
+  community
+}
+
+/// Append-only. Withdrawal is a new row with granted = false, never an update — the
+/// history of what a user agreed to, and when, is the entire point.
+model ConsentRecord {
+  id     String @id @db.Uuid
+  userId String @map("user_id") @db.Uuid
+
+  type          ConsentType
+  policyVersion String      @map("policy_version") @db.VarChar(20)
+  locale        String      @db.VarChar(5)
+  granted       Boolean
+
+  ipAddress String?  @map("ip_address") @db.Inet
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type, createdAt])
+  @@map("consent_records")
+}
+
+// ---------------------------------------------------------------------------
+// System
+// ---------------------------------------------------------------------------
+
+/// Append-only. UPDATE and DELETE are revoked from the application role and blocked by
+/// a trigger in the migration. An audit log the application can rewrite is not an audit
+/// log.
+model AuditLog {
+  id String @id @db.Uuid
+
+  actorUserId String? @map("actor_user_id") @db.Uuid
+  actorIp     String? @map("actor_ip") @db.Inet
+
+  action     String  @db.VarChar(80)
+  entityType String  @map("entity_type") @db.VarChar(60)
+  entityId   String? @map("entity_id") @db.Uuid
+
+  beforeState Json?   @map("before_state")
+  afterState  Json?   @map("after_state")
+  reason      String?
+
+  requestId String?  @map("request_id") @db.VarChar(64)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@index([action, createdAt])
+  @@map("audit_logs")
+}
+
+enum OutboxStatus {
+  pending
+  published
+  failed
+}
+
+/// Transactional outbox. Side effects are written inside the business transaction and
+/// published by a relay afterwards, so a notification cannot fire for a transaction that
+/// rolled back, nor be lost for one that committed. See docs/ARCHITECTURE.md §8.4.
+model OutboxMessage {
+  id String @id @db.Uuid
+
+  topic   String       @db.VarChar(80)
+  payload Json
+  status  OutboxStatus @default(pending)
+
+  retryCount   Int       @default(0) @map("retry_count")
+  errorMessage String?   @map("error_message")
+  publishedAt  DateTime? @map("published_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@map("outbox_messages")
+}
+
+/// Stores the response, so a retried request returns the original result rather than
+/// re-executing. Required on checkout and any other non-idempotent mutation.
+model IdempotencyKey {
+  key String @id @db.VarChar(120)
+
+  userId      String?  @map("user_id") @db.Uuid
+  endpoint    String   @db.VarChar(120)
+  requestHash String   @map("request_hash") @db.VarChar(64)
+
+  responseStatus Int?  @map("response_status")
+  responseBody   Json? @map("response_body")
+
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}
+
+/// Server-evaluated feature flags. Community, chat, fantasy, ticket sales, store,
+/// membership, dynamic QR and rewards all ship behind these, so a match-day problem is
+/// a config change rather than an app release.
+model FeatureFlag {
+  id  String @id @db.Uuid
+  key String @unique @db.VarChar(60)
+
+  description String?
+  isEnabled   Boolean @default(false) @map("is_enabled")
+
+  platformTargeting Json?   @map("platform_targeting")
+  minAppVersion     String? @map("min_app_version") @db.VarChar(20)
+  maxAppVersion     String? @map("max_app_version") @db.VarChar(20)
+  rolloutPercentage Int     @default(0) @map("rollout_percentage")
+  userSegments      Json?   @map("user_segments")
+
+  /// Emergency stop. Overrides every other targeting rule.
+  killSwitch Boolean @default(false) @map("kill_switch")
+
+  updatedBy String?  @map("updated_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("feature_flags")
+}
+
+model AppConfig {
+  id  String @id @db.Uuid
+  key String @db.VarChar(80)
+
+  value       Json
+  environment String @db.VarChar(20)
+
+  updatedBy String?  @map("updated_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@unique([key, environment])
+  @@map("app_configs")
+}
