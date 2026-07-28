@@ -48,9 +48,15 @@ git add package-lock.json   # in the same commit as the package.json change
 ```bash
 # whichever apply to what you touched
 npm run format && npm run lint && npm run typecheck && npm test   # TS
+npm run test:integration -w @sakhnin/api                          # needs the local stack
 dart format . && flutter analyze && flutter test                  # Flutter
 cd firebase && npm test                                           # Firestore rules
 ```
+
+**Read the whole output, or check the exit code — not one grepped line.** `Tests 40 passed`
+sitting directly beneath `Test Files 2 failed` is a passing count from a failing run, and
+filtering for the line you expect is how a broken suite gets reported as green. This has
+already happened here.
 
 CI runs format, lint, type-check, tests, dependency audit, and secret scanning. It will catch
 you; catching yourself is faster.
