@@ -41,6 +41,11 @@ const AUTHENTICATED_ONLY: Record<string, string> = {
   'NotificationsController.devices': 'Lists the caller’s own devices',
   'NotificationsController.register': 'Registers a device to the caller',
   'NotificationsController.detach': 'Detaches the caller’s own device',
+
+  'FollowsController.list': 'Lists the players the caller follows',
+  'FollowsController.status': 'Reports whether the caller follows a player',
+  'FollowsController.follow': 'Adds a follow for the caller',
+  'FollowsController.unfollow': 'Removes the caller’s own follow',
 };
 
 const HTTP_METHOD = /@(Get|Post|Put|Patch|Delete|Head|Options)\s*\(/;

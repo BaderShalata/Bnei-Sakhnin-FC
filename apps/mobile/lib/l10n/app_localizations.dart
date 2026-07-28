@@ -801,6 +801,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مسح'**
   String get searchClear;
+
+  /// No description provided for @follow.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get follow;
+
+  /// No description provided for @following.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتم المتابعة'**
+  String get following;
+
+  /// No description provided for @followExplanation.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنعلمك عندما يسجّل، إذا كانت إشعارات «لاعبيّ المفضلون» مفعّلة.'**
+  String get followExplanation;
+
+  /// No description provided for @followedPlayers.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاعبيّ'**
+  String get followedPlayers;
+
+  /// No description provided for @noFollowedPlayers.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تتابع أي لاعب بعد'**
+  String get noFollowedPlayers;
 }
 
 class _AppLocalizationsDelegate

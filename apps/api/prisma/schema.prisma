@@ -87,6 +87,7 @@ model User {
   notificationPreferences NotificationPreference?
   consentRecords          ConsentRecord[]
   auditLogs               AuditLog[]
+  playerFollows           PlayerFollow[]
 
   @@index([status])
   @@index([createdAt])
@@ -728,6 +729,7 @@ model Player {
 
   team         Team                @relation(fields: [teamId], references: [id], onDelete: Cascade)
   translations PlayerTranslation[]
+  followers    PlayerFollow[]
 
   // The squad screen groups by position and orders by shirt number within each group.
   @@index([teamId, isActive, position, squadNumber])
@@ -957,4 +959,25 @@ model MediaAsset {
 
   @@index([status, createdAt])
   @@map("media_assets")
+}
+
+/// A supporter following a player.
+///
+/// Composite primary key rather than a surrogate id: following is a relationship, not an
+/// entity, and the pair is naturally unique. It also makes a double-tap idempotent by
+/// construction — there is no way to store the same follow twice.
+model PlayerFollow {
+  userId   String @map("user_id") @db.Uuid
+  playerId String @map("player_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@id([userId, playerId])
+  // "Who follows this player" drives notification fan-out on a goal, so it needs its own
+  // index rather than relying on the primary key's leading column.
+  @@index([playerId])
+  @@map("player_follows")
 }

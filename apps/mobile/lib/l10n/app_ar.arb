@@ -169,5 +169,10 @@
         "type": "String"
       }
     }
-  }
+  },
+  "follow": "متابعة",
+  "following": "تتم المتابعة",
+  "followExplanation": "سنعلمك عندما يسجّل، إذا كانت إشعارات «لاعبيّ المفضلون» مفعّلة.",
+  "followedPlayers": "لاعبيّ",
+  "noFollowedPlayers": "لا تتابع أي لاعب بعد"
 }

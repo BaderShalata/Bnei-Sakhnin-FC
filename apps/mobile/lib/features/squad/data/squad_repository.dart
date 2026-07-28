@@ -28,4 +28,30 @@ class SquadRepository {
     );
     return Player.fromJson(data);
   }
+
+  Future<bool> isFollowing(String slug) async {
+    final data = await _api.get<Map<String, dynamic>>('/me/following/players/$slug');
+    return data['following'] as bool;
+  }
+
+  Future<bool> setFollowing(String slug, bool follow) async {
+    final data = follow
+        ? await _api.post<Map<String, dynamic>>('/me/following/players/$slug')
+        : await _api.delete<Map<String, dynamic>>('/me/following/players/$slug');
+    return data['following'] as bool;
+  }
+
+  Future<List<Player>> following(String locale) async {
+    final data = await _api.get<List<dynamic>>('/me/following/players?locale=$locale');
+    return data
+        .map((e) => Player.fromJson({
+              ...e as Map<String, dynamic>,
+              // The follow list is a projection, not a full player record; fill the fields
+              // the shared model requires but the endpoint does not carry.
+              'id': (e)['slug'] as String,
+              'appearances': (e)['appearances'] ?? 0,
+              'assists': (e)['assists'] ?? 0,
+            }))
+        .toList();
+  }
 }

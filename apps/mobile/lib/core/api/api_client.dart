@@ -44,6 +44,9 @@ class ApiClient {
   Future<T> get<T>(String path, {bool authenticated = true}) =>
       _send<T>('GET', path, authenticated: authenticated);
 
+  Future<T> delete<T>(String path, {bool authenticated = true}) =>
+      _send<T>('DELETE', path, authenticated: authenticated);
+
   Future<T> patch<T>(
     String path, {
     Object? body,

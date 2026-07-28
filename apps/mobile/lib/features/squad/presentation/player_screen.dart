@@ -6,6 +6,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/data/auth_controller.dart';
 import '../data/player.dart';
 import 'squad_screen.dart';
 
@@ -22,6 +23,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   Player? _player;
   bool _loading = true;
   ApiException? _error;
+  bool? _following;
+  bool _togglingFollow = false;
 
   @override
   void initState() {
@@ -35,8 +38,35 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       final locale = Localizations.localeOf(context).languageCode;
       final player = await ref.read(squadRepositoryProvider).player(widget.slug, locale);
       if (mounted) setState(() { _player = player; _loading = false; });
+      // Follow state is fetched separately and only when signed in. A signed-out supporter
+      // can read every player page; they simply cannot follow, and asking the server about
+      // a follow they cannot have would fail for no reason.
+      if (ref.read(authControllerProvider) is AuthSignedIn) {
+        final following = await ref.read(squadRepositoryProvider).isFollowing(widget.slug);
+        if (mounted) setState(() => _following = following);
+      }
     } on ApiException catch (e) {
       if (mounted) setState(() { _error = e; _loading = false; });
+    }
+  }
+
+  Future<void> _toggleFollow() async {
+    final current = _following ?? false;
+    // Optimistic, because a follow button that waits for a round trip feels broken.
+    setState(() {
+      _following = !current;
+      _togglingFollow = true;
+    });
+    try {
+      final result =
+          await ref.read(squadRepositoryProvider).setFollowing(widget.slug, !current);
+      if (mounted) setState(() => _following = result);
+    } on ApiException {
+      // Put it back. Leaving it where the supporter tapped while the server disagrees is
+      // worse than not moving — they would believe they were following someone they are not.
+      if (mounted) setState(() => _following = current);
+    } finally {
+      if (mounted) setState(() => _togglingFollow = false);
     }
   }
 
@@ -77,6 +107,31 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 ],
               ),
             ),
+            if (_following != null) ...[
+              const SizedBox(height: SakhninTokens.space4),
+              Center(
+                child: _following!
+                    ? OutlinedButton.icon(
+                        onPressed: _togglingFollow ? null : _toggleFollow,
+                        icon: const Icon(Icons.star),
+                        label: Text(l10n.following),
+                      )
+                    : FilledButton.icon(
+                        onPressed: _togglingFollow ? null : _toggleFollow,
+                        icon: const Icon(Icons.star_border),
+                        label: Text(l10n.follow),
+                      ),
+              ),
+              const SizedBox(height: SakhninTokens.space2),
+              Center(
+                child: Text(
+                  l10n.followExplanation,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelSmall
+                      ?.copyWith(color: theme.extension<SakhninColours>()!.onSurfaceMuted),
+                ),
+              ),
+            ],
             const SizedBox(height: SakhninTokens.space6),
             Row(
               children: [

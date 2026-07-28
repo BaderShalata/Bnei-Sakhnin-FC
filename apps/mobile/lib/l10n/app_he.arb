@@ -116,5 +116,10 @@
   "searchHint": "חפשו חדשות ושחקנים",
   "searchPrompt": "הקלידו לפחות שני תווים",
   "searchNoResults": "אין תוצאות ל־\"{term}\"",
-  "searchClear": "נקה"
+  "searchClear": "נקה",
+  "follow": "עקוב",
+  "following": "עוקב",
+  "followExplanation": "נעדכן אותך כשהוא יבקיע, אם התראות \"השחקנים שלי\" מופעלות.",
+  "followedPlayers": "השחקנים שלי",
+  "noFollowedPlayers": "אינך עוקב אחרי שחקנים"
 }

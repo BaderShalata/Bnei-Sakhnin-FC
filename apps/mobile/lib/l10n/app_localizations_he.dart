@@ -370,4 +370,20 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get searchClear => 'נקה';
+
+  @override
+  String get follow => 'עקוב';
+
+  @override
+  String get following => 'עוקב';
+
+  @override
+  String get followExplanation =>
+      'נעדכן אותך כשהוא יבקיע, אם התראות \"השחקנים שלי\" מופעלות.';
+
+  @override
+  String get followedPlayers => 'השחקנים שלי';
+
+  @override
+  String get noFollowedPlayers => 'אינך עוקב אחרי שחקנים';
 }

@@ -104,7 +104,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await binding.takeScreenshot('22-squad');
 
-    // Player detail.
+    // Player detail, including the follow control.
     await tester.tap(find.byType(Card).first);
     await tester.pump();
     await tester.pump(const Duration(seconds: 5));

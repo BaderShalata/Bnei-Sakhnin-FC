@@ -371,4 +371,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchClear => 'Clear';
+
+  @override
+  String get follow => 'Follow';
+
+  @override
+  String get following => 'Following';
+
+  @override
+  String get followExplanation =>
+      'We\'ll tell you when he scores, if \"My players\" notifications are on.';
+
+  @override
+  String get followedPlayers => 'My players';
+
+  @override
+  String get noFollowedPlayers => 'You aren\'t following any players yet';
 }

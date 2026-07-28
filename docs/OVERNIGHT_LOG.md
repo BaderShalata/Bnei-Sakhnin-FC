@@ -16,6 +16,26 @@ Read this first in the morning: **§ Needs your attention** is the only part tha
 
 ---
 
+## 9 — Favourite players  ✅
+
+Follow/unfollow a player, so the "My players" notification toggle finally means something
+concrete: when a followed player scores, his followers are who gets told — and only those
+with that category switched on. The query filters on the preference itself rather than
+leaving the caller to remember.
+
+**Both follow and unfollow are idempotent.** A double-tap on a slow connection is the normal
+case, not a mistake, and reporting it as a conflict would make the button feel broken. The
+composite primary key makes duplicates impossible by construction rather than by check.
+
+The button is optimistic — a follow that waits for a round trip feels broken — and rolls
+back on failure, because leaving it where the supporter tapped while the server disagrees
+would have them believing they follow someone they do not.
+
+Follow state is only fetched when signed in. A signed-out supporter can read every player
+page; asking the server about a follow they cannot have would fail for no reason.
+
+---
+
 ## 8 — Admin squad management  ✅
 
 Staff can add and edit players without SQL. Mirrors the article editor deliberately — same

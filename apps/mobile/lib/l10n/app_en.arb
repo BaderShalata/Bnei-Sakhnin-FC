@@ -116,5 +116,10 @@
   "searchHint": "Search news and players",
   "searchPrompt": "Type at least two characters to search",
   "searchNoResults": "No results for \"{term}\"",
-  "searchClear": "Clear"
+  "searchClear": "Clear",
+  "follow": "Follow",
+  "following": "Following",
+  "followExplanation": "We'll tell you when he scores, if \"My players\" notifications are on.",
+  "followedPlayers": "My players",
+  "noFollowedPlayers": "You aren't following any players yet"
 }

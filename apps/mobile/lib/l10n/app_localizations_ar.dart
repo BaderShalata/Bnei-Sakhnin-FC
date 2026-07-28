@@ -371,4 +371,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get searchClear => 'مسح';
+
+  @override
+  String get follow => 'متابعة';
+
+  @override
+  String get following => 'تتم المتابعة';
+
+  @override
+  String get followExplanation =>
+      'سنعلمك عندما يسجّل، إذا كانت إشعارات «لاعبيّ المفضلون» مفعّلة.';
+
+  @override
+  String get followedPlayers => 'لاعبيّ';
+
+  @override
+  String get noFollowedPlayers => 'لا تتابع أي لاعب بعد';
 }
