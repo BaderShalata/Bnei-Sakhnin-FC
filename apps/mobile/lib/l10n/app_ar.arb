@@ -52,5 +52,19 @@
         "type": "String"
       }
     }
-  }
+  },
+  "newsTab": "الأخبار",
+  "newsEmpty": "لا توجد أخبار بعد",
+  "notAvailableInYourLanguage": "غير متوفر بلغتك",
+  "today": "اليوم",
+  "yesterday": "أمس",
+  "daysAgo": "قبل {count} أيام",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountTab": "حسابي"
 }

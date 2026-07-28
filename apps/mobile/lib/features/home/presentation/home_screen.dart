@@ -5,14 +5,53 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 import '../../../design_system/showcase_screen.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
+import '../../news/presentation/news_feed_screen.dart';
 
-/// Signed-in home.
+/// The signed-in shell.
 ///
-/// Intentionally sparse: the feature screens belong to Phase 2. What it does prove is
-/// that the whole chain works — a real session, fetched from the real API, rendered
-/// through the design system.
-class HomeScreen extends ConsumerWidget {
+/// News is the first tab because it is the reason most supporters open the app between
+/// match days. The remaining sections arrive in later phases; rather than showing empty
+/// tabs that look broken, only what exists is offered.
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    final tabs = <({IconData icon, String label, Widget view})>[
+      (icon: Icons.article_outlined, label: l10n.newsTab, view: const NewsFeedScreen()),
+      (
+        icon: Icons.person_outline,
+        label: l10n.accountTab,
+        view: const _AccountView(),
+      ),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.appTitle)),
+      body: tabs[_index].view,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: (i) => setState(() => _index = i),
+        destinations: [
+          for (final tab in tabs)
+            NavigationDestination(icon: Icon(tab.icon), label: tab.label),
+        ],
+      ),
+    );
+  }
+}
+
+class _AccountView extends ConsumerWidget {
+  const _AccountView();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -21,53 +60,42 @@ class HomeScreen extends ConsumerWidget {
     final state = ref.watch(authControllerProvider);
     final user = state is AuthSignedIn ? state.user : null;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.appTitle),
-        actions: [
-          IconButton(
-            tooltip: l10n.actionSignOut,
-            icon: const Icon(Icons.logout),
-            onPressed: () => ref.read(authControllerProvider.notifier).signOut(),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(SakhninTokens.space4),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(SakhninTokens.space4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.homeSignedInTitle, style: theme.textTheme.titleLarge),
-                  const SizedBox(height: SakhninTokens.space2),
-                  Text(
-                    l10n.homeSignedInBody,
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                  if (user != null) ...[
-                    const SizedBox(height: SakhninTokens.space3),
-                    Text(
-                      '${l10n.homeAccountId}: ${user.id}',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
+    return ListView(
+      padding: const EdgeInsets.all(SakhninTokens.space4),
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(SakhninTokens.space4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.homeSignedInTitle, style: theme.textTheme.titleLarge),
+                const SizedBox(height: SakhninTokens.space2),
+                Text(l10n.homeSignedInBody, style: theme.textTheme.bodyMedium),
+                if (user != null) ...[
+                  const SizedBox(height: SakhninTokens.space3),
+                  Text('${l10n.homeAccountId}: ${user.id}',
+                      style: theme.textTheme.bodySmall),
                 ],
-              ),
+              ],
             ),
           ),
-          const SizedBox(height: SakhninTokens.space4),
-          OutlinedButton.icon(
-            icon: const Icon(Icons.palette_outlined),
-            label: Text(l10n.designSystemTitle),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const ShowcaseScreen()),
-            ),
+        ),
+        const SizedBox(height: SakhninTokens.space4),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.palette_outlined),
+          label: Text(l10n.designSystemTitle),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const ShowcaseScreen()),
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: SakhninTokens.space2),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.logout),
+          label: Text(l10n.actionSignOut),
+          onPressed: () => ref.read(authControllerProvider.notifier).signOut(),
+        ),
+      ],
     );
   }
 }

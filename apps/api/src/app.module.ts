@@ -12,6 +12,7 @@ import { MailModule } from './shared/mail/mail.module';
 import { AuthzModule } from './shared/authz/authz.module';
 import { HealthModule } from './modules/health/health.module';
 import { IdentityModule } from './modules/identity/identity.module';
+import { ContentModule } from './modules/content/content.module';
 
 const env = loadEnv();
 
@@ -83,6 +84,7 @@ const env = loadEnv();
     MailModule,
     AuthzModule,
     IdentityModule,
+    ContentModule,
     HealthModule,
   ],
   providers: [

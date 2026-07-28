@@ -36,5 +36,12 @@
   "checkYourEmailBody": "שלחנו קישור אימות אל {email}. פתחו אותו כדי להפעיל את החשבון.",
   "homeSignedInTitle": "מחוברים",
   "homeSignedInBody": "החשבון מחובר לשרת. אזורים נוספים יתווספו.",
-  "homeAccountId": "מזהה חשבון"
+  "homeAccountId": "מזהה חשבון",
+  "newsTab": "חדשות",
+  "newsEmpty": "אין חדשות עדיין",
+  "notAvailableInYourLanguage": "לא זמין בשפה שלך",
+  "today": "היום",
+  "yesterday": "אתמול",
+  "daysAgo": "לפני {count} ימים",
+  "accountTab": "החשבון"
 }

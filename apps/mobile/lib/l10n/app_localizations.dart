@@ -321,6 +321,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'معرّف الحساب'**
   String get homeAccountId;
+
+  /// No description provided for @newsTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأخبار'**
+  String get newsTab;
+
+  /// No description provided for @newsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أخبار بعد'**
+  String get newsEmpty;
+
+  /// No description provided for @notAvailableInYourLanguage.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متوفر بلغتك'**
+  String get notAvailableInYourLanguage;
+
+  /// No description provided for @today.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get today;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمس'**
+  String get yesterday;
+
+  /// No description provided for @daysAgo.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل {count} أيام'**
+  String daysAgo(int count);
+
+  /// No description provided for @accountTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابي'**
+  String get accountTab;
 }
 
 class _AppLocalizationsDelegate

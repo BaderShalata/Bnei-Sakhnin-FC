@@ -121,4 +121,27 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get homeAccountId => 'מזהה חשבון';
+
+  @override
+  String get newsTab => 'חדשות';
+
+  @override
+  String get newsEmpty => 'אין חדשות עדיין';
+
+  @override
+  String get notAvailableInYourLanguage => 'לא זמין בשפה שלך';
+
+  @override
+  String get today => 'היום';
+
+  @override
+  String get yesterday => 'אתמול';
+
+  @override
+  String daysAgo(int count) {
+    return 'לפני $count ימים';
+  }
+
+  @override
+  String get accountTab => 'החשבון';
 }

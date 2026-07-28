@@ -122,4 +122,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeAccountId => 'معرّف الحساب';
+
+  @override
+  String get newsTab => 'الأخبار';
+
+  @override
+  String get newsEmpty => 'لا توجد أخبار بعد';
+
+  @override
+  String get notAvailableInYourLanguage => 'غير متوفر بلغتك';
+
+  @override
+  String get today => 'اليوم';
+
+  @override
+  String get yesterday => 'أمس';
+
+  @override
+  String daysAgo(int count) {
+    return 'قبل $count أيام';
+  }
+
+  @override
+  String get accountTab => 'حسابي';
 }

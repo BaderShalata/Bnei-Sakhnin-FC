@@ -122,4 +122,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeAccountId => 'Account ID';
+
+  @override
+  String get newsTab => 'News';
+
+  @override
+  String get newsEmpty => 'No news yet';
+
+  @override
+  String get notAvailableInYourLanguage => 'Not available in your language';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String daysAgo(int count) {
+    return '$count days ago';
+  }
+
+  @override
+  String get accountTab => 'Account';
 }

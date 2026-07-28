@@ -36,5 +36,12 @@
   "checkYourEmailBody": "We sent a verification link to {email}. Open it to activate your account.",
   "homeSignedInTitle": "Signed in",
   "homeSignedInBody": "Your account is connected to the server. Sections will appear here as they are built.",
-  "homeAccountId": "Account ID"
+  "homeAccountId": "Account ID",
+  "newsTab": "News",
+  "newsEmpty": "No news yet",
+  "notAvailableInYourLanguage": "Not available in your language",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "daysAgo": "{count} days ago",
+  "accountTab": "Account"
 }
