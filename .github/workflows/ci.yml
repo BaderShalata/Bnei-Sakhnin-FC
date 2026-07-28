@@ -77,6 +77,12 @@ jobs:
       - run: npm run typecheck -w @sakhnin/api
       - run: npm run build -w @sakhnin/api
       - run: npm test -w @sakhnin/api
+      - name: Integration tests against the real database
+        # The unit suite passes even when a feature is entirely broken — a dropped column
+        # took search down for several commits while forty tests stayed green. These are
+        # deliberately shallow: they exist to notice a total failure, not to characterise
+        # behaviour.
+        run: npm run test:integration -w @sakhnin/api
 
   admin:
     name: Admin

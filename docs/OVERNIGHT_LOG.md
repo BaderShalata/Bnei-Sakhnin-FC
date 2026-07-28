@@ -8,11 +8,51 @@ Read this first in the morning: **§ Needs your attention** is the only part tha
 
 ## Needs your attention
 
+0. **Firebase Messaging — BLOCKED, needs you.** Devices register and preferences work, but
+   nothing can be delivered. Two things are required and both need Firebase console access:
+
+   - **An iOS app registration for `com.sakhninfc.sakhninMobile`** in the `bnei-sakhnin`
+     project, and the `GoogleService-Info.plist` it produces. The legacy app's plist cannot
+     be reused — it is issued for bundle `com.BneiSakhninApp`, and a plist is bundle-specific,
+     so registration fails with the wrong one. An `google-services.json` is needed for
+     Android on the same basis.
+   - **A service-account key** (Project settings → Service accounts) so the API can send
+     through the FCM v1 API. It is a server credential: it belongs in a secret manager and
+     must never be committed.
+
+   Also needed before anything reaches an iPhone: an **APNs authentication key** (.p8) from
+   the Apple developer account, uploaded to Firebase.
+
+   Deliberately not faked with a placeholder token. That would create device rows that look
+   reachable and are not, which is worse than the current honest state where the absence is
+   visible.
+
+
 1. **Rotate the API-Sports key.** Still live in git history (`4629af5`, `9e2c9ef`, `c6df956`).
    Redaction reduced spread; only rotation removes the exposure. Nothing I can do from here.
 2. **Rotate the Facebook client token** alongside the Facebook app review
    (`docs/CURRENT_STATE_AUDIT.md` §9.2). Accepted in `.gitleaksignore` for scanning purposes
    only — that does not close the rotation.
+
+---
+
+## 13 — Database-backed tests  ✅
+
+Seventeen integration tests that touch real Postgres, in their own suite and their own CI
+step so the unit suite stays fast and dependency-free.
+
+They exist because of a specific failure: a dropped column took search down for several
+commits while forty unit tests stayed green, because not one of them touches the database.
+
+**Demonstrated rather than assumed.** Dropping the column again reproduces it exactly: the
+unit suite reports 40 passed, the integration suite fails five tests, and the schema
+verifier names the missing objects. That is the gap these close.
+
+They are deliberately shallow — they notice that something is *gone*, not whether ranking
+is good. Alongside search they assert invariants that would otherwise only surface in front
+of a supporter: no two active players sharing a squad number, every finished match carrying
+both scores, a match timeline agreeing with its own scoreline, and the league table adding
+up.
 
 ---
 
