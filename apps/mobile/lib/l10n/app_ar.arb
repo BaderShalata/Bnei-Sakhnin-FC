@@ -157,5 +157,17 @@
         "type": "String"
       }
     }
+  },
+  "searchTitle": "بحث",
+  "searchHint": "ابحث في الأخبار واللاعبين",
+  "searchPrompt": "اكتب حرفين على الأقل للبحث",
+  "searchNoResults": "لا نتائج لـ «{term}»",
+  "searchClear": "مسح",
+  "@searchNoResults": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
   }
 }

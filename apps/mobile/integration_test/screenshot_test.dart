@@ -41,6 +41,18 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await binding.takeScreenshot('21-matches');
 
+    // Search.
+    await tester.tap(find.byIcon(Icons.search));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    await tester.enterText(find.byType(TextField).first, 'stadi');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(seconds: 3));
+    await binding.takeScreenshot('27-search');
+    await tester.pageBack();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+
     // Notification settings, from the Account tab.
     await tester.tap(find.byIcon(Icons.person_outline));
     await tester.pump();

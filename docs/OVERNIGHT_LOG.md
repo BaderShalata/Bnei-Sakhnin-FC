@@ -16,6 +16,35 @@ Read this first in the morning: **§ Needs your attention** is the only part tha
 
 ---
 
+## 7 — Search  ✅  (last backlog item)
+
+Full-text search over articles and players, behind a `SearchProvider` interface so a real
+engine can replace Postgres without touching call sites (ARCHITECTURE.md §13.1).
+
+**Postgres ships a stemmer for Arabic and English but none for Hebrew.** Hebrew falls back
+to exact-token matching plus trigram similarity. That is a real limitation, documented in
+the migration rather than discovered later — and it is the concrete reason the interface
+exists.
+
+**Partial words needed `word_similarity`, not `similarity`.** Plain similarity compares
+whole strings, so "stadi" scored badly against "Improvements at Doha Stadium" purely
+because the title is long, and partial search found nothing. `word_similarity` matches the
+best word inside the string, which is what someone typing halfway through a word means.
+
+**The typo threshold was measured, not guessed.** Postgres defaults to 0.6, which rejects
+ordinary single-letter typos: "stadum" scores 0.571 and "saknin" 0.500, while nonsense
+scores 0.000. Set to 0.45 — an enormous margin above noise — and applied with `SET LOCAL`
+so it stays scoped to search.
+
+Search covers every language, not just the requested one, and says which language each hit
+came from. A hit in the reader's own language outranks the same relevance in another, so a
+fallback never displaces something they can actually read. Results are deduplicated by
+slug, because one article matching in three languages is one article.
+
+Client-side: 300ms debounce, and a stale response is discarded if the query has moved on.
+
+---
+
 ## 6 — Notification preferences and device registration  ✅
 
 Per-category toggles, quiet hours, and device lifecycle. Seven properties verified against

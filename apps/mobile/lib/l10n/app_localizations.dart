@@ -771,6 +771,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'من {start} إلى {end}'**
   String quietHoursSet(String start, String end);
+
+  /// No description provided for @searchTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحث'**
+  String get searchTitle;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في الأخبار واللاعبين'**
+  String get searchHint;
+
+  /// No description provided for @searchPrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب حرفين على الأقل للبحث'**
+  String get searchPrompt;
+
+  /// No description provided for @searchNoResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نتائج لـ «{term}»'**
+  String searchNoResults(String term);
+
+  /// No description provided for @searchClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح'**
+  String get searchClear;
 }
 
 class _AppLocalizationsDelegate

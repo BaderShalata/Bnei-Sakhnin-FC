@@ -353,4 +353,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String quietHoursSet(String start, String end) {
     return 'מ־$start עד $end';
   }
+
+  @override
+  String get searchTitle => 'חיפוש';
+
+  @override
+  String get searchHint => 'חפשו חדשות ושחקנים';
+
+  @override
+  String get searchPrompt => 'הקלידו לפחות שני תווים';
+
+  @override
+  String searchNoResults(String term) {
+    return 'אין תוצאות ל־\"$term\"';
+  }
+
+  @override
+  String get searchClear => 'נקה';
 }

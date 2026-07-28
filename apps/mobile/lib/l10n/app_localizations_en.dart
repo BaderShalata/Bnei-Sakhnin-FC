@@ -354,4 +354,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String quietHoursSet(String start, String end) {
     return 'From $start to $end';
   }
+
+  @override
+  String get searchTitle => 'Search';
+
+  @override
+  String get searchHint => 'Search news and players';
+
+  @override
+  String get searchPrompt => 'Type at least two characters to search';
+
+  @override
+  String searchNoResults(String term) {
+    return 'No results for \"$term\"';
+  }
+
+  @override
+  String get searchClear => 'Clear';
 }

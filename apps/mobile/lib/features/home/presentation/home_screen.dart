@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
 import '../../matches/presentation/matches_screen.dart';
 import '../../news/presentation/news_feed_screen.dart';
+import '../../search/presentation/search_screen.dart';
 import '../../settings/presentation/notification_settings_screen.dart';
 import '../../squad/presentation/squad_screen.dart';
 
@@ -45,7 +46,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.appTitle)),
+      appBar: AppBar(
+        title: Text(l10n.appTitle),
+        actions: [
+          IconButton(
+            tooltip: l10n.searchTitle,
+            icon: const Icon(Icons.search),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SearchScreen()),
+            ),
+          ),
+        ],
+      ),
       body: tabs[_index].view,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,

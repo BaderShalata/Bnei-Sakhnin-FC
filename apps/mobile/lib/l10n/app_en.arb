@@ -111,5 +111,10 @@
   "notifyMarketing": "Offers and promotions",
   "quietHoursSection": "Quiet hours",
   "quietHoursNone": "Not set",
-  "quietHoursSet": "From {start} to {end}"
+  "quietHoursSet": "From {start} to {end}",
+  "searchTitle": "Search",
+  "searchHint": "Search news and players",
+  "searchPrompt": "Type at least two characters to search",
+  "searchNoResults": "No results for \"{term}\"",
+  "searchClear": "Clear"
 }

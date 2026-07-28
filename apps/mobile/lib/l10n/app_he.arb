@@ -111,5 +111,10 @@
   "notifyMarketing": "מבצעים והנחות",
   "quietHoursSection": "שעות שקט",
   "quietHoursNone": "לא מוגדר",
-  "quietHoursSet": "מ־{start} עד {end}"
+  "quietHoursSet": "מ־{start} עד {end}",
+  "searchTitle": "חיפוש",
+  "searchHint": "חפשו חדשות ושחקנים",
+  "searchPrompt": "הקלידו לפחות שני תווים",
+  "searchNoResults": "אין תוצאות ל־\"{term}\"",
+  "searchClear": "נקה"
 }

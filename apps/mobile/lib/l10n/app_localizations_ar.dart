@@ -354,4 +354,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String quietHoursSet(String start, String end) {
     return 'من $start إلى $end';
   }
+
+  @override
+  String get searchTitle => 'بحث';
+
+  @override
+  String get searchHint => 'ابحث في الأخبار واللاعبين';
+
+  @override
+  String get searchPrompt => 'اكتب حرفين على الأقل للبحث';
+
+  @override
+  String searchNoResults(String term) {
+    return 'لا نتائج لـ «$term»';
+  }
+
+  @override
+  String get searchClear => 'مسح';
 }
