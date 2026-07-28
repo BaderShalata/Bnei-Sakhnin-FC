@@ -28,3 +28,46 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+
+  # Bundled, not fetched at runtime: a supporter at a stadium may have no usable
+  # connection, and a font that arrives late causes a visible reflow. See
+  # assets/fonts/LICENSE.md — all three families are SIL OFL 1.1.
+  #
+  # Only real weights are declared. Tajawal has no 600 upstream, so Flutter picks the
+  # nearest real weight there rather than synthesising one, because synthetic bold is
+  # particularly damaging to Arabic letterforms.
+  fonts:
+    - family: Tajawal
+      fonts:
+        - asset: assets/fonts/Tajawal-400.ttf
+          weight: 400
+        - asset: assets/fonts/Tajawal-500.ttf
+          weight: 500
+        - asset: assets/fonts/Tajawal-700.ttf
+          weight: 700
+        - asset: assets/fonts/Tajawal-800.ttf
+          weight: 800
+    - family: Assistant
+      fonts:
+        - asset: assets/fonts/Assistant-400.ttf
+          weight: 400
+        - asset: assets/fonts/Assistant-500.ttf
+          weight: 500
+        - asset: assets/fonts/Assistant-600.ttf
+          weight: 600
+        - asset: assets/fonts/Assistant-700.ttf
+          weight: 700
+        - asset: assets/fonts/Assistant-800.ttf
+          weight: 800
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-400.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-500.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-600.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-700.ttf
+          weight: 700
+        - asset: assets/fonts/Inter-800.ttf
+          weight: 800
