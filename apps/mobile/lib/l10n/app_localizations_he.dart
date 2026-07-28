@@ -248,4 +248,61 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get tableForm => '5 אחרונים';
+
+  @override
+  String get tabTimeline => 'אירועים';
+
+  @override
+  String get tabLineups => 'הרכבים';
+
+  @override
+  String get tabStats => 'סטטיסטיקה';
+
+  @override
+  String get timelineEmpty => 'אין אירועים';
+
+  @override
+  String get lineupStarting => 'הרכב פותח';
+
+  @override
+  String get lineupBench => 'ספסל';
+
+  @override
+  String get assistedBy => 'בישול';
+
+  @override
+  String get eventGoal => 'שער';
+
+  @override
+  String get eventOwnGoal => 'שער עצמי';
+
+  @override
+  String get eventPenalty => 'פנדל';
+
+  @override
+  String get eventYellowCard => 'כרטיס צהוב';
+
+  @override
+  String get eventRedCard => 'כרטיס אדום';
+
+  @override
+  String get eventSubstitution => 'חילוף';
+
+  @override
+  String get statPossession => 'החזקה %';
+
+  @override
+  String get statShots => 'בעיטות';
+
+  @override
+  String get statShotsOnTarget => 'למסגרת';
+
+  @override
+  String get statCorners => 'קרנות';
+
+  @override
+  String get statFouls => 'עבירות';
+
+  @override
+  String get statOffsides => 'נבדלים';
 }

@@ -20,7 +20,8 @@
     "create-admin": "tsx prisma/create-admin.ts",
     "db:seed-content": "tsx prisma/seed-content.ts",
     "db:seed-football": "tsx prisma/seed-football.ts",
-    "db:seed-squad": "tsx prisma/seed-squad.ts"
+    "db:seed-squad": "tsx prisma/seed-squad.ts",
+    "db:seed-match-detail": "tsx prisma/seed-match-detail.ts"
   },
   "dependencies": {
     "@nestjs/common": "^10.4.15",

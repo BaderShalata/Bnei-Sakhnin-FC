@@ -249,4 +249,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tableForm => 'Form';
+
+  @override
+  String get tabTimeline => 'Timeline';
+
+  @override
+  String get tabLineups => 'Lineups';
+
+  @override
+  String get tabStats => 'Stats';
+
+  @override
+  String get timelineEmpty => 'No events recorded';
+
+  @override
+  String get lineupStarting => 'Starting XI';
+
+  @override
+  String get lineupBench => 'Bench';
+
+  @override
+  String get assistedBy => 'Assist';
+
+  @override
+  String get eventGoal => 'Goal';
+
+  @override
+  String get eventOwnGoal => 'Own goal';
+
+  @override
+  String get eventPenalty => 'Penalty';
+
+  @override
+  String get eventYellowCard => 'Yellow card';
+
+  @override
+  String get eventRedCard => 'Red card';
+
+  @override
+  String get eventSubstitution => 'Substitution';
+
+  @override
+  String get statPossession => 'Possession %';
+
+  @override
+  String get statShots => 'Shots';
+
+  @override
+  String get statShotsOnTarget => 'On target';
+
+  @override
+  String get statCorners => 'Corners';
+
+  @override
+  String get statFouls => 'Fouls';
+
+  @override
+  String get statOffsides => 'Offsides';
 }

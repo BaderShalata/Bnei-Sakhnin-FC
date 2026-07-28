@@ -304,6 +304,15 @@ abstract final class AppTheme {
           formLoss: brightness == Brightness.light
               ? SakhninTokens.formLossLight
               : SakhninTokens.formLossDark,
+          cardYellow: brightness == Brightness.light
+              ? SakhninTokens.cardYellowLight
+              : SakhninTokens.cardYellowDark,
+          cardRed: brightness == Brightness.light
+              ? SakhninTokens.cardRedLight
+              : SakhninTokens.cardRedDark,
+          cardOutline: brightness == Brightness.light
+              ? SakhninTokens.cardOutlineLight
+              : SakhninTokens.cardOutlineDark,
         ),
       ],
     );
@@ -326,6 +335,9 @@ class SakhninColours extends ThemeExtension<SakhninColours> {
     required this.formWin,
     required this.formDraw,
     required this.formLoss,
+    required this.cardYellow,
+    required this.cardRed,
+    required this.cardOutline,
   });
 
   final Color surfaceRaised;
@@ -337,6 +349,9 @@ class SakhninColours extends ThemeExtension<SakhninColours> {
   final Color formWin;
   final Color formDraw;
   final Color formLoss;
+  final Color cardYellow;
+  final Color cardRed;
+  final Color cardOutline;
 
   @override
   SakhninColours copyWith({
@@ -349,6 +364,9 @@ class SakhninColours extends ThemeExtension<SakhninColours> {
     Color? formWin,
     Color? formDraw,
     Color? formLoss,
+    Color? cardYellow,
+    Color? cardRed,
+    Color? cardOutline,
   }) =>
       SakhninColours(
         surfaceRaised: surfaceRaised ?? this.surfaceRaised,
@@ -360,6 +378,9 @@ class SakhninColours extends ThemeExtension<SakhninColours> {
         formWin: formWin ?? this.formWin,
         formDraw: formDraw ?? this.formDraw,
         formLoss: formLoss ?? this.formLoss,
+        cardYellow: cardYellow ?? this.cardYellow,
+        cardRed: cardRed ?? this.cardRed,
+        cardOutline: cardOutline ?? this.cardOutline,
       );
 
   @override
@@ -375,6 +396,9 @@ class SakhninColours extends ThemeExtension<SakhninColours> {
       formWin: Color.lerp(formWin, other.formWin, t)!,
       formDraw: Color.lerp(formDraw, other.formDraw, t)!,
       formLoss: Color.lerp(formLoss, other.formLoss, t)!,
+      cardYellow: Color.lerp(cardYellow, other.cardYellow, t)!,
+      cardRed: Color.lerp(cardRed, other.cardRed, t)!,
+      cardOutline: Color.lerp(cardOutline, other.cardOutline, t)!,
     );
   }
 }

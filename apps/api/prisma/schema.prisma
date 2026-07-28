@@ -653,6 +653,9 @@ model Match {
   season   Season @relation(fields: [seasonId], references: [id], onDelete: Cascade)
   homeTeam Team   @relation("HomeTeam", fields: [homeTeamId], references: [id])
   awayTeam Team   @relation("AwayTeam", fields: [awayTeamId], references: [id])
+  events   MatchEvent[]
+  lineup   MatchLineupEntry[]
+  teamStats MatchTeamStats[]
 
   // "Next match" and "recent results" are both ordered by kickoff, so the index is.
   @@index([kickoffAt])
@@ -801,4 +804,96 @@ model StandingRow {
   @@unique([seasonId, teamId])
   @@index([seasonId, position])
   @@map("standing_rows")
+}
+
+// ---------------------------------------------------------------------------
+// Match detail
+// ---------------------------------------------------------------------------
+
+enum MatchEventType {
+  goal
+  own_goal
+  penalty_scored
+  penalty_missed
+  yellow_card
+  second_yellow
+  red_card
+  substitution
+  var_review
+  period_start
+  period_end
+}
+
+/// Append-mostly timeline for a match.
+///
+/// Corrections are made by marking an event deleted and adding a replacement, not by
+/// editing in place: a supporter who saw a goal awarded and then silently unawarded has no
+/// way to tell whether they misread it or the app lied to them. `deletedAt` keeps the
+/// correction visible to the operator and auditable afterwards.
+model MatchEvent {
+  id      String @id @db.Uuid
+  matchId String @map("match_id") @db.Uuid
+
+  type   MatchEventType
+  minute Int
+  /// Added time within the minute, e.g. 45+2 is minute 45, stoppage 2.
+  stoppageMinute Int? @map("stoppage_minute")
+
+  teamId   String? @map("team_id") @db.Uuid
+  playerId String? @map("player_id") @db.Uuid
+  /// Assist on a goal, or the player coming on for a substitution.
+  relatedPlayerId String? @map("related_player_id") @db.Uuid
+
+  note String? @db.VarChar(200)
+
+  createdByUserId String?   @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(3)
+  deletedReason   String?   @map("deleted_reason") @db.VarChar(200)
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, minute])
+  @@map("match_events")
+}
+
+/// One row per player involved, starting or on the bench.
+model MatchLineupEntry {
+  id      String @id @db.Uuid
+  matchId String @map("match_id") @db.Uuid
+  teamId  String @map("team_id") @db.Uuid
+
+  playerId    String? @map("player_id") @db.Uuid
+  /// Opposition players are not in our squad table, so a plain name is allowed.
+  playerName  String? @map("player_name") @db.VarChar(120)
+  squadNumber Int?    @map("squad_number")
+
+  isStarting Boolean @default(true) @map("is_starting")
+  isCaptain  Boolean @default(false) @map("is_captain")
+  position   String? @db.VarChar(20)
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, teamId, isStarting])
+  @@map("match_lineup_entries")
+}
+
+/// Team-level match statistics, one row per team per match.
+model MatchTeamStats {
+  matchId String @map("match_id") @db.Uuid
+  teamId  String @map("team_id") @db.Uuid
+
+  possessionPercent Int? @map("possession_percent")
+  shots             Int?
+  shotsOnTarget     Int? @map("shots_on_target")
+  corners           Int?
+  fouls             Int?
+  offsides          Int?
+  yellowCards       Int? @map("yellow_cards")
+  redCards          Int? @map("red_cards")
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@id([matchId, teamId])
+  @@map("match_team_stats")
 }

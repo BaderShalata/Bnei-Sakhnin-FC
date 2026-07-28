@@ -41,6 +41,22 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await binding.takeScreenshot('21-matches');
 
+    // Match detail, reached by tapping a result row.
+    await tester.dragUntilVisible(
+      find.textContaining('—').last,
+      find.byType(ListView).last,
+      const Offset(0, -200),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.textContaining('—').last, warnIfMissed: false);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 400));
+    await binding.takeScreenshot('25-match-detail');
+    await tester.pageBack();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+
     // League table, reached from the matches screen.
     await tester.tap(find.byIcon(Icons.table_chart_outlined));
     await tester.pump();

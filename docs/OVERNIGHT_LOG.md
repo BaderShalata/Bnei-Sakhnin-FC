@@ -16,6 +16,34 @@ Read this first in the morning: **§ Needs your attention** is the only part tha
 
 ---
 
+## 3 — Match detail  ✅
+
+API `/football/matches/:id`; mobile screen with Timeline / Lineups / Stats tabs, reached by
+tapping any fixture or result. Tabs rather than one scroll: on match day a supporter is
+looking for one specific thing, and scrolling past two full squads to find it is worse than
+a tap. Tabs with no data are omitted, so an empty "Stats" never reads as a failure.
+
+Events are append-mostly. A correction marks the old event deleted and adds a replacement
+rather than editing in place — a supporter who saw a goal awarded and then silently
+unawarded cannot tell whether they misread it or the app lied.
+
+**Two real problems caught, both by looking rather than by testing:**
+
+1. The first seed attached three goals to a 0-0 draw. A timeline that contradicts its own
+   scoreline is the fastest way to make a match page untrustworthy. Goals are now generated
+   FROM the recorded score, so they cannot disagree whichever match is picked. Possession is
+   written as a complementary pair so it always sums to exactly 100.
+2. The yellow card rendered brown, because it reused the semantic `warning` token —
+   `#8A5A00`, darkened for text contrast. A card is a physical object with a literal
+   colour, not a warning state. Added dedicated `color.card.*` tokens with an outline, so
+   the fill can be the real colour and still stay visible on any surface. A token invariant
+   now asserts card yellow is not the warning amber.
+
+Also: seeding only one match left the others showing "no events recorded", which is
+indistinguishable from a broken screen. Every finished match is now covered.
+
+---
+
 ## 2 — League table  ✅
 
 API `/football/standings`; mobile screen reached from Matches. The legacy app had standings

@@ -57,6 +57,12 @@ abstract final class SakhninTokens {
   static const Color brandPrimaryDark = Color(0xFFFF4D4D);
   static const Color brandOnPrimaryLight = Color(0xFFFFFFFF);
   static const Color brandOnPrimaryDark = Color(0xFF4A0000);
+  static const Color cardYellowLight = Color(0xFFF5C518);
+  static const Color cardYellowDark = Color(0xFFFFD84D);
+  static const Color cardRedLight = Color(0xFFD32020);
+  static const Color cardRedDark = Color(0xFFFF5A5A);
+  static const Color cardOutlineLight = Color(0xFF121214);
+  static const Color cardOutlineDark = Color(0xFF0E0E10);
 
   // ---- Spacing ----
   static const double space0 = 0;

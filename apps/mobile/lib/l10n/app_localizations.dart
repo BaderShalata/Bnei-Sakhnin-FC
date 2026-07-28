@@ -567,6 +567,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'آخر ٥'**
   String get tableForm;
+
+  /// No description provided for @tabTimeline.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحداث'**
+  String get tabTimeline;
+
+  /// No description provided for @tabLineups.
+  ///
+  /// In ar, this message translates to:
+  /// **'التشكيلة'**
+  String get tabLineups;
+
+  /// No description provided for @tabStats.
+  ///
+  /// In ar, this message translates to:
+  /// **'إحصائيات'**
+  String get tabStats;
+
+  /// No description provided for @timelineEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أحداث مسجلة'**
+  String get timelineEmpty;
+
+  /// No description provided for @lineupStarting.
+  ///
+  /// In ar, this message translates to:
+  /// **'التشكيلة الأساسية'**
+  String get lineupStarting;
+
+  /// No description provided for @lineupBench.
+  ///
+  /// In ar, this message translates to:
+  /// **'البدلاء'**
+  String get lineupBench;
+
+  /// No description provided for @assistedBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'صناعة'**
+  String get assistedBy;
+
+  /// No description provided for @eventGoal.
+  ///
+  /// In ar, this message translates to:
+  /// **'هدف'**
+  String get eventGoal;
+
+  /// No description provided for @eventOwnGoal.
+  ///
+  /// In ar, this message translates to:
+  /// **'هدف عكسي'**
+  String get eventOwnGoal;
+
+  /// No description provided for @eventPenalty.
+  ///
+  /// In ar, this message translates to:
+  /// **'ركلة جزاء'**
+  String get eventPenalty;
+
+  /// No description provided for @eventYellowCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطاقة صفراء'**
+  String get eventYellowCard;
+
+  /// No description provided for @eventRedCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطاقة حمراء'**
+  String get eventRedCard;
+
+  /// No description provided for @eventSubstitution.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبديل'**
+  String get eventSubstitution;
+
+  /// No description provided for @statPossession.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستحواذ %'**
+  String get statPossession;
+
+  /// No description provided for @statShots.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسديدات'**
+  String get statShots;
+
+  /// No description provided for @statShotsOnTarget.
+  ///
+  /// In ar, this message translates to:
+  /// **'على المرمى'**
+  String get statShotsOnTarget;
+
+  /// No description provided for @statCorners.
+  ///
+  /// In ar, this message translates to:
+  /// **'الركنيات'**
+  String get statCorners;
+
+  /// No description provided for @statFouls.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأخطاء'**
+  String get statFouls;
+
+  /// No description provided for @statOffsides.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسلل'**
+  String get statOffsides;
 }
 
 class _AppLocalizationsDelegate

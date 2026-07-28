@@ -114,6 +114,25 @@ console.log('\nTheme-resolved brand');
   );
 }
 
+console.log('\nDisciplinary cards');
+{
+  // A card is identified by its fill, but the fill alone cannot be relied on against an
+  // arbitrary surface — hence the outline. What must hold is that yellow and red are
+  // clearly distinguishable from each other, which is the distinction that carries
+  // meaning in a match timeline.
+  const y = tokens.color.card.yellow;
+  const r = tokens.color.card.red;
+  check('yellow and red cards differ in both themes',
+    y.light.$value !== r.light.$value && y.dark.$value !== r.dark.$value);
+  check(
+    `card yellow is not the warning colour ${tokens.color.semantic.warning.light.$value}`,
+    y.light.$value !== tokens.color.semantic.warning.light.$value,
+    'the darkened warning amber reads as brown, not as a yellow card',
+  );
+  const outlineOnYellow = contrast(tokens.color.card.outline.light.$value, y.light.$value);
+  check(`card outline on yellow ${outlineOnYellow.toFixed(2)}:1`, outlineOnYellow >= 3);
+}
+
 console.log('\nAccessibility floors');
 check(
   'minimum touch target is at least 48dp',

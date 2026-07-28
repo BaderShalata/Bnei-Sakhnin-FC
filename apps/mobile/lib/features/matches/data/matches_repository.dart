@@ -1,5 +1,6 @@
 import '../../../core/api/api_client.dart';
 import 'match.dart';
+import 'match_detail.dart';
 import 'standing.dart';
 
 class MatchesRepository {
@@ -39,5 +40,13 @@ class MatchesRepository {
       authenticated: false,
     );
     return StandingsTable.fromJson(data);
+  }
+
+  Future<MatchDetail> detail(String id, String locale) async {
+    final data = await _api.get<Map<String, dynamic>>(
+      '/football/matches/$id?locale=$locale',
+      authenticated: false,
+    );
+    return MatchDetail.fromJson(data);
   }
 }

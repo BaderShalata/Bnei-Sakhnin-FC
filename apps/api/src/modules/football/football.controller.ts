@@ -6,6 +6,7 @@ import { isLocale, parseAcceptLanguage } from '../content/locale';
 import { FootballService } from './football.service';
 import { SquadService } from './squad.service';
 import { StandingsService } from './standings.service';
+import { MatchDetailService } from './match-detail.service';
 
 @ApiTags('football')
 @Controller({ path: 'football', version: '1' })
@@ -14,6 +15,7 @@ export class FootballController {
     private readonly football: FootballService,
     private readonly squad: SquadService,
     private readonly standings: StandingsService,
+    private readonly matchDetail: MatchDetailService,
   ) {}
 
   private locale(explicit: string | undefined, accept: string | undefined): string {
@@ -91,5 +93,21 @@ export class FootballController {
   })
   standingsTable(@Query('locale') locale?: string, @Headers('accept-language') accept?: string) {
     return this.standings.table(this.locale(locale, accept));
+  }
+
+  @Get('matches/:id')
+  @Public()
+  @ApiOperation({
+    summary: 'One match with timeline, lineups and statistics',
+    description:
+      'Deleted events are excluded. Corrections are made by replacing an event rather ' +
+      'than editing it, so a supporter never sees a goal silently vanish.',
+  })
+  matchDetailById(
+    @Param('id') id: string,
+    @Query('locale') locale?: string,
+    @Headers('accept-language') accept?: string,
+  ) {
+    return this.matchDetail.detail(id, this.locale(locale, accept));
   }
 }

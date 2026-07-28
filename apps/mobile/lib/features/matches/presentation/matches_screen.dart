@@ -10,10 +10,12 @@ import '../../auth/data/auth_controller.dart';
 import '../data/match.dart';
 import '../data/matches_repository.dart';
 import 'countdown.dart';
+import 'match_detail_screen.dart';
 import 'standings_screen.dart';
 
-final matchesRepositoryProvider =
-    Provider<MatchesRepository>((ref) => MatchesRepository(ref.watch(apiClientProvider)));
+final matchesRepositoryProvider = Provider<MatchesRepository>(
+  (ref) => MatchesRepository(ref.watch(apiClientProvider)),
+);
 
 class MatchesScreen extends ConsumerStatefulWidget {
   const MatchesScreen({super.key});
@@ -139,7 +141,9 @@ class _NextMatchCard extends StatelessWidget {
         children: [
           Text(
             match.status.isInPlay ? l10n.matchLive : l10n.nextMatch,
-            style: theme.textTheme.labelMedium?.copyWith(color: SakhninTokens.red300),
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: SakhninTokens.red300,
+            ),
           ),
           const SizedBox(height: SakhninTokens.space3),
           Row(
@@ -148,18 +152,26 @@ class _NextMatchCard extends StatelessWidget {
                 child: Text(
                   match.homeTeam.shortName,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.titleLarge?.copyWith(color: SakhninTokens.white),
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: SakhninTokens.white,
+                  ),
                 ),
               ),
               Text(
-                match.hasScore ? '${match.homeScore} - ${match.awayScore}' : 'vs',
-                style: theme.textTheme.titleLarge?.copyWith(color: SakhninTokens.red300),
+                match.hasScore
+                    ? '${match.homeScore} - ${match.awayScore}'
+                    : 'vs',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: SakhninTokens.red300,
+                ),
               ),
               Expanded(
                 child: Text(
                   match.awayTeam.shortName,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.titleLarge?.copyWith(color: SakhninTokens.white),
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: SakhninTokens.white,
+                  ),
                 ),
               ),
             ],
@@ -168,7 +180,9 @@ class _NextMatchCard extends StatelessWidget {
           if (match.status.isInPlay)
             Text(
               "${match.minute ?? 0}'",
-              style: theme.textTheme.displayMedium?.copyWith(color: SakhninTokens.white),
+              style: theme.textTheme.displayMedium?.copyWith(
+                color: SakhninTokens.white,
+              ),
             )
           else
             Countdown(target: match.kickoffAt, colour: SakhninTokens.white),
@@ -180,7 +194,9 @@ class _NextMatchCard extends StatelessWidget {
               match.venueName,
             ].whereType<String>().join(' · '),
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(color: SakhninTokens.ink300),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: SakhninTokens.ink300,
+            ),
           ),
         ],
       ),
@@ -195,9 +211,9 @@ class _SectionHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: SakhninTokens.space2),
-        child: Text(text, style: Theme.of(context).textTheme.titleLarge),
-      );
+    padding: const EdgeInsets.only(bottom: SakhninTokens.space2),
+    child: Text(text, style: Theme.of(context).textTheme.titleLarge),
+  );
 }
 
 class _MatchRow extends StatelessWidget {
@@ -211,43 +227,53 @@ class _MatchRow extends StatelessWidget {
     final colours = theme.extension<SakhninColours>()!;
     final local = match.kickoffAt;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: SakhninTokens.space2),
-      padding: const EdgeInsets.all(SakhninTokens.space3),
-      decoration: BoxDecoration(
-        color: colours.surfaceRaised,
-        border: Border.all(color: colours.border),
-        borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
+    return InkWell(
+      borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => MatchDetailScreen(matchId: match.id),
+        ),
       ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 56,
-            child: Text(
-              '${local.day}/${local.month}',
-              style: theme.textTheme.labelSmall?.copyWith(color: colours.onSurfaceMuted),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              '${match.homeTeam.shortName} — ${match.awayTeam.shortName}',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                // Bold the club's own fixtures so a supporter finds theirs at a glance.
-                fontWeight: (match.homeTeam.isClub || match.awayTeam.isClub)
-                    ? FontWeight.w600
-                    : FontWeight.w400,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: SakhninTokens.space2),
+        padding: const EdgeInsets.all(SakhninTokens.space3),
+        decoration: BoxDecoration(
+          color: colours.surfaceRaised,
+          border: Border.all(color: colours.border),
+          borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
+        ),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 56,
+              child: Text(
+                '${local.day}/${local.month}',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: colours.onSurfaceMuted,
+                ),
               ),
             ),
-          ),
-          Text(
-            match.hasScore
-                ? '${match.homeScore} - ${match.awayScore}'
-                : '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}',
-            style: theme.textTheme.labelLarge?.copyWith(
-              fontFeatures: const [FontFeature.tabularFigures()],
+            Expanded(
+              child: Text(
+                '${match.homeTeam.shortName} — ${match.awayTeam.shortName}',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  // Bold the club's own fixtures so a supporter finds theirs at a glance.
+                  fontWeight: (match.homeTeam.isClub || match.awayTeam.isClub)
+                      ? FontWeight.w600
+                      : FontWeight.w400,
+                ),
+              ),
             ),
-          ),
-        ],
+            Text(
+              match.hasScore
+                  ? '${match.homeScore} - ${match.awayScore}'
+                  : '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}',
+              style: theme.textTheme.labelLarge?.copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

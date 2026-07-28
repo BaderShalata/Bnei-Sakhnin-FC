@@ -249,4 +249,61 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tableForm => 'آخر ٥';
+
+  @override
+  String get tabTimeline => 'الأحداث';
+
+  @override
+  String get tabLineups => 'التشكيلة';
+
+  @override
+  String get tabStats => 'إحصائيات';
+
+  @override
+  String get timelineEmpty => 'لا توجد أحداث مسجلة';
+
+  @override
+  String get lineupStarting => 'التشكيلة الأساسية';
+
+  @override
+  String get lineupBench => 'البدلاء';
+
+  @override
+  String get assistedBy => 'صناعة';
+
+  @override
+  String get eventGoal => 'هدف';
+
+  @override
+  String get eventOwnGoal => 'هدف عكسي';
+
+  @override
+  String get eventPenalty => 'ركلة جزاء';
+
+  @override
+  String get eventYellowCard => 'بطاقة صفراء';
+
+  @override
+  String get eventRedCard => 'بطاقة حمراء';
+
+  @override
+  String get eventSubstitution => 'تبديل';
+
+  @override
+  String get statPossession => 'الاستحواذ %';
+
+  @override
+  String get statShots => 'التسديدات';
+
+  @override
+  String get statShotsOnTarget => 'على المرمى';
+
+  @override
+  String get statCorners => 'الركنيات';
+
+  @override
+  String get statFouls => 'الأخطاء';
+
+  @override
+  String get statOffsides => 'تسلل';
 }

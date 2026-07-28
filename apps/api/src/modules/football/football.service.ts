@@ -78,6 +78,14 @@ export class FootballService {
     return rows.map((row) => this.toView(row, locale));
   }
 
+  /** Shared with MatchDetailService so the two cannot describe the same match differently. */
+  toPublicView(
+    row: Parameters<FootballService['toView']>[0],
+    locale: string,
+  ): MatchView {
+    return this.toView(row, locale);
+  }
+
   private toView(
     row: {
       id: string;

@@ -88,6 +88,20 @@ export const tokens = {
         "light": "#FFFFFF",
         "dark": "#4A0000"
       }
+    },
+    "card": {
+      "yellow": {
+        "light": "#F5C518",
+        "dark": "#FFD84D"
+      },
+      "red": {
+        "light": "#D32020",
+        "dark": "#FF5A5A"
+      },
+      "outline": {
+        "light": "#121214",
+        "dark": "#0E0E10"
+      }
     }
   },
   "gradient": {
