@@ -16,6 +16,37 @@ Read this first in the morning: **§ Needs your attention** is the only part tha
 
 ---
 
+## 4 — Media upload  ✅ (API + mobile rendering; admin UI still to do)
+
+Presigned uploads to MinIO. Bytes go straight from the browser to storage rather than
+through the API — proxying them would tie up a Node process for the length of every
+transfer, on an API that also serves match day.
+
+Security decisions, each verified by trying to defeat it:
+
+- **The object key is generated server-side.** A client-supplied key is a directory
+  traversal and an overwrite primitive at once.
+- **Files are identified by magic number on confirmation, not by what the client
+  declared.** A script renamed to `.png` uploads fine — storage cannot tell — and is
+  rejected at confirmation and deleted. Verified with an actual `<script>` payload.
+- **Size is read back from storage**, not trusted from the request.
+- **SVG is deliberately absent from the allowlist**: it is a script-execution vector
+  dressed as an image.
+- **Signed GET URLs**, so the bucket is never public.
+
+**Bug caught while testing:** missing alternative text initially *rejected and deleted* the
+upload. That is hostile — it is a correctable mistake, and making it cost a re-upload
+teaches people to type "image" into the field, which defeats requiring it at all. Now the
+asset stays pending and the editor can simply confirm again.
+
+Articles reference a media asset rather than storing a URL: a stored URL goes stale when
+storage moves and cannot carry alt text. Alt text travels with the image everywhere.
+
+**Still to do:** the admin editor has no upload control yet, so images can currently only
+be attached through the API. Next item.
+
+---
+
 ## 3 — Match detail  ✅
 
 API `/football/matches/:id`; mobile screen with Timeline / Lineups / Stats tabs, reached by

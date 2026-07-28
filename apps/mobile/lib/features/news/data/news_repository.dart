@@ -18,7 +18,11 @@ class NewsRepository {
   /// Reading the news does not require an account — the club's journalism is public, and
   /// forcing a sign-in to read it would lose exactly the casual supporter the app is
   /// meant to reach.
-  Future<ArticlePage> fetch({required String locale, String? cursor, int limit = 20}) async {
+  Future<ArticlePage> fetch({
+    required String locale,
+    String? cursor,
+    int limit = 20,
+  }) async {
     final query = StringBuffer('/content/articles?locale=$locale&limit=$limit');
     if (cursor != null) query.write('&cursor=$cursor');
 

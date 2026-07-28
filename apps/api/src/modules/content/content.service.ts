@@ -3,13 +3,14 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@/shared/database/prisma.service';
 import { AppError } from '@/shared/errors/error-codes';
 import { resolveTranslation } from './locale';
+import { MediaService } from '../media/media.service';
 
 export interface ArticleSummary {
   id: string;
   slug: string;
   title: string;
   summary: string | null;
-  coverImageUrl: string | null;
+  coverImage: { url: string; altText: string | null } | null;
   publishedAt: string | null;
   isFeatured: boolean;
   category: { slug: string; name: string } | null;
@@ -24,7 +25,10 @@ export interface ArticleDetail extends ArticleSummary {
 
 @Injectable()
 export class ContentService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly media: MediaService,
+  ) {}
 
   /**
    * Published articles, newest first.
@@ -60,9 +64,11 @@ export class ContentService {
     const hasMore = rows.length > limit;
     const page = hasMore ? rows.slice(0, limit) : rows;
 
-    const items = page
-      .map((row) => this.toSummary(row, locale))
-      .filter((item): item is ArticleSummary => item !== null);
+    // Resolved together rather than one await per row: signing is cheap but a serial
+    // loop over a page of twenty turns a fast query into a slow response.
+    const items = (
+      await Promise.all(page.map((row) => this.toSummary(row, locale)))
+    ).filter((item): item is ArticleSummary => item !== null);
 
     return {
       items,
@@ -78,7 +84,7 @@ export class ContentService {
 
     if (!row) throw AppError.notFound('Article');
 
-    const summary = this.toSummary(row, locale);
+    const summary = await this.toSummary(row, locale);
     if (!summary) throw AppError.notFound('Article');
 
     const resolved = resolveTranslation(row.translations, locale)!;
@@ -92,18 +98,18 @@ export class ContentService {
     return { ...summary, body: resolved.translation.body };
   }
 
-  private toSummary(
+  private async toSummary(
     row: {
       id: string;
       slug: string;
-      coverImageUrl: string | null;
+      coverImageId: string | null;
       publishedAt: Date | null;
       isFeatured: boolean;
       translations: { locale: string; title: string; summary: string | null }[];
       category: { slug: string; translations: { locale: string; name: string }[] } | null;
     },
     locale: string,
-  ): ArticleSummary | null {
+  ): Promise<ArticleSummary | null> {
     const resolved = resolveTranslation(row.translations, locale);
     if (!resolved) return null; // no translation in any language — not publishable
 
@@ -116,7 +122,7 @@ export class ContentService {
       slug: row.slug,
       title: resolved.translation.title,
       summary: resolved.translation.summary,
-      coverImageUrl: row.coverImageUrl,
+      coverImage: row.coverImageId ? await this.media.resolve(row.coverImageId, locale) : null,
       publishedAt: row.publishedAt?.toISOString() ?? null,
       isFeatured: row.isFeatured,
       category:

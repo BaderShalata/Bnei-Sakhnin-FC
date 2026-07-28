@@ -36,8 +36,9 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
     });
     try {
       final locale = Localizations.localeOf(context).languageCode;
-      final article =
-          await ref.read(newsRepositoryProvider).bySlug(widget.slug, locale: locale);
+      final article = await ref
+          .read(newsRepositoryProvider)
+          .bySlug(widget.slug, locale: locale);
       if (mounted) {
         setState(() {
           _article = article;
@@ -84,8 +85,9 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
               if (article.publishedAt != null)
                 Text(
                   '${article.publishedAt!.day}/${article.publishedAt!.month}/${article.publishedAt!.year}',
-                  style:
-                      theme.textTheme.labelMedium?.copyWith(color: colours.onSurfaceMuted),
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colours.onSurfaceMuted,
+                  ),
                 ),
               if (article.isFallbackLocale) ...[
                 const SizedBox(height: SakhninTokens.space3),
@@ -98,8 +100,11 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.translate,
-                          size: SakhninTokens.iconSm, color: colours.onSurfaceMuted),
+                      Icon(
+                        Icons.translate,
+                        size: SakhninTokens.iconSm,
+                        color: colours.onSurfaceMuted,
+                      ),
                       const SizedBox(width: SakhninTokens.space2),
                       Expanded(
                         child: Text(
@@ -129,5 +134,7 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
   }
 
   TextDirection _directionFor(String locale) =>
-      (locale == 'ar' || locale == 'he') ? TextDirection.rtl : TextDirection.ltr;
+      (locale == 'ar' || locale == 'he')
+      ? TextDirection.rtl
+      : TextDirection.ltr;
 }

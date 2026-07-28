@@ -1,3 +1,18 @@
+class ArticleImage {
+  const ArticleImage({required this.url, this.altText});
+
+  final String url;
+  final String? altText;
+
+  static ArticleImage? fromJson(Map<String, dynamic>? json) {
+    if (json == null) return null;
+    return ArticleImage(
+      url: json['url'] as String,
+      altText: json['altText'] as String?,
+    );
+  }
+}
+
 class ArticleSummary {
   const ArticleSummary({
     required this.id,
@@ -6,7 +21,7 @@ class ArticleSummary {
     required this.locale,
     required this.isFallbackLocale,
     this.summary,
-    this.coverImageUrl,
+    this.coverImage,
     this.publishedAt,
     this.categoryName,
     this.isFeatured = false,
@@ -16,7 +31,11 @@ class ArticleSummary {
   final String slug;
   final String title;
   final String? summary;
-  final String? coverImageUrl;
+
+  /// URL plus its alternative text. Carried together on purpose: an image without alt
+  /// text is invisible to a supporter using a screen reader, and keeping them in separate
+  /// fields is how the second one gets forgotten.
+  final ArticleImage? coverImage;
   final DateTime? publishedAt;
   final String? categoryName;
   final bool isFeatured;
@@ -28,19 +47,22 @@ class ArticleSummary {
   final bool isFallbackLocale;
 
   static ArticleSummary fromJson(Map<String, dynamic> json) => ArticleSummary(
-        id: json['id'] as String,
-        slug: json['slug'] as String,
-        title: json['title'] as String,
-        summary: json['summary'] as String?,
-        coverImageUrl: json['coverImageUrl'] as String?,
-        publishedAt: json['publishedAt'] != null
-            ? DateTime.parse(json['publishedAt'] as String)
-            : null,
-        categoryName: (json['category'] as Map<String, dynamic>?)?['name'] as String?,
-        isFeatured: json['isFeatured'] as bool? ?? false,
-        locale: json['locale'] as String,
-        isFallbackLocale: json['isFallbackLocale'] as bool? ?? false,
-      );
+    id: json['id'] as String,
+    slug: json['slug'] as String,
+    title: json['title'] as String,
+    summary: json['summary'] as String?,
+    coverImage: ArticleImage.fromJson(
+      json['coverImage'] as Map<String, dynamic>?,
+    ),
+    publishedAt: json['publishedAt'] != null
+        ? DateTime.parse(json['publishedAt'] as String)
+        : null,
+    categoryName:
+        (json['category'] as Map<String, dynamic>?)?['name'] as String?,
+    isFeatured: json['isFeatured'] as bool? ?? false,
+    locale: json['locale'] as String,
+    isFallbackLocale: json['isFallbackLocale'] as bool? ?? false,
+  );
 }
 
 class ArticleDetail extends ArticleSummary {
@@ -52,7 +74,7 @@ class ArticleDetail extends ArticleSummary {
     required super.isFallbackLocale,
     required this.body,
     super.summary,
-    super.coverImageUrl,
+    super.coverImage,
     super.publishedAt,
     super.categoryName,
     super.isFeatured,
@@ -70,7 +92,7 @@ class ArticleDetail extends ArticleSummary {
       isFallbackLocale: s.isFallbackLocale,
       body: json['body'] as String,
       summary: s.summary,
-      coverImageUrl: s.coverImageUrl,
+      coverImage: s.coverImage,
       publishedAt: s.publishedAt,
       categoryName: s.categoryName,
       isFeatured: s.isFeatured,

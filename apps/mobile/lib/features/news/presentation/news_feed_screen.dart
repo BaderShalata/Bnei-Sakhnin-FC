@@ -11,8 +11,9 @@ import '../data/article.dart';
 import '../data/news_repository.dart';
 import 'article_screen.dart';
 
-final newsRepositoryProvider =
-    Provider<NewsRepository>((ref) => NewsRepository(ref.watch(apiClientProvider)));
+final newsRepositoryProvider = Provider<NewsRepository>(
+  (ref) => NewsRepository(ref.watch(apiClientProvider)),
+);
 
 /// The news feed.
 ///
@@ -57,7 +58,9 @@ class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen> {
       _error = null;
     });
     try {
-      final page = await ref.read(newsRepositoryProvider).fetch(locale: _locale);
+      final page = await ref
+          .read(newsRepositoryProvider)
+          .fetch(locale: _locale);
       if (!mounted) return;
       setState(() {
         _items = page.items;
@@ -75,12 +78,15 @@ class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen> {
 
   Future<void> _maybeLoadMore() async {
     if (_loadingMore || _cursor == null) return;
-    if (_scroll.position.pixels < _scroll.position.maxScrollExtent - 400) return;
+    if (_scroll.position.pixels < _scroll.position.maxScrollExtent - 400) {
+      return;
+    }
 
     setState(() => _loadingMore = true);
     try {
-      final page =
-          await ref.read(newsRepositoryProvider).fetch(locale: _locale, cursor: _cursor);
+      final page = await ref
+          .read(newsRepositoryProvider)
+          .fetch(locale: _locale, cursor: _cursor);
       if (!mounted) return;
       setState(() {
         _items = [..._items, ...page.items];
@@ -114,7 +120,8 @@ class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen> {
         controller: _scroll,
         padding: const EdgeInsets.all(SakhninTokens.space4),
         itemCount: _items.length + (_cursor != null ? 1 : 0),
-        separatorBuilder: (_, __) => const SizedBox(height: SakhninTokens.space3),
+        separatorBuilder: (_, __) =>
+            const SizedBox(height: SakhninTokens.space3),
         itemBuilder: (context, index) {
           if (index >= _items.length) {
             return const Padding(
@@ -148,65 +155,83 @@ class _ArticleCard extends StatelessWidget {
             builder: (_) => ArticleScreen(slug: article.slug),
           ),
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(SakhninTokens.space4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (article.coverImage != null)
+              _CoverImage(image: article.coverImage!),
+            Padding(
+              padding: const EdgeInsets.all(SakhninTokens.space4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (article.categoryName != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: SakhninTokens.space2,
-                        vertical: SakhninTokens.space1,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colours.surfaceRaised,
-                        border: Border.all(color: colours.border),
-                        borderRadius: BorderRadius.circular(SakhninTokens.radiusFull),
-                      ),
-                      child: Text(article.categoryName!, style: theme.textTheme.labelSmall),
-                    ),
-                  const Spacer(),
-                  if (article.publishedAt != null)
+                  Row(
+                    children: [
+                      if (article.categoryName != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: SakhninTokens.space2,
+                            vertical: SakhninTokens.space1,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colours.surfaceRaised,
+                            border: Border.all(color: colours.border),
+                            borderRadius: BorderRadius.circular(
+                              SakhninTokens.radiusFull,
+                            ),
+                          ),
+                          child: Text(
+                            article.categoryName!,
+                            style: theme.textTheme.labelSmall,
+                          ),
+                        ),
+                      const Spacer(),
+                      if (article.publishedAt != null)
+                        Text(
+                          _relativeDate(context, article.publishedAt!),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colours.onSurfaceMuted,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: SakhninTokens.space2),
+                  Text(article.title, style: theme.textTheme.titleLarge),
+                  if (article.summary != null) ...[
+                    const SizedBox(height: SakhninTokens.space1),
                     Text(
-                      _relativeDate(context, article.publishedAt!),
-                      style: theme.textTheme.labelSmall
-                          ?.copyWith(color: colours.onSurfaceMuted),
-                    ),
-                ],
-              ),
-              const SizedBox(height: SakhninTokens.space2),
-              Text(article.title, style: theme.textTheme.titleLarge),
-              if (article.summary != null) ...[
-                const SizedBox(height: SakhninTokens.space1),
-                Text(
-                  article.summary!,
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: colours.onSurfaceMuted),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-              if (article.isFallbackLocale) ...[
-                const SizedBox(height: SakhninTokens.space2),
-                // Said out loud rather than left to look like a bug.
-                Row(
-                  children: [
-                    Icon(Icons.translate,
-                        size: SakhninTokens.iconXs, color: colours.onSurfaceMuted),
-                    const SizedBox(width: SakhninTokens.space1),
-                    Text(
-                      l10n.notAvailableInYourLanguage,
-                      style: theme.textTheme.labelSmall
-                          ?.copyWith(color: colours.onSurfaceMuted),
+                      article.summary!,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colours.onSurfaceMuted,
+                      ),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
-                ),
-              ],
-            ],
-          ),
+                  if (article.isFallbackLocale) ...[
+                    const SizedBox(height: SakhninTokens.space2),
+                    // Said out loud rather than left to look like a bug.
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.translate,
+                          size: SakhninTokens.iconXs,
+                          color: colours.onSurfaceMuted,
+                        ),
+                        const SizedBox(width: SakhninTokens.space1),
+                        Text(
+                          l10n.notAvailableInYourLanguage,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colours.onSurfaceMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -218,5 +243,47 @@ class _ArticleCard extends StatelessWidget {
     if (days <= 0) return l10n.today;
     if (days == 1) return l10n.yesterday;
     return l10n.daysAgo(days);
+  }
+}
+
+/// A cover image with its alternative text attached.
+///
+/// The image is decorative only when there is no alt text to give it; otherwise the text
+/// is announced. A 16:9 box is reserved before the bytes arrive so the card does not jump
+/// once it loads, which on a scrolling feed moves whatever the reader was about to tap.
+class _CoverImage extends StatelessWidget {
+  const _CoverImage({required this.image});
+
+  final ArticleImage image;
+
+  @override
+  Widget build(BuildContext context) {
+    final colours = Theme.of(context).extension<SakhninColours>()!;
+
+    return AspectRatio(
+      aspectRatio: 16 / 9,
+      child: Semantics(
+        label: image.altText,
+        image: true,
+        excludeSemantics: image.altText == null,
+        child: Image.network(
+          image.url,
+          fit: BoxFit.cover,
+          loadingBuilder: (context, child, progress) => progress == null
+              ? child
+              : Container(color: colours.surfaceRaised),
+          // A broken image must not take the article down with it. The card still renders
+          // with its headline and remains tappable.
+          errorBuilder: (context, error, stack) => Container(
+            color: colours.surfaceRaised,
+            alignment: Alignment.center,
+            child: Icon(
+              Icons.image_not_supported_outlined,
+              color: colours.onSurfaceMuted,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

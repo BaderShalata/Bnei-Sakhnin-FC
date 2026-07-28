@@ -493,7 +493,10 @@ model Article {
   status      ArticleStatus @default(draft)
   publishedAt DateTime?     @map("published_at") @db.Timestamptz(3)
 
-  coverImageUrl String? @map("cover_image_url")
+  /// References a media asset rather than storing a URL. A stored URL goes stale the
+  /// moment storage moves, and cannot carry alternative text.
+  coverImageId String? @map("cover_image_id") @db.Uuid
+
   isFeatured    Boolean @default(false) @map("is_featured")
   viewCount     Int     @default(0) @map("view_count")
 
@@ -896,4 +899,51 @@ model MatchTeamStats {
 
   @@id([matchId, teamId])
   @@map("match_team_stats")
+}
+
+// ---------------------------------------------------------------------------
+// Media
+// ---------------------------------------------------------------------------
+
+enum MediaStatus {
+  /// An upload URL was issued but the bytes have not been confirmed yet.
+  pending
+  ready
+  /// Rejected at confirmation — wrong type, too large, or content that did not match
+  /// what the client declared.
+  rejected
+}
+
+model MediaAsset {
+  id String @id @db.Uuid
+
+  /// Object key in the bucket. **Generated server-side**, never taken from the client:
+  /// a client-supplied path is a directory-traversal and overwrite primitive.
+  storageKey String @unique @map("storage_key") @db.VarChar(200)
+
+  status MediaStatus @default(pending)
+
+  /// What the client claimed at request time. Kept only to compare against what the bytes
+  /// actually turned out to be.
+  declaredMimeType String  @map("declared_mime_type") @db.VarChar(80)
+  /// What the bytes actually are, sniffed from the magic number on confirmation.
+  detectedMimeType String? @map("detected_mime_type") @db.VarChar(80)
+
+  sizeBytes Int? @map("size_bytes")
+  width     Int?
+  height    Int?
+
+  /// Required before an image may be used. Alternative text is not optional decoration —
+  /// without it the article is unreadable to a supporter using a screen reader.
+  altTextAr String? @map("alt_text_ar") @db.VarChar(300)
+  altTextHe String? @map("alt_text_he") @db.VarChar(300)
+  altTextEn String? @map("alt_text_en") @db.VarChar(300)
+
+  uploadedByUserId String?  @map("uploaded_by_user_id") @db.Uuid
+  rejectedReason   String?  @map("rejected_reason") @db.VarChar(200)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  confirmedAt      DateTime? @map("confirmed_at") @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@map("media_assets")
 }

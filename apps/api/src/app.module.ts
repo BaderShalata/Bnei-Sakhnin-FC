@@ -14,6 +14,7 @@ import { HealthModule } from './modules/health/health.module';
 import { IdentityModule } from './modules/identity/identity.module';
 import { ContentModule } from './modules/content/content.module';
 import { FootballModule } from './modules/football/football.module';
+import { MediaModule } from './modules/media/media.module';
 
 const env = loadEnv();
 
@@ -87,6 +88,7 @@ const env = loadEnv();
     IdentityModule,
     ContentModule,
     FootballModule,
+    MediaModule,
     HealthModule,
   ],
   providers: [
