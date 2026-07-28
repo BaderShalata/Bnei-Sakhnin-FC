@@ -144,4 +144,37 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get accountTab => 'החשבון';
+
+  @override
+  String get matchesTab => 'משחקים';
+
+  @override
+  String get matchesEmpty => 'אין משחקים';
+
+  @override
+  String get nextMatch => 'המשחק הבא';
+
+  @override
+  String get matchLive => 'שידור חי';
+
+  @override
+  String get kickOffNow => 'המשחק החל';
+
+  @override
+  String get sectionFixtures => 'משחקים קרובים';
+
+  @override
+  String get sectionResults => 'תוצאות';
+
+  @override
+  String get unitDays => 'ימים';
+
+  @override
+  String get unitHours => 'שעות';
+
+  @override
+  String get unitMinutes => 'דקות';
+
+  @override
+  String get unitSeconds => 'שניות';
 }

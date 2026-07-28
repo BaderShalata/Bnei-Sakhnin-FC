@@ -43,5 +43,16 @@
   "today": "Today",
   "yesterday": "Yesterday",
   "daysAgo": "{count} days ago",
-  "accountTab": "Account"
+  "accountTab": "Account",
+  "matchesTab": "Matches",
+  "matchesEmpty": "No matches scheduled",
+  "nextMatch": "Next match",
+  "matchLive": "Live",
+  "kickOffNow": "Kick-off",
+  "sectionFixtures": "Fixtures",
+  "sectionResults": "Results",
+  "unitDays": "days",
+  "unitHours": "hrs",
+  "unitMinutes": "min",
+  "unitSeconds": "sec"
 }

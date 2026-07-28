@@ -5,6 +5,7 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 import '../../../design_system/showcase_screen.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
+import '../../matches/presentation/matches_screen.dart';
 import '../../news/presentation/news_feed_screen.dart';
 
 /// The signed-in shell.
@@ -28,6 +29,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     final tabs = <({IconData icon, String label, Widget view})>[
       (icon: Icons.article_outlined, label: l10n.newsTab, view: const NewsFeedScreen()),
+      (
+        icon: Icons.sports_soccer_outlined,
+        label: l10n.matchesTab,
+        view: const MatchesScreen()
+      ),
       (
         icon: Icons.person_outline,
         label: l10n.accountTab,

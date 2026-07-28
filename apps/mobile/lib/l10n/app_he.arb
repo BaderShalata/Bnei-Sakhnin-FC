@@ -43,5 +43,16 @@
   "today": "היום",
   "yesterday": "אתמול",
   "daysAgo": "לפני {count} ימים",
-  "accountTab": "החשבון"
+  "accountTab": "החשבון",
+  "matchesTab": "משחקים",
+  "matchesEmpty": "אין משחקים",
+  "nextMatch": "המשחק הבא",
+  "matchLive": "שידור חי",
+  "kickOffNow": "המשחק החל",
+  "sectionFixtures": "משחקים קרובים",
+  "sectionResults": "תוצאות",
+  "unitDays": "ימים",
+  "unitHours": "שעות",
+  "unitMinutes": "דקות",
+  "unitSeconds": "שניות"
 }

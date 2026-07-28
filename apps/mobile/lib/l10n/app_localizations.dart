@@ -363,6 +363,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حسابي'**
   String get accountTab;
+
+  /// No description provided for @matchesTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'المباريات'**
+  String get matchesTab;
+
+  /// No description provided for @matchesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مباريات'**
+  String get matchesEmpty;
+
+  /// No description provided for @nextMatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'المباراة القادمة'**
+  String get nextMatch;
+
+  /// No description provided for @matchLive.
+  ///
+  /// In ar, this message translates to:
+  /// **'مباشر'**
+  String get matchLive;
+
+  /// No description provided for @kickOffNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'انطلقت المباراة'**
+  String get kickOffNow;
+
+  /// No description provided for @sectionFixtures.
+  ///
+  /// In ar, this message translates to:
+  /// **'المباريات القادمة'**
+  String get sectionFixtures;
+
+  /// No description provided for @sectionResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'النتائج'**
+  String get sectionResults;
+
+  /// No description provided for @unitDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم'**
+  String get unitDays;
+
+  /// No description provided for @unitHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساعة'**
+  String get unitHours;
+
+  /// No description provided for @unitMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقيقة'**
+  String get unitMinutes;
+
+  /// No description provided for @unitSeconds.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثانية'**
+  String get unitSeconds;
 }
 
 class _AppLocalizationsDelegate

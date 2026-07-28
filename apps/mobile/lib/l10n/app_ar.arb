@@ -66,5 +66,16 @@
       }
     }
   },
-  "accountTab": "حسابي"
+  "accountTab": "حسابي",
+  "matchesTab": "المباريات",
+  "matchesEmpty": "لا توجد مباريات",
+  "nextMatch": "المباراة القادمة",
+  "matchLive": "مباشر",
+  "kickOffNow": "انطلقت المباراة",
+  "sectionFixtures": "المباريات القادمة",
+  "sectionResults": "النتائج",
+  "unitDays": "يوم",
+  "unitHours": "ساعة",
+  "unitMinutes": "دقيقة",
+  "unitSeconds": "ثانية"
 }

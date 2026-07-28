@@ -145,4 +145,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountTab => 'Account';
+
+  @override
+  String get matchesTab => 'Matches';
+
+  @override
+  String get matchesEmpty => 'No matches scheduled';
+
+  @override
+  String get nextMatch => 'Next match';
+
+  @override
+  String get matchLive => 'Live';
+
+  @override
+  String get kickOffNow => 'Kick-off';
+
+  @override
+  String get sectionFixtures => 'Fixtures';
+
+  @override
+  String get sectionResults => 'Results';
+
+  @override
+  String get unitDays => 'days';
+
+  @override
+  String get unitHours => 'hrs';
+
+  @override
+  String get unitMinutes => 'min';
+
+  @override
+  String get unitSeconds => 'sec';
 }

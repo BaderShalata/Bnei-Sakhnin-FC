@@ -145,4 +145,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountTab => 'حسابي';
+
+  @override
+  String get matchesTab => 'المباريات';
+
+  @override
+  String get matchesEmpty => 'لا توجد مباريات';
+
+  @override
+  String get nextMatch => 'المباراة القادمة';
+
+  @override
+  String get matchLive => 'مباشر';
+
+  @override
+  String get kickOffNow => 'انطلقت المباراة';
+
+  @override
+  String get sectionFixtures => 'المباريات القادمة';
+
+  @override
+  String get sectionResults => 'النتائج';
+
+  @override
+  String get unitDays => 'يوم';
+
+  @override
+  String get unitHours => 'ساعة';
+
+  @override
+  String get unitMinutes => 'دقيقة';
+
+  @override
+  String get unitSeconds => 'ثانية';
 }

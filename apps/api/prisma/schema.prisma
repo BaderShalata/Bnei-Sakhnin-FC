@@ -533,3 +533,126 @@ model ArticleTranslation {
   @@id([articleId, locale])
   @@map("article_translations")
 }
+
+// ---------------------------------------------------------------------------
+// Football
+// ---------------------------------------------------------------------------
+
+enum MatchStatus {
+  scheduled
+  live
+  half_time
+  finished
+  postponed
+  cancelled
+}
+
+model Competition {
+  id   String @id @db.Uuid
+  slug String @unique @db.VarChar(60)
+
+  /// Upstream identifier from the fixtures provider, so an import can reconcile without
+  /// matching on names — names differ by transliteration and change between seasons.
+  externalRef String? @unique @map("external_ref") @db.VarChar(60)
+
+  translations CompetitionTranslation[]
+  seasons      Season[]
+
+  @@map("competitions")
+}
+
+model CompetitionTranslation {
+  competitionId String @map("competition_id") @db.Uuid
+  locale        String @db.VarChar(5)
+  name          String @db.VarChar(120)
+
+  competition Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+
+  @@id([competitionId, locale])
+  @@map("competition_translations")
+}
+
+model Season {
+  id            String  @id @db.Uuid
+  competitionId String  @map("competition_id") @db.Uuid
+  label         String  @db.VarChar(20)
+  isCurrent     Boolean @default(false) @map("is_current")
+
+  startsOn DateTime? @map("starts_on") @db.Date
+  endsOn   DateTime? @map("ends_on") @db.Date
+
+  competition Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  matches     Match[]
+
+  @@unique([competitionId, label])
+  @@index([isCurrent])
+  @@map("seasons")
+}
+
+model Team {
+  id   String @id @db.Uuid
+  slug String @unique @db.VarChar(60)
+
+  crestUrl    String? @map("crest_url")
+  externalRef String? @unique @map("external_ref") @db.VarChar(60)
+
+  /// Marks Bnei Sakhnin itself. A boolean rather than a hardcoded slug in application
+  /// code, so "is this our match" never depends on a string literal scattered about.
+  isClub Boolean @default(false) @map("is_club")
+
+  translations TeamTranslation[]
+  homeMatches  Match[]           @relation("HomeTeam")
+  awayMatches  Match[]           @relation("AwayTeam")
+
+  @@index([isClub])
+  @@map("teams")
+}
+
+model TeamTranslation {
+  teamId    String @map("team_id") @db.Uuid
+  locale    String @db.VarChar(5)
+  name      String @db.VarChar(120)
+  shortName String @map("short_name") @db.VarChar(30)
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, locale])
+  @@map("team_translations")
+}
+
+model Match {
+  id         String @id @db.Uuid
+  seasonId   String @map("season_id") @db.Uuid
+  homeTeamId String @map("home_team_id") @db.Uuid
+  awayTeamId String @map("away_team_id") @db.Uuid
+
+  /// Always UTC. The client renders in the supporter's zone — a match at 20:00 in Sakhnin
+  /// must not read as 20:00 to someone watching from Berlin.
+  kickoffAt DateTime    @map("kickoff_at") @db.Timestamptz(3)
+  status    MatchStatus @default(scheduled)
+
+  homeScore Int? @map("home_score")
+  awayScore Int? @map("away_score")
+
+  /// Minutes elapsed, for live matches. Null when not live.
+  minute Int?
+
+  venueName String? @map("venue_name") @db.VarChar(120)
+  round     String? @db.VarChar(40)
+
+  externalRef String? @unique @map("external_ref") @db.VarChar(60)
+
+  version   Int      @default(1)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  season   Season @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  homeTeam Team   @relation("HomeTeam", fields: [homeTeamId], references: [id])
+  awayTeam Team   @relation("AwayTeam", fields: [awayTeamId], references: [id])
+
+  // "Next match" and "recent results" are both ordered by kickoff, so the index is.
+  @@index([kickoffAt])
+  @@index([status, kickoffAt])
+  @@index([seasonId, kickoffAt])
+  @@map("matches")
+}

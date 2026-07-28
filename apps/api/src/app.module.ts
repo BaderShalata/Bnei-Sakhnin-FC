@@ -13,6 +13,7 @@ import { AuthzModule } from './shared/authz/authz.module';
 import { HealthModule } from './modules/health/health.module';
 import { IdentityModule } from './modules/identity/identity.module';
 import { ContentModule } from './modules/content/content.module';
+import { FootballModule } from './modules/football/football.module';
 
 const env = loadEnv();
 
@@ -85,6 +86,7 @@ const env = loadEnv();
     AuthzModule,
     IdentityModule,
     ContentModule,
+    FootballModule,
     HealthModule,
   ],
   providers: [
