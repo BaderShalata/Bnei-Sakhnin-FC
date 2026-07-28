@@ -35,14 +35,28 @@ class _MatchDetailScreenState extends ConsumerState<MatchDetailScreen> {
   }
 
   Future<void> _load() async {
-    setState(() { _loading = true; _error = null; });
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
       final locale = Localizations.localeOf(context).languageCode;
-      final detail =
-          await ref.read(matchesRepositoryProvider).detail(widget.matchId, locale);
-      if (mounted) setState(() { _detail = detail; _loading = false; });
+      final detail = await ref
+          .read(matchesRepositoryProvider)
+          .detail(widget.matchId, locale);
+      if (mounted) {
+        setState(() {
+          _detail = detail;
+          _loading = false;
+        });
+      }
     } on ApiException catch (e) {
-      if (mounted) setState(() { _error = e; _loading = false; });
+      if (mounted) {
+        setState(() {
+          _error = e;
+          _loading = false;
+        });
+      }
     }
   }
 
@@ -66,14 +80,18 @@ class _MatchDetailScreenState extends ConsumerState<MatchDetailScreen> {
     }
     final detail = _detail;
     if (detail == null) {
-      return Scaffold(appBar: AppBar(), body: EmptyView(message: l10n.stateEmpty));
+      return Scaffold(
+        appBar: AppBar(),
+        body: EmptyView(message: l10n.stateEmpty),
+      );
     }
 
     // Only offer tabs that have something in them. An empty "Statistics" tab looks like a
     // failure; its absence just means the data was never recorded.
     final tabs = <({String label, Widget view})>[
       (label: l10n.tabTimeline, view: _Timeline(detail: detail)),
-      if (detail.hasLineups) (label: l10n.tabLineups, view: _Lineups(detail: detail)),
+      if (detail.hasLineups)
+        (label: l10n.tabLineups, view: _Lineups(detail: detail)),
       if (detail.hasStats) (label: l10n.tabStats, view: _Stats(detail: detail)),
     ];
 
@@ -87,7 +105,9 @@ class _MatchDetailScreenState extends ConsumerState<MatchDetailScreen> {
         body: Column(
           children: [
             _Scoreline(detail: detail),
-            Expanded(child: TabBarView(children: [for (final t in tabs) t.view])),
+            Expanded(
+              child: TabBarView(children: [for (final t in tabs) t.view]),
+            ),
           ],
         ),
       ),
@@ -115,25 +135,50 @@ class _Scoreline extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(match.homeTeam.shortName,
-                    textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
-              ),
-              Text(
-                match.hasScore ? '${match.homeScore} - ${match.awayScore}' : 'vs',
-                style: theme.textTheme.displayMedium?.copyWith(
-                  fontFeatures: const [FontFeature.tabularFigures()],
+                child: Text(
+                  match.homeTeam.shortName,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleLarge,
                 ),
               ),
+              // Separate children, so the digits mirror with the team names under RTL
+              // instead of leaving an Arabic reader with the scoreline reversed.
+              if (match.hasScore) ...[
+                Text(
+                  '${match.homeScore}',
+                  style: theme.textTheme.displayMedium?.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: SakhninTokens.space2,
+                  ),
+                  child: Text('-', style: theme.textTheme.displayMedium),
+                ),
+                Text(
+                  '${match.awayScore}',
+                  style: theme.textTheme.displayMedium?.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ] else
+                Text('vs', style: theme.textTheme.displayMedium),
               Expanded(
-                child: Text(match.awayTeam.shortName,
-                    textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
+                child: Text(
+                  match.awayTeam.shortName,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleLarge,
+                ),
               ),
             ],
           ),
           const SizedBox(height: SakhninTokens.space1),
           Text(
             [match.round, match.venueName].whereType<String>().join(' · '),
-            style: theme.textTheme.bodySmall?.copyWith(color: colours.onSurfaceMuted),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colours.onSurfaceMuted,
+            ),
           ),
         ],
       ),
@@ -150,12 +195,12 @@ class _Timeline extends StatelessWidget {
       type == 'yellow_card' || type == 'red_card' || type == 'second_yellow';
 
   IconData _iconFor(String type) => switch (type) {
-        'goal' || 'penalty_scored' => Icons.sports_soccer,
-        'own_goal' => Icons.sports_soccer_outlined,
-        'substitution' => Icons.swap_horiz,
-        'var_review' => Icons.videocam_outlined,
-        _ => Icons.circle_outlined,
-      };
+    'goal' || 'penalty_scored' => Icons.sports_soccer,
+    'own_goal' => Icons.sports_soccer_outlined,
+    'substitution' => Icons.swap_horiz,
+    'var_review' => Icons.videocam_outlined,
+    _ => Icons.circle_outlined,
+  };
 
   Color _colourFor(BuildContext context, String type) {
     final colours = Theme.of(context).extension<SakhninColours>()!;
@@ -198,8 +243,9 @@ class _Timeline extends StatelessWidget {
         // so the whole timeline mirrors under RTL rather than putting the home side on
         // the wrong edge for an Arabic reader.
         final content = Column(
-          crossAxisAlignment:
-              event.isHome ? CrossAxisAlignment.start : CrossAxisAlignment.end,
+          crossAxisAlignment: event.isHome
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.end,
           children: [
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -207,20 +253,24 @@ class _Timeline extends StatelessWidget {
                 if (_isCard(event.type))
                   _CardMark(isRed: event.type != 'yellow_card')
                 else
-                  Icon(_iconFor(event.type),
-                      size: SakhninTokens.iconSm, color: _colourFor(context, event.type)),
+                  Icon(
+                    _iconFor(event.type),
+                    size: SakhninTokens.iconSm,
+                    color: _colourFor(context, event.type),
+                  ),
                 const SizedBox(width: SakhninTokens.space1),
                 Text(label, style: theme.textTheme.labelMedium),
               ],
             ),
-            if (who != null)
-              Text(who, style: theme.textTheme.bodyMedium),
+            if (who != null) Text(who, style: theme.textTheme.bodyMedium),
             if (event.relatedPlayerName != null)
               Text(
                 event.type == 'substitution'
                     ? '↑ ${event.relatedPlayerName}'
                     : '${l10n.assistedBy} ${event.relatedPlayerName}',
-                style: theme.textTheme.bodySmall?.copyWith(color: colours.onSurfaceMuted),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colours.onSurfaceMuted,
+                ),
               ),
           ],
         );
@@ -230,9 +280,7 @@ class _Timeline extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: event.isHome ? content : const SizedBox.shrink(),
-              ),
+              Expanded(child: event.isHome ? content : const SizedBox.shrink()),
               SizedBox(
                 width: 52,
                 child: Text(
@@ -244,9 +292,7 @@ class _Timeline extends StatelessWidget {
                   ),
                 ),
               ),
-              Expanded(
-                child: event.isHome ? const SizedBox.shrink() : content,
-              ),
+              Expanded(child: event.isHome ? const SizedBox.shrink() : content),
             ],
           ),
         );
@@ -305,33 +351,36 @@ class _TeamLineup extends StatelessWidget {
     final bench = entries.where((e) => !e.isStarting).toList();
 
     Widget row(LineupEntry entry) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: SakhninTokens.space1),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 32,
-                child: Text(
-                  entry.squadNumber?.toString() ?? '',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: colours.onSurfaceMuted,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
+      padding: const EdgeInsets.symmetric(vertical: SakhninTokens.space1),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 32,
+            child: Text(
+              entry.squadNumber?.toString() ?? '',
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: colours.onSurfaceMuted,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
-              Expanded(child: Text(entry.playerName, style: theme.textTheme.bodyMedium)),
-              if (entry.isCaptain)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: SakhninTokens.space1),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: colours.border),
-                    borderRadius: BorderRadius.circular(SakhninTokens.radiusSm),
-                  ),
-                  child: Text('C', style: theme.textTheme.labelSmall),
-                ),
-            ],
+            ),
           ),
-        );
+          Expanded(
+            child: Text(entry.playerName, style: theme.textTheme.bodyMedium),
+          ),
+          if (entry.isCaptain)
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: SakhninTokens.space1,
+              ),
+              decoration: BoxDecoration(
+                border: Border.all(color: colours.border),
+                borderRadius: BorderRadius.circular(SakhninTokens.radiusSm),
+              ),
+              child: Text('C', style: theme.textTheme.labelSmall),
+            ),
+        ],
+      ),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -362,9 +411,17 @@ class _Stats extends StatelessWidget {
     final away = detail.awayStats!;
 
     final rows = <({String label, int? home, int? away})>[
-      (label: l10n.statPossession, home: home.possessionPercent, away: away.possessionPercent),
+      (
+        label: l10n.statPossession,
+        home: home.possessionPercent,
+        away: away.possessionPercent,
+      ),
       (label: l10n.statShots, home: home.shots, away: away.shots),
-      (label: l10n.statShotsOnTarget, home: home.shotsOnTarget, away: away.shotsOnTarget),
+      (
+        label: l10n.statShotsOnTarget,
+        home: home.shotsOnTarget,
+        away: away.shotsOnTarget,
+      ),
       (label: l10n.statCorners, home: home.corners, away: away.corners),
       (label: l10n.statFouls, home: home.fouls, away: away.fouls),
       (label: l10n.statOffsides, home: home.offsides, away: away.offsides),
@@ -405,15 +462,24 @@ class _StatBar extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('$home',
-                  style: theme.textTheme.labelLarge?.copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()])),
-              Text(label,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: colours.onSurfaceMuted)),
-              Text('$away',
-                  style: theme.textTheme.labelLarge?.copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()])),
+              Text(
+                '$home',
+                style: theme.textTheme.labelLarge?.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              Text(
+                label,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colours.onSurfaceMuted,
+                ),
+              ),
+              Text(
+                '$away',
+                style: theme.textTheme.labelLarge?.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
             ],
           ),
           const SizedBox(height: SakhninTokens.space1),

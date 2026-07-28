@@ -30,15 +30,15 @@ class MatchEvent {
       stoppageMinute != null ? "$minute+$stoppageMinute'" : "$minute'";
 
   static MatchEvent fromJson(Map<String, dynamic> j) => MatchEvent(
-        id: j['id'] as String,
-        type: j['type'] as String,
-        minute: j['minute'] as int,
-        stoppageMinute: j['stoppageMinute'] as int?,
-        side: j['side'] as String?,
-        playerName: j['playerName'] as String?,
-        relatedPlayerName: j['relatedPlayerName'] as String?,
-        note: j['note'] as String?,
-      );
+    id: j['id'] as String,
+    type: j['type'] as String,
+    minute: j['minute'] as int,
+    stoppageMinute: j['stoppageMinute'] as int?,
+    side: j['side'] as String?,
+    playerName: j['playerName'] as String?,
+    relatedPlayerName: j['relatedPlayerName'] as String?,
+    note: j['note'] as String?,
+  );
 }
 
 class LineupEntry {
@@ -57,12 +57,12 @@ class LineupEntry {
   final String? position;
 
   static LineupEntry fromJson(Map<String, dynamic> j) => LineupEntry(
-        playerName: j['playerName'] as String,
-        squadNumber: j['squadNumber'] as int?,
-        isStarting: j['isStarting'] as bool? ?? true,
-        isCaptain: j['isCaptain'] as bool? ?? false,
-        position: j['position'] as String?,
-      );
+    playerName: j['playerName'] as String,
+    squadNumber: j['squadNumber'] as int?,
+    isStarting: j['isStarting'] as bool? ?? true,
+    isCaptain: j['isCaptain'] as bool? ?? false,
+    position: j['position'] as String?,
+  );
 }
 
 class TeamStats {
@@ -87,15 +87,15 @@ class TeamStats {
   final int? redCards;
 
   static TeamStats fromJson(Map<String, dynamic> j) => TeamStats(
-        possessionPercent: j['possessionPercent'] as int?,
-        shots: j['shots'] as int?,
-        shotsOnTarget: j['shotsOnTarget'] as int?,
-        corners: j['corners'] as int?,
-        fouls: j['fouls'] as int?,
-        offsides: j['offsides'] as int?,
-        yellowCards: j['yellowCards'] as int?,
-        redCards: j['redCards'] as int?,
-      );
+    possessionPercent: j['possessionPercent'] as int?,
+    shots: j['shots'] as int?,
+    shotsOnTarget: j['shotsOnTarget'] as int?,
+    corners: j['corners'] as int?,
+    fouls: j['fouls'] as int?,
+    offsides: j['offsides'] as int?,
+    yellowCards: j['yellowCards'] as int?,
+    redCards: j['redCards'] as int?,
+  );
 }
 
 class MatchDetail {

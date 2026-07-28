@@ -157,14 +157,44 @@ class _NextMatchCard extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(
-                match.hasScore
-                    ? '${match.homeScore} - ${match.awayScore}'
-                    : 'vs',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: SakhninTokens.red300,
+              // Scores are siblings of the team names in this Row, never one "2 - 1"
+              // string. A single string does not mirror with the teams under RTL: the Row
+              // flips so the home side sits on the right while the digits stay put, and an
+              // Arabic reader sees the result backwards — the app reporting a defeat in a
+              // match the club won.
+              if (match.hasScore) ...[
+                Text(
+                  '${match.homeScore}',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: SakhninTokens.white,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: SakhninTokens.space2,
+                  ),
+                  child: Text(
+                    '-',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: SakhninTokens.red300,
+                    ),
+                  ),
+                ),
+                Text(
+                  '${match.awayScore}',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: SakhninTokens.white,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ] else
+                Text(
+                  'vs',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: SakhninTokens.red300,
+                  ),
+                ),
               Expanded(
                 child: Text(
                   match.awayTeam.shortName,
@@ -264,14 +294,39 @@ class _MatchRow extends StatelessWidget {
                 ),
               ),
             ),
-            Text(
-              match.hasScore
-                  ? '${match.homeScore} - ${match.awayScore}'
-                  : '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}',
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontFeatures: const [FontFeature.tabularFigures()],
+            if (match.hasScore)
+              // Same reasoning as the scoreline above: separate widgets, so the digits
+              // mirror with the team names instead of staying where they are.
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '${match.homeScore}',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: SakhninTokens.space1,
+                    ),
+                    child: Text('-'),
+                  ),
+                  Text(
+                    '${match.awayScore}',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              )
+            else
+              Text(
+                '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}',
+                style: theme.textTheme.labelLarge?.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
-            ),
           ],
         ),
       ),

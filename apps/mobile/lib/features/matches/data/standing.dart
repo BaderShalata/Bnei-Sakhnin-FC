@@ -34,22 +34,22 @@ class StandingRow {
   final List<String> recentForm;
 
   static StandingRow fromJson(Map<String, dynamic> j) => StandingRow(
-        position: j['position'] as int,
-        teamSlug: j['teamSlug'] as String,
-        teamName: j['teamName'] as String,
-        teamShortName: j['teamShortName'] as String,
-        isClub: j['isClub'] as bool? ?? false,
-        played: j['played'] as int,
-        won: j['won'] as int,
-        drawn: j['drawn'] as int,
-        lost: j['lost'] as int,
-        goalsFor: j['goalsFor'] as int,
-        goalsAgainst: j['goalsAgainst'] as int,
-        goalDifference: j['goalDifference'] as int,
-        points: j['points'] as int,
-        pointsDeducted: j['pointsDeducted'] as int? ?? 0,
-        recentForm: (j['recentForm'] as List<dynamic>).cast<String>(),
-      );
+    position: j['position'] as int,
+    teamSlug: j['teamSlug'] as String,
+    teamName: j['teamName'] as String,
+    teamShortName: j['teamShortName'] as String,
+    isClub: j['isClub'] as bool? ?? false,
+    played: j['played'] as int,
+    won: j['won'] as int,
+    drawn: j['drawn'] as int,
+    lost: j['lost'] as int,
+    goalsFor: j['goalsFor'] as int,
+    goalsAgainst: j['goalsAgainst'] as int,
+    goalDifference: j['goalDifference'] as int,
+    points: j['points'] as int,
+    pointsDeducted: j['pointsDeducted'] as int? ?? 0,
+    recentForm: (j['recentForm'] as List<dynamic>).cast<String>(),
+  );
 }
 
 class StandingsTable {
@@ -60,10 +60,10 @@ class StandingsTable {
   final String? season;
 
   static StandingsTable fromJson(Map<String, dynamic> j) => StandingsTable(
-        competition: j['competition'] as String?,
-        season: j['season'] as String?,
-        rows: (j['rows'] as List<dynamic>)
-            .map((e) => StandingRow.fromJson(e as Map<String, dynamic>))
-            .toList(),
-      );
+    competition: j['competition'] as String?,
+    season: j['season'] as String?,
+    rows: (j['rows'] as List<dynamic>)
+        .map((e) => StandingRow.fromJson(e as Map<String, dynamic>))
+        .toList(),
+  );
 }

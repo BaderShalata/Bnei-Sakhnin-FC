@@ -19,8 +19,19 @@ void main() {
 /// behavioural decision, not a cosmetic list.
 const supportedLocales = <Locale>[Locale('ar'), Locale('he'), Locale('en')];
 
+/// Build-time locale override, for the RTL screenshot sweep.
+///
+///   flutter drive --dart-define=LOCALE_OVERRIDE=ar ...
+///
+/// Empty in every normal build, so this cannot affect a real one. It exists because
+/// verifying Arabic and Hebrew layout has to be repeatable — the alternative is changing
+/// the simulator's language by hand and hoping to remember to change it back.
+const _localeOverride = String.fromEnvironment('LOCALE_OVERRIDE');
+
 /// Locale override. Null means "follow the device".
-final localeProvider = StateProvider<Locale?>((ref) => null);
+final localeProvider = StateProvider<Locale?>(
+  (ref) => _localeOverride.isEmpty ? null : Locale(_localeOverride),
+);
 
 /// Theme override. Null means "follow the system".
 final themeModeProvider = StateProvider<ThemeMode>((ref) => ThemeMode.system);

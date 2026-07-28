@@ -14,24 +14,30 @@ class MatchTeam {
   final String? crestUrl;
 
   static MatchTeam fromJson(Map<String, dynamic> j) => MatchTeam(
-        slug: j['slug'] as String,
-        name: j['name'] as String,
-        shortName: j['shortName'] as String,
-        isClub: j['isClub'] as bool? ?? false,
-        crestUrl: j['crestUrl'] as String?,
-      );
+    slug: j['slug'] as String,
+    name: j['name'] as String,
+    shortName: j['shortName'] as String,
+    isClub: j['isClub'] as bool? ?? false,
+    crestUrl: j['crestUrl'] as String?,
+  );
 }
 
-enum MatchStatus { scheduled, live, halfTime, finished, postponed, cancelled;
+enum MatchStatus {
+  scheduled,
+  live,
+  halfTime,
+  finished,
+  postponed,
+  cancelled;
 
   static MatchStatus fromWire(String v) => switch (v) {
-        'live' => MatchStatus.live,
-        'half_time' => MatchStatus.halfTime,
-        'finished' => MatchStatus.finished,
-        'postponed' => MatchStatus.postponed,
-        'cancelled' => MatchStatus.cancelled,
-        _ => MatchStatus.scheduled,
-      };
+    'live' => MatchStatus.live,
+    'half_time' => MatchStatus.halfTime,
+    'finished' => MatchStatus.finished,
+    'postponed' => MatchStatus.postponed,
+    'cancelled' => MatchStatus.cancelled,
+    _ => MatchStatus.scheduled,
+  };
 
   bool get isInPlay => this == MatchStatus.live || this == MatchStatus.halfTime;
 }
@@ -70,16 +76,16 @@ class MatchView {
   bool get hasScore => homeScore != null && awayScore != null;
 
   static MatchView fromJson(Map<String, dynamic> j) => MatchView(
-        id: j['id'] as String,
-        kickoffAt: DateTime.parse(j['kickoffAt'] as String).toLocal(),
-        status: MatchStatus.fromWire(j['status'] as String),
-        minute: j['minute'] as int?,
-        homeScore: j['homeScore'] as int?,
-        awayScore: j['awayScore'] as int?,
-        venueName: j['venueName'] as String?,
-        round: j['round'] as String?,
-        competition: j['competition'] as String?,
-        homeTeam: MatchTeam.fromJson(j['homeTeam'] as Map<String, dynamic>),
-        awayTeam: MatchTeam.fromJson(j['awayTeam'] as Map<String, dynamic>),
-      );
+    id: j['id'] as String,
+    kickoffAt: DateTime.parse(j['kickoffAt'] as String).toLocal(),
+    status: MatchStatus.fromWire(j['status'] as String),
+    minute: j['minute'] as int?,
+    homeScore: j['homeScore'] as int?,
+    awayScore: j['awayScore'] as int?,
+    venueName: j['venueName'] as String?,
+    round: j['round'] as String?,
+    competition: j['competition'] as String?,
+    homeTeam: MatchTeam.fromJson(j['homeTeam'] as Map<String, dynamic>),
+    awayTeam: MatchTeam.fromJson(j['awayTeam'] as Map<String, dynamic>),
+  );
 }

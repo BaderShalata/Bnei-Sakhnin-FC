@@ -90,12 +90,14 @@ class _CountdownState extends State<Countdown> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (days > 0) _Unit(value: days, label: l10n.unitDays, colour: widget.colour),
+        if (days > 0)
+          _Unit(value: days, label: l10n.unitDays, colour: widget.colour),
         _Unit(value: hours, label: l10n.unitHours, colour: widget.colour),
         _Unit(value: minutes, label: l10n.unitMinutes, colour: widget.colour),
         // Seconds are dropped beyond a day out: watching them tick toward a match
         // eleven days away is noise, not anticipation.
-        if (days == 0) _Unit(value: seconds, label: l10n.unitSeconds, colour: widget.colour),
+        if (days == 0)
+          _Unit(value: seconds, label: l10n.unitSeconds, colour: widget.colour),
       ],
     );
   }
@@ -124,7 +126,10 @@ class _Unit extends StatelessWidget {
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-          Text(label, style: theme.textTheme.labelSmall?.copyWith(color: colour)),
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(color: colour),
+          ),
         ],
       ),
     );

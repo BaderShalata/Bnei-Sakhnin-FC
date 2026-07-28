@@ -1,0 +1,114 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:sakhnin_mobile/features/home/presentation/home_screen.dart';
+import 'package:sakhnin_mobile/main.dart' as app;
+
+/// Every screen, in one language, captured for inspection.
+///
+/// Run once per locale:
+///   flutter drive --dart-define=LOCALE_OVERRIDE=ar \
+///     --driver=test_driver/integration_test.dart \
+///     --target=integration_test/rtl_sweep_test.dart -d `sim`
+///
+/// This exists because every genuine layout bug found while building this app was found by
+/// looking at an image, not by an assertion passing: a countdown rendered black-on-black,
+/// a yellow card rendered brown, three form panes stacked on top of each other. None of
+/// those change any widget tree property a test would think to check.
+///
+/// Fixed pumps rather than pumpAndSettle throughout: several screens hold a spinner or a
+/// ticking clock, and settling either times out or returns mid-transition.
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  const email = 'nour@example.com';
+  const password = 'supporter passphrase 2026';
+  const locale = String.fromEnvironment('LOCALE_OVERRIDE', defaultValue: 'ar');
+
+  Future<void> settle(WidgetTester tester, [int seconds = 4]) async {
+    await tester.pump();
+    await tester.pump(Duration(seconds: seconds));
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
+  /// Pops via the navigator rather than `tester.pageBack()`.
+  ///
+  /// pageBack locates the back button by its tooltip, which is localised — in an Arabic
+  /// build the tooltip is "رجوع" and the English lookup finds nothing. A test helper that
+  /// only works in English is precisely the wrong tool for verifying other languages.
+  Future<void> goBack(WidgetTester tester) async {
+    final context = tester.element(find.byType(Scaffold).last);
+    Navigator.of(context).pop();
+    await settle(tester, 2);
+  }
+
+  testWidgets('every screen in $locale', (tester) async {
+    await binding.convertFlutterSurfaceToImage();
+
+    app.main();
+    await settle(tester, 5);
+
+    // Always begin signed out, so the sign-in screen is captured in this locale too.
+    if (find.byType(HomeScreen).evaluate().isNotEmpty) {
+      await tester.tap(find.byIcon(Icons.person_outline));
+      await settle(tester, 2);
+      await tester.tap(find.byIcon(Icons.logout));
+      await settle(tester, 6);
+    }
+    await binding.takeScreenshot('$locale-01-sign-in');
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), email);
+    await tester.enterText(fields.at(1), password);
+    await settle(tester, 1);
+    await tester.tap(find.byType(FilledButton));
+    await settle(tester, 12);
+
+    expect(find.byType(HomeScreen), findsOneWidget);
+    await settle(tester, 5);
+    await binding.takeScreenshot('$locale-02-news');
+
+    // Article detail.
+    await tester.tap(find.byType(Card).first);
+    await settle(tester, 6);
+    await binding.takeScreenshot('$locale-03-article');
+    await goBack(tester);
+
+    // Matches, then the league table.
+    await tester.tap(find.byIcon(Icons.sports_soccer_outlined));
+    await settle(tester, 5);
+    await binding.takeScreenshot('$locale-04-matches');
+
+    await tester.tap(find.byIcon(Icons.table_chart_outlined));
+    await settle(tester, 5);
+    await binding.takeScreenshot('$locale-05-standings');
+    await goBack(tester);
+
+    // Squad, then a player.
+    await tester.tap(find.byIcon(Icons.groups_outlined));
+    await settle(tester, 5);
+    await binding.takeScreenshot('$locale-06-squad');
+
+    await tester.tap(find.byType(Card).first);
+    await settle(tester, 6);
+    await binding.takeScreenshot('$locale-07-player');
+    await goBack(tester);
+
+    // Search.
+    await tester.tap(find.byIcon(Icons.search));
+    await settle(tester, 2);
+    await tester.enterText(find.byType(TextField).first, 'a');
+    await tester.enterText(find.byType(TextField).first, 'سخنين');
+    await settle(tester, 4);
+    await binding.takeScreenshot('$locale-08-search');
+    await goBack(tester);
+
+    // Notification settings, from Account.
+    await tester.tap(find.byIcon(Icons.person_outline));
+    await settle(tester, 2);
+    await binding.takeScreenshot('$locale-09-account');
+    await tester.tap(find.byIcon(Icons.notifications_outlined));
+    await settle(tester, 5);
+    await binding.takeScreenshot('$locale-10-notifications');
+  });
+}

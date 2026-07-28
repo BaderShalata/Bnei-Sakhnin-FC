@@ -16,6 +16,45 @@ Read this first in the morning: **§ Needs your attention** is the only part tha
 
 ---
 
+## 10 — Arabic and Hebrew RTL sweep  ✅  ← read this one
+
+Captured all ten screens in Arabic and again in Hebrew. **Found the worst bug of the
+night.**
+
+### The scoreline was reversed in Arabic
+
+The match Sakhnin 2–1 Tel Aviv rendered to an Arabic reader as **Sakhnin 1–2** — the app
+reporting a defeat in a match the club won.
+
+Cause: the teams sat in a Row, which mirrors correctly under RTL so the home side moves to
+the right edge. The score was a single interpolated string, `"$home - $away"`, and a string
+does not mirror with the Row around it — the digits stayed where they were while the names
+swapped sides. Every scoreline in the app had it: the next-match card, the results list and
+the match-detail header.
+
+Fixed by making the scores siblings of the team names in the same Row, so they mirror
+together. Verified by geometry rather than by eye, because "2 - 1" and "1 - 2" are the same
+glyphs and only their positions differ — `test/rtl_scoreline_test.dart` asserts the home
+score is nearer the home team than the away score is, in both directions, and includes a
+companion test demonstrating that the single-string form fails that.
+
+### The goal difference lost its sign
+
+`+10` rendered as `10+` and `-15` as `15-`: the bidi algorithm moves a leading sign to the
+far end of a run inside RTL text, which reads as a different number. Fixed by forcing LTR
+on that cell — a signed number is a left-to-right construct even inside Arabic.
+
+### Two things learned about the tooling
+
+- `tester.pageBack()` finds the back button **by its English tooltip**, so it fails in an
+  Arabic build. A test helper that only works in English is the wrong tool for verifying
+  other languages; the sweep pops via the navigator instead.
+- A patch script reported "fixed" for a replacement that silently did not match, because
+  the file had been reformatted since. The scoreline fix appeared to be applied and was
+  not. Replacements now assert they changed something and fail loudly otherwise.
+
+---
+
 ## 9 — Favourite players  ✅
 
 Follow/unfollow a player, so the "My players" notification toggle finally means something

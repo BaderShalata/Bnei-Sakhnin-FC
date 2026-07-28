@@ -23,7 +23,9 @@ class MatchesRepository {
       '/football/fixtures?locale=$locale&limit=20',
       authenticated: false,
     );
-    return data.map((e) => MatchView.fromJson(e as Map<String, dynamic>)).toList();
+    return data
+        .map((e) => MatchView.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   Future<List<MatchView>> results(String locale) async {
@@ -31,7 +33,9 @@ class MatchesRepository {
       '/football/results?locale=$locale&limit=20',
       authenticated: false,
     );
-    return data.map((e) => MatchView.fromJson(e as Map<String, dynamic>)).toList();
+    return data
+        .map((e) => MatchView.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   Future<StandingsTable> standings(String locale) async {
