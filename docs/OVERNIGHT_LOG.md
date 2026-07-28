@@ -16,7 +16,29 @@ Read this first in the morning: **§ Needs your attention** is the only part tha
 
 ---
 
-## 4 — Media upload  ✅ (API + mobile rendering; admin UI still to do)
+## 4b — Admin image upload UI  ✅
+
+Editors can now attach cover images through the editor. Closes the gap noted below.
+
+**Alt text comes before the file picker, and the picker refuses to act without it.** Asking
+afterwards is exactly how alt text ends up blank or reading "image".
+
+**Saving is blocked while an upload is in flight.** Otherwise the article saves with the
+previous image — or none — while the editor believes the new one attached. That is the
+Phase 0 legacy defect (`docs/CURRENT_STATE_AUDIT.md`: save proceeds after media failure)
+reappearing in a new place, so the button is disabled rather than trusting timing.
+
+The API refuses to attach an asset that is not `ready`: a pending asset has not been
+verified and a rejected one has already been deleted from storage, so either would put a
+broken or unvetted image on the front of an article.
+
+Upload runs in three visible steps — ticket, PUT, confirm — because each fails differently,
+and only the third decides whether the image is usable. Storage accepting the bytes means
+only that it accepted bytes.
+
+---
+
+## 4 — Media upload  ✅ (API + mobile rendering)
 
 Presigned uploads to MinIO. Bytes go straight from the browser to storage rather than
 through the API — proxying them would tie up a Node process for the length of every

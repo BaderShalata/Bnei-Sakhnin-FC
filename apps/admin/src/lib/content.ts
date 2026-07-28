@@ -24,6 +24,7 @@ export interface ArticleTranslation {
 export interface ArticleDetail {
   id: string;
   slug: string;
+  coverImage: { id: string; url: string; altText: string | null } | null;
   status: ArticleListItem['status'];
   version: number;
   isFeatured: boolean;

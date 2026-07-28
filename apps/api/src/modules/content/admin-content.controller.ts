@@ -59,6 +59,11 @@ class UpsertArticleDto {
   @IsBoolean()
   isFeatured?: boolean;
 
+  /** A confirmed media asset. Unconfirmed assets are refused by the service. */
+  @IsOptional()
+  @IsString()
+  coverImageId?: string;
+
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => TranslationDto)

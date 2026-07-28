@@ -286,3 +286,27 @@
   color: var(--color-semantic-success);
   font-size: var(--font-size-body-sm);
 }
+
+.imageField {
+  border: 1px solid var(--color-surface-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  margin-block-end: var(--space-4);
+}
+
+.preview {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  margin-block-end: var(--space-3);
+  background: var(--color-surface-base);
+}
+
+.file {
+  display: block;
+  min-height: var(--touch-target-minimum);
+  margin-block-start: var(--space-2);
+}

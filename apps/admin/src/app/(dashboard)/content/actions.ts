@@ -45,6 +45,7 @@ export async function saveArticle(_prev: SaveState, formData: FormData): Promise
   const slug = String(formData.get('slug') ?? '').trim();
   const categorySlug = String(formData.get('categorySlug') ?? '');
   const isFeatured = formData.get('isFeatured') === 'on';
+  const coverImageId = String(formData.get('coverImageId') ?? '').trim();
   const translations = collectTranslations(formData);
 
   if (translations.length === 0) {
@@ -60,6 +61,7 @@ export async function saveArticle(_prev: SaveState, formData: FormData): Promise
   const payload = {
     slug,
     ...(categorySlug ? { categorySlug } : {}),
+    ...(coverImageId ? { coverImageId } : {}),
     isFeatured,
     translations,
   };
@@ -100,4 +102,53 @@ export async function setArticleStatus(
   revalidatePath('/content');
   revalidatePath(`/content/${id}`);
   return {};
+}
+
+export interface UploadTicket {
+  assetId: string;
+  uploadUrl: string;
+}
+
+/**
+ * Request a presigned upload URL.
+ *
+ * A server action rather than a direct call from the browser, because the API token lives
+ * in an httpOnly cookie that client JavaScript deliberately cannot read. The presigned URL
+ * it returns is the only thing the browser needs, and it is a short-lived write capability
+ * for one specific object.
+ */
+export async function requestImageUpload(
+  mimeType: string,
+  sizeBytes: number,
+): Promise<{ ticket?: UploadTicket; error?: string }> {
+  await requirePermission('media.upload');
+
+  const result = await apiFetch<UploadTicket>('/admin/media/upload-url', {
+    method: 'POST',
+    body: JSON.stringify({ mimeType, sizeBytes }),
+  });
+
+  return result.ok ? { ticket: result.data } : { error: result.error.message };
+}
+
+/** Confirm an upload once the bytes are in storage. This is where the API verifies them. */
+export async function confirmImageUpload(
+  assetId: string,
+  altText: { ar?: string; he?: string; en?: string },
+): Promise<{ url?: string; error?: string }> {
+  await requirePermission('media.upload');
+
+  const result = await apiFetch<{ id: string; url: string }>(
+    `/admin/media/${assetId}/confirm`,
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        altTextAr: altText.ar,
+        altTextHe: altText.he,
+        altTextEn: altText.en,
+      }),
+    },
+  );
+
+  return result.ok ? { url: result.data.url } : { error: result.error.message };
 }

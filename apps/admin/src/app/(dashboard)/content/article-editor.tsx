@@ -4,6 +4,7 @@ import { useActionState, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { saveArticle, type SaveState } from './actions';
+import { ImageField } from './image-field';
 import styles from './content.module.css';
 
 const LOCALES = [
@@ -26,6 +27,7 @@ interface Props {
     version: number;
     isFeatured: boolean;
     categorySlug: string | null;
+    coverImage?: { id: string; url: string } | null;
     translations: Translation[];
   };
   categories: { slug: string; names: Record<string, string> }[];
@@ -36,6 +38,7 @@ const initial: SaveState = {};
 export function ArticleEditor({ article, categories }: Props) {
   const [state, formAction, pending] = useActionState(saveArticle, initial);
   const [activeLocale, setActiveLocale] = useState('ar'); // Arabic first
+  const [uploading, setUploading] = useState(false);
   const router = useRouter();
 
   if (state.savedId && !article) {
@@ -81,6 +84,12 @@ export function ArticleEditor({ article, categories }: Props) {
           </select>
         </label>
       </div>
+
+      <ImageField
+        initialUrl={article?.coverImage?.url ?? null}
+        initialAssetId={article?.coverImage?.id ?? null}
+        onBusyChange={setUploading}
+      />
 
       <label className={styles.checkbox}>
         <input type="checkbox" name="isFeatured" defaultChecked={article?.isFeatured} />
@@ -164,8 +173,15 @@ export function ArticleEditor({ article, categories }: Props) {
       </p>
 
       <div className={styles.actions}>
-        <button type="submit" className={styles.primaryButton} disabled={pending}>
-          {pending ? 'Saving…' : article ? 'Save changes' : 'Create draft'}
+        {/* Saving is blocked while an upload is in flight. Otherwise the article can be
+            saved with the previous image — or none — while the editor believes the new
+            one attached, which is the legacy admin's defect in a new place. */}
+        <button
+          type="submit"
+          className={styles.primaryButton}
+          disabled={pending || uploading}
+        >
+          {uploading ? 'Waiting for upload…' : pending ? 'Saving…' : article ? 'Save changes' : 'Create draft'}
         </button>
         {state.savedId && article && <span className={styles.saved}>Saved</span>}
       </div>

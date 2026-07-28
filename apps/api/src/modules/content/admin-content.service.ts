@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 
 import { PrismaService } from '@/shared/database/prisma.service';
+import { MediaService } from '../media/media.service';
 import { AuditService } from '@/shared/audit/audit.service';
 import { uuidv7 } from '@/shared/database/uuid';
 import { AppError } from '@/shared/errors/error-codes';
@@ -19,6 +20,7 @@ export interface UpsertArticleInput {
   categorySlug?: string;
   translations: UpsertTranslation[];
   isFeatured?: boolean;
+  coverImageId?: string;
 }
 
 @Injectable()
@@ -26,6 +28,7 @@ export class AdminContentService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly media: MediaService,
   ) {}
 
   /** Every article regardless of status — this is the editorial view, not the public one. */
@@ -83,6 +86,9 @@ export class AdminContentService {
       version: row.version,
       isFeatured: row.isFeatured,
       categorySlug: row.category?.slug ?? null,
+      coverImage: row.coverImageId
+        ? { id: row.coverImageId, ...(await this.media.resolve(row.coverImageId, 'ar')) }
+        : null,
       publishedAt: row.publishedAt?.toISOString() ?? null,
       translations: row.translations.map((t) => ({
         locale: t.locale,
@@ -123,6 +129,7 @@ export class AdminContentService {
     if (existing) throw AppError.conflict('An article with that slug already exists');
 
     const categoryId = await this.resolveCategory(input.categorySlug);
+    const coverImageId = await this.resolveCoverImage(input.coverImageId);
     const id = uuidv7();
 
     await this.prisma.$transaction(async (tx) => {
@@ -131,6 +138,7 @@ export class AdminContentService {
           id,
           slug: input.slug,
           categoryId,
+          coverImageId,
           status: 'draft',
           isFeatured: input.isFeatured ?? false,
           authorUserId: actorUserId,
@@ -185,6 +193,7 @@ export class AdminContentService {
     }
 
     const categoryId = await this.resolveCategory(input.categorySlug);
+    const coverImageId = await this.resolveCoverImage(input.coverImageId);
 
     await this.prisma.$transaction(async (tx) => {
       // Guarded by version again inside the transaction: the check above can race with a
@@ -194,6 +203,7 @@ export class AdminContentService {
         data: {
           slug: input.slug,
           categoryId,
+          coverImageId,
           isFeatured: input.isFeatured ?? false,
           version: { increment: 1 },
         },
@@ -281,6 +291,28 @@ export class AdminContentService {
     });
 
     return this.byId(id);
+  }
+
+  /**
+   * Only a confirmed asset may be attached.
+   *
+   * A pending asset has not been verified — its bytes may not be an image at all — and a
+   * rejected one has already been deleted from storage, so attaching either would put a
+   * broken or unvetted image on the front of an article.
+   */
+  private async resolveCoverImage(assetId: string | undefined): Promise<string | null> {
+    if (!assetId) return null;
+    const asset = await this.prisma.mediaAsset.findUnique({
+      where: { id: assetId },
+      select: { status: true },
+    });
+    if (!asset) throw AppError.validation('That image does not exist');
+    if (asset.status !== 'ready') {
+      throw AppError.validation(
+        'That image has not finished uploading, or was rejected. Upload it again.',
+      );
+    }
+    return assetId;
   }
 
   private async resolveCategory(slug: string | undefined): Promise<string | null> {
