@@ -1,0 +1,21 @@
+{
+  "@@locale": "en",
+  "appTitle": "Bnei Sakhnin",
+  "designSystemTitle": "Design system",
+  "sectionColour": "Colour",
+  "sectionTypography": "Typography",
+  "sectionSpacing": "Spacing",
+  "sectionRadius": "Radius",
+  "sectionMotion": "Motion",
+  "sectionTouchTargets": "Touch targets",
+  "sectionStates": "States",
+  "stateLoading": "Loading",
+  "stateEmpty": "Nothing here yet",
+  "stateError": "Something went wrong",
+  "stateOffline": "No connection",
+  "actionRetry": "Try again",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "languageLabel": "Language",
+  "touchTargetNote": "Minimum 48×48"
+}

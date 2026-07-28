@@ -1,0 +1,158 @@
+import 'package:flutter/material.dart';
+import 'package:sakhnin_tokens/sakhnin_tokens.dart';
+
+import '../l10n/app_localizations.dart';
+import 'app_theme.dart';
+
+/// The four states every feature must ship.
+///
+/// They live in the design system rather than being reinvented per screen, because the
+/// Phase 0 audit found the opposite pattern to be the single most common defect class in
+/// the legacy app: failures that printed to a console nobody reads while the UI showed
+/// nothing, or worse, showed success.
+///
+/// A screen missing one of these is not finished.
+
+class LoadingView extends StatelessWidget {
+  const LoadingView({super.key, this.height = 96});
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return _Frame(
+      height: height,
+      // Announced to screen readers: a spinner conveys nothing to a supporter who cannot
+      // see it.
+      child: Semantics(
+        liveRegion: true,
+        label: l10n.stateLoading,
+        child: const Center(child: CircularProgressIndicator()),
+      ),
+    );
+  }
+}
+
+class EmptyView extends StatelessWidget {
+  const EmptyView({super.key, this.message});
+
+  final String? message;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colours = Theme.of(context).extension<SakhninColours>()!;
+    return _Frame(
+      child: Center(
+        child: Text(
+          message ?? l10n.stateEmpty,
+          style: Theme.of(context)
+              .textTheme
+              .bodyMedium
+              ?.copyWith(color: colours.onSurfaceMuted),
+          textAlign: TextAlign.center,
+        ),
+      ),
+    );
+  }
+}
+
+class ErrorView extends StatelessWidget {
+  const ErrorView({super.key, required this.onRetry, this.message});
+
+  final VoidCallback onRetry;
+  final String? message;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return _Frame(
+      child: _MessageWithAction(
+        icon: Icons.error_outline,
+        colour: Theme.of(context).colorScheme.error,
+        message: message ?? l10n.stateError,
+        actionLabel: l10n.actionRetry,
+        onAction: onRetry,
+      ),
+    );
+  }
+}
+
+class OfflineView extends StatelessWidget {
+  const OfflineView({super.key, required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colours = Theme.of(context).extension<SakhninColours>()!;
+    return _Frame(
+      child: _MessageWithAction(
+        icon: Icons.wifi_off,
+        colour: colours.warning,
+        message: l10n.stateOffline,
+        actionLabel: l10n.actionRetry,
+        onAction: onRetry,
+      ),
+    );
+  }
+}
+
+class _MessageWithAction extends StatelessWidget {
+  const _MessageWithAction({
+    required this.icon,
+    required this.colour,
+    required this.message,
+    required this.actionLabel,
+    required this.onAction,
+  });
+
+  final IconData icon;
+  final Color colour;
+  final String message;
+  final String actionLabel;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(icon, color: colour, size: SakhninTokens.iconLg),
+        const SizedBox(height: SakhninTokens.space2),
+        Text(
+          message,
+          style: Theme.of(context).textTheme.bodyMedium,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: SakhninTokens.space2),
+        // Every error state offers a way forward. A dead end is not an error state.
+        OutlinedButton(onPressed: onAction, child: Text(actionLabel)),
+      ],
+    );
+  }
+}
+
+class _Frame extends StatelessWidget {
+  const _Frame({required this.child, this.height = 160});
+
+  final Widget child;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final colours = Theme.of(context).extension<SakhninColours>()!;
+    return Container(
+      height: height,
+      padding: const EdgeInsets.all(SakhninTokens.space4),
+      decoration: BoxDecoration(
+        color: colours.surfaceRaised,
+        border: Border.all(color: colours.border),
+        borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
+      ),
+      child: child,
+    );
+  }
+}

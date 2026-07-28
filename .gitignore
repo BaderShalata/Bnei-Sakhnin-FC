@@ -75,6 +75,8 @@ dist/
 # CI regenerates and diffs them to prove the platforms cannot drift apart.
 !packages/design-tokens/dist/
 !packages/design-tokens/dist/**
+!packages/design-tokens/lib/
+!packages/design-tokens/lib/**
 .env
 .env.local
 *.tsbuildinfo
@@ -82,3 +84,14 @@ dist/
 # Stray copy of project.pbxproj (objectVersion 70) found at BneiSakhninApp/text during
 # the Phase 0 audit — build debris, not source. Ignored so it is not re-committed.
 legacy/ios-swiftui/BneiSakhninApp/text
+
+# Flutter
+apps/mobile/.dart_tool/
+apps/mobile/build/
+apps/mobile/.flutter-plugins-dependencies
+apps/mobile/ios/Flutter/ephemeral/
+apps/mobile/ios/Pods/
+apps/mobile/android/.gradle/
+apps/mobile/android/local.properties
+**/*.g.dart
+**/*.freezed.dart

@@ -140,12 +140,14 @@ check(
 );
 
 console.log('\nGenerated output');
-for (const name of ['sakhnin_tokens.dart', 'tokens.css', 'tokens.ts']) {
-  const path = join(HERE, 'dist', name);
-  check(`dist/${name} exists`, existsSync(path));
+// Dart lives in lib/ because a Dart package's public API must sit there for `path:`
+// dependencies to resolve; CSS and TS live in dist/.
+for (const rel of ['lib/sakhnin_tokens.dart', 'dist/tokens.css', 'dist/tokens.ts']) {
+  const path = join(HERE, rel);
+  check(`${rel} exists`, existsSync(path));
   if (existsSync(path)) {
     check(
-      `dist/${name} carries the do-not-edit banner`,
+      `${rel} carries the do-not-edit banner`,
       readFileSync(path, 'utf8').includes('DO NOT EDIT'),
     );
   }

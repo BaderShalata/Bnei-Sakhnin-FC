@@ -19,6 +19,11 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DIST = join(HERE, 'dist');
+// Dart output lives in lib/, not dist/, because a Dart package's public API must sit
+// under lib/ for `path:` dependencies to resolve. apps/mobile depends on this directly
+// rather than having generated files copied into it, which would create a second copy
+// that can drift.
+const DART_DIR = join(HERE, 'lib');
 const tokens = JSON.parse(readFileSync(join(HERE, 'tokens.json'), 'utf8'));
 
 const BANNER_LINES = [
@@ -251,30 +256,32 @@ function toPlainObject(node) {
 // ---------------------------------------------------------------------------
 
 const OUTPUTS = [
-  ['sakhnin_tokens.dart', buildDart()],
-  ['tokens.css', buildCss()],
-  ['tokens.ts', buildTs()],
+  [join(DART_DIR, 'sakhnin_tokens.dart'), buildDart()],
+  [join(DIST, 'tokens.css'), buildCss()],
+  [join(DIST, 'tokens.ts'), buildTs()],
 ];
 
 const checkOnly = process.argv.includes('--check');
 
 if (checkOnly) {
   let stale = [];
-  for (const [name, content] of OUTPUTS) {
-    const path = join(DIST, name);
-    if (!existsSync(path) || readFileSync(path, 'utf8') !== content) stale.push(name);
+  for (const [path, content] of OUTPUTS) {
+    if (!existsSync(path) || readFileSync(path, 'utf8') !== content) {
+      stale.push(path.replace(HERE + '/', ''));
+    }
   }
   if (stale.length > 0) {
     console.error('Design token output is out of date:');
-    for (const name of stale) console.error(`  - dist/${name}`);
+    for (const name of stale) console.error(`  - ${name}`);
     console.error('\nRun: npm run build -w @sakhnin/design-tokens');
     process.exit(1);
   }
   console.log(`Design tokens up to date (${OUTPUTS.length} outputs).`);
 } else {
   mkdirSync(DIST, { recursive: true });
-  for (const [name, content] of OUTPUTS) {
-    writeFileSync(join(DIST, name), content);
-    console.log(`  dist/${name}`);
+  mkdirSync(DART_DIR, { recursive: true });
+  for (const [path, content] of OUTPUTS) {
+    writeFileSync(path, content);
+    console.log(`  ${path.replace(HERE + '/', '')}`);
   }
 }

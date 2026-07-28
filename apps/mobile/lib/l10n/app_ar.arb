@@ -1,0 +1,29 @@
+{
+  "@@locale": "ar",
+  "appTitle": "بني سخنين",
+  "@appTitle": { "description": "The club name, shown as the app title" },
+
+  "designSystemTitle": "نظام التصميم",
+  "@designSystemTitle": { "description": "Title of the design system showcase screen" },
+
+  "sectionColour": "الألوان",
+  "sectionTypography": "الخطوط",
+  "sectionSpacing": "المسافات",
+  "sectionRadius": "الاستدارة",
+  "sectionMotion": "الحركة",
+  "sectionTouchTargets": "مناطق اللمس",
+  "sectionStates": "الحالات",
+
+  "stateLoading": "جارٍ التحميل",
+  "stateEmpty": "لا يوجد محتوى",
+  "stateError": "حدث خطأ",
+  "stateOffline": "لا يوجد اتصال",
+  "actionRetry": "إعادة المحاولة",
+
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
+  "languageLabel": "اللغة",
+
+  "touchTargetNote": "الحد الأدنى ٤٨×٤٨",
+  "@touchTargetNote": { "description": "Note that minimum touch target is 48x48dp" }
+}

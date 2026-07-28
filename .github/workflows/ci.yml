@@ -74,6 +74,33 @@ jobs:
       - run: npm run build -w @sakhnin/api
       - run: npm test -w @sakhnin/api
 
+  mobile:
+    name: Mobile
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Verify token output is current
+        # The app depends on packages/design-tokens by path. If the generated Dart is
+        # stale the app compiles against values nobody reviewed.
+        run: |
+          npm run build -w @sakhnin/design-tokens
+          git diff --exit-code packages/design-tokens/lib
+      - run: flutter pub get
+        working-directory: apps/mobile
+      - name: Verify generated localisations are current
+        run: |
+          flutter gen-l10n
+          git diff --exit-code lib/l10n
+        working-directory: apps/mobile
+      - run: flutter analyze
+        working-directory: apps/mobile
+      - run: flutter test
+        working-directory: apps/mobile
+
   firebase-rules:
     name: Firestore rules
     runs-on: ubuntu-latest

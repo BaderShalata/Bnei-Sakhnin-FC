@@ -1,0 +1,21 @@
+{
+  "@@locale": "he",
+  "appTitle": "בני סכנין",
+  "designSystemTitle": "מערכת העיצוב",
+  "sectionColour": "צבעים",
+  "sectionTypography": "טיפוגרפיה",
+  "sectionSpacing": "מרווחים",
+  "sectionRadius": "עיגול פינות",
+  "sectionMotion": "תנועה",
+  "sectionTouchTargets": "אזורי מגע",
+  "sectionStates": "מצבים",
+  "stateLoading": "טוען",
+  "stateEmpty": "אין תוכן",
+  "stateError": "אירעה שגיאה",
+  "stateOffline": "אין חיבור",
+  "actionRetry": "נסה שוב",
+  "themeLight": "בהיר",
+  "themeDark": "כהה",
+  "languageLabel": "שפה",
+  "touchTargetNote": "מינימום 48×48"
+}
