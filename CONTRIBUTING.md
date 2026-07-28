@@ -30,6 +30,19 @@ embedded in the API surface itself.
 If a commit fixes something the audit recorded, cite the section (`docs/CURRENT_STATE_AUDIT.md
 §9.1`). That link is what makes the reasoning findable in a year.
 
+## Dependencies
+
+**Commit `package-lock.json` in the same commit as any `package.json` change.** `npm install`
+rewrites the lock file on demand so a local build never notices it is stale; `npm ci`
+refuses, which is the entire reason CI uses it. This has broken CI twice.
+
+To check before pushing, rather than finding out from a red build:
+
+```bash
+npm install                 # reconcile the lock file
+git add package-lock.json   # in the same commit as the package.json change
+```
+
 ## Before you push
 
 ```bash
