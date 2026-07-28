@@ -1,0 +1,174 @@
+'use client';
+
+import { useActionState, useState } from 'react';
+import { useRouter } from 'next/navigation';
+
+import { saveArticle, type SaveState } from './actions';
+import styles from './content.module.css';
+
+const LOCALES = [
+  { code: 'ar', label: 'العربية', dir: 'rtl' as const },
+  { code: 'he', label: 'עברית', dir: 'rtl' as const },
+  { code: 'en', label: 'English', dir: 'ltr' as const },
+];
+
+interface Translation {
+  locale: string;
+  title: string;
+  summary: string | null;
+  body: string;
+}
+
+interface Props {
+  article?: {
+    id: string;
+    slug: string;
+    version: number;
+    isFeatured: boolean;
+    categorySlug: string | null;
+    translations: Translation[];
+  };
+  categories: { slug: string; names: Record<string, string> }[];
+}
+
+const initial: SaveState = {};
+
+export function ArticleEditor({ article, categories }: Props) {
+  const [state, formAction, pending] = useActionState(saveArticle, initial);
+  const [activeLocale, setActiveLocale] = useState('ar'); // Arabic first
+  const router = useRouter();
+
+  if (state.savedId && !article) {
+    router.replace(`/content/${state.savedId}`);
+  }
+
+  const find = (locale: string) => article?.translations.find((t) => t.locale === locale);
+
+  return (
+    <form action={formAction} className={styles.editor}>
+      <input type="hidden" name="id" value={article?.id ?? ''} />
+      {/* The version the editor loaded. If the row has moved on, the API rejects the save
+          rather than letting this overwrite another editor's work. */}
+      <input type="hidden" name="version" value={article?.version ?? 0} />
+
+      <div className={styles.metaRow}>
+        <label className={styles.field}>
+          <span className={styles.label}>Slug</span>
+          <input
+            name="slug"
+            defaultValue={article?.slug ?? ''}
+            required
+            pattern="[a-z0-9]+(-[a-z0-9]+)*"
+            title="Lowercase words separated by single hyphens"
+            className={styles.input}
+          />
+          <span className={styles.hint}>Appears in the URL. Permanent once shared.</span>
+        </label>
+
+        <label className={styles.field}>
+          <span className={styles.label}>Category</span>
+          <select
+            name="categorySlug"
+            defaultValue={article?.categorySlug ?? ''}
+            className={styles.input}
+          >
+            <option value="">None</option>
+            {categories.map((c) => (
+              <option key={c.slug} value={c.slug}>
+                {c.names.en ?? c.slug}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <label className={styles.checkbox}>
+        <input type="checkbox" name="isFeatured" defaultChecked={article?.isFeatured} />
+        Feature this article
+      </label>
+
+      {/* Arabic first, and the tab order is the club's language order, not alphabetical. */}
+      <div className={styles.tabs} role="tablist" aria-label="Language">
+        {LOCALES.map((locale) => {
+          const translated = Boolean(find(locale.code)?.title);
+          return (
+            <button
+              key={locale.code}
+              type="button"
+              role="tab"
+              aria-selected={activeLocale === locale.code}
+              className={`${styles.tab} ${activeLocale === locale.code ? styles.tabActive : ''}`}
+              onClick={() => setActiveLocale(locale.code)}
+            >
+              {locale.label}
+              <span
+                className={translated ? styles.dotPresent : styles.dotMissing}
+                aria-label={translated ? 'translated' : 'not translated'}
+              />
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Every locale stays mounted. Switching tabs must not discard what was typed in
+          another language — losing an hour of Arabic because someone clicked "English"
+          is exactly the kind of thing that makes people stop using a CMS. */}
+      {LOCALES.map((locale) => (
+        <div
+          key={locale.code}
+          hidden={activeLocale !== locale.code}
+          dir={locale.dir}
+          className={styles.pane}
+        >
+          <label className={styles.field}>
+            <span className={styles.label}>Title</span>
+            <input
+              name={`title_${locale.code}`}
+              defaultValue={find(locale.code)?.title ?? ''}
+              className={styles.input}
+              maxLength={200}
+            />
+          </label>
+
+          <label className={styles.field}>
+            <span className={styles.label}>Summary</span>
+            <input
+              name={`summary_${locale.code}`}
+              defaultValue={find(locale.code)?.summary ?? ''}
+              className={styles.input}
+              maxLength={400}
+            />
+          </label>
+
+          <label className={styles.field}>
+            <span className={styles.label}>Body</span>
+            <textarea
+              name={`body_${locale.code}`}
+              defaultValue={find(locale.code)?.body ?? ''}
+              className={styles.textarea}
+              rows={16}
+            />
+          </label>
+
+          {/* dir="auto" so this English hint stays left-to-right inside an RTL pane.
+              Without it the full stop jumps to the front of the sentence. */}
+          <p className={styles.hint} dir="auto">
+            Leave every field in a language blank to publish without that translation.
+            Readers will see the Arabic version, labelled as such.
+          </p>
+        </div>
+      ))}
+
+      <p role="alert" aria-live="polite" className={styles.error}>
+        {state.error ?? ''}
+      </p>
+
+      <div className={styles.actions}>
+        <button type="submit" className={styles.primaryButton} disabled={pending}>
+          {pending ? 'Saving…' : article ? 'Save changes' : 'Create draft'}
+        </button>
+        {state.savedId && article && <span className={styles.saved}>Saved</span>}
+      </div>
+    </form>
+  );
+}

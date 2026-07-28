@@ -1,0 +1,149 @@
+import { Body, Controller, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  IsArray,
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  Min,
+  MinLength,
+  ValidateNested,
+} from 'class-validator';
+
+import {
+  CurrentUser,
+  RequirePermissions,
+  type AuthenticatedUser,
+} from '@/shared/authz/authz.decorators';
+import { PERMISSIONS } from '@/shared/authz/permissions';
+import { AdminContentService } from './admin-content.service';
+
+class TranslationDto {
+  @IsIn(['ar', 'he', 'en'])
+  locale!: string;
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(200)
+  title!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(400)
+  summary?: string;
+
+  @IsString()
+  @MinLength(1)
+  body!: string;
+}
+
+class UpsertArticleDto {
+  // Lowercase, hyphenated, no leading or trailing hyphen. Slugs appear in URLs and are
+  // permanent in practice once shared, so they are constrained rather than sanitised.
+  @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
+    message: 'Slug must be lowercase words separated by single hyphens',
+  })
+  @MaxLength(140)
+  slug!: string;
+
+  @IsOptional()
+  @IsString()
+  categorySlug?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  isFeatured?: boolean;
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => TranslationDto)
+  translations!: TranslationDto[];
+}
+
+class UpdateArticleDto extends UpsertArticleDto {
+  /** The version the editor loaded. Rejected if the row has moved on since. */
+  @IsInt()
+  @Min(1)
+  version!: number;
+}
+
+class SetStatusDto {
+  @IsIn(['draft', 'published', 'archived'])
+  status!: 'draft' | 'published' | 'archived';
+}
+
+@ApiTags('admin/content')
+@Controller({ path: 'admin/content', version: '1' })
+export class AdminContentController {
+  constructor(private readonly content: AdminContentService) {}
+
+  @Get('categories')
+  @RequirePermissions(PERMISSIONS.ARTICLE_READ)
+  @ApiOperation({ summary: 'Categories available to assign' })
+  categories() {
+    return this.content.categories();
+  }
+
+  @Get('articles')
+  @RequirePermissions(PERMISSIONS.ARTICLE_READ)
+  @ApiOperation({ summary: 'All articles, any status — the editorial view' })
+  list(
+    @Query('limit') limit?: string,
+    @Query('cursor') cursor?: string,
+    @Query('status') status?: string,
+  ) {
+    return this.content.list({
+      limit: Math.min(Number(limit) || 30, 100),
+      ...(cursor ? { cursor } : {}),
+      ...(status ? { status } : {}),
+    });
+  }
+
+  @Get('articles/:id')
+  @RequirePermissions(PERMISSIONS.ARTICLE_READ)
+  @ApiOperation({ summary: 'One article with every translation' })
+  byId(@Param('id') id: string) {
+    return this.content.byId(id);
+  }
+
+  @Post('articles')
+  @RequirePermissions(PERMISSIONS.ARTICLE_CREATE)
+  @ApiOperation({ summary: 'Create a draft' })
+  create(@Body() dto: UpsertArticleDto, @CurrentUser() user: AuthenticatedUser) {
+    return this.content.create(dto, user.id);
+  }
+
+  @Put('articles/:id')
+  @RequirePermissions(PERMISSIONS.ARTICLE_UPDATE)
+  @ApiOperation({
+    summary: 'Update an article',
+    description:
+      'Optimistically locked. A stale version is rejected with CONFLICT rather than ' +
+      'silently overwriting another editor.',
+  })
+  update(
+    @Param('id') id: string,
+    @Body() dto: UpdateArticleDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.content.update(id, dto.version, dto, user.id);
+  }
+
+  @Patch('articles/:id/status')
+  // Publishing is a separate permission from editing on purpose: writing an article and
+  // deciding it goes live are different responsibilities.
+  @RequirePermissions(PERMISSIONS.ARTICLE_PUBLISH)
+  @ApiOperation({ summary: 'Publish, unpublish, or archive' })
+  setStatus(
+    @Param('id') id: string,
+    @Body() dto: SetStatusDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.content.setStatus(id, dto.status, user.id);
+  }
+}
