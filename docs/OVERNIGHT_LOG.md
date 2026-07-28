@@ -16,6 +16,24 @@ Read this first in the morning: **§ Needs your attention** is the only part tha
 
 ---
 
+## 12 — Remaining screenshots reviewed, CHANGELOG written  ✅
+
+Went through the rest of the Arabic and Hebrew captures. The article, squad, player and
+notification screens all render correctly — right-aligned, mirrored, no clipping, no
+physical left/right leaking through.
+
+One inconsistency found and fixed: the seeded Arabic player names used Eastern Arabic-Indic
+numerals (١, ٢, ٣) while the design system requires Western numerals everywhere, including
+Arabic UI, because scores and squad numbers must be instantly scannable
+(DESIGN_SYSTEM.md §3.1). Seed data should not contradict the rule the UI is built to.
+
+`CHANGELOG.md` now covers Phase 1 and 2. Note: the first attempt would have overwritten
+294 lines of existing Phase 0/0.5 history — the tooling refused because the file had not
+been read first. Worth remembering that "write the changelog" and "replace the changelog"
+look identical until something stops you.
+
+---
+
 ## 11 — Search was broken, and nothing noticed  ⚠️ read this one too
 
 Reviewing the Hebrew screenshots showed search returning an error. It had been broken for

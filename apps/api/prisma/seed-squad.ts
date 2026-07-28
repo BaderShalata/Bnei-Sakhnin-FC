@@ -25,18 +25,18 @@ interface Seed {
 }
 
 const PLAYERS: Seed[] = [
-  { slug: 'p-keeper-one', number: 1, position: 'goalkeeper', ar: ['لاعب تجريبي ١', 'ت. ١'], he: ['שחקן דמו 1', 'ד. 1'], en: ['Demo Player One', 'D. One'], apps: 18, goals: 0, assists: 0, nationality: 'IL' },
-  { slug: 'p-keeper-two', number: 22, position: 'goalkeeper', ar: ['لاعب تجريبي ٢', 'ت. ٢'], he: ['שחקן דמו 2', 'ד. 2'], en: ['Demo Player Two', 'D. Two'], apps: 4, goals: 0, assists: 0, nationality: 'IL' },
-  { slug: 'p-def-one', number: 2, position: 'defender', ar: ['لاعب تجريبي ٣', 'ت. ٣'], he: ['שחקן דמו 3', 'ד. 3'], en: ['Demo Player Three', 'D. Three'], apps: 20, goals: 1, assists: 2, nationality: 'IL' },
-  { slug: 'p-def-two', number: 4, position: 'defender', ar: ['لاعب تجريبي ٤', 'ت. ٤'], he: ['שחקן דמו 4', 'ד. 4'], en: ['Demo Player Four', 'D. Four'], apps: 19, goals: 2, assists: 1, nationality: 'IL' },
-  { slug: 'p-def-three', number: 5, position: 'defender', ar: ['لاعب تجريبي ٥', 'ت. ٥'], he: ['שחקן דמו 5', 'ד. 5'], en: ['Demo Player Five', 'D. Five'], apps: 15, goals: 0, assists: 0, nationality: 'MA' },
-  { slug: 'p-mid-one', number: 6, position: 'midfielder', ar: ['لاعب تجريبي ٦', 'ت. ٦'], he: ['שחקן דמו 6', 'ד. 6'], en: ['Demo Player Six', 'D. Six'], apps: 21, goals: 3, assists: 5, nationality: 'IL' },
-  { slug: 'p-mid-two', number: 8, position: 'midfielder', ar: ['لاعب تجريبي ٧', 'ت. ٧'], he: ['שחקן דמו 7', 'ד. 7'], en: ['Demo Player Seven', 'D. Seven'], apps: 17, goals: 1, assists: 4, nationality: 'IL' },
-  { slug: 'p-mid-three', number: 10, position: 'midfielder', ar: ['لاعب تجريبي ٨', 'ت. ٨'], he: ['שחקן דמו 8', 'ד. 8'], en: ['Demo Player Eight', 'D. Eight'], apps: 22, goals: 6, assists: 7, nationality: 'BR' },
-  { slug: 'p-fwd-one', number: 9, position: 'forward', ar: ['لاعب تجريبي ٩', 'ت. ٩'], he: ['שחקן דמו 9', 'ד. 9'], en: ['Demo Player Nine', 'D. Nine'], apps: 20, goals: 11, assists: 3, nationality: 'NG' },
-  { slug: 'p-fwd-two', number: 11, position: 'forward', ar: ['لاعب تجريبي ١٠', 'ت. ١٠'], he: ['שחקן דמו 10', 'ד. 10'], en: ['Demo Player Ten', 'D. Ten'], apps: 16, goals: 5, assists: 6, nationality: 'IL' },
+  { slug: 'p-keeper-one', number: 1, position: 'goalkeeper', ar: ['لاعب تجريبي 1', 'ت. 1'], he: ['שחקן דמו 1', 'ד. 1'], en: ['Demo Player One', 'D. One'], apps: 18, goals: 0, assists: 0, nationality: 'IL' },
+  { slug: 'p-keeper-two', number: 22, position: 'goalkeeper', ar: ['لاعب تجريبي 2', 'ت. 2'], he: ['שחקן דמו 2', 'ד. 2'], en: ['Demo Player Two', 'D. Two'], apps: 4, goals: 0, assists: 0, nationality: 'IL' },
+  { slug: 'p-def-one', number: 2, position: 'defender', ar: ['لاعب تجريبي 3', 'ت. 3'], he: ['שחקן דמו 3', 'ד. 3'], en: ['Demo Player Three', 'D. Three'], apps: 20, goals: 1, assists: 2, nationality: 'IL' },
+  { slug: 'p-def-two', number: 4, position: 'defender', ar: ['لاعب تجريبي 4', 'ت. 4'], he: ['שחקן דמו 4', 'ד. 4'], en: ['Demo Player Four', 'D. Four'], apps: 19, goals: 2, assists: 1, nationality: 'IL' },
+  { slug: 'p-def-three', number: 5, position: 'defender', ar: ['لاعب تجريبي 5', 'ت. 5'], he: ['שחקן דמו 5', 'ד. 5'], en: ['Demo Player Five', 'D. Five'], apps: 15, goals: 0, assists: 0, nationality: 'MA' },
+  { slug: 'p-mid-one', number: 6, position: 'midfielder', ar: ['لاعب تجريبي 6', 'ت. 6'], he: ['שחקן דמו 6', 'ד. 6'], en: ['Demo Player Six', 'D. Six'], apps: 21, goals: 3, assists: 5, nationality: 'IL' },
+  { slug: 'p-mid-two', number: 8, position: 'midfielder', ar: ['لاعب تجريبي 7', 'ت. 7'], he: ['שחקן דמו 7', 'ד. 7'], en: ['Demo Player Seven', 'D. Seven'], apps: 17, goals: 1, assists: 4, nationality: 'IL' },
+  { slug: 'p-mid-three', number: 10, position: 'midfielder', ar: ['لاعب تجريبي 8', 'ت. 8'], he: ['שחקן דמו 8', 'ד. 8'], en: ['Demo Player Eight', 'D. Eight'], apps: 22, goals: 6, assists: 7, nationality: 'BR' },
+  { slug: 'p-fwd-one', number: 9, position: 'forward', ar: ['لاعب تجريبي 9', 'ت. 9'], he: ['שחקן דמו 9', 'ד. 9'], en: ['Demo Player Nine', 'D. Nine'], apps: 20, goals: 11, assists: 3, nationality: 'NG' },
+  { slug: 'p-fwd-two', number: 11, position: 'forward', ar: ['لاعب تجريبي 10', 'ت. 10'], he: ['שחקן דמו 10', 'ד. 10'], en: ['Demo Player Ten', 'D. Ten'], apps: 16, goals: 5, assists: 6, nationality: 'IL' },
   // No Hebrew or English translation — exercises the locale fallback on this screen too.
-  { slug: 'p-fwd-three', number: 17, position: 'forward', ar: ['لاعب تجريبي ١١', 'ت. ١١'], he: ['', ''], en: ['', ''], apps: 9, goals: 2, assists: 1, nationality: 'IL' },
+  { slug: 'p-fwd-three', number: 17, position: 'forward', ar: ['لاعب تجريبي 11', 'ت. 11'], he: ['', ''], en: ['', ''], apps: 9, goals: 2, assists: 1, nationality: 'IL' },
 ];
 
 const STAFF: { slug: string; role: StaffRole; order: number; ar: [string, string]; he: [string, string]; en: [string, string] }[] = [
