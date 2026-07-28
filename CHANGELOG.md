@@ -9,6 +9,125 @@ This project will adopt [Semantic Versioning](https://semver.org/) from the firs
 
 ## [Unreleased]
 
+### Phase 1 and 2 — the platform (2026-07-28 / 29)
+
+Replaces the legacy SwiftUI-only app with a working platform: NestJS API, Flutter app,
+Next.js admin, and a shared design-token system. The legacy app is frozen under
+`legacy/ios-swiftui/` and still builds.
+
+#### Needs a human
+
+1. **Rotate the API-Sports key.** It remains in git history (`4629af5`, `9e2c9ef`,
+   `c6df956`). Redaction stops it spreading; only rotation removes the exposure.
+2. **Rotate the Facebook client token** alongside the Facebook app review
+   (`docs/CURRENT_STATE_AUDIT.md` §9.2). Accepted in `.gitleaksignore` for scanning purposes
+   only — that does not close the rotation.
+3. **Firebase Messaging is not wired**, so devices register without a delivery token.
+   Everything else about notifications works; nothing can actually be sent yet.
+
+#### Added — API
+
+- **Identity** — Argon2id passwords, rotating refresh tokens with reuse detection
+  (presenting an already-rotated token revokes the entire family), permission-based RBAC
+  with 35 permissions across 11 seeded roles. Registration is enumeration-safe: identical
+  status, body *and* timing whether or not the address exists, and no session until the
+  address is verified.
+- **Transactional email** via an outbox written inside the same transaction as the change
+  that caused it, so a rolled-back registration sends nothing and a committed one is
+  durably owed a message. Arabic, Hebrew and English, RTL.
+- **Content** — articles with translations in their own table keyed by `(article_id,
+  locale)`, cursor pagination, and a fallback chain that never returns an empty string.
+- **Football** — fixtures, results, league table, match detail with timeline, lineups and
+  statistics, squad and staff.
+- **Match operator** — kick-off, half time, full time, event entry and retraction. The
+  score is *derived* from goal events and cannot be typed.
+- **Media** — presigned uploads straight to storage, with the file's real type sniffed from
+  its magic number at confirmation.
+- **Notifications** — per-category preferences, quiet hours, device registration and
+  detachment.
+- **Favourites** — following players, which is what makes the "My players" toggle mean
+  something concrete.
+- **Search** — full-text over articles and players behind a `SearchProvider` interface.
+
+#### Added — Mobile (Flutter)
+
+Arabic-first and RTL throughout. Sign-in and registration, news feed with cover images,
+article detail, matches with a live countdown, league table, squad and player pages, search,
+notification settings. Tajawal, Assistant and Inter are bundled rather than fetched, because
+a supporter at a stadium may have no usable connection.
+
+#### Added — Admin (Next.js 16)
+
+Cookie sessions, permission-filtered navigation, a trilingual article editor with image
+upload, a match-day operator console, and squad management. Next 16 renamed `middleware.ts`
+to `proxy.ts` and made `cookies()` async; the bundled documentation was read rather than
+working from memory.
+
+#### Added — Design tokens
+
+One `tokens.json` generating Dart, CSS and TypeScript, with committed output and a CI check
+so the platforms cannot drift. Invariants assert contrast floors, the 48dp touch minimum,
+and the RTL rules — Arabic forbids letter-spacing, because tracking breaks the cursive
+connections between letters.
+
+#### Fixed — the four that matter
+
+These are listed together because they share a shape: **the thing meant to provide
+assurance was itself broken.** That is worse than an ordinary bug, because it reports
+safety it is not actually checking.
+
+1. **The scoreline read backwards in Arabic.** Sakhnin 2–1 rendered to an Arabic reader as
+   Sakhnin 1–2 — the app reporting a defeat in a match the club won, in the club's primary
+   language. The teams sat in a `Row`, which mirrors under RTL; the score was a single
+   interpolated string, which does not. Fixed by making the scores siblings of the team
+   names, and verified by **geometry rather than by eye** — "2 - 1" and "1 - 2" are the same
+   glyphs in a different order, and it had already survived being looked at once.
+
+2. **Search returned 500 for every locale, for several commits.** A generated Prisma
+   migration silently `DROP`ped the full-text columns and all four indexes: `migrate diff`
+   compares the live database against `schema.prisma`, so anything added by raw SQL looks
+   like drift. The generated SQL was applied without being read. Nothing caught it because
+   every API test is a unit test that never touches the database.
+   `scripts/verify-schema.ts` now asserts those objects exist and runs in CI.
+   **Generated SQL is not reviewed SQL.**
+
+3. **The route-coverage guard was checking 20 of 37 routes.** The test that exists to
+   guarantee no endpoint is reachable without a declared permission was skipping nearly half
+   the API: its parser discarded pending decorators on meeting a multi-line
+   `@ApiOperation({…})`. No route was genuinely unguarded — the defect was in the assurance,
+   not the authorisation.
+
+4. **The audit reprinted the credentials it reported.** Caught only after fixing a
+   permissions error that had been making the secret scanner fail for unrelated reasons —
+   a security check that goes red for the wrong reason trains everyone to ignore it.
+
+#### Smaller lessons, recorded so they are not relearned
+
+- A `.gitignore` pattern containing a slash is anchored to the repository root, and silently
+  stops matching when a file moves.
+- A guard that asserts about a hardcoded path goes green when its subject moves.
+- `npm install` rewrites the lock file on demand; `npm ci` refuses. A stale lock file is
+  therefore invisible locally and only fails in CI. It broke the build twice.
+- `tester.pageBack()` locates the back button by its **English tooltip**, so it fails in an
+  Arabic build.
+- A patch script that reports success for a replacement which silently did not match will
+  hide a real fix.
+- `tsBuildInfoFile` outside `outDir`, combined with `deleteOutDir`, produces a green build
+  with no output.
+- Postgres ships a stemmer for Arabic and English but **none for Hebrew**.
+
+#### Verification
+
+Everything was checked against a running stack, and the failing cases exercised too: reuse
+detection revoking a token family, a stale save refused, an empty article body rejected, a
+`<script>` payload renamed to `.png` rejected at confirmation, and a database blip degrading
+readiness while liveness stayed up.
+
+CI runs design tokens, the API against real Postgres and Redis, schema verification, the
+admin build, Flutter analyze and tests, and the Firestore rules suite against the emulator.
+
+---
+
 ### Phase 0.5 — Threat model and App Check decision (2026-07-27)
 
 #### Added
