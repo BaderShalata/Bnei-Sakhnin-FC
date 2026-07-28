@@ -10,6 +10,7 @@ import '../../auth/data/auth_controller.dart';
 import '../data/match.dart';
 import '../data/matches_repository.dart';
 import 'countdown.dart';
+import 'standings_screen.dart';
 
 final matchesRepositoryProvider =
     Provider<MatchesRepository>((ref) => MatchesRepository(ref.watch(apiClientProvider)));
@@ -88,6 +89,14 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
         padding: const EdgeInsets.all(SakhninTokens.space4),
         children: [
           if (_next != null) _NextMatchCard(match: _next!),
+          const SizedBox(height: SakhninTokens.space4),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.table_chart_outlined),
+            label: Text(AppLocalizations.of(context)!.standingsTitle),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const StandingsScreen()),
+            ),
+          ),
           if (_fixtures.isNotEmpty) ...[
             const SizedBox(height: SakhninTokens.space6),
             _SectionHeading(l10n.sectionFixtures),

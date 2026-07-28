@@ -219,4 +219,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String playerStatLine(int apps, int goals, int assists) {
     return '$apps apps · $goals goals · $assists assists';
   }
+
+  @override
+  String get standingsTitle => 'League table';
+
+  @override
+  String get standingsEmpty => 'No table available';
+
+  @override
+  String get tableTeam => 'Team';
+
+  @override
+  String get tablePlayed => 'P';
+
+  @override
+  String get tableWon => 'W';
+
+  @override
+  String get tableDrawn => 'D';
+
+  @override
+  String get tableLost => 'L';
+
+  @override
+  String get tableGoalDifference => 'GD';
+
+  @override
+  String get tablePoints => 'Pts';
+
+  @override
+  String get tableForm => 'Form';
 }

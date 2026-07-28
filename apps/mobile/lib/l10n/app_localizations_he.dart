@@ -218,4 +218,34 @@ class AppLocalizationsHe extends AppLocalizations {
   String playerStatLine(int apps, int goals, int assists) {
     return '$apps הופעות · $goals שערים · $assists בישולים';
   }
+
+  @override
+  String get standingsTitle => 'טבלת הליגה';
+
+  @override
+  String get standingsEmpty => 'אין טבלה';
+
+  @override
+  String get tableTeam => 'קבוצה';
+
+  @override
+  String get tablePlayed => 'מש\'';
+
+  @override
+  String get tableWon => 'נצ\'';
+
+  @override
+  String get tableDrawn => 'תיקו';
+
+  @override
+  String get tableLost => 'הפ\'';
+
+  @override
+  String get tableGoalDifference => 'הפרש';
+
+  @override
+  String get tablePoints => 'נק\'';
+
+  @override
+  String get tableForm => '5 אחרונים';
 }

@@ -103,5 +103,15 @@
         "type": "int"
       }
     }
-  }
+  },
+  "standingsTitle": "جدول الترتيب",
+  "standingsEmpty": "لا يوجد جدول ترتيب",
+  "tableTeam": "الفريق",
+  "tablePlayed": "لعب",
+  "tableWon": "فاز",
+  "tableDrawn": "تعادل",
+  "tableLost": "خسر",
+  "tableGoalDifference": "الفارق",
+  "tablePoints": "نقاط",
+  "tableForm": "آخر ٥"
 }

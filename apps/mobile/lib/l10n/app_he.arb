@@ -67,5 +67,15 @@
   "factAge": "גיל",
   "factHeight": "גובה",
   "factNationality": "לאום",
-  "playerStatLine": "{apps} הופעות · {goals} שערים · {assists} בישולים"
+  "playerStatLine": "{apps} הופעות · {goals} שערים · {assists} בישולים",
+  "standingsTitle": "טבלת הליגה",
+  "standingsEmpty": "אין טבלה",
+  "tableTeam": "קבוצה",
+  "tablePlayed": "מש'",
+  "tableWon": "נצ'",
+  "tableDrawn": "תיקו",
+  "tableLost": "הפ'",
+  "tableGoalDifference": "הפרש",
+  "tablePoints": "נק'",
+  "tableForm": "5 אחרונים"
 }

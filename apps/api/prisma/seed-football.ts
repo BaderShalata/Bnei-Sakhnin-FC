@@ -107,6 +107,7 @@ async function main(): Promise<void> {
     });
   }
   console.log(`  ${MATCHES.length} matches`);
+  await seedStandings();
   console.log('Done.');
 }
 
@@ -116,3 +117,52 @@ main()
     process.exitCode = 1;
   })
   .finally(() => void prisma.$disconnect());
+
+/**
+ * Standings.
+ *
+ * Appended to the football seed so the table always matches the teams above it. Figures are
+ * arithmetically consistent — played equals wins plus draws plus losses, points equal
+ * 3W+D — because a table that does not add up is the first thing a supporter notices.
+ */
+export async function seedStandings(): Promise<void> {
+  const prisma2 = new PrismaClient();
+  try {
+    const season = await prisma2.season.findFirst({ where: { isCurrent: true } });
+    if (!season) return;
+
+    const teams = await prisma2.team.findMany({ select: { id: true, slug: true } });
+    const table = [
+      { slug: 'maccabi-haifa', w: 5, d: 1, l: 0, gf: 14, ga: 4, form: ['W', 'W', 'D', 'W', 'W'] },
+      { slug: 'bnei-sakhnin', w: 4, d: 1, l: 1, gf: 11, ga: 6, form: ['D', 'W', 'W', 'L', 'W'] },
+      { slug: 'maccabi-tel-aviv', w: 3, d: 2, l: 1, gf: 10, ga: 7, form: ['W', 'D', 'W', 'D', 'L'] },
+      { slug: 'hapoel-beer-sheva', w: 3, d: 1, l: 2, gf: 9, ga: 8, form: ['L', 'W', 'W', 'D', 'W'] },
+      { slug: 'beitar-jerusalem', w: 1, d: 2, l: 3, gf: 6, ga: 10, form: ['L', 'D', 'L', 'W', 'D'] },
+      { slug: 'hapoel-haifa', w: 0, d: 1, l: 5, gf: 3, ga: 18, form: ['L', 'L', 'L', 'D', 'L'] },
+    ];
+
+    let position = 1;
+    for (const row of table) {
+      const team = teams.find((t) => t.slug === row.slug);
+      if (!team) continue;
+      const played = row.w + row.d + row.l;
+      const points = row.w * 3 + row.d;
+      await prisma2.standingRow.upsert({
+        where: { seasonId_teamId: { seasonId: season.id, teamId: team.id } },
+        update: {
+          position, played, won: row.w, drawn: row.d, lost: row.l,
+          goalsFor: row.gf, goalsAgainst: row.ga, points, recentForm: row.form,
+        },
+        create: {
+          id: randomUUID(), seasonId: season.id, teamId: team.id,
+          position, played, won: row.w, drawn: row.d, lost: row.l,
+          goalsFor: row.gf, goalsAgainst: row.ga, points, recentForm: row.form,
+        },
+      });
+      position += 1;
+    }
+    console.log(`  ${table.length} standings rows`);
+  } finally {
+    await prisma2.$disconnect();
+  }
+}

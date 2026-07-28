@@ -5,6 +5,7 @@ import { Public } from '@/shared/authz/authz.decorators';
 import { isLocale, parseAcceptLanguage } from '../content/locale';
 import { FootballService } from './football.service';
 import { SquadService } from './squad.service';
+import { StandingsService } from './standings.service';
 
 @ApiTags('football')
 @Controller({ path: 'football', version: '1' })
@@ -12,6 +13,7 @@ export class FootballController {
   constructor(
     private readonly football: FootballService,
     private readonly squad: SquadService,
+    private readonly standings: StandingsService,
   ) {}
 
   private locale(explicit: string | undefined, accept: string | undefined): string {
@@ -77,5 +79,17 @@ export class FootballController {
   @ApiOperation({ summary: 'Coaching and technical staff' })
   staffList(@Query('locale') locale?: string, @Headers('accept-language') accept?: string) {
     return this.squad.staff(this.locale(locale, accept));
+  }
+
+  @Get('standings')
+  @Public()
+  @ApiOperation({
+    summary: 'League table for the current season',
+    description:
+      'Goal difference is derived, not stored, so it cannot disagree with the two columns ' +
+      'beside it. Point deductions are reported separately so the table explains itself.',
+  })
+  standingsTable(@Query('locale') locale?: string, @Headers('accept-language') accept?: string) {
+    return this.standings.table(this.locale(locale, accept));
   }
 }

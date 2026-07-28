@@ -41,6 +41,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await binding.takeScreenshot('21-matches');
 
+    // League table, reached from the matches screen.
+    await tester.tap(find.byIcon(Icons.table_chart_outlined));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(milliseconds: 400));
+    await binding.takeScreenshot('24-standings');
+    await tester.pageBack();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+
     // Squad. Fixed pumps rather than pumpAndSettle: these screens show a spinner while
     // loading, and a spinner animates forever, so settling either times out or returns
     // mid-transition and the screenshot catches a half-drawn page.

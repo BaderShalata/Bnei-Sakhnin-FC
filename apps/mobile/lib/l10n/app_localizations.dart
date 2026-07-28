@@ -507,6 +507,66 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{apps} مباراة · {goals} هدف · {assists} تمريرة'**
   String playerStatLine(int apps, int goals, int assists);
+
+  /// No description provided for @standingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جدول الترتيب'**
+  String get standingsTitle;
+
+  /// No description provided for @standingsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد جدول ترتيب'**
+  String get standingsEmpty;
+
+  /// No description provided for @tableTeam.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفريق'**
+  String get tableTeam;
+
+  /// No description provided for @tablePlayed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لعب'**
+  String get tablePlayed;
+
+  /// No description provided for @tableWon.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاز'**
+  String get tableWon;
+
+  /// No description provided for @tableDrawn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعادل'**
+  String get tableDrawn;
+
+  /// No description provided for @tableLost.
+  ///
+  /// In ar, this message translates to:
+  /// **'خسر'**
+  String get tableLost;
+
+  /// No description provided for @tableGoalDifference.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفارق'**
+  String get tableGoalDifference;
+
+  /// No description provided for @tablePoints.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاط'**
+  String get tablePoints;
+
+  /// No description provided for @tableForm.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر ٥'**
+  String get tableForm;
 }
 
 class _AppLocalizationsDelegate

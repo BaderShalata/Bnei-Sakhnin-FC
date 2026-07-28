@@ -583,6 +583,7 @@ model Season {
 
   competition Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
   matches     Match[]
+  standings   StandingRow[]
 
   @@unique([competitionId, label])
   @@index([isCurrent])
@@ -605,6 +606,7 @@ model Team {
   awayMatches  Match[]           @relation("AwayTeam")
   players      Player[]
   staff        StaffMember[]
+  standings    StandingRow[]
 
   @@index([isClub])
   @@map("teams")
@@ -762,4 +764,41 @@ model StaffMemberTranslation {
 
   @@id([staffMemberId, locale])
   @@map("staff_member_translations")
+}
+
+/// League table row.
+///
+/// Stored rather than computed from match results on every request. Two reasons: the table
+/// includes deductions and tie-break rules the league applies and we do not model, and the
+/// standings screen is opened constantly on match day. It is refreshed from the provider
+/// and is a projection, not a source of truth.
+model StandingRow {
+  id       String @id @db.Uuid
+  seasonId String @map("season_id") @db.Uuid
+  teamId   String @map("team_id") @db.Uuid
+
+  position Int
+  played   Int @default(0)
+  won      Int @default(0)
+  drawn    Int @default(0)
+  lost     Int @default(0)
+  goalsFor Int @default(0) @map("goals_for")
+  goalsAgainst Int @default(0) @map("goals_against")
+  points   Int @default(0)
+
+  /// Most recent results, newest first: "W", "D", "L". Capped in the importer.
+  recentForm String[] @map("recent_form")
+
+  /// Points deducted by the league. Kept separate so the table can explain itself rather
+  /// than showing a total that does not match the arithmetic.
+  pointsDeducted Int @default(0) @map("points_deducted")
+
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  season Season @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  team   Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([seasonId, teamId])
+  @@index([seasonId, position])
+  @@map("standing_rows")
 }

@@ -219,4 +219,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String playerStatLine(int apps, int goals, int assists) {
     return '$apps مباراة · $goals هدف · $assists تمريرة';
   }
+
+  @override
+  String get standingsTitle => 'جدول الترتيب';
+
+  @override
+  String get standingsEmpty => 'لا يوجد جدول ترتيب';
+
+  @override
+  String get tableTeam => 'الفريق';
+
+  @override
+  String get tablePlayed => 'لعب';
+
+  @override
+  String get tableWon => 'فاز';
+
+  @override
+  String get tableDrawn => 'تعادل';
+
+  @override
+  String get tableLost => 'خسر';
+
+  @override
+  String get tableGoalDifference => 'الفارق';
+
+  @override
+  String get tablePoints => 'نقاط';
+
+  @override
+  String get tableForm => 'آخر ٥';
 }

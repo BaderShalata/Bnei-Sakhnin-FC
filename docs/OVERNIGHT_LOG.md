@@ -16,6 +16,25 @@ Read this first in the morning: **§ Needs your attention** is the only part tha
 
 ---
 
+## 2 — League table  ✅
+
+API `/football/standings`; mobile screen reached from Matches. The legacy app had standings
+and the audit listed it among the six behaviours worth preserving.
+
+Stored as a projection rather than computed from results per request: the league applies
+deductions and tie-break rules we do not model, and the table is opened constantly on match
+day. Goal difference is derived on read, so it can never disagree with the two columns
+beside it — a table that does not add up is the first thing a supporter notices.
+
+A database check constraint enforces `played = won + drawn + lost`.
+
+The form guide carries the letter as well as the colour, so W/D/L is readable to a
+colour-blind supporter. The club's own row is tinted and bolded. The table scrolls
+horizontally rather than compressing nine columns into 360dp, which would make all of them
+unreadable.
+
+---
+
 ## 1 — Squad and players  ✅
 
 API `/football/squad`, `/football/players/:slug`, `/football/staff`; mobile Squad tab with
