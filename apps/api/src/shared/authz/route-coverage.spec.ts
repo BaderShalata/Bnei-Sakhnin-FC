@@ -32,6 +32,15 @@ const AUTHENTICATED_ONLY: Record<string, string> = {
   'AuthController.logout': 'Acts on the caller’s own session',
   'AuthController.logoutAll': 'Acts on the caller’s own sessions',
   'AuthController.me': 'Returns the caller’s own identity',
+
+  // Ownership is the control on all of these: the user id comes from the verified token,
+  // never from the request, so there is no permission that would add anything. A `userId`
+  // parameter on any of them would be the authorisation bypass to look for.
+  'NotificationsController.get': 'Reads the caller’s own preferences',
+  'NotificationsController.update': 'Updates the caller’s own preferences',
+  'NotificationsController.devices': 'Lists the caller’s own devices',
+  'NotificationsController.register': 'Registers a device to the caller',
+  'NotificationsController.detach': 'Detaches the caller’s own device',
 };
 
 const HTTP_METHOD = /@(Get|Post|Put|Patch|Delete|Head|Options)\s*\(/;
@@ -68,12 +77,28 @@ function parseHandlers(file: string): Handler[] {
   const handlers: Handler[] = [];
   const lines = source.split('\n');
   let pending: string[] = [];
+  // Depth of an open decorator argument list. A decorator like @ApiOperation({...})
+  // spans several lines, and the lines inside it are neither decorators nor a handler
+  // signature. An earlier version treated them as "something else" and discarded the
+  // pending decorators — so every route carrying a multi-line @ApiOperation was silently
+  // skipped by this entire test. The parser must understand continuation, not guess.
+  let depth = 0;
 
   for (const line of lines) {
     const trimmed = line.trim();
 
+    const open = (line.match(/[({[]/g) ?? []).length;
+    const close = (line.match(/[)}\]]/g) ?? []).length;
+
+    if (depth > 0) {
+      pending.push(trimmed);
+      depth += open - close;
+      continue;
+    }
+
     if (trimmed.startsWith('@')) {
       pending.push(trimmed);
+      depth += open - close;
       continue;
     }
 
@@ -98,12 +123,25 @@ function parseHandlers(file: string): Handler[] {
   return handlers;
 }
 
-const handlers = findControllerFiles(CONTROLLER_DIR).flatMap(parseHandlers);
+/** Counts HTTP-method decorators directly, as an independent check on the parser. */
+function countRouteDecorators(file: string): number {
+  return (readFileSync(file, 'utf8').match(/@(Get|Post|Put|Patch|Delete|Head|Options)\s*\(/g) ?? [])
+    .length;
+}
+
+const controllerFiles = findControllerFiles(CONTROLLER_DIR);
+const handlers = controllerFiles.flatMap(parseHandlers);
+const declaredRouteCount = controllerFiles.reduce((n, f) => n + countRouteDecorators(f), 0);
 
 describe('route authorisation coverage', () => {
-  it('finds route handlers to check (guards against a silently broken parser)', () => {
-    // Without this, a parser bug would make every assertion below vacuously pass — the
-    // exact failure mode that let a CI guard in this repo go green against a moved file.
+  it('parses every route in the codebase', () => {
+    // Counted two independent ways: by walking decorators into handlers, and by simply
+    // counting @Get/@Post/... occurrences. If they disagree the parser is dropping routes,
+    // and every assertion below is checking less than it appears to.
+    //
+    // This replaces a weaker "found more than five" check, which passed happily while the
+    // parser was silently skipping every route that carried a multi-line @ApiOperation.
+    expect(handlers.length).toBe(declaredRouteCount);
     expect(handlers.length).toBeGreaterThan(5);
   });
 
