@@ -483,8 +483,13 @@ for the target platform is in `docs/SECURITY_THREAT_MODEL.md`.
 `api/MatchStatsAPI.swift:60` all contain:
 
 ```
-7ed365ad8377071333d5d6a9302e2e44
+7ed365ad…2e44   (redacted — 32 hex characters)
 ```
+
+> The full value is deliberately **not** reproduced here. It is recoverable from the commits
+> named below by anyone who needs it for rotation, and reprinting it in a document that is read
+> far more often than the code would only widen the exposure. Enough is shown to confirm which
+> key is meant.
 
 Confirmed present in git history in at least three commits (`4629af5`, `9e2c9ef`, `c6df956`).
 In `MatchEventsAPI` and `MatchStatsAPI` it is a **default function-parameter value**, so it is
@@ -504,8 +509,8 @@ deleting the line is not sufficient.
 
 ### 9.2 HIGH — Other credentials in the repository
 
-- **`Info.plist`** (tracked) contains `FacebookClientToken = f4d1b484a1f765e4d0cb52a24eef1922`
-  and `FacebookAppID = 786815757568993`. The Facebook client token is a shipped-app identifier
+- **`Info.plist`** (tracked) contains `FacebookClientToken` (value redacted here; read it from
+  the file) and `FacebookAppID = 786815757568993`. The Facebook client token is a shipped-app identifier
   rather than a server secret, but it enables client-token-authenticated Graph calls and should
   be treated as sensitive and rotated alongside the Facebook app review.
 - **`GoogleService-Info.plist`** (tracked) contains the Firebase API key, project number
