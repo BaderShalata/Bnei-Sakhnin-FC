@@ -16,17 +16,20 @@ class TokenStorage {
   static const _deviceId = 'sakhnin.device_id';
 
   factory TokenStorage.standard() => const TokenStorage(
-        FlutterSecureStorage(
-          // Android encrypts via the plugin's own ciphers now; the old
-          // encryptedSharedPreferences flag is deprecated and ignored.
-          iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
-        ),
-      );
+    FlutterSecureStorage(
+      // Android encrypts via the plugin's own ciphers now; the old
+      // encryptedSharedPreferences flag is deprecated and ignored.
+      iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
+    ),
+  );
 
   Future<String?> readAccessToken() => _storage.read(key: _access);
   Future<String?> readRefreshToken() => _storage.read(key: _refresh);
 
-  Future<void> save({required String accessToken, required String refreshToken}) async {
+  Future<void> save({
+    required String accessToken,
+    required String refreshToken,
+  }) async {
     await _storage.write(key: _access, value: accessToken);
     await _storage.write(key: _refresh, value: refreshToken);
   }

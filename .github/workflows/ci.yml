@@ -68,6 +68,10 @@ jobs:
       - run: npm run prisma:generate -w @sakhnin/api
       - name: Apply migrations
         run: npm run prisma:deploy -w @sakhnin/api
+      - name: Verify schema objects Prisma cannot see
+        # Generated columns and operator-class indexes are invisible to schema.prisma, so
+        # `migrate diff` drops them. That already happened once and broke search silently.
+        run: npm run db:verify -w @sakhnin/api
       - name: Seed roles and permissions
         run: npm run db:seed -w @sakhnin/api
       - run: npm run typecheck -w @sakhnin/api

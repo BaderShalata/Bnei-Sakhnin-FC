@@ -386,4 +386,22 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get noFollowedPlayers => 'אינך עוקב אחרי שחקנים';
+
+  @override
+  String get errorGeneric => 'אירעה שגיאה. נסו שוב.';
+
+  @override
+  String get errorOffline => 'אין חיבור. בדקו את הרשת ונסו שוב.';
+
+  @override
+  String get errorNotFound => 'התוכן לא נמצא.';
+
+  @override
+  String get errorRateLimited => 'יותר מדי ניסיונות. המתינו רגע ונסו שוב.';
+
+  @override
+  String get errorForbidden => 'אין לכם הרשאה לפעולה זו.';
+
+  @override
+  String get errorSessionEnded => 'ההתחברות הסתיימה. יש להתחבר מחדש.';
 }

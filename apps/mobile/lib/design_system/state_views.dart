@@ -47,10 +47,9 @@ class EmptyView extends StatelessWidget {
       child: Center(
         child: Text(
           message ?? l10n.stateEmpty,
-          style: Theme.of(context)
-              .textTheme
-              .bodyMedium
-              ?.copyWith(color: colours.onSurfaceMuted),
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: colours.onSurfaceMuted),
           textAlign: TextAlign.center,
         ),
       ),

@@ -31,13 +31,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final l10n = AppLocalizations.of(context)!;
 
     final tabs = <({IconData icon, String label, Widget view})>[
-      (icon: Icons.article_outlined, label: l10n.newsTab, view: const NewsFeedScreen()),
+      (
+        icon: Icons.article_outlined,
+        label: l10n.newsTab,
+        view: const NewsFeedScreen(),
+      ),
       (
         icon: Icons.sports_soccer_outlined,
         label: l10n.matchesTab,
-        view: const MatchesScreen()
+        view: const MatchesScreen(),
       ),
-      (icon: Icons.groups_outlined, label: l10n.squadTab, view: const SquadScreen()),
+      (
+        icon: Icons.groups_outlined,
+        label: l10n.squadTab,
+        view: const SquadScreen(),
+      ),
       (
         icon: Icons.person_outline,
         label: l10n.accountTab,
@@ -95,8 +103,10 @@ class _AccountView extends ConsumerWidget {
                 Text(l10n.homeSignedInBody, style: theme.textTheme.bodyMedium),
                 if (user != null) ...[
                   const SizedBox(height: SakhninTokens.space3),
-                  Text('${l10n.homeAccountId}: ${user.id}',
-                      style: theme.textTheme.bodySmall),
+                  Text(
+                    '${l10n.homeAccountId}: ${user.id}',
+                    style: theme.textTheme.bodySmall,
+                  ),
                 ],
               ],
             ),
@@ -107,7 +117,9 @@ class _AccountView extends ConsumerWidget {
           icon: const Icon(Icons.notifications_outlined),
           label: Text(l10n.notificationSettings),
           onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const NotificationSettingsScreen()),
+            MaterialPageRoute<void>(
+              builder: (_) => const NotificationSettingsScreen(),
+            ),
           ),
         ),
         const SizedBox(height: SakhninTokens.space2),

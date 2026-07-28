@@ -831,6 +831,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا تتابع أي لاعب بعد'**
   String get noFollowedPlayers;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ. حاول مرة أخرى.'**
+  String get errorGeneric;
+
+  /// No description provided for @errorOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال. تحقق من الشبكة وحاول مرة أخرى.'**
+  String get errorOffline;
+
+  /// No description provided for @errorNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم العثور على هذا المحتوى.'**
+  String get errorNotFound;
+
+  /// No description provided for @errorRateLimited.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.'**
+  String get errorRateLimited;
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس لديك صلاحية لهذا الإجراء.'**
+  String get errorForbidden;
+
+  /// No description provided for @errorSessionEnded.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.'**
+  String get errorSessionEnded;
 }
 
 class _AppLocalizationsDelegate

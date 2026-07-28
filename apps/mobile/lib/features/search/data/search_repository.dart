@@ -20,13 +20,13 @@ class SearchHit {
   bool get isArticle => kind == 'article';
 
   static SearchHit fromJson(Map<String, dynamic> j) => SearchHit(
-        kind: j['kind'] as String,
-        slug: j['slug'] as String,
-        title: j['title'] as String,
-        subtitle: j['subtitle'] as String?,
-        locale: j['locale'] as String,
-        isFallbackLocale: j['isFallbackLocale'] as bool? ?? false,
-      );
+    kind: j['kind'] as String,
+    slug: j['slug'] as String,
+    title: j['title'] as String,
+    subtitle: j['subtitle'] as String?,
+    locale: j['locale'] as String,
+    isFallbackLocale: j['isFallbackLocale'] as bool? ?? false,
+  );
 }
 
 class SearchRepository {

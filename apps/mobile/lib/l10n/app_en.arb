@@ -121,5 +121,11 @@
   "following": "Following",
   "followExplanation": "We'll tell you when he scores, if \"My players\" notifications are on.",
   "followedPlayers": "My players",
-  "noFollowedPlayers": "You aren't following any players yet"
+  "noFollowedPlayers": "You aren't following any players yet",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorOffline": "No connection. Check your network and try again.",
+  "errorNotFound": "That content could not be found.",
+  "errorRateLimited": "Too many attempts. Wait a moment and try again.",
+  "errorForbidden": "You do not have permission to do that.",
+  "errorSessionEnded": "Your session has ended. Please sign in again."
 }

@@ -21,8 +21,8 @@ import 'api_exception.dart';
 // ignore_for_file: prefer_initializing_formals
 class ApiClient {
   ApiClient({required String baseUrl, required TokenStorage storage, Dio? dio})
-      : _storage = storage,
-        _dio = dio ?? Dio() {
+    : _storage = storage,
+      _dio = dio ?? Dio() {
     _dio.options
       ..baseUrl = '$baseUrl/api/v1'
       ..connectTimeout = const Duration(seconds: 10)
@@ -47,18 +47,10 @@ class ApiClient {
   Future<T> delete<T>(String path, {bool authenticated = true}) =>
       _send<T>('DELETE', path, authenticated: authenticated);
 
-  Future<T> patch<T>(
-    String path, {
-    Object? body,
-    bool authenticated = true,
-  }) =>
+  Future<T> patch<T>(String path, {Object? body, bool authenticated = true}) =>
       _send<T>('PATCH', path, body: body, authenticated: authenticated);
 
-  Future<T> post<T>(
-    String path, {
-    Object? body,
-    bool authenticated = true,
-  }) =>
+  Future<T> post<T>(String path, {Object? body, bool authenticated = true}) =>
       _send<T>('POST', path, body: body, authenticated: authenticated);
 
   Future<T> _send<T>(
@@ -96,7 +88,13 @@ class ApiClient {
     if (status == 401 && authenticated && !isRetry) {
       final refreshed = await _refreshOnce();
       if (refreshed) {
-        return _send<T>(method, path, body: body, authenticated: true, isRetry: true);
+        return _send<T>(
+          method,
+          path,
+          body: body,
+          authenticated: true,
+          isRetry: true,
+        );
       }
       onSessionExpired?.call();
       throw const ApiException(
@@ -125,7 +123,9 @@ class ApiClient {
 
   Future<bool> _refreshOnce() {
     // Share the in-flight refresh rather than starting a second one.
-    return _refreshInFlight ??= _doRefresh().whenComplete(() => _refreshInFlight = null);
+    return _refreshInFlight ??= _doRefresh().whenComplete(
+      () => _refreshInFlight = null,
+    );
   }
 
   Future<bool> _doRefresh() async {

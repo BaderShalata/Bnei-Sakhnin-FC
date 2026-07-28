@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
 import '../../../core/api/api_exception.dart';
+import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
@@ -13,8 +14,9 @@ import '../../news/presentation/article_screen.dart';
 import '../../squad/presentation/player_screen.dart';
 import '../data/search_repository.dart';
 
-final searchRepositoryProvider =
-    Provider<SearchRepository>((ref) => SearchRepository(ref.watch(apiClientProvider)));
+final searchRepositoryProvider = Provider<SearchRepository>(
+  (ref) => SearchRepository(ref.watch(apiClientProvider)),
+);
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
@@ -60,7 +62,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     });
     try {
       final locale = Localizations.localeOf(context).languageCode;
-      final hits = await ref.read(searchRepositoryProvider).search(term.trim(), locale);
+      final hits = await ref
+          .read(searchRepositoryProvider)
+          .search(term.trim(), locale);
       // Ignore a response that arrived after the query moved on, or an old slow request
       // overwrites the results for what the supporter is actually typing now.
       if (!mounted || _controller.text.trim() != term.trim()) return;
@@ -112,76 +116,88 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
         ],
       ),
-      body: Builder(builder: (context) {
-        if (_error != null) {
-          return Padding(
-            padding: const EdgeInsets.all(SakhninTokens.space4),
-            child: _error!.code == ApiErrorCode.offline
-                ? OfflineView(onRetry: () => _run(_controller.text))
-                : ErrorView(
-                    onRetry: () => _run(_controller.text),
-                    message: _error!.message,
+      body: Builder(
+        builder: (context) {
+          if (_error != null) {
+            return Padding(
+              padding: const EdgeInsets.all(SakhninTokens.space4),
+              child: _error!.code == ApiErrorCode.offline
+                  ? OfflineView(onRetry: () => _run(_controller.text))
+                  : ErrorView(
+                      onRetry: () => _run(_controller.text),
+                      message: _error!.localizedMessage(context),
+                    ),
+            );
+          }
+          if (_searching && _hits.isEmpty) {
+            return const LoadingView(height: 200);
+          }
+          if (!_searched) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(SakhninTokens.space6),
+                child: Text(
+                  l10n.searchPrompt,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colours.onSurfaceMuted,
                   ),
-          );
-        }
-        if (_searching && _hits.isEmpty) return const LoadingView(height: 200);
-        if (!_searched) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(SakhninTokens.space6),
-              child: Text(
-                l10n.searchPrompt,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(color: colours.onSurfaceMuted),
-              ),
-            ),
-          );
-        }
-        if (_hits.isEmpty) {
-          return EmptyView(message: l10n.searchNoResults(_controller.text.trim()));
-        }
-
-        return ListView.separated(
-          padding: const EdgeInsets.all(SakhninTokens.space4),
-          itemCount: _hits.length,
-          separatorBuilder: (_, __) => const Divider(height: 1),
-          itemBuilder: (context, index) {
-            final hit = _hits[index];
-            return ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(
-                hit.isArticle ? Icons.article_outlined : Icons.person_outline,
-                color: colours.onSurfaceMuted,
-              ),
-              // Direction from the hit's own language, not the UI's: an Arabic result
-              // inside an English UI would otherwise render left to right.
-              title: Directionality(
-                textDirection:
-                    (hit.locale == 'ar' || hit.locale == 'he')
-                        ? TextDirection.rtl
-                        : TextDirection.ltr,
-                child: Text(hit.title),
-              ),
-              subtitle: hit.isFallbackLocale
-                  ? Text(
-                      l10n.notAvailableInYourLanguage,
-                      style: theme.textTheme.labelSmall
-                          ?.copyWith(color: colours.onSurfaceMuted),
-                    )
-                  : hit.subtitle != null
-                      ? Text(hit.subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis)
-                      : null,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => hit.isArticle
-                      ? ArticleScreen(slug: hit.slug)
-                      : PlayerScreen(slug: hit.slug),
                 ),
               ),
             );
-          },
-        );
-      }),
+          }
+          if (_hits.isEmpty) {
+            return EmptyView(
+              message: l10n.searchNoResults(_controller.text.trim()),
+            );
+          }
+
+          return ListView.separated(
+            padding: const EdgeInsets.all(SakhninTokens.space4),
+            itemCount: _hits.length,
+            separatorBuilder: (_, __) => const Divider(height: 1),
+            itemBuilder: (context, index) {
+              final hit = _hits[index];
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  hit.isArticle ? Icons.article_outlined : Icons.person_outline,
+                  color: colours.onSurfaceMuted,
+                ),
+                // Direction from the hit's own language, not the UI's: an Arabic result
+                // inside an English UI would otherwise render left to right.
+                title: Directionality(
+                  textDirection: (hit.locale == 'ar' || hit.locale == 'he')
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
+                  child: Text(hit.title),
+                ),
+                subtitle: hit.isFallbackLocale
+                    ? Text(
+                        l10n.notAvailableInYourLanguage,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colours.onSurfaceMuted,
+                        ),
+                      )
+                    : hit.subtitle != null
+                    ? Text(
+                        hit.subtitle!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      )
+                    : null,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => hit.isArticle
+                        ? ArticleScreen(slug: hit.slug)
+                        : PlayerScreen(slug: hit.slug),
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }

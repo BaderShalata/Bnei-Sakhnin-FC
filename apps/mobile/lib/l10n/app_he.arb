@@ -121,5 +121,11 @@
   "following": "עוקב",
   "followExplanation": "נעדכן אותך כשהוא יבקיע, אם התראות \"השחקנים שלי\" מופעלות.",
   "followedPlayers": "השחקנים שלי",
-  "noFollowedPlayers": "אינך עוקב אחרי שחקנים"
+  "noFollowedPlayers": "אינך עוקב אחרי שחקנים",
+  "errorGeneric": "אירעה שגיאה. נסו שוב.",
+  "errorOffline": "אין חיבור. בדקו את הרשת ונסו שוב.",
+  "errorNotFound": "התוכן לא נמצא.",
+  "errorRateLimited": "יותר מדי ניסיונות. המתינו רגע ונסו שוב.",
+  "errorForbidden": "אין לכם הרשאה לפעולה זו.",
+  "errorSessionEnded": "ההתחברות הסתיימה. יש להתחבר מחדש."
 }

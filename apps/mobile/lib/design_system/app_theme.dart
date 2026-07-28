@@ -17,9 +17,8 @@ abstract final class AppTheme {
   /// and its effective x-height runs smaller than Inter's at the same nominal size, so
   /// Arabic gets both a line-height and a size multiplier. Applying the Latin scale
   /// unchanged is what makes Arabic UI feel cramped.
-  static ({double sizeScale, double lineScale, bool allowTracking}) scriptMetrics(
-    Locale locale,
-  ) {
+  static ({double sizeScale, double lineScale, bool allowTracking})
+  scriptMetrics(Locale locale) {
     switch (locale.languageCode) {
       case 'ar':
         return (
@@ -43,12 +42,13 @@ abstract final class AppTheme {
   }
 
   static String fontFamilyFor(Locale locale) => switch (locale.languageCode) {
-        'ar' => SakhninTokens.fontFamilyArabic.first,
-        'he' => SakhninTokens.fontFamilyHebrew.first,
-        _ => SakhninTokens.fontFamilyLatin.first,
-      };
+    'ar' => SakhninTokens.fontFamilyArabic.first,
+    'he' => SakhninTokens.fontFamilyHebrew.first,
+    _ => SakhninTokens.fontFamilyLatin.first,
+  };
 
-  static List<String> fontFallbackFor(Locale locale) => switch (locale.languageCode) {
+  static List<String> fontFallbackFor(Locale locale) =>
+      switch (locale.languageCode) {
         'ar' => SakhninTokens.fontFamilyArabic.skip(1).toList(),
         'he' => SakhninTokens.fontFamilyHebrew.skip(1).toList(),
         _ => SakhninTokens.fontFamilyLatin.skip(1).toList(),
@@ -82,120 +82,120 @@ abstract final class AppTheme {
   }
 
   static TextTheme _textTheme(Locale locale, Color onSurface) => TextTheme(
-        displayLarge: _style(
-          size: SakhninTokens.fontSizeDisplayLg,
-          lineHeight: SakhninTokens.lineHeightDisplayLg,
-          weight: SakhninTokens.fontWeightDisplayLg,
-          locale: locale,
-          colour: onSurface,
-        ),
-        displayMedium: _style(
-          size: SakhninTokens.fontSizeDisplayMd,
-          lineHeight: SakhninTokens.lineHeightDisplayMd,
-          weight: SakhninTokens.fontWeightDisplayMd,
-          locale: locale,
-          colour: onSurface,
-        ),
-        headlineLarge: _style(
-          size: SakhninTokens.fontSizeHeadingXl,
-          lineHeight: SakhninTokens.lineHeightHeadingXl,
-          weight: SakhninTokens.fontWeightHeadingXl,
-          locale: locale,
-          colour: onSurface,
-        ),
-        headlineMedium: _style(
-          size: SakhninTokens.fontSizeHeadingLg,
-          lineHeight: SakhninTokens.lineHeightHeadingLg,
-          weight: SakhninTokens.fontWeightHeadingLg,
-          locale: locale,
-          colour: onSurface,
-        ),
-        titleLarge: _style(
-          size: SakhninTokens.fontSizeHeadingMd,
-          lineHeight: SakhninTokens.lineHeightHeadingMd,
-          weight: SakhninTokens.fontWeightHeadingMd,
-          locale: locale,
-          colour: onSurface,
-        ),
-        titleMedium: _style(
-          size: SakhninTokens.fontSizeHeadingSm,
-          lineHeight: SakhninTokens.lineHeightHeadingSm,
-          weight: SakhninTokens.fontWeightHeadingSm,
-          locale: locale,
-          colour: onSurface,
-        ),
-        bodyLarge: _style(
-          size: SakhninTokens.fontSizeBodyLg,
-          lineHeight: SakhninTokens.lineHeightBodyLg,
-          weight: SakhninTokens.fontWeightBodyLg,
-          locale: locale,
-          colour: onSurface,
-        ),
-        bodyMedium: _style(
-          size: SakhninTokens.fontSizeBodyMd,
-          lineHeight: SakhninTokens.lineHeightBodyMd,
-          weight: SakhninTokens.fontWeightBodyMd,
-          locale: locale,
-          colour: onSurface,
-        ),
-        bodySmall: _style(
-          size: SakhninTokens.fontSizeBodySm,
-          lineHeight: SakhninTokens.lineHeightBodySm,
-          weight: SakhninTokens.fontWeightBodySm,
-          locale: locale,
-          colour: onSurface,
-        ),
-        labelLarge: _style(
-          size: SakhninTokens.fontSizeLabelLg,
-          lineHeight: SakhninTokens.lineHeightLabelLg,
-          weight: SakhninTokens.fontWeightLabelLg,
-          locale: locale,
-          colour: onSurface,
-        ),
-        labelMedium: _style(
-          size: SakhninTokens.fontSizeLabelMd,
-          lineHeight: SakhninTokens.lineHeightLabelMd,
-          weight: SakhninTokens.fontWeightLabelMd,
-          locale: locale,
-          colour: onSurface,
-        ),
-        labelSmall: _style(
-          size: SakhninTokens.fontSizeLabelSm,
-          lineHeight: SakhninTokens.lineHeightLabelSm,
-          weight: SakhninTokens.fontWeightLabelSm,
-          locale: locale,
-          colour: onSurface,
-        ),
-      );
+    displayLarge: _style(
+      size: SakhninTokens.fontSizeDisplayLg,
+      lineHeight: SakhninTokens.lineHeightDisplayLg,
+      weight: SakhninTokens.fontWeightDisplayLg,
+      locale: locale,
+      colour: onSurface,
+    ),
+    displayMedium: _style(
+      size: SakhninTokens.fontSizeDisplayMd,
+      lineHeight: SakhninTokens.lineHeightDisplayMd,
+      weight: SakhninTokens.fontWeightDisplayMd,
+      locale: locale,
+      colour: onSurface,
+    ),
+    headlineLarge: _style(
+      size: SakhninTokens.fontSizeHeadingXl,
+      lineHeight: SakhninTokens.lineHeightHeadingXl,
+      weight: SakhninTokens.fontWeightHeadingXl,
+      locale: locale,
+      colour: onSurface,
+    ),
+    headlineMedium: _style(
+      size: SakhninTokens.fontSizeHeadingLg,
+      lineHeight: SakhninTokens.lineHeightHeadingLg,
+      weight: SakhninTokens.fontWeightHeadingLg,
+      locale: locale,
+      colour: onSurface,
+    ),
+    titleLarge: _style(
+      size: SakhninTokens.fontSizeHeadingMd,
+      lineHeight: SakhninTokens.lineHeightHeadingMd,
+      weight: SakhninTokens.fontWeightHeadingMd,
+      locale: locale,
+      colour: onSurface,
+    ),
+    titleMedium: _style(
+      size: SakhninTokens.fontSizeHeadingSm,
+      lineHeight: SakhninTokens.lineHeightHeadingSm,
+      weight: SakhninTokens.fontWeightHeadingSm,
+      locale: locale,
+      colour: onSurface,
+    ),
+    bodyLarge: _style(
+      size: SakhninTokens.fontSizeBodyLg,
+      lineHeight: SakhninTokens.lineHeightBodyLg,
+      weight: SakhninTokens.fontWeightBodyLg,
+      locale: locale,
+      colour: onSurface,
+    ),
+    bodyMedium: _style(
+      size: SakhninTokens.fontSizeBodyMd,
+      lineHeight: SakhninTokens.lineHeightBodyMd,
+      weight: SakhninTokens.fontWeightBodyMd,
+      locale: locale,
+      colour: onSurface,
+    ),
+    bodySmall: _style(
+      size: SakhninTokens.fontSizeBodySm,
+      lineHeight: SakhninTokens.lineHeightBodySm,
+      weight: SakhninTokens.fontWeightBodySm,
+      locale: locale,
+      colour: onSurface,
+    ),
+    labelLarge: _style(
+      size: SakhninTokens.fontSizeLabelLg,
+      lineHeight: SakhninTokens.lineHeightLabelLg,
+      weight: SakhninTokens.fontWeightLabelLg,
+      locale: locale,
+      colour: onSurface,
+    ),
+    labelMedium: _style(
+      size: SakhninTokens.fontSizeLabelMd,
+      lineHeight: SakhninTokens.lineHeightLabelMd,
+      weight: SakhninTokens.fontWeightLabelMd,
+      locale: locale,
+      colour: onSurface,
+    ),
+    labelSmall: _style(
+      size: SakhninTokens.fontSizeLabelSm,
+      lineHeight: SakhninTokens.lineHeightLabelSm,
+      weight: SakhninTokens.fontWeightLabelSm,
+      locale: locale,
+      colour: onSurface,
+    ),
+  );
 
   static ThemeData light(Locale locale) => _build(
-        locale: locale,
-        brightness: Brightness.light,
-        background: SakhninTokens.surfaceBgLight,
-        surface: SakhninTokens.surfaceBaseLight,
-        surfaceRaised: SakhninTokens.surfaceRaisedLight,
-        border: SakhninTokens.surfaceBorderLight,
-        onSurface: SakhninTokens.ink900,
-        onSurfaceMuted: SakhninTokens.ink500,
-        // red.600 rather than red.500 on white, where AAA contrast is needed.
-        primary: SakhninTokens.red600,
-        danger: SakhninTokens.semanticDangerLight,
-      );
+    locale: locale,
+    brightness: Brightness.light,
+    background: SakhninTokens.surfaceBgLight,
+    surface: SakhninTokens.surfaceBaseLight,
+    surfaceRaised: SakhninTokens.surfaceRaisedLight,
+    border: SakhninTokens.surfaceBorderLight,
+    onSurface: SakhninTokens.ink900,
+    onSurfaceMuted: SakhninTokens.ink500,
+    // red.600 rather than red.500 on white, where AAA contrast is needed.
+    primary: SakhninTokens.red600,
+    danger: SakhninTokens.semanticDangerLight,
+  );
 
   static ThemeData dark(Locale locale) => _build(
-        locale: locale,
-        brightness: Brightness.dark,
-        background: SakhninTokens.surfaceBgDark,
-        surface: SakhninTokens.surfaceBaseDark,
-        surfaceRaised: SakhninTokens.surfaceRaisedDark,
-        border: SakhninTokens.surfaceBorderDark,
-        onSurface: SakhninTokens.white,
-        onSurfaceMuted: SakhninTokens.ink300,
-        // The crest red is too dark to read on a dark background; the scale provides
-        // lighter steps precisely for this.
-        primary: SakhninTokens.red400,
-        danger: SakhninTokens.semanticDangerDark,
-      );
+    locale: locale,
+    brightness: Brightness.dark,
+    background: SakhninTokens.surfaceBgDark,
+    surface: SakhninTokens.surfaceBaseDark,
+    surfaceRaised: SakhninTokens.surfaceRaisedDark,
+    border: SakhninTokens.surfaceBorderDark,
+    onSurface: SakhninTokens.white,
+    onSurfaceMuted: SakhninTokens.ink300,
+    // The crest red is too dark to read on a dark background; the scale provides
+    // lighter steps precisely for this.
+    primary: SakhninTokens.red400,
+    danger: SakhninTokens.semanticDangerDark,
+  );
 
   static ThemeData _build({
     required Locale locale,
@@ -367,21 +367,20 @@ class SakhninColours extends ThemeExtension<SakhninColours> {
     Color? cardYellow,
     Color? cardRed,
     Color? cardOutline,
-  }) =>
-      SakhninColours(
-        surfaceRaised: surfaceRaised ?? this.surfaceRaised,
-        border: border ?? this.border,
-        onSurfaceMuted: onSurfaceMuted ?? this.onSurfaceMuted,
-        success: success ?? this.success,
-        warning: warning ?? this.warning,
-        info: info ?? this.info,
-        formWin: formWin ?? this.formWin,
-        formDraw: formDraw ?? this.formDraw,
-        formLoss: formLoss ?? this.formLoss,
-        cardYellow: cardYellow ?? this.cardYellow,
-        cardRed: cardRed ?? this.cardRed,
-        cardOutline: cardOutline ?? this.cardOutline,
-      );
+  }) => SakhninColours(
+    surfaceRaised: surfaceRaised ?? this.surfaceRaised,
+    border: border ?? this.border,
+    onSurfaceMuted: onSurfaceMuted ?? this.onSurfaceMuted,
+    success: success ?? this.success,
+    warning: warning ?? this.warning,
+    info: info ?? this.info,
+    formWin: formWin ?? this.formWin,
+    formDraw: formDraw ?? this.formDraw,
+    formLoss: formLoss ?? this.formLoss,
+    cardYellow: cardYellow ?? this.cardYellow,
+    cardRed: cardRed ?? this.cardRed,
+    cardOutline: cardOutline ?? this.cardOutline,
+  );
 
   @override
   SakhninColours lerp(SakhninColours? other, double t) {

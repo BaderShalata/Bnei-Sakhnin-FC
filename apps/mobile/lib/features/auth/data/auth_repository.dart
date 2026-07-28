@@ -25,7 +25,8 @@ class AuthRepository {
       body: {
         'email': email,
         'password': password,
-        if (displayName != null && displayName.isNotEmpty) 'displayName': displayName,
+        if (displayName != null && displayName.isNotEmpty)
+          'displayName': displayName,
         'locale': locale,
       },
     );

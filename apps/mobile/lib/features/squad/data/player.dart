@@ -40,29 +40,32 @@ class Player {
     if (dob == null) return null;
     final now = DateTime.now();
     var years = now.year - dob.year;
-    if (now.month < dob.month || (now.month == dob.month && now.day < dob.day)) years -= 1;
+    if (now.month < dob.month ||
+        (now.month == dob.month && now.day < dob.day)) {
+      years -= 1;
+    }
     return years;
   }
 
   static Player fromJson(Map<String, dynamic> j) => Player(
-        id: j['id'] as String,
-        slug: j['slug'] as String,
-        squadNumber: j['squadNumber'] as int?,
-        position: j['position'] as String,
-        fullName: j['fullName'] as String,
-        shortName: j['shortName'] as String,
-        photoUrl: j['photoUrl'] as String?,
-        nationality: j['nationality'] as String?,
-        dateOfBirth: j['dateOfBirth'] != null
-            ? DateTime.parse(j['dateOfBirth'] as String)
-            : null,
-        heightCm: j['heightCm'] as int?,
-        appearances: j['appearances'] as int? ?? 0,
-        goals: j['goals'] as int? ?? 0,
-        assists: j['assists'] as int? ?? 0,
-        biography: j['biography'] as String?,
-        isFallbackLocale: j['isFallbackLocale'] as bool? ?? false,
-      );
+    id: j['id'] as String,
+    slug: j['slug'] as String,
+    squadNumber: j['squadNumber'] as int?,
+    position: j['position'] as String,
+    fullName: j['fullName'] as String,
+    shortName: j['shortName'] as String,
+    photoUrl: j['photoUrl'] as String?,
+    nationality: j['nationality'] as String?,
+    dateOfBirth: j['dateOfBirth'] != null
+        ? DateTime.parse(j['dateOfBirth'] as String)
+        : null,
+    heightCm: j['heightCm'] as int?,
+    appearances: j['appearances'] as int? ?? 0,
+    goals: j['goals'] as int? ?? 0,
+    assists: j['assists'] as int? ?? 0,
+    biography: j['biography'] as String?,
+    isFallbackLocale: j['isFallbackLocale'] as bool? ?? false,
+  );
 }
 
 class PositionGroup {

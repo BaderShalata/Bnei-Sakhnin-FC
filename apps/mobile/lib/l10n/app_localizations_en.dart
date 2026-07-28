@@ -387,4 +387,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noFollowedPlayers => 'You aren\'t following any players yet';
+
+  @override
+  String get errorGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String get errorOffline => 'No connection. Check your network and try again.';
+
+  @override
+  String get errorNotFound => 'That content could not be found.';
+
+  @override
+  String get errorRateLimited =>
+      'Too many attempts. Wait a moment and try again.';
+
+  @override
+  String get errorForbidden => 'You do not have permission to do that.';
+
+  @override
+  String get errorSessionEnded =>
+      'Your session has ended. Please sign in again.';
 }

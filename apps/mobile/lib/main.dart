@@ -46,7 +46,8 @@ class SakhninApp extends ConsumerWidget {
 
     // The theme depends on the locale, because the type scale carries per-script
     // multipliers. Resolving it here means a language change restyles the whole tree.
-    final effective = override ??
+    final effective =
+        override ??
         _resolve(WidgetsBinding.instance.platformDispatcher.locales);
 
     return MaterialApp(
@@ -101,7 +102,6 @@ class _Splash extends StatelessWidget {
   const _Splash();
 
   @override
-  Widget build(BuildContext context) => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+  Widget build(BuildContext context) =>
+      const Scaffold(body: Center(child: CircularProgressIndicator()));
 }

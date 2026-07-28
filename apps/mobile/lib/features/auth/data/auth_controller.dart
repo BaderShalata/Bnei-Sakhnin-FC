@@ -19,7 +19,9 @@ const apiBaseUrl = String.fromEnvironment(
   defaultValue: 'http://127.0.0.1:3000',
 );
 
-final tokenStorageProvider = Provider<TokenStorage>((ref) => TokenStorage.standard());
+final tokenStorageProvider = Provider<TokenStorage>(
+  (ref) => TokenStorage.standard(),
+);
 
 // Deliberately knows nothing about auth state. An earlier version wired
 // onSessionExpired here, which made the client depend on the controller that depends on
@@ -27,11 +29,15 @@ final tokenStorageProvider = Provider<TokenStorage>((ref) => TokenStorage.standa
 // The controller registers its own callback instead, which is also the correct
 // direction: the thing that owns the state owns the reaction to losing it.
 final apiClientProvider = Provider<ApiClient>(
-  (ref) => ApiClient(baseUrl: apiBaseUrl, storage: ref.watch(tokenStorageProvider)),
+  (ref) =>
+      ApiClient(baseUrl: apiBaseUrl, storage: ref.watch(tokenStorageProvider)),
 );
 
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => AuthRepository(ref.watch(apiClientProvider), ref.watch(tokenStorageProvider)),
+  (ref) => AuthRepository(
+    ref.watch(apiClientProvider),
+    ref.watch(tokenStorageProvider),
+  ),
 );
 
 /// Authentication state.

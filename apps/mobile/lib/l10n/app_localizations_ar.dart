@@ -387,4 +387,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noFollowedPlayers => 'لا تتابع أي لاعب بعد';
+
+  @override
+  String get errorGeneric => 'حدث خطأ. حاول مرة أخرى.';
+
+  @override
+  String get errorOffline => 'لا يوجد اتصال. تحقق من الشبكة وحاول مرة أخرى.';
+
+  @override
+  String get errorNotFound => 'لم يتم العثور على هذا المحتوى.';
+
+  @override
+  String get errorRateLimited =>
+      'محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.';
+
+  @override
+  String get errorForbidden => 'ليس لديك صلاحية لهذا الإجراء.';
+
+  @override
+  String get errorSessionEnded => 'انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.';
 }

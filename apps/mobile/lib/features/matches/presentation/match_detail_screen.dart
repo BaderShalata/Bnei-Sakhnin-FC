@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
 import '../../../core/api/api_exception.dart';
+import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
@@ -74,7 +75,10 @@ class _MatchDetailScreenState extends ConsumerState<MatchDetailScreen> {
           padding: const EdgeInsets.all(SakhninTokens.space4),
           child: _error!.code == ApiErrorCode.offline
               ? OfflineView(onRetry: _load)
-              : ErrorView(onRetry: _load, message: _error!.message),
+              : ErrorView(
+                  onRetry: _load,
+                  message: _error!.localizedMessage(context),
+                ),
         ),
       );
     }

@@ -58,8 +58,14 @@ class ShowcaseScreen extends ConsumerWidget {
                 Text('display.lg', style: theme.textTheme.displayLarge),
                 Text('heading.xl', style: theme.textTheme.headlineLarge),
                 Text('heading.md', style: theme.textTheme.titleLarge),
-                Text('body.lg — ${l10n.appTitle}', style: theme.textTheme.bodyLarge),
-                Text('body.md — ${l10n.appTitle}', style: theme.textTheme.bodyMedium),
+                Text(
+                  'body.lg — ${l10n.appTitle}',
+                  style: theme.textTheme.bodyLarge,
+                ),
+                Text(
+                  'body.md — ${l10n.appTitle}',
+                  style: theme.textTheme.bodyMedium,
+                ),
                 Text('body.sm', style: theme.textTheme.bodySmall),
                 Text('label.md', style: theme.textTheme.labelMedium),
                 // Tabular figures: proportional digits cause visible jitter in a
@@ -82,10 +88,18 @@ class ShowcaseScreen extends ConsumerWidget {
                   ('space.8', SakhninTokens.space8),
                 ])
                   Padding(
-                    padding: const EdgeInsets.only(bottom: SakhninTokens.space1),
+                    padding: const EdgeInsets.only(
+                      bottom: SakhninTokens.space1,
+                    ),
                     child: Row(
                       children: [
-                        SizedBox(width: 72, child: Text(label, style: theme.textTheme.labelMedium)),
+                        SizedBox(
+                          width: 72,
+                          child: Text(
+                            label,
+                            style: theme.textTheme.labelMedium,
+                          ),
+                        ),
                         Container(
                           width: value,
                           height: SakhninTokens.space3,
@@ -143,16 +157,16 @@ class ShowcaseScreen extends ConsumerWidget {
                 ),
                 const SizedBox(width: SakhninTokens.space3),
                 Expanded(
-                  child: Text(l10n.touchTargetNote, style: theme.textTheme.bodySmall),
+                  child: Text(
+                    l10n.touchTargetNote,
+                    style: theme.textTheme.bodySmall,
+                  ),
                 ),
               ],
             ),
           ),
 
-          _Section(
-            title: l10n.sectionMotion,
-            child: const _MotionDemo(),
-          ),
+          _Section(title: l10n.sectionMotion, child: const _MotionDemo()),
 
           // Every feature must ship these four. Listing them here makes their absence in a
           // feature screen an obvious omission rather than an oversight nobody named.
@@ -190,7 +204,10 @@ class _Switchers extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.languageLabel, style: Theme.of(context).textTheme.labelMedium),
+        Text(
+          l10n.languageLabel,
+          style: Theme.of(context).textTheme.labelMedium,
+        ),
         const SizedBox(height: SakhninTokens.space2),
         Wrap(
           spacing: SakhninTokens.space2,
@@ -238,8 +255,9 @@ class _MotionDemoState extends State<_MotionDemo> {
     // Under OS reduced-motion, durations collapse to the cap. The state change still
     // happens — the information arrives either way, only the animation goes.
     final reduced = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        reduced ? SakhninTokens.durationInstant : SakhninTokens.durationNormal;
+    final duration = reduced
+        ? SakhninTokens.durationInstant
+        : SakhninTokens.durationNormal;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -250,7 +268,9 @@ class _MotionDemoState extends State<_MotionDemo> {
             duration: duration,
             curve: Curves.easeInOut,
             // Directional alignment, so the demo mirrors correctly under RTL.
-            alignment: _moved ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+            alignment: _moved
+                ? AlignmentDirectional.centerEnd
+                : AlignmentDirectional.centerStart,
             child: Container(
               width: 40,
               height: 40,
@@ -263,7 +283,9 @@ class _MotionDemoState extends State<_MotionDemo> {
         ),
         OutlinedButton(
           onPressed: () => setState(() => _moved = !_moved),
-          child: Text('${duration.inMilliseconds}ms${reduced ? ' (reduced)' : ''}'),
+          child: Text(
+            '${duration.inMilliseconds}ms${reduced ? ' (reduced)' : ''}',
+          ),
         ),
       ],
     );
@@ -311,13 +333,21 @@ class _Swatch extends StatelessWidget {
           decoration: BoxDecoration(
             color: colour,
             borderRadius: BorderRadius.circular(SakhninTokens.radiusSm),
-            border: Border.all(color: theme.extension<SakhninColours>()!.border),
+            border: Border.all(
+              color: theme.extension<SakhninColours>()!.border,
+            ),
           ),
         ),
         const SizedBox(height: SakhninTokens.space1),
-        SizedBox(width: 88, child: Text(label, style: theme.textTheme.labelSmall)),
+        SizedBox(
+          width: 88,
+          child: Text(label, style: theme.textTheme.labelSmall),
+        ),
         if (note.isNotEmpty)
-          SizedBox(width: 88, child: Text(note, style: theme.textTheme.labelSmall)),
+          SizedBox(
+            width: 88,
+            child: Text(note, style: theme.textTheme.labelSmall),
+          ),
       ],
     );
   }

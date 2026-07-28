@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
 import '../../../core/api/api_exception.dart';
+import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
@@ -33,20 +34,37 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   }
 
   Future<void> _load() async {
-    setState(() { _loading = true; _error = null; });
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
       final locale = Localizations.localeOf(context).languageCode;
-      final player = await ref.read(squadRepositoryProvider).player(widget.slug, locale);
-      if (mounted) setState(() { _player = player; _loading = false; });
+      final player = await ref
+          .read(squadRepositoryProvider)
+          .player(widget.slug, locale);
+      if (mounted) {
+        setState(() {
+          _player = player;
+          _loading = false;
+        });
+      }
       // Follow state is fetched separately and only when signed in. A signed-out supporter
       // can read every player page; they simply cannot follow, and asking the server about
       // a follow they cannot have would fail for no reason.
       if (ref.read(authControllerProvider) is AuthSignedIn) {
-        final following = await ref.read(squadRepositoryProvider).isFollowing(widget.slug);
+        final following = await ref
+            .read(squadRepositoryProvider)
+            .isFollowing(widget.slug);
         if (mounted) setState(() => _following = following);
       }
     } on ApiException catch (e) {
-      if (mounted) setState(() { _error = e; _loading = false; });
+      if (mounted) {
+        setState(() {
+          _error = e;
+          _loading = false;
+        });
+      }
     }
   }
 
@@ -58,8 +76,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       _togglingFollow = true;
     });
     try {
-      final result =
-          await ref.read(squadRepositoryProvider).setFollowing(widget.slug, !current);
+      final result = await ref
+          .read(squadRepositoryProvider)
+          .setFollowing(widget.slug, !current);
       if (mounted) setState(() => _following = result);
     } on ApiException {
       // Put it back. Leaving it where the supporter tapped while the server disagrees is
@@ -78,83 +97,92 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(player?.shortName ?? '')),
-      body: Builder(builder: (context) {
-        if (_loading) return const LoadingView(height: 240);
-        if (_error != null) {
-          return Padding(
-            padding: const EdgeInsets.all(SakhninTokens.space4),
-            child: _error!.code == ApiErrorCode.offline
-                ? OfflineView(onRetry: _load)
-                : ErrorView(onRetry: _load, message: _error!.message),
-          );
-        }
-        if (player == null) return EmptyView(message: l10n.stateEmpty);
-
-        return ListView(
-          padding: const EdgeInsets.all(SakhninTokens.space4),
-          children: [
-            Center(
-              child: Column(
-                children: [
-                  Text(
-                    player.squadNumber?.toString() ?? '',
-                    style: theme.textTheme.displayLarge?.copyWith(
-                      color: theme.colorScheme.primary,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+      body: Builder(
+        builder: (context) {
+          if (_loading) return const LoadingView(height: 240);
+          if (_error != null) {
+            return Padding(
+              padding: const EdgeInsets.all(SakhninTokens.space4),
+              child: _error!.code == ApiErrorCode.offline
+                  ? OfflineView(onRetry: _load)
+                  : ErrorView(
+                      onRetry: _load,
+                      message: _error!.localizedMessage(context),
                     ),
-                  ),
-                  Text(player.fullName, style: theme.textTheme.headlineMedium),
-                ],
-              ),
-            ),
-            if (_following != null) ...[
-              const SizedBox(height: SakhninTokens.space4),
+            );
+          }
+          if (player == null) return EmptyView(message: l10n.stateEmpty);
+
+          return ListView(
+            padding: const EdgeInsets.all(SakhninTokens.space4),
+            children: [
               Center(
-                child: _following!
-                    ? OutlinedButton.icon(
-                        onPressed: _togglingFollow ? null : _toggleFollow,
-                        icon: const Icon(Icons.star),
-                        label: Text(l10n.following),
-                      )
-                    : FilledButton.icon(
-                        onPressed: _togglingFollow ? null : _toggleFollow,
-                        icon: const Icon(Icons.star_border),
-                        label: Text(l10n.follow),
+                child: Column(
+                  children: [
+                    Text(
+                      player.squadNumber?.toString() ?? '',
+                      style: theme.textTheme.displayLarge?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
-              ),
-              const SizedBox(height: SakhninTokens.space2),
-              Center(
-                child: Text(
-                  l10n.followExplanation,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.labelSmall
-                      ?.copyWith(color: theme.extension<SakhninColours>()!.onSurfaceMuted),
+                    ),
+                    Text(
+                      player.fullName,
+                      style: theme.textTheme.headlineMedium,
+                    ),
+                  ],
                 ),
               ),
-            ],
-            const SizedBox(height: SakhninTokens.space6),
-            Row(
-              children: [
-                _Stat(label: l10n.statAppearances, value: player.appearances),
-                _Stat(label: l10n.statGoals, value: player.goals),
-                _Stat(label: l10n.statAssists, value: player.assists),
+              if (_following != null) ...[
+                const SizedBox(height: SakhninTokens.space4),
+                Center(
+                  child: _following!
+                      ? OutlinedButton.icon(
+                          onPressed: _togglingFollow ? null : _toggleFollow,
+                          icon: const Icon(Icons.star),
+                          label: Text(l10n.following),
+                        )
+                      : FilledButton.icon(
+                          onPressed: _togglingFollow ? null : _toggleFollow,
+                          icon: const Icon(Icons.star_border),
+                          label: Text(l10n.follow),
+                        ),
+                ),
+                const SizedBox(height: SakhninTokens.space2),
+                Center(
+                  child: Text(
+                    l10n.followExplanation,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.extension<SakhninColours>()!.onSurfaceMuted,
+                    ),
+                  ),
+                ),
               ],
-            ),
-            const SizedBox(height: SakhninTokens.space6),
-            if (player.age != null)
-              _Fact(label: l10n.factAge, value: '${player.age}'),
-            if (player.heightCm != null)
-              _Fact(label: l10n.factHeight, value: '${player.heightCm} cm'),
-            if (player.nationality != null)
-              _Fact(label: l10n.factNationality, value: player.nationality!),
-            if (player.biography != null && player.biography!.isNotEmpty) ...[
-              const SizedBox(height: SakhninTokens.space4),
-              Text(player.biography!, style: theme.textTheme.bodyLarge),
+              const SizedBox(height: SakhninTokens.space6),
+              Row(
+                children: [
+                  _Stat(label: l10n.statAppearances, value: player.appearances),
+                  _Stat(label: l10n.statGoals, value: player.goals),
+                  _Stat(label: l10n.statAssists, value: player.assists),
+                ],
+              ),
+              const SizedBox(height: SakhninTokens.space6),
+              if (player.age != null)
+                _Fact(label: l10n.factAge, value: '${player.age}'),
+              if (player.heightCm != null)
+                _Fact(label: l10n.factHeight, value: '${player.heightCm} cm'),
+              if (player.nationality != null)
+                _Fact(label: l10n.factNationality, value: player.nationality!),
+              if (player.biography != null && player.biography!.isNotEmpty) ...[
+                const SizedBox(height: SakhninTokens.space4),
+                Text(player.biography!, style: theme.textTheme.bodyLarge),
+              ],
+              const SizedBox(height: SakhninTokens.space10),
             ],
-            const SizedBox(height: SakhninTokens.space10),
-          ],
-        );
-      }),
+          );
+        },
+      ),
     );
   }
 }
@@ -178,8 +206,12 @@ class _Stat extends StatelessWidget {
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-          Text(label,
-              style: theme.textTheme.labelSmall?.copyWith(color: colours.onSurfaceMuted)),
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: colours.onSurfaceMuted,
+            ),
+          ),
         ],
       ),
     );
@@ -201,8 +233,12 @@ class _Fact extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label,
-              style: theme.textTheme.bodyMedium?.copyWith(color: colours.onSurfaceMuted)),
+          Text(
+            label,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colours.onSurfaceMuted,
+            ),
+          ),
           Text(value, style: theme.textTheme.bodyMedium),
         ],
       ),

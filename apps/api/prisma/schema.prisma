@@ -528,6 +528,12 @@ model ArticleTranslation {
   articleId String @map("article_id") @db.Uuid
   locale    String @db.VarChar(5)
 
+  /// Generated tsvector, maintained by Postgres. Declared here as Unsupported so Prisma
+  /// knows the column exists — without it, `migrate diff` treats the column as drift and
+  /// the next generated migration silently DROPs it along with its indexes, which is
+  /// exactly what happened once and broke search without any test noticing.
+  searchVector Unsupported("tsvector")? @map("search_vector")
+
   title   String  @db.VarChar(200)
   summary String? @db.VarChar(400)
   body    String
@@ -538,6 +544,10 @@ model ArticleTranslation {
   article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
 
   @@id([articleId, locale])
+  // Declared so `migrate diff` keeps it. The trigram index on title cannot be expressed
+  // here — Prisma has no syntax for an operator-class index — so scripts/verify-schema.ts
+  // guards that one instead.
+  @@index([searchVector], type: Gin)
   @@map("article_translations")
 }
 
@@ -740,6 +750,9 @@ model PlayerTranslation {
   playerId String @map("player_id") @db.Uuid
   locale   String @db.VarChar(5)
 
+  /// See ArticleTranslation.searchVector — declared so `migrate diff` does not drop it.
+  searchVector Unsupported("tsvector")? @map("search_vector")
+
   fullName  String  @map("full_name") @db.VarChar(120)
   shortName String  @map("short_name") @db.VarChar(60)
   /// Free text: previous clubs, honours, a sentence of colour. Optional — most squads are
@@ -749,6 +762,7 @@ model PlayerTranslation {
   player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
 
   @@id([playerId, locale])
+  @@index([searchVector], type: Gin)
   @@map("player_translations")
 }
 

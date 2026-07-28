@@ -16,6 +16,39 @@ Read this first in the morning: **§ Needs your attention** is the only part tha
 
 ---
 
+## 11 — Search was broken, and nothing noticed  ⚠️ read this one too
+
+Reviewing the Hebrew screenshots showed search returning an error. It had been broken for
+several commits, and the cause is a process bug rather than a coding one.
+
+**A later migration silently dropped every search column and index.** I generate migrations
+with `prisma migrate diff --to-schema-datamodel`, which compares the live database against
+schema.prisma. The full-text `search_vector` columns and their four indexes were added by
+raw SQL, so Prisma could not see them — and the next unrelated migration (adding player
+admin fields) treated them as drift and issued DROP for all six objects. I applied it
+without reading the generated SQL.
+
+Nothing caught it. Every API test is a pure unit test that never touches the database, so
+"search returns 500 for every locale" was invisible until a screenshot in Hebrew happened
+to show the error card.
+
+Three fixes:
+- The generated columns are declared in schema.prisma as `Unsupported("tsvector")`, so the
+  diff leaves them alone. The GIN indexes are declared too.
+- `scripts/verify-schema.ts` asserts every object Prisma cannot express still exists —
+  including a live query, because a column can exist and still not work — and CI runs it
+  after `migrate deploy`. Next time the build fails instead of the feature.
+- The trigram indexes still cannot be expressed in schema.prisma at all, which is exactly
+  why the verifier checks them by name.
+
+**Second bug from the same screenshot:** the error card read "An unexpected error occurred"
+in English inside a Hebrew screen. API messages are English by design — they are for logs
+and developers — so the client now translates by error *code*, which is the contract. The
+server's own text is kept only for validation errors, where it carries specific detail no
+generic string could replace.
+
+---
+
 ## 10 — Arabic and Hebrew RTL sweep  ✅  ← read this one
 
 Captured all ten screens in Arabic and again in Hebrew. **Found the worst bug of the

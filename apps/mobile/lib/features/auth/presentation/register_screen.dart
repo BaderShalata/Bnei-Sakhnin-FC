@@ -46,7 +46,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
     try {
       final locale = Localizations.localeOf(context).languageCode;
-      await ref.read(authRepositoryProvider).register(
+      await ref
+          .read(authRepositoryProvider)
+          .register(
             email: _email.text.trim(),
             password: _password.text,
             displayName: _name.text.trim(),
@@ -73,7 +75,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
-              child: _sent ? _CheckYourEmail(email: _email.text.trim()) : _form(l10n, theme),
+              child: _sent
+                  ? _CheckYourEmail(email: _email.text.trim())
+                  : _form(l10n, theme),
             ),
           ),
         ),
@@ -82,71 +86,73 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 
   Widget _form(AppLocalizations l10n, ThemeData theme) => Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextFormField(
-              controller: _name,
-              textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                labelText: l10n.fieldDisplayName,
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: SakhninTokens.space3),
-            TextFormField(
-              controller: _email,
-              keyboardType: TextInputType.emailAddress,
-              autofillHints: const [AutofillHints.newUsername],
-              textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                labelText: l10n.fieldEmail,
-                border: const OutlineInputBorder(),
-              ),
-              validator: (v) =>
-                  (v == null || !v.contains('@')) ? l10n.errorEmailInvalid : null,
-            ),
-            const SizedBox(height: SakhninTokens.space3),
-            TextFormField(
-              controller: _password,
-              obscureText: true,
-              autofillHints: const [AutofillHints.newPassword],
-              decoration: InputDecoration(
-                labelText: l10n.fieldPassword,
-                // Length over composition rules: mandatory symbols push people towards
-                // Password1! and towards reuse, while length is what resists cracking.
-                helperText: l10n.passwordHint,
-                helperMaxLines: 2,
-                border: const OutlineInputBorder(),
-              ),
-              validator: (v) =>
-                  (v == null || v.length < 12) ? l10n.errorPasswordTooShort : null,
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: SakhninTokens.space3),
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  _error!,
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
-                ),
-              ),
-            ],
-            const SizedBox(height: SakhninTokens.space5),
-            FilledButton(
-              onPressed: _busy ? null : _submit,
-              child: _busy
-                  ? const SizedBox(
-                      width: SakhninTokens.iconSm,
-                      height: SakhninTokens.iconSm,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(l10n.actionCreateAccount),
-            ),
-          ],
+    key: _formKey,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextFormField(
+          controller: _name,
+          textInputAction: TextInputAction.next,
+          decoration: InputDecoration(
+            labelText: l10n.fieldDisplayName,
+            border: const OutlineInputBorder(),
+          ),
         ),
-      );
+        const SizedBox(height: SakhninTokens.space3),
+        TextFormField(
+          controller: _email,
+          keyboardType: TextInputType.emailAddress,
+          autofillHints: const [AutofillHints.newUsername],
+          textInputAction: TextInputAction.next,
+          decoration: InputDecoration(
+            labelText: l10n.fieldEmail,
+            border: const OutlineInputBorder(),
+          ),
+          validator: (v) =>
+              (v == null || !v.contains('@')) ? l10n.errorEmailInvalid : null,
+        ),
+        const SizedBox(height: SakhninTokens.space3),
+        TextFormField(
+          controller: _password,
+          obscureText: true,
+          autofillHints: const [AutofillHints.newPassword],
+          decoration: InputDecoration(
+            labelText: l10n.fieldPassword,
+            // Length over composition rules: mandatory symbols push people towards
+            // Password1! and towards reuse, while length is what resists cracking.
+            helperText: l10n.passwordHint,
+            helperMaxLines: 2,
+            border: const OutlineInputBorder(),
+          ),
+          validator: (v) =>
+              (v == null || v.length < 12) ? l10n.errorPasswordTooShort : null,
+        ),
+        if (_error != null) ...[
+          const SizedBox(height: SakhninTokens.space3),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              _error!,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+          ),
+        ],
+        const SizedBox(height: SakhninTokens.space5),
+        FilledButton(
+          onPressed: _busy ? null : _submit,
+          child: _busy
+              ? const SizedBox(
+                  width: SakhninTokens.iconSm,
+                  height: SakhninTokens.iconSm,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text(l10n.actionCreateAccount),
+        ),
+      ],
+    ),
+  );
 }
 
 class _CheckYourEmail extends StatelessWidget {
@@ -162,8 +168,11 @@ class _CheckYourEmail extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Icon(Icons.mark_email_unread_outlined,
-            size: SakhninTokens.iconXl, color: theme.colorScheme.primary),
+        Icon(
+          Icons.mark_email_unread_outlined,
+          size: SakhninTokens.iconXl,
+          color: theme.colorScheme.primary,
+        ),
         const SizedBox(height: SakhninTokens.space4),
         Text(l10n.checkYourEmailTitle, style: theme.textTheme.headlineMedium),
         const SizedBox(height: SakhninTokens.space2),

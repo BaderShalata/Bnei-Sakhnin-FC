@@ -30,7 +30,8 @@ class NotificationPreferences {
 
   bool get hasQuietHours => quietHoursStart != null && quietHoursEnd != null;
 
-  static NotificationPreferences fromJson(Map<String, dynamic> j) => NotificationPreferences(
+  static NotificationPreferences fromJson(Map<String, dynamic> j) =>
+      NotificationPreferences(
         news: j['news'] as bool,
         matches: j['matches'] as bool,
         goals: j['goals'] as bool,

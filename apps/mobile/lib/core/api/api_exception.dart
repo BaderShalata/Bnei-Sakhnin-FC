@@ -13,14 +13,14 @@ enum ApiErrorCode {
   internal;
 
   static ApiErrorCode fromWire(String? code) => switch (code) {
-        'VALIDATION_ERROR' => ApiErrorCode.validation,
-        'AUTHENTICATION_REQUIRED' => ApiErrorCode.authenticationRequired,
-        'FORBIDDEN' => ApiErrorCode.forbidden,
-        'NOT_FOUND' => ApiErrorCode.notFound,
-        'CONFLICT' => ApiErrorCode.conflict,
-        'RATE_LIMITED' => ApiErrorCode.rateLimited,
-        _ => ApiErrorCode.internal,
-      };
+    'VALIDATION_ERROR' => ApiErrorCode.validation,
+    'AUTHENTICATION_REQUIRED' => ApiErrorCode.authenticationRequired,
+    'FORBIDDEN' => ApiErrorCode.forbidden,
+    'NOT_FOUND' => ApiErrorCode.notFound,
+    'CONFLICT' => ApiErrorCode.conflict,
+    'RATE_LIMITED' => ApiErrorCode.rateLimited,
+    _ => ApiErrorCode.internal,
+  };
 }
 
 class ApiException implements Exception {

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
 import '../../../core/api/api_exception.dart';
+import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
@@ -11,8 +12,9 @@ import '../data/player.dart';
 import '../data/squad_repository.dart';
 import 'player_screen.dart';
 
-final squadRepositoryProvider =
-    Provider<SquadRepository>((ref) => SquadRepository(ref.watch(apiClientProvider)));
+final squadRepositoryProvider = Provider<SquadRepository>(
+  (ref) => SquadRepository(ref.watch(apiClientProvider)),
+);
 
 class SquadScreen extends ConsumerStatefulWidget {
   const SquadScreen({super.key});
@@ -40,9 +42,19 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
     try {
       final locale = Localizations.localeOf(context).languageCode;
       final groups = await ref.read(squadRepositoryProvider).squad(locale);
-      if (mounted) setState(() { _groups = groups; _loading = false; });
+      if (mounted) {
+        setState(() {
+          _groups = groups;
+          _loading = false;
+        });
+      }
     } on ApiException catch (e) {
-      if (mounted) setState(() { _error = e; _loading = false; });
+      if (mounted) {
+        setState(() {
+          _error = e;
+          _loading = false;
+        });
+      }
     }
   }
 
@@ -66,7 +78,10 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
         padding: const EdgeInsets.all(SakhninTokens.space4),
         child: _error!.code == ApiErrorCode.offline
             ? OfflineView(onRetry: _load)
-            : ErrorView(onRetry: _load, message: _error!.message),
+            : ErrorView(
+                onRetry: _load,
+                message: _error!.localizedMessage(context),
+              ),
       );
     }
     if (_groups.isEmpty) return EmptyView(message: l10n.squadEmpty);
@@ -112,7 +127,9 @@ class _PlayerRow extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
         onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => PlayerScreen(slug: player.slug)),
+          MaterialPageRoute<void>(
+            builder: (_) => PlayerScreen(slug: player.slug),
+          ),
         ),
         child: Padding(
           padding: const EdgeInsets.all(SakhninTokens.space3),
@@ -137,20 +154,29 @@ class _PlayerRow extends StatelessWidget {
                   children: [
                     Text(player.fullName, style: theme.textTheme.titleMedium),
                     Text(
-                      l10n.playerStatLine(player.appearances, player.goals, player.assists),
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: colours.onSurfaceMuted),
+                      l10n.playerStatLine(
+                        player.appearances,
+                        player.goals,
+                        player.assists,
+                      ),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colours.onSurfaceMuted,
+                      ),
                     ),
                     if (player.isFallbackLocale)
                       Row(
                         children: [
-                          Icon(Icons.translate,
-                              size: SakhninTokens.iconXs, color: colours.onSurfaceMuted),
+                          Icon(
+                            Icons.translate,
+                            size: SakhninTokens.iconXs,
+                            color: colours.onSurfaceMuted,
+                          ),
                           const SizedBox(width: SakhninTokens.space1),
                           Text(
                             l10n.notAvailableInYourLanguage,
-                            style: theme.textTheme.labelSmall
-                                ?.copyWith(color: colours.onSurfaceMuted),
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colours.onSurfaceMuted,
+                            ),
                           ),
                         ],
                       ),

@@ -38,10 +38,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     });
 
     try {
-      await ref.read(authControllerProvider.notifier).signIn(
-            email: _email.text.trim(),
-            password: _password.text,
-          );
+      await ref
+          .read(authControllerProvider.notifier)
+          .signIn(email: _email.text.trim(), password: _password.text);
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } finally {
@@ -71,13 +70,18 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       width: SakhninTokens.space10,
                       decoration: BoxDecoration(
                         color: theme.colorScheme.primary,
-                        borderRadius: BorderRadius.circular(SakhninTokens.radiusFull),
+                        borderRadius: BorderRadius.circular(
+                          SakhninTokens.radiusFull,
+                        ),
                       ),
                     ),
                     const SizedBox(height: SakhninTokens.space4),
                     Text(l10n.appTitle, style: theme.textTheme.displayMedium),
                     const SizedBox(height: SakhninTokens.space1),
-                    Text(l10n.signInSubtitle, style: theme.textTheme.bodyMedium),
+                    Text(
+                      l10n.signInSubtitle,
+                      style: theme.textTheme.bodyMedium,
+                    ),
                     const SizedBox(height: SakhninTokens.space6),
 
                     TextFormField(
@@ -89,8 +93,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         labelText: l10n.fieldEmail,
                         border: const OutlineInputBorder(),
                       ),
-                      validator: (v) =>
-                          (v == null || !v.contains('@')) ? l10n.errorEmailInvalid : null,
+                      validator: (v) => (v == null || !v.contains('@'))
+                          ? l10n.errorEmailInvalid
+                          : null,
                     ),
                     const SizedBox(height: SakhninTokens.space3),
 
@@ -107,13 +112,19 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                           // Revealing the password is an accessibility feature, not a
                           // convenience: long passphrases are easy to mistype and
                           // impossible to correct blind.
-                          tooltip: _obscured ? l10n.showPassword : l10n.hidePassword,
-                          icon: Icon(_obscured ? Icons.visibility : Icons.visibility_off),
-                          onPressed: () => setState(() => _obscured = !_obscured),
+                          tooltip: _obscured
+                              ? l10n.showPassword
+                              : l10n.hidePassword,
+                          icon: Icon(
+                            _obscured ? Icons.visibility : Icons.visibility_off,
+                          ),
+                          onPressed: () =>
+                              setState(() => _obscured = !_obscured),
                         ),
                       ),
-                      validator: (v) =>
-                          (v == null || v.isEmpty) ? l10n.errorPasswordRequired : null,
+                      validator: (v) => (v == null || v.isEmpty)
+                          ? l10n.errorPasswordRequired
+                          : null,
                     ),
 
                     if (_error != null) ...[
@@ -124,14 +135,18 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(Icons.error_outline,
-                                color: theme.colorScheme.error, size: SakhninTokens.iconSm),
+                            Icon(
+                              Icons.error_outline,
+                              color: theme.colorScheme.error,
+                              size: SakhninTokens.iconSm,
+                            ),
                             const SizedBox(width: SakhninTokens.space2),
                             Expanded(
                               child: Text(
                                 _error!,
-                                style: theme.textTheme.bodySmall
-                                    ?.copyWith(color: theme.colorScheme.error),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.error,
+                                ),
                               ),
                             ),
                           ],
@@ -155,10 +170,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       onPressed: _busy
                           ? null
                           : () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => const RegisterScreen(),
-                                ),
+                              MaterialPageRoute<void>(
+                                builder: (_) => const RegisterScreen(),
                               ),
+                            ),
                       child: Text(l10n.actionCreateAccount),
                     ),
                   ],
