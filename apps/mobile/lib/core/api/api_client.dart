@@ -44,6 +44,13 @@ class ApiClient {
   Future<T> get<T>(String path, {bool authenticated = true}) =>
       _send<T>('GET', path, authenticated: authenticated);
 
+  Future<T> patch<T>(
+    String path, {
+    Object? body,
+    bool authenticated = true,
+  }) =>
+      _send<T>('PATCH', path, body: body, authenticated: authenticated);
+
   Future<T> post<T>(
     String path, {
     Object? body,

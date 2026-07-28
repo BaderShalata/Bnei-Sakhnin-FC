@@ -132,5 +132,30 @@
   "statShotsOnTarget": "على المرمى",
   "statCorners": "الركنيات",
   "statFouls": "الأخطاء",
-  "statOffsides": "تسلل"
+  "statOffsides": "تسلل",
+  "notificationSettings": "الإشعارات",
+  "notifyAboutSection": "أعلمني عن",
+  "notifyNews": "الأخبار",
+  "notifyMatches": "المباريات",
+  "notifyGoals": "الأهداف",
+  "notifyTickets": "التذاكر",
+  "notifyStore": "المتجر",
+  "notifyCommunity": "المجتمع",
+  "notifyFavouritePlayers": "لاعبيّ المفضلون",
+  "marketingSection": "العروض التسويقية",
+  "marketingExplanation": "منفصلة عن إشعارات الخدمة. إيقافها لا يؤثر على تأكيدات التذاكر أو الطلبات.",
+  "notifyMarketing": "العروض والتخفيضات",
+  "quietHoursSection": "ساعات الهدوء",
+  "quietHoursNone": "غير مفعّلة",
+  "quietHoursSet": "من {start} إلى {end}",
+  "@quietHoursSet": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  }
 }

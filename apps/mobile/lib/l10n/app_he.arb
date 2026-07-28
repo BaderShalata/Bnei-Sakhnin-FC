@@ -96,5 +96,20 @@
   "statShotsOnTarget": "למסגרת",
   "statCorners": "קרנות",
   "statFouls": "עבירות",
-  "statOffsides": "נבדלים"
+  "statOffsides": "נבדלים",
+  "notificationSettings": "התראות",
+  "notifyAboutSection": "עדכנו אותי על",
+  "notifyNews": "חדשות",
+  "notifyMatches": "משחקים",
+  "notifyGoals": "שערים",
+  "notifyTickets": "כרטיסים",
+  "notifyStore": "חנות",
+  "notifyCommunity": "קהילה",
+  "notifyFavouritePlayers": "השחקנים שלי",
+  "marketingSection": "דיוור שיווקי",
+  "marketingExplanation": "נפרד מהתראות שירות. כיבוי לא ישפיע על אישורי כרטיסים או הזמנות.",
+  "notifyMarketing": "מבצעים והנחות",
+  "quietHoursSection": "שעות שקט",
+  "quietHoursNone": "לא מוגדר",
+  "quietHoursSet": "מ־{start} עד {end}"
 }

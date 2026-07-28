@@ -96,5 +96,20 @@
   "statShotsOnTarget": "On target",
   "statCorners": "Corners",
   "statFouls": "Fouls",
-  "statOffsides": "Offsides"
+  "statOffsides": "Offsides",
+  "notificationSettings": "Notifications",
+  "notifyAboutSection": "Tell me about",
+  "notifyNews": "News",
+  "notifyMatches": "Matches",
+  "notifyGoals": "Goals",
+  "notifyTickets": "Tickets",
+  "notifyStore": "Store",
+  "notifyCommunity": "Community",
+  "notifyFavouritePlayers": "My players",
+  "marketingSection": "Marketing",
+  "marketingExplanation": "Separate from service notifications. Turning this off does not affect ticket or order confirmations.",
+  "notifyMarketing": "Offers and promotions",
+  "quietHoursSection": "Quiet hours",
+  "quietHoursNone": "Not set",
+  "quietHoursSet": "From {start} to {end}"
 }

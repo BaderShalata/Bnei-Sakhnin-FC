@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/storage/token_storage.dart';
 import 'auth_repository.dart';
+import '../../settings/data/settings_repository.dart';
 
 /// Where the API lives.
 ///
@@ -55,7 +58,12 @@ class AuthSignedIn extends AuthState {
 }
 
 class AuthController extends StateNotifier<AuthState> {
-  AuthController(this._repository, ApiClient client) : super(const AuthUnknown()) {
+  AuthController(
+    this._repository,
+    ApiClient client,
+    this._storage,
+    this._settings,
+  ) : super(const AuthUnknown()) {
     // Refresh failed: reuse detected, or the session was revoked. Either way the only
     // correct response is to sign out and say so.
     client.onSessionExpired = forceSignOut;
@@ -63,6 +71,8 @@ class AuthController extends StateNotifier<AuthState> {
   }
 
   final AuthRepository _repository;
+  final TokenStorage _storage;
+  final SettingsRepository _settings;
 
   Future<void> _restore() async {
     if (!await _repository.hasStoredSession()) {
@@ -81,11 +91,39 @@ class AuthController extends StateNotifier<AuthState> {
   Future<void> signIn({required String email, required String password}) async {
     await _repository.login(email: email, password: password);
     state = AuthSignedIn(await _repository.me());
+    // Registering the device is a side effect of signing in, not part of it. A failure
+    // here must not undo a successful sign-in — the supporter is in, they simply may not
+    // receive notifications yet, and the next launch will try again.
+    unawaited(_registerDevice());
   }
 
   Future<void> signOut() async {
+    // Detach BEFORE revoking the session, while the token is still valid. On a shared
+    // phone, leaving the device attached sends the next person's notifications —
+    // including ticket and order alerts — to the account that just signed out.
+    await _detachDevice();
     await _repository.logout();
     state = const AuthSignedOut();
+  }
+
+  Future<void> _registerDevice() async {
+    try {
+      final id = await _storage.deviceIdentifier();
+      await _settings.registerDevice(deviceIdentifier: id);
+    } catch (_) {
+      // Deliberately swallowed. Notification registration is not worth failing a sign-in
+      // over, and it is retried on every launch.
+    }
+  }
+
+  Future<void> _detachDevice() async {
+    try {
+      final id = await _storage.deviceIdentifier();
+      await _settings.detachDevice(id);
+    } catch (_) {
+      // If this fails the local session still ends. The token is also replaced whenever
+      // another account registers the same installation.
+    }
   }
 
   /// Called by the API client when refresh fails — reuse detected, or revoked session.
@@ -100,5 +138,7 @@ final authControllerProvider = StateNotifierProvider<AuthController, AuthState>(
   (ref) => AuthController(
     ref.watch(authRepositoryProvider),
     ref.watch(apiClientProvider),
+    ref.watch(tokenStorageProvider),
+    SettingsRepository(ref.watch(apiClientProvider)),
   ),
 );

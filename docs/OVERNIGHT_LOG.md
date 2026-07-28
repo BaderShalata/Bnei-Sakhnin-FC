@@ -16,6 +16,50 @@ Read this first in the morning: **§ Needs your attention** is the only part tha
 
 ---
 
+## 6 — Notification preferences and device registration  ✅
+
+Per-category toggles, quiet hours, and device lifecycle. Seven properties verified against
+the running API.
+
+**Marketing is a separate opt-in, off by default.** Bundling it with service messages is
+how a supporter ends up unable to turn off advertising without also losing their ticket
+confirmations — the screen says so explicitly.
+
+**Quiet hours are all-or-nothing.** One end without the other describes no window, and
+silently keeping the old other end produces a window nobody chose.
+
+**Signing out detaches the device token before revoking the session.** On a shared phone,
+leaving it attached sends the next person's notifications — including ticket and order
+alerts — to the account that just signed out. Verified end to end on the simulator.
+
+The device identifier is generated once and kept in the keychain, surviving sign-out: it
+identifies the installation, not the person. Regenerating it would leave a trail of orphan
+rows that notifications are still addressed to. It is deliberately not a hardware
+identifier — those are restricted, change across reinstalls anyway, and would allow
+correlating one device across accounts, which is more than delivery needs.
+
+The FCM token itself is never returned by the API; the client only learns whether
+notifications are currently reachable.
+
+**Not yet wired:** Firebase Messaging. Devices register without a token, so rows exist and
+carry timezone for quiet-hours scheduling, but nothing can actually be delivered yet.
+Sending a placeholder token would create rows that look reachable and are not.
+
+---
+
+## 5.5 — Route-coverage guard was checking 20 of 37 routes  ⚠️ fixed
+
+Worth reading. The test that exists to guarantee no endpoint is reachable without a
+declared permission was silently skipping nearly half the API: its parser discarded pending
+decorators when it met a multi-line `@ApiOperation({...})`, so every documented route was
+dropped. The "we found more than five handlers" guard was far too weak to notice.
+
+Now counted two independent ways and asserted equal. No route turned out to be genuinely
+unguarded — the defect was in the assurance, not the authorisation, which is the more
+dangerous of the two to leave standing.
+
+---
+
 ## 5 — Match-operator tooling  ✅
 
 Admin console for match day: kick off / half time / full time, event entry, and retraction.

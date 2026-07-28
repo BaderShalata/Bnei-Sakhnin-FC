@@ -306,4 +306,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statOffsides => 'Offsides';
+
+  @override
+  String get notificationSettings => 'Notifications';
+
+  @override
+  String get notifyAboutSection => 'Tell me about';
+
+  @override
+  String get notifyNews => 'News';
+
+  @override
+  String get notifyMatches => 'Matches';
+
+  @override
+  String get notifyGoals => 'Goals';
+
+  @override
+  String get notifyTickets => 'Tickets';
+
+  @override
+  String get notifyStore => 'Store';
+
+  @override
+  String get notifyCommunity => 'Community';
+
+  @override
+  String get notifyFavouritePlayers => 'My players';
+
+  @override
+  String get marketingSection => 'Marketing';
+
+  @override
+  String get marketingExplanation =>
+      'Separate from service notifications. Turning this off does not affect ticket or order confirmations.';
+
+  @override
+  String get notifyMarketing => 'Offers and promotions';
+
+  @override
+  String get quietHoursSection => 'Quiet hours';
+
+  @override
+  String get quietHoursNone => 'Not set';
+
+  @override
+  String quietHoursSet(String start, String end) {
+    return 'From $start to $end';
+  }
 }

@@ -305,4 +305,52 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get statOffsides => 'נבדלים';
+
+  @override
+  String get notificationSettings => 'התראות';
+
+  @override
+  String get notifyAboutSection => 'עדכנו אותי על';
+
+  @override
+  String get notifyNews => 'חדשות';
+
+  @override
+  String get notifyMatches => 'משחקים';
+
+  @override
+  String get notifyGoals => 'שערים';
+
+  @override
+  String get notifyTickets => 'כרטיסים';
+
+  @override
+  String get notifyStore => 'חנות';
+
+  @override
+  String get notifyCommunity => 'קהילה';
+
+  @override
+  String get notifyFavouritePlayers => 'השחקנים שלי';
+
+  @override
+  String get marketingSection => 'דיוור שיווקי';
+
+  @override
+  String get marketingExplanation =>
+      'נפרד מהתראות שירות. כיבוי לא ישפיע על אישורי כרטיסים או הזמנות.';
+
+  @override
+  String get notifyMarketing => 'מבצעים והנחות';
+
+  @override
+  String get quietHoursSection => 'שעות שקט';
+
+  @override
+  String get quietHoursNone => 'לא מוגדר';
+
+  @override
+  String quietHoursSet(String start, String end) {
+    return 'מ־$start עד $end';
+  }
 }

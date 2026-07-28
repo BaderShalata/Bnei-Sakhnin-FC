@@ -41,6 +41,22 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await binding.takeScreenshot('21-matches');
 
+    // Notification settings, from the Account tab.
+    await tester.tap(find.byIcon(Icons.person_outline));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    await tester.tap(find.byIcon(Icons.notifications_outlined));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(milliseconds: 400));
+    await binding.takeScreenshot('26-notifications');
+    await tester.pageBack();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    await tester.tap(find.byIcon(Icons.sports_soccer_outlined));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
+
     // Match detail, reached by tapping a result row.
     await tester.dragUntilVisible(
       find.textContaining('—').last,

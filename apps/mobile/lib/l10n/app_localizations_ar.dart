@@ -306,4 +306,52 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get statOffsides => 'تسلل';
+
+  @override
+  String get notificationSettings => 'الإشعارات';
+
+  @override
+  String get notifyAboutSection => 'أعلمني عن';
+
+  @override
+  String get notifyNews => 'الأخبار';
+
+  @override
+  String get notifyMatches => 'المباريات';
+
+  @override
+  String get notifyGoals => 'الأهداف';
+
+  @override
+  String get notifyTickets => 'التذاكر';
+
+  @override
+  String get notifyStore => 'المتجر';
+
+  @override
+  String get notifyCommunity => 'المجتمع';
+
+  @override
+  String get notifyFavouritePlayers => 'لاعبيّ المفضلون';
+
+  @override
+  String get marketingSection => 'العروض التسويقية';
+
+  @override
+  String get marketingExplanation =>
+      'منفصلة عن إشعارات الخدمة. إيقافها لا يؤثر على تأكيدات التذاكر أو الطلبات.';
+
+  @override
+  String get notifyMarketing => 'العروض والتخفيضات';
+
+  @override
+  String get quietHoursSection => 'ساعات الهدوء';
+
+  @override
+  String get quietHoursNone => 'غير مفعّلة';
+
+  @override
+  String quietHoursSet(String start, String end) {
+    return 'من $start إلى $end';
+  }
 }

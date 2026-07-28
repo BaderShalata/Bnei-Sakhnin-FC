@@ -681,6 +681,96 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تسلل'**
   String get statOffsides;
+
+  /// No description provided for @notificationSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get notificationSettings;
+
+  /// No description provided for @notifyAboutSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعلمني عن'**
+  String get notifyAboutSection;
+
+  /// No description provided for @notifyNews.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأخبار'**
+  String get notifyNews;
+
+  /// No description provided for @notifyMatches.
+  ///
+  /// In ar, this message translates to:
+  /// **'المباريات'**
+  String get notifyMatches;
+
+  /// No description provided for @notifyGoals.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأهداف'**
+  String get notifyGoals;
+
+  /// No description provided for @notifyTickets.
+  ///
+  /// In ar, this message translates to:
+  /// **'التذاكر'**
+  String get notifyTickets;
+
+  /// No description provided for @notifyStore.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتجر'**
+  String get notifyStore;
+
+  /// No description provided for @notifyCommunity.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجتمع'**
+  String get notifyCommunity;
+
+  /// No description provided for @notifyFavouritePlayers.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاعبيّ المفضلون'**
+  String get notifyFavouritePlayers;
+
+  /// No description provided for @marketingSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'العروض التسويقية'**
+  String get marketingSection;
+
+  /// No description provided for @marketingExplanation.
+  ///
+  /// In ar, this message translates to:
+  /// **'منفصلة عن إشعارات الخدمة. إيقافها لا يؤثر على تأكيدات التذاكر أو الطلبات.'**
+  String get marketingExplanation;
+
+  /// No description provided for @notifyMarketing.
+  ///
+  /// In ar, this message translates to:
+  /// **'العروض والتخفيضات'**
+  String get notifyMarketing;
+
+  /// No description provided for @quietHoursSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساعات الهدوء'**
+  String get quietHoursSection;
+
+  /// No description provided for @quietHoursNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مفعّلة'**
+  String get quietHoursNone;
+
+  /// No description provided for @quietHoursSet.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {start} إلى {end}'**
+  String quietHoursSet(String start, String end);
 }
 
 class _AppLocalizationsDelegate

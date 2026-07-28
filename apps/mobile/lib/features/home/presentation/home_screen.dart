@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
 import '../../matches/presentation/matches_screen.dart';
 import '../../news/presentation/news_feed_screen.dart';
+import '../../settings/presentation/notification_settings_screen.dart';
 import '../../squad/presentation/squad_screen.dart';
 
 /// The signed-in shell.
@@ -90,6 +91,14 @@ class _AccountView extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: SakhninTokens.space4),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.notifications_outlined),
+          label: Text(l10n.notificationSettings),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const NotificationSettingsScreen()),
+          ),
+        ),
+        const SizedBox(height: SakhninTokens.space2),
         OutlinedButton.icon(
           icon: const Icon(Icons.palette_outlined),
           label: Text(l10n.designSystemTitle),
