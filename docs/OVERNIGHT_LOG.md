@@ -16,6 +16,24 @@ Read this first in the morning: **§ Needs your attention** is the only part tha
 
 ---
 
+## 8 — Admin squad management  ✅
+
+Staff can add and edit players without SQL. Mirrors the article editor deliberately — same
+trilingual tabs, same optimistic locking, same image upload — because a second editing
+pattern in the same admin is a second set of habits to learn.
+
+**Squad numbers are unique among active players.** Two number 9s is not cosmetic: the
+shirt number is how supporters identify a player, and a duplicate makes the squad list and
+every match lineup ambiguous. The conflict message names who already wears it.
+
+Player photos reuse the media pipeline, so they are magic-number verified and alt-texted
+like any other image rather than being a URL somebody pasted.
+
+Verified: create, duplicate-number refusal, optimistic-lock refusal on a stale save, and
+the new player appearing in the public squad endpoint.
+
+---
+
 ## 7 — Search  ✅  (last backlog item)
 
 Full-text search over articles and players, behind a `SearchProvider` interface so a real

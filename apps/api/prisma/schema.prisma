@@ -103,6 +103,9 @@ model UserProfile {
   // Data minimisation: only collected where publicly available and consented.
   // See docs/CURRENT_STATE_AUDIT.md §12 Q28.
   dateOfBirth DateTime? @map("date_of_birth") @db.Date
+  /// Reuses the media pipeline, so a player photo is verified and alt-texted like any
+  /// other image rather than being a URL somebody pasted.
+  photoAssetId String? @map("photo_asset_id") @db.Uuid
   city        String?   @db.VarChar(80)
 
   contentInterests Json? @map("content_interests")
@@ -698,6 +701,9 @@ model Player {
   photoUrl    String?        @map("photo_url")
 
   dateOfBirth DateTime? @map("date_of_birth") @db.Date
+  /// Reuses the media pipeline, so a player photo is verified and alt-texted like any
+  /// other image rather than being a URL somebody pasted.
+  photoAssetId String? @map("photo_asset_id") @db.Uuid
   /// ISO 3166-1 alpha-2. Stored as a code rather than a name so the display name can be
   /// translated without a migration, and so flags can be resolved consistently.
   nationality String?   @db.VarChar(2)
@@ -712,6 +718,11 @@ model Player {
 
   isActive  Boolean   @default(true) @map("is_active")
   joinedOn  DateTime? @map("joined_on") @db.Date
+
+  /// Optimistic locking, same as articles: two staff editing the same player must not
+  /// silently overwrite each other.
+  version Int @default(1)
+
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 

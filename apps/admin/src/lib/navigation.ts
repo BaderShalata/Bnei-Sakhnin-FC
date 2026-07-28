@@ -17,6 +17,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: '/', labelKey: 'Overview' },
   { href: '/content', labelKey: 'Content', permission: 'article.read' },
   { href: '/matches', labelKey: 'Matches', permission: 'match.read' },
+  { href: '/squad', labelKey: 'Squad', permission: 'player.manage' },
   { href: '/tickets', labelKey: 'Tickets', permission: 'ticket.read' },
   { href: '/store', labelKey: 'Store', permission: 'order.read' },
   { href: '/community', labelKey: 'Community', permission: 'community.moderate' },
