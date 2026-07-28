@@ -1,0 +1,44 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:sakhnin_mobile/features/home/presentation/home_screen.dart';
+import 'package:sakhnin_mobile/main.dart' as app;
+
+/// Captures the signed-in journey against a real API, as images.
+///
+/// Run with the local stack up:
+///   flutter drive --driver=test_driver/integration_test.dart \
+///     --target=integration_test/screenshot_test.dart -d `simulator-id`
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  const email = 'nour@example.com';
+  const password = 'supporter passphrase 2026';
+
+  testWidgets('sign in and capture each step', (tester) async {
+    await binding.convertFlutterSurfaceToImage();
+
+    app.main();
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+
+    if (find.byType(HomeScreen).evaluate().isNotEmpty) {
+      await tester.tap(find.byIcon(Icons.logout));
+      await tester.pumpAndSettle(const Duration(seconds: 3));
+    }
+
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot('01-sign-in');
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), email);
+    await tester.enterText(fields.at(1), password);
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot('02-sign-in-filled');
+
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle(const Duration(seconds: 12));
+
+    expect(find.byType(HomeScreen), findsOneWidget);
+    await binding.takeScreenshot('03-home-signed-in');
+  });
+}

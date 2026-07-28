@@ -61,4 +61,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get touchTargetNote => 'Minimum 48×48';
+
+  @override
+  String get signInSubtitle => 'Sign in to follow the club';
+
+  @override
+  String get fieldEmail => 'Email address';
+
+  @override
+  String get fieldPassword => 'Password';
+
+  @override
+  String get fieldDisplayName => 'Display name';
+
+  @override
+  String get actionSignIn => 'Sign in';
+
+  @override
+  String get actionSignOut => 'Sign out';
+
+  @override
+  String get actionCreateAccount => 'Create account';
+
+  @override
+  String get actionBackToSignIn => 'Back to sign in';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get errorEmailInvalid => 'Enter a valid email address';
+
+  @override
+  String get errorPasswordRequired => 'Enter your password';
+
+  @override
+  String get errorPasswordTooShort => 'Password must be at least 12 characters';
+
+  @override
+  String get passwordHint =>
+      'At least 12 characters. A phrase you remember beats a short complex password.';
+
+  @override
+  String get checkYourEmailTitle => 'Check your email';
+
+  @override
+  String checkYourEmailBody(String email) {
+    return 'We sent a verification link to $email. Open it to activate your account.';
+  }
+
+  @override
+  String get homeSignedInTitle => 'Signed in';
+
+  @override
+  String get homeSignedInBody =>
+      'Your account is connected to the server. Sections will appear here as they are built.';
+
+  @override
+  String get homeAccountId => 'Account ID';
 }

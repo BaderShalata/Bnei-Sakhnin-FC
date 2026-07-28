@@ -1,0 +1,142 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+
+import '../storage/token_storage.dart';
+import 'api_exception.dart';
+
+/// HTTP client for the Sakhnin API.
+///
+/// Two behaviours matter here:
+///
+/// 1. **Transparent refresh.** A 401 triggers one refresh attempt and one replay of the
+///    original request. Only one refresh runs at a time — without that lock, five
+///    parallel requests hitting a stale token would fire five refreshes, and since the
+///    API rotates refresh tokens and revokes the family on reuse, four of them would look
+///    like token theft and log the user out.
+///
+/// 2. **Offline is a first-class outcome**, not an unhandled exception. A connection
+///    failure becomes ApiErrorCode.offline so the UI can show the offline state rather
+///    than an error dialog that blames the user.
+// ignore_for_file: prefer_initializing_formals
+class ApiClient {
+  ApiClient({required String baseUrl, required TokenStorage storage, Dio? dio})
+      : _storage = storage,
+        _dio = dio ?? Dio() {
+    _dio.options
+      ..baseUrl = '$baseUrl/api/v1'
+      ..connectTimeout = const Duration(seconds: 10)
+      ..receiveTimeout = const Duration(seconds: 20)
+      ..headers['Content-Type'] = 'application/json'
+      // Do not throw on non-2xx; errors are converted deliberately below.
+      ..validateStatus = (_) => true;
+  }
+
+  final Dio _dio;
+  final TokenStorage _storage;
+
+  /// Guards concurrent refreshes. See the note above on family revocation.
+  Future<bool>? _refreshInFlight;
+
+  /// Called when refresh fails — the session is unrecoverable and the app must sign out.
+  void Function()? onSessionExpired;
+
+  Future<T> get<T>(String path, {bool authenticated = true}) =>
+      _send<T>('GET', path, authenticated: authenticated);
+
+  Future<T> post<T>(
+    String path, {
+    Object? body,
+    bool authenticated = true,
+  }) =>
+      _send<T>('POST', path, body: body, authenticated: authenticated);
+
+  Future<T> _send<T>(
+    String method,
+    String path, {
+    Object? body,
+    bool authenticated = true,
+    bool isRetry = false,
+  }) async {
+    Response<dynamic> response;
+
+    try {
+      response = await _dio.request<dynamic>(
+        path,
+        data: body,
+        options: Options(
+          method: method,
+          headers: authenticated ? await _authHeader() : null,
+        ),
+      );
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionError ||
+          e.type == DioExceptionType.connectionTimeout ||
+          e.error is SocketException) {
+        throw const ApiException(
+          ApiErrorCode.offline,
+          'No connection. Check your network and try again.',
+        );
+      }
+      throw const ApiException(ApiErrorCode.internal, 'Something went wrong.');
+    }
+
+    final status = response.statusCode ?? 500;
+
+    if (status == 401 && authenticated && !isRetry) {
+      final refreshed = await _refreshOnce();
+      if (refreshed) {
+        return _send<T>(method, path, body: body, authenticated: true, isRetry: true);
+      }
+      onSessionExpired?.call();
+      throw const ApiException(
+        ApiErrorCode.authenticationRequired,
+        'Your session has ended. Please sign in again.',
+      );
+    }
+
+    if (status >= 400) {
+      final error = (response.data is Map)
+          ? (response.data as Map)['error'] as Map<String, dynamic>?
+          : null;
+      throw ApiException(
+        ApiErrorCode.fromWire(error?['code'] as String?),
+        (error?['message'] as String?) ?? 'Something went wrong.',
+      );
+    }
+
+    return response.data as T;
+  }
+
+  Future<Map<String, String>> _authHeader() async {
+    final token = await _storage.readAccessToken();
+    return token == null ? {} : {'Authorization': 'Bearer $token'};
+  }
+
+  Future<bool> _refreshOnce() {
+    // Share the in-flight refresh rather than starting a second one.
+    return _refreshInFlight ??= _doRefresh().whenComplete(() => _refreshInFlight = null);
+  }
+
+  Future<bool> _doRefresh() async {
+    final refreshToken = await _storage.readRefreshToken();
+    if (refreshToken == null) return false;
+
+    try {
+      final response = await _dio.post<dynamic>(
+        '/auth/refresh',
+        data: {'refreshToken': refreshToken},
+      );
+      if ((response.statusCode ?? 500) >= 400) return false;
+
+      final data = response.data as Map<String, dynamic>;
+      await _storage.save(
+        accessToken: data['accessToken'] as String,
+        refreshToken: data['refreshToken'] as String,
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+}

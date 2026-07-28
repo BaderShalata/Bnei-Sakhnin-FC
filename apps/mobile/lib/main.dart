@@ -3,7 +3,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'design_system/app_theme.dart';
-import 'design_system/showcase_screen.dart';
+import 'features/auth/data/auth_controller.dart';
+import 'features/auth/presentation/sign_in_screen.dart';
+import 'features/home/presentation/home_screen.dart';
 import 'l10n/app_localizations.dart';
 
 void main() {
@@ -50,7 +52,7 @@ class SakhninApp extends ConsumerWidget {
       theme: AppTheme.light(effective),
       darkTheme: AppTheme.dark(effective),
       themeMode: themeMode,
-      home: const ShowcaseScreen(),
+      home: const _RootScreen(),
     );
   }
 
@@ -62,4 +64,33 @@ class SakhninApp extends ConsumerWidget {
     }
     return supportedLocales.first; // Arabic
   }
+}
+
+/// Chooses the first screen from authentication state.
+///
+/// `AuthUnknown` renders a splash rather than the sign-in screen. On cold start we do not
+/// yet know whether the stored token still works, and showing the sign-in form before
+/// finding out would flash it at an already-signed-in supporter on every launch.
+class _RootScreen extends ConsumerWidget {
+  const _RootScreen();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(authControllerProvider);
+
+    return switch (state) {
+      AuthUnknown() => const _Splash(),
+      AuthSignedOut() => const SignInScreen(),
+      AuthSignedIn() => const HomeScreen(),
+    };
+  }
+}
+
+class _Splash extends StatelessWidget {
+  const _Splash();
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
 }

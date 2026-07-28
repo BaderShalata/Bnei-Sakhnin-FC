@@ -1,11 +1,13 @@
 {
   "@@locale": "ar",
   "appTitle": "بني سخنين",
-  "@appTitle": { "description": "The club name, shown as the app title" },
-
+  "@appTitle": {
+    "description": "The club name, shown as the app title"
+  },
   "designSystemTitle": "نظام التصميم",
-  "@designSystemTitle": { "description": "Title of the design system showcase screen" },
-
+  "@designSystemTitle": {
+    "description": "Title of the design system showcase screen"
+  },
   "sectionColour": "الألوان",
   "sectionTypography": "الخطوط",
   "sectionSpacing": "المسافات",
@@ -13,17 +15,42 @@
   "sectionMotion": "الحركة",
   "sectionTouchTargets": "مناطق اللمس",
   "sectionStates": "الحالات",
-
   "stateLoading": "جارٍ التحميل",
   "stateEmpty": "لا يوجد محتوى",
   "stateError": "حدث خطأ",
   "stateOffline": "لا يوجد اتصال",
   "actionRetry": "إعادة المحاولة",
-
   "themeLight": "فاتح",
   "themeDark": "داكن",
   "languageLabel": "اللغة",
-
   "touchTargetNote": "الحد الأدنى ٤٨×٤٨",
-  "@touchTargetNote": { "description": "Note that minimum touch target is 48x48dp" }
+  "@touchTargetNote": {
+    "description": "Note that minimum touch target is 48x48dp"
+  },
+  "signInSubtitle": "سجّل الدخول لمتابعة النادي",
+  "fieldEmail": "البريد الإلكتروني",
+  "fieldPassword": "كلمة المرور",
+  "fieldDisplayName": "الاسم المعروض",
+  "actionSignIn": "تسجيل الدخول",
+  "actionSignOut": "تسجيل الخروج",
+  "actionCreateAccount": "إنشاء حساب",
+  "actionBackToSignIn": "العودة لتسجيل الدخول",
+  "showPassword": "إظهار كلمة المرور",
+  "hidePassword": "إخفاء كلمة المرور",
+  "errorEmailInvalid": "أدخل بريدًا إلكترونيًا صحيحًا",
+  "errorPasswordRequired": "أدخل كلمة المرور",
+  "errorPasswordTooShort": "يجب أن تكون كلمة المرور ١٢ حرفًا على الأقل",
+  "passwordHint": "١٢ حرفًا على الأقل. عبارة تتذكّرها أفضل من كلمة قصيرة معقّدة.",
+  "checkYourEmailTitle": "تحقّق من بريدك الإلكتروني",
+  "checkYourEmailBody": "أرسلنا رابط تفعيل إلى {email}. افتح الرابط لتفعيل حسابك.",
+  "homeSignedInTitle": "تم تسجيل الدخول",
+  "homeSignedInBody": "حسابك متصل بالخادم. ستُضاف الأقسام تباعًا.",
+  "homeAccountId": "معرّف الحساب",
+  "@checkYourEmailBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  }
 }

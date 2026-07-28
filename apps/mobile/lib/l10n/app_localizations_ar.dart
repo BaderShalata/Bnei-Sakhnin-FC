@@ -61,4 +61,65 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get touchTargetNote => 'الحد الأدنى ٤٨×٤٨';
+
+  @override
+  String get signInSubtitle => 'سجّل الدخول لمتابعة النادي';
+
+  @override
+  String get fieldEmail => 'البريد الإلكتروني';
+
+  @override
+  String get fieldPassword => 'كلمة المرور';
+
+  @override
+  String get fieldDisplayName => 'الاسم المعروض';
+
+  @override
+  String get actionSignIn => 'تسجيل الدخول';
+
+  @override
+  String get actionSignOut => 'تسجيل الخروج';
+
+  @override
+  String get actionCreateAccount => 'إنشاء حساب';
+
+  @override
+  String get actionBackToSignIn => 'العودة لتسجيل الدخول';
+
+  @override
+  String get showPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get hidePassword => 'إخفاء كلمة المرور';
+
+  @override
+  String get errorEmailInvalid => 'أدخل بريدًا إلكترونيًا صحيحًا';
+
+  @override
+  String get errorPasswordRequired => 'أدخل كلمة المرور';
+
+  @override
+  String get errorPasswordTooShort =>
+      'يجب أن تكون كلمة المرور ١٢ حرفًا على الأقل';
+
+  @override
+  String get passwordHint =>
+      '١٢ حرفًا على الأقل. عبارة تتذكّرها أفضل من كلمة قصيرة معقّدة.';
+
+  @override
+  String get checkYourEmailTitle => 'تحقّق من بريدك الإلكتروني';
+
+  @override
+  String checkYourEmailBody(String email) {
+    return 'أرسلنا رابط تفعيل إلى $email. افتح الرابط لتفعيل حسابك.';
+  }
+
+  @override
+  String get homeSignedInTitle => 'تم تسجيل الدخول';
+
+  @override
+  String get homeSignedInBody => 'حسابك متصل بالخادم. ستُضاف الأقسام تباعًا.';
+
+  @override
+  String get homeAccountId => 'معرّف الحساب';
 }

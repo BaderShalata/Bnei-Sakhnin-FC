@@ -207,6 +207,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الحد الأدنى ٤٨×٤٨'**
   String get touchTargetNote;
+
+  /// No description provided for @signInSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول لمتابعة النادي'**
+  String get signInSubtitle;
+
+  /// No description provided for @fieldEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get fieldEmail;
+
+  /// No description provided for @fieldPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور'**
+  String get fieldPassword;
+
+  /// No description provided for @fieldDisplayName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم المعروض'**
+  String get fieldDisplayName;
+
+  /// No description provided for @actionSignIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get actionSignIn;
+
+  /// No description provided for @actionSignOut.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج'**
+  String get actionSignOut;
+
+  /// No description provided for @actionCreateAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حساب'**
+  String get actionCreateAccount;
+
+  /// No description provided for @actionBackToSignIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة لتسجيل الدخول'**
+  String get actionBackToSignIn;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار كلمة المرور'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء كلمة المرور'**
+  String get hidePassword;
+
+  /// No description provided for @errorEmailInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل بريدًا إلكترونيًا صحيحًا'**
+  String get errorEmailInvalid;
+
+  /// No description provided for @errorPasswordRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل كلمة المرور'**
+  String get errorPasswordRequired;
+
+  /// No description provided for @errorPasswordTooShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن تكون كلمة المرور ١٢ حرفًا على الأقل'**
+  String get errorPasswordTooShort;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'١٢ حرفًا على الأقل. عبارة تتذكّرها أفضل من كلمة قصيرة معقّدة.'**
+  String get passwordHint;
+
+  /// No description provided for @checkYourEmailTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقّق من بريدك الإلكتروني'**
+  String get checkYourEmailTitle;
+
+  /// No description provided for @checkYourEmailBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسلنا رابط تفعيل إلى {email}. افتح الرابط لتفعيل حسابك.'**
+  String checkYourEmailBody(String email);
+
+  /// No description provided for @homeSignedInTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل الدخول'**
+  String get homeSignedInTitle;
+
+  /// No description provided for @homeSignedInBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابك متصل بالخادم. ستُضاف الأقسام تباعًا.'**
+  String get homeSignedInBody;
+
+  /// No description provided for @homeAccountId.
+  ///
+  /// In ar, this message translates to:
+  /// **'معرّف الحساب'**
+  String get homeAccountId;
 }
 
 class _AppLocalizationsDelegate

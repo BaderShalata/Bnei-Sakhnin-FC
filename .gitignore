@@ -100,3 +100,4 @@ apps/mobile/android/local.properties
 apps/admin/.next/
 apps/admin/.env.local
 apps/admin/next-env.d.ts
+apps/mobile/screenshots/

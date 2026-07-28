@@ -1,0 +1,104 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/api/api_client.dart';
+import '../../../core/api/api_exception.dart';
+import '../../../core/storage/token_storage.dart';
+import 'auth_repository.dart';
+
+/// Where the API lives.
+///
+/// 127.0.0.1 works from the iOS simulator, which shares the host network. A real Android
+/// device needs the host's LAN address; the Android emulator needs 10.0.2.2. Supplied at
+/// build time so no code change is needed:
+///   flutter run --dart-define=API_URL=http://192.168.1.20:3000
+const apiBaseUrl = String.fromEnvironment(
+  'API_URL',
+  defaultValue: 'http://127.0.0.1:3000',
+);
+
+final tokenStorageProvider = Provider<TokenStorage>((ref) => TokenStorage.standard());
+
+// Deliberately knows nothing about auth state. An earlier version wired
+// onSessionExpired here, which made the client depend on the controller that depends on
+// the repository that depends on the client — a cycle Dart refused to infer types for.
+// The controller registers its own callback instead, which is also the correct
+// direction: the thing that owns the state owns the reaction to losing it.
+final apiClientProvider = Provider<ApiClient>(
+  (ref) => ApiClient(baseUrl: apiBaseUrl, storage: ref.watch(tokenStorageProvider)),
+);
+
+final authRepositoryProvider = Provider<AuthRepository>(
+  (ref) => AuthRepository(ref.watch(apiClientProvider), ref.watch(tokenStorageProvider)),
+);
+
+/// Authentication state.
+///
+/// `unknown` is a real state, not a placeholder: on cold start we do not yet know whether
+/// the stored token is still valid, and showing the sign-in screen before finding out
+/// would flash the login form at an already-signed-in supporter every launch.
+sealed class AuthState {
+  const AuthState();
+}
+
+class AuthUnknown extends AuthState {
+  const AuthUnknown();
+}
+
+class AuthSignedOut extends AuthState {
+  const AuthSignedOut({this.message});
+  final String? message;
+}
+
+class AuthSignedIn extends AuthState {
+  const AuthSignedIn(this.user);
+  final CurrentUser user;
+}
+
+class AuthController extends StateNotifier<AuthState> {
+  AuthController(this._repository, ApiClient client) : super(const AuthUnknown()) {
+    // Refresh failed: reuse detected, or the session was revoked. Either way the only
+    // correct response is to sign out and say so.
+    client.onSessionExpired = forceSignOut;
+    _restore();
+  }
+
+  final AuthRepository _repository;
+
+  Future<void> _restore() async {
+    if (!await _repository.hasStoredSession()) {
+      state = const AuthSignedOut();
+      return;
+    }
+    try {
+      state = AuthSignedIn(await _repository.me());
+    } on ApiException {
+      // A stored token that no longer works is not an error worth showing anyone; it just
+      // means signing in again.
+      state = const AuthSignedOut();
+    }
+  }
+
+  Future<void> signIn({required String email, required String password}) async {
+    await _repository.login(email: email, password: password);
+    state = AuthSignedIn(await _repository.me());
+  }
+
+  Future<void> signOut() async {
+    await _repository.logout();
+    state = const AuthSignedOut();
+  }
+
+  /// Called by the API client when refresh fails — reuse detected, or revoked session.
+  void forceSignOut() {
+    state = const AuthSignedOut(
+      message: 'Your session has ended. Please sign in again.',
+    );
+  }
+}
+
+final authControllerProvider = StateNotifierProvider<AuthController, AuthState>(
+  (ref) => AuthController(
+    ref.watch(authRepositoryProvider),
+    ref.watch(apiClientProvider),
+  ),
+);

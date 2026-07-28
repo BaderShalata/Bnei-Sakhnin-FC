@@ -61,4 +61,64 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get touchTargetNote => 'מינימום 48×48';
+
+  @override
+  String get signInSubtitle => 'התחברו כדי לעקוב אחרי המועדון';
+
+  @override
+  String get fieldEmail => 'דוא״ל';
+
+  @override
+  String get fieldPassword => 'סיסמה';
+
+  @override
+  String get fieldDisplayName => 'שם תצוגה';
+
+  @override
+  String get actionSignIn => 'התחברות';
+
+  @override
+  String get actionSignOut => 'התנתקות';
+
+  @override
+  String get actionCreateAccount => 'יצירת חשבון';
+
+  @override
+  String get actionBackToSignIn => 'חזרה להתחברות';
+
+  @override
+  String get showPassword => 'הצג סיסמה';
+
+  @override
+  String get hidePassword => 'הסתר סיסמה';
+
+  @override
+  String get errorEmailInvalid => 'יש להזין כתובת דוא״ל תקינה';
+
+  @override
+  String get errorPasswordRequired => 'יש להזין סיסמה';
+
+  @override
+  String get errorPasswordTooShort => 'הסיסמה חייבת להכיל לפחות 12 תווים';
+
+  @override
+  String get passwordHint =>
+      'לפחות 12 תווים. משפט שקל לזכור עדיף על סיסמה קצרה ומורכבת.';
+
+  @override
+  String get checkYourEmailTitle => 'בדקו את הדוא״ל';
+
+  @override
+  String checkYourEmailBody(String email) {
+    return 'שלחנו קישור אימות אל $email. פתחו אותו כדי להפעיל את החשבון.';
+  }
+
+  @override
+  String get homeSignedInTitle => 'מחוברים';
+
+  @override
+  String get homeSignedInBody => 'החשבון מחובר לשרת. אזורים נוספים יתווספו.';
+
+  @override
+  String get homeAccountId => 'מזהה חשבון';
 }
