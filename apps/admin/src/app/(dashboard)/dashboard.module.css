@@ -1,0 +1,138 @@
+.shell {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100dvh;
+}
+
+/* Below the tablet breakpoint the sidebar stacks. The admin targets xl, but a manager
+   checking something on a phone at the ground should not meet a broken layout. */
+@media (max-width: 600px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sidebar {
+  border-inline-end: 1px solid var(--color-surface-border);
+  background: var(--color-surface-base);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-heading-md);
+  font-weight: var(--font-weight-heading-md);
+}
+
+.brandMark {
+  width: var(--space-3);
+  height: var(--space-6);
+  border-radius: var(--radius-sm);
+  background: var(--gradient-brand);
+}
+
+.navList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  flex: 1;
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target-minimum);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  font-size: var(--font-size-body-md);
+}
+
+.navLink:hover {
+  background: var(--color-surface-raised);
+}
+
+.signOut {
+  margin: 0;
+}
+
+.signOutButton {
+  width: 100%;
+  min-height: var(--touch-target-minimum);
+  border: 1px solid var(--color-surface-border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.main {
+  padding: var(--space-6);
+  max-width: var(--breakpoint-xl);
+}
+
+.heading {
+  font-size: var(--font-size-heading-xl);
+  line-height: var(--line-height-heading-xl);
+  font-weight: var(--font-weight-heading-xl);
+  margin: 0 0 var(--space-2);
+}
+
+.muted {
+  color: var(--color-ink-500);
+  margin: 0 0 var(--space-6);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-3);
+}
+
+.card {
+  border: 1px solid var(--color-surface-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  padding: var(--space-4);
+}
+
+.cardTitle {
+  font-size: var(--font-size-label-md);
+  font-weight: var(--font-weight-label-md);
+  color: var(--color-ink-500);
+  margin: 0 0 var(--space-1);
+  text-transform: uppercase;
+}
+
+.cardValue {
+  font-size: var(--font-size-display-md);
+  line-height: var(--line-height-display-md);
+  font-weight: var(--font-weight-display-md);
+  margin: 0;
+  /* Tabular figures: counts that update must not jitter. */
+  font-variant-numeric: tabular-nums;
+}
+
+.permissions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-block-start: var(--space-2);
+}
+
+.chip {
+  font-size: var(--font-size-label-sm);
+  padding-block: var(--space-1);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-red-50);
+  color: var(--color-red-700);
+}

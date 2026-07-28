@@ -95,3 +95,8 @@ apps/mobile/android/.gradle/
 apps/mobile/android/local.properties
 **/*.g.dart
 **/*.freezed.dart
+
+# Next.js
+apps/admin/.next/
+apps/admin/.env.local
+apps/admin/next-env.d.ts

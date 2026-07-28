@@ -150,7 +150,7 @@ function buildCss() {
   }
 
   // Theme-varying colours resolve per theme rather than being duplicated at call sites.
-  for (const group of ['semantic', 'surface', 'form']) {
+  for (const group of ['semantic', 'surface', 'form', 'brand']) {
     for (const [key, node] of Object.entries(tokens.color[group] ?? {})) {
       if (key.startsWith('$')) continue;
       if (node.light?.$value) {

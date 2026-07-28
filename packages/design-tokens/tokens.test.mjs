@@ -91,6 +91,29 @@ check(
   'buttons use label-lg at weight 600, which qualifies as large text',
 );
 
+console.log('\nTheme-resolved brand');
+{
+  const b = tokens.color.brand.primary;
+  const on = tokens.color.brand.onPrimary;
+  const lightC = contrast(on.light.$value, b.light.$value);
+  const darkC = contrast(on.dark.$value, b.dark.$value);
+  check(`brand primary light ${lightC.toFixed(2)}:1`, lightC >= 4.5);
+  check(`brand primary dark  ${darkC.toFixed(2)}:1`, darkC >= 4.5);
+
+  // The whole reason this token exists: picking a red step by hand is correct in one
+  // theme and wrong in the other. The admin login button used red.600 on a dark
+  // background until this was added.
+  check(
+    'brand primary differs between themes',
+    b.light.$value !== b.dark.$value,
+    'a single brand step cannot be correct in both themes',
+  );
+  check(
+    `brand primary is readable against the dark background`,
+    contrast(b.dark.$value, tokens.color.surface.bg.dark.$value) >= 3,
+  );
+}
+
 console.log('\nAccessibility floors');
 check(
   'minimum touch target is at least 48dp',

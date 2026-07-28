@@ -74,6 +74,20 @@ jobs:
       - run: npm run build -w @sakhnin/api
       - run: npm test -w @sakhnin/api
 
+  admin:
+    name: Admin
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck -w @sakhnin/admin
+      - run: npm run lint -w @sakhnin/admin
+      - run: npm run build -w @sakhnin/admin
+
   mobile:
     name: Mobile
     runs-on: macos-latest

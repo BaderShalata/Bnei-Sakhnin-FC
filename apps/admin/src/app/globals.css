@@ -1,0 +1,69 @@
+/* Design tokens. Generated from packages/design-tokens/tokens.json — the same source the
+   Flutter app reads, so the two cannot disagree about the brand. */
+@import '@sakhnin/design-tokens/dist/tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--color-surface-bg);
+  color: var(--color-ink-900);
+  font-family: var(--font-family-latin);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The admin is Hebrew- and Arabic-capable from the start. Logical properties throughout,
+   so switching dir="rtl" mirrors the layout rather than requiring a second stylesheet. */
+[dir='rtl'] body {
+  font-family: var(--font-family-arabic);
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    color: var(--color-white);
+  }
+}
+
+:root[data-theme='dark'] body {
+  color: var(--color-white);
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+/* Never remove a focus ring without replacing it — keyboard operators rely on it, and
+   the admin is used all day by staff who navigate faster by keyboard than by mouse. */
+:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

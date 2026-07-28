@@ -78,6 +78,16 @@ export const tokens = {
         "light": "#C11414",
         "dark": "#FF6B6B"
       }
+    },
+    "brand": {
+      "primary": {
+        "light": "#B00000",
+        "dark": "#FF4D4D"
+      },
+      "onPrimary": {
+        "light": "#FFFFFF",
+        "dark": "#4A0000"
+      }
     }
   },
   "gradient": {
