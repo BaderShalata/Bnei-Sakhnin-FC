@@ -1,14 +1,18 @@
-import { Controller, Get, Headers, Query } from '@nestjs/common';
+import { Controller, Get, Headers, Param, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { Public } from '@/shared/authz/authz.decorators';
 import { isLocale, parseAcceptLanguage } from '../content/locale';
 import { FootballService } from './football.service';
+import { SquadService } from './squad.service';
 
 @ApiTags('football')
 @Controller({ path: 'football', version: '1' })
 export class FootballController {
-  constructor(private readonly football: FootballService) {}
+  constructor(
+    private readonly football: FootballService,
+    private readonly squad: SquadService,
+  ) {}
 
   private locale(explicit: string | undefined, accept: string | undefined): string {
     if (explicit && isLocale(explicit)) return explicit;
@@ -45,5 +49,33 @@ export class FootballController {
     @Headers('accept-language') accept?: string,
   ) {
     return this.football.results(this.locale(locale, accept), Math.min(Number(limit) || 20, 50));
+  }
+
+  @Get('squad')
+  @Public()
+  @ApiOperation({
+    summary: 'The current squad, grouped by position',
+    description: 'Goalkeepers first, then out from the back. Empty positions are omitted.',
+  })
+  squadList(@Query('locale') locale?: string, @Headers('accept-language') accept?: string) {
+    return this.squad.squad(this.locale(locale, accept));
+  }
+
+  @Get('players/:slug')
+  @Public()
+  @ApiOperation({ summary: 'One player' })
+  player(
+    @Param('slug') slug: string,
+    @Query('locale') locale?: string,
+    @Headers('accept-language') accept?: string,
+  ) {
+    return this.squad.player(slug, this.locale(locale, accept));
+  }
+
+  @Get('staff')
+  @Public()
+  @ApiOperation({ summary: 'Coaching and technical staff' })
+  staffList(@Query('locale') locale?: string, @Headers('accept-language') accept?: string) {
+    return this.squad.staff(this.locale(locale, accept));
   }
 }

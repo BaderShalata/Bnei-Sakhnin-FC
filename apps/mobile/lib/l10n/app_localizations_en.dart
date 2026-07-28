@@ -178,4 +178,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unitSeconds => 'sec';
+
+  @override
+  String get squadTab => 'Squad';
+
+  @override
+  String get squadEmpty => 'No squad data';
+
+  @override
+  String get positionGoalkeepers => 'Goalkeepers';
+
+  @override
+  String get positionDefenders => 'Defenders';
+
+  @override
+  String get positionMidfielders => 'Midfielders';
+
+  @override
+  String get positionForwards => 'Forwards';
+
+  @override
+  String get statAppearances => 'Apps';
+
+  @override
+  String get statGoals => 'Goals';
+
+  @override
+  String get statAssists => 'Assists';
+
+  @override
+  String get factAge => 'Age';
+
+  @override
+  String get factHeight => 'Height';
+
+  @override
+  String get factNationality => 'Nationality';
+
+  @override
+  String playerStatLine(int apps, int goals, int assists) {
+    return '$apps apps · $goals goals · $assists assists';
+  }
 }

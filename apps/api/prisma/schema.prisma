@@ -603,6 +603,8 @@ model Team {
   translations TeamTranslation[]
   homeMatches  Match[]           @relation("HomeTeam")
   awayMatches  Match[]           @relation("AwayTeam")
+  players      Player[]
+  staff        StaffMember[]
 
   @@index([isClub])
   @@map("teams")
@@ -655,4 +657,109 @@ model Match {
   @@index([status, kickoffAt])
   @@index([seasonId, kickoffAt])
   @@map("matches")
+}
+
+// ---------------------------------------------------------------------------
+// Squad
+// ---------------------------------------------------------------------------
+
+enum PlayerPosition {
+  goalkeeper
+  defender
+  midfielder
+  forward
+}
+
+enum StaffRole {
+  head_coach
+  assistant_coach
+  goalkeeping_coach
+  fitness_coach
+  physiotherapist
+  analyst
+  manager
+}
+
+model Player {
+  id     String @id @db.Uuid
+  slug   String @unique @db.VarChar(80)
+  teamId String @map("team_id") @db.Uuid
+
+  squadNumber Int?           @map("squad_number")
+  position    PlayerPosition
+  photoUrl    String?        @map("photo_url")
+
+  dateOfBirth DateTime? @map("date_of_birth") @db.Date
+  /// ISO 3166-1 alpha-2. Stored as a code rather than a name so the display name can be
+  /// translated without a migration, and so flags can be resolved consistently.
+  nationality String?   @db.VarChar(2)
+  heightCm    Int?      @map("height_cm")
+
+  /// Season aggregates. Denormalised on purpose: the squad list shows them for every
+  /// player, and recomputing from match events on each request would make the most-viewed
+  /// screen in the app the most expensive one.
+  appearances Int @default(0)
+  goals       Int @default(0)
+  assists     Int @default(0)
+
+  isActive  Boolean   @default(true) @map("is_active")
+  joinedOn  DateTime? @map("joined_on") @db.Date
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  team         Team                @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  translations PlayerTranslation[]
+
+  // The squad screen groups by position and orders by shirt number within each group.
+  @@index([teamId, isActive, position, squadNumber])
+  @@map("players")
+}
+
+model PlayerTranslation {
+  playerId String @map("player_id") @db.Uuid
+  locale   String @db.VarChar(5)
+
+  fullName  String  @map("full_name") @db.VarChar(120)
+  shortName String  @map("short_name") @db.VarChar(60)
+  /// Free text: previous clubs, honours, a sentence of colour. Optional — most squads are
+  /// entered as names and numbers first and filled in later.
+  biography String?
+
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@id([playerId, locale])
+  @@map("player_translations")
+}
+
+model StaffMember {
+  id     String @id @db.Uuid
+  slug   String @unique @db.VarChar(80)
+  teamId String @map("team_id") @db.Uuid
+
+  role     StaffRole
+  photoUrl String?   @map("photo_url")
+
+  isActive  Boolean  @default(true) @map("is_active")
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  team         Team                     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  translations StaffMemberTranslation[]
+
+  @@index([teamId, isActive, sortOrder])
+  @@map("staff_members")
+}
+
+model StaffMemberTranslation {
+  staffMemberId String @map("staff_member_id") @db.Uuid
+  locale        String @db.VarChar(5)
+
+  fullName String @map("full_name") @db.VarChar(120)
+  roleName String @map("role_name") @db.VarChar(80)
+
+  staffMember StaffMember @relation(fields: [staffMemberId], references: [id], onDelete: Cascade)
+
+  @@id([staffMemberId, locale])
+  @@map("staff_member_translations")
 }

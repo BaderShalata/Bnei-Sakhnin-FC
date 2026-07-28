@@ -177,4 +177,45 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get unitSeconds => 'שניות';
+
+  @override
+  String get squadTab => 'הסגל';
+
+  @override
+  String get squadEmpty => 'אין נתוני סגל';
+
+  @override
+  String get positionGoalkeepers => 'שוערים';
+
+  @override
+  String get positionDefenders => 'מגנים';
+
+  @override
+  String get positionMidfielders => 'קשרים';
+
+  @override
+  String get positionForwards => 'חלוצים';
+
+  @override
+  String get statAppearances => 'הופעות';
+
+  @override
+  String get statGoals => 'שערים';
+
+  @override
+  String get statAssists => 'בישולים';
+
+  @override
+  String get factAge => 'גיל';
+
+  @override
+  String get factHeight => 'גובה';
+
+  @override
+  String get factNationality => 'לאום';
+
+  @override
+  String playerStatLine(int apps, int goals, int assists) {
+    return '$apps הופעות · $goals שערים · $assists בישולים';
+  }
 }

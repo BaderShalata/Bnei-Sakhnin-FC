@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
 import '../../matches/presentation/matches_screen.dart';
 import '../../news/presentation/news_feed_screen.dart';
+import '../../squad/presentation/squad_screen.dart';
 
 /// The signed-in shell.
 ///
@@ -34,6 +35,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         label: l10n.matchesTab,
         view: const MatchesScreen()
       ),
+      (icon: Icons.groups_outlined, label: l10n.squadTab, view: const SquadScreen()),
       (
         icon: Icons.person_outline,
         label: l10n.accountTab,

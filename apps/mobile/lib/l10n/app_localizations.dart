@@ -429,6 +429,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ثانية'**
   String get unitSeconds;
+
+  /// No description provided for @squadTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفريق'**
+  String get squadTab;
+
+  /// No description provided for @squadEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد بيانات الفريق'**
+  String get squadEmpty;
+
+  /// No description provided for @positionGoalkeepers.
+  ///
+  /// In ar, this message translates to:
+  /// **'حراس المرمى'**
+  String get positionGoalkeepers;
+
+  /// No description provided for @positionDefenders.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدافعون'**
+  String get positionDefenders;
+
+  /// No description provided for @positionMidfielders.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاعبو الوسط'**
+  String get positionMidfielders;
+
+  /// No description provided for @positionForwards.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهاجمون'**
+  String get positionForwards;
+
+  /// No description provided for @statAppearances.
+  ///
+  /// In ar, this message translates to:
+  /// **'مباريات'**
+  String get statAppearances;
+
+  /// No description provided for @statGoals.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهداف'**
+  String get statGoals;
+
+  /// No description provided for @statAssists.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمريرات حاسمة'**
+  String get statAssists;
+
+  /// No description provided for @factAge.
+  ///
+  /// In ar, this message translates to:
+  /// **'العمر'**
+  String get factAge;
+
+  /// No description provided for @factHeight.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطول'**
+  String get factHeight;
+
+  /// No description provided for @factNationality.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجنسية'**
+  String get factNationality;
+
+  /// No description provided for @playerStatLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{apps} مباراة · {goals} هدف · {assists} تمريرة'**
+  String playerStatLine(int apps, int goals, int assists);
 }
 
 class _AppLocalizationsDelegate

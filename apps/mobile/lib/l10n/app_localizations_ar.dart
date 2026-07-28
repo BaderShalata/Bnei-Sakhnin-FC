@@ -178,4 +178,45 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get unitSeconds => 'ثانية';
+
+  @override
+  String get squadTab => 'الفريق';
+
+  @override
+  String get squadEmpty => 'لا توجد بيانات الفريق';
+
+  @override
+  String get positionGoalkeepers => 'حراس المرمى';
+
+  @override
+  String get positionDefenders => 'المدافعون';
+
+  @override
+  String get positionMidfielders => 'لاعبو الوسط';
+
+  @override
+  String get positionForwards => 'المهاجمون';
+
+  @override
+  String get statAppearances => 'مباريات';
+
+  @override
+  String get statGoals => 'أهداف';
+
+  @override
+  String get statAssists => 'تمريرات حاسمة';
+
+  @override
+  String get factAge => 'العمر';
+
+  @override
+  String get factHeight => 'الطول';
+
+  @override
+  String get factNationality => 'الجنسية';
+
+  @override
+  String playerStatLine(int apps, int goals, int assists) {
+    return '$apps مباراة · $goals هدف · $assists تمريرة';
+  }
 }

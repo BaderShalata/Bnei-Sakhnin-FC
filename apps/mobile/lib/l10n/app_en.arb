@@ -54,5 +54,18 @@
   "unitDays": "days",
   "unitHours": "hrs",
   "unitMinutes": "min",
-  "unitSeconds": "sec"
+  "unitSeconds": "sec",
+  "squadTab": "Squad",
+  "squadEmpty": "No squad data",
+  "positionGoalkeepers": "Goalkeepers",
+  "positionDefenders": "Defenders",
+  "positionMidfielders": "Midfielders",
+  "positionForwards": "Forwards",
+  "statAppearances": "Apps",
+  "statGoals": "Goals",
+  "statAssists": "Assists",
+  "factAge": "Age",
+  "factHeight": "Height",
+  "factNationality": "Nationality",
+  "playerStatLine": "{apps} apps · {goals} goals · {assists} assists"
 }

@@ -40,5 +40,21 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
     await tester.pump(const Duration(milliseconds: 500));
     await binding.takeScreenshot('21-matches');
+
+    // Squad. Fixed pumps rather than pumpAndSettle: these screens show a spinner while
+    // loading, and a spinner animates forever, so settling either times out or returns
+    // mid-transition and the screenshot catches a half-drawn page.
+    await tester.tap(find.byIcon(Icons.groups_outlined));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(milliseconds: 400));
+    await binding.takeScreenshot('22-squad');
+
+    // Player detail.
+    await tester.tap(find.byType(Card).first);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 400));
+    await binding.takeScreenshot('23-player');
   });
 }

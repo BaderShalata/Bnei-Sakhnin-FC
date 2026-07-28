@@ -77,5 +77,31 @@
   "unitDays": "يوم",
   "unitHours": "ساعة",
   "unitMinutes": "دقيقة",
-  "unitSeconds": "ثانية"
+  "unitSeconds": "ثانية",
+  "squadTab": "الفريق",
+  "squadEmpty": "لا توجد بيانات الفريق",
+  "positionGoalkeepers": "حراس المرمى",
+  "positionDefenders": "المدافعون",
+  "positionMidfielders": "لاعبو الوسط",
+  "positionForwards": "المهاجمون",
+  "statAppearances": "مباريات",
+  "statGoals": "أهداف",
+  "statAssists": "تمريرات حاسمة",
+  "factAge": "العمر",
+  "factHeight": "الطول",
+  "factNationality": "الجنسية",
+  "playerStatLine": "{apps} مباراة · {goals} هدف · {assists} تمريرة",
+  "@playerStatLine": {
+    "placeholders": {
+      "apps": {
+        "type": "int"
+      },
+      "goals": {
+        "type": "int"
+      },
+      "assists": {
+        "type": "int"
+      }
+    }
+  }
 }

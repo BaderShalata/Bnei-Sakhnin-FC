@@ -54,5 +54,18 @@
   "unitDays": "ימים",
   "unitHours": "שעות",
   "unitMinutes": "דקות",
-  "unitSeconds": "שניות"
+  "unitSeconds": "שניות",
+  "squadTab": "הסגל",
+  "squadEmpty": "אין נתוני סגל",
+  "positionGoalkeepers": "שוערים",
+  "positionDefenders": "מגנים",
+  "positionMidfielders": "קשרים",
+  "positionForwards": "חלוצים",
+  "statAppearances": "הופעות",
+  "statGoals": "שערים",
+  "statAssists": "בישולים",
+  "factAge": "גיל",
+  "factHeight": "גובה",
+  "factNationality": "לאום",
+  "playerStatLine": "{apps} הופעות · {goals} שערים · {assists} בישולים"
 }
