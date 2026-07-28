@@ -1,0 +1,81 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  IsEmail,
+  IsIn,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
+
+/**
+ * Password policy: length over composition rules.
+ *
+ * NIST SP 800-63B guidance, and the reasoning is well established — mandatory symbol and
+ * digit rules push people towards `Password1!` and towards reuse, while length is what
+ * actually resists cracking. 12 characters minimum, 200 maximum (the cap exists so a
+ * megabyte-long input cannot be used to make Argon2 burn CPU as a denial-of-service).
+ */
+export class RegisterDto {
+  @ApiProperty({ example: 'fan@example.com' })
+  @IsEmail({}, { message: 'A valid email address is required' })
+  @MaxLength(254)
+  email!: string;
+
+  @ApiProperty({ minLength: 12, example: 'a passphrase you remember' })
+  @IsString()
+  @MinLength(12, { message: 'Password must be at least 12 characters' })
+  @MaxLength(200)
+  password!: string;
+
+  @ApiPropertyOptional({ example: 'أحمد' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  displayName?: string;
+
+  @ApiPropertyOptional({ enum: ['ar', 'he', 'en'], default: 'ar' })
+  @IsOptional()
+  @IsIn(['ar', 'he', 'en'])
+  locale?: 'ar' | 'he' | 'en';
+}
+
+export class LoginDto {
+  @ApiProperty({ example: 'fan@example.com' })
+  @IsEmail({}, { message: 'A valid email address is required' })
+  @MaxLength(254)
+  email!: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(200)
+  password!: string;
+}
+
+export class VerifyEmailDto {
+  @ApiProperty({ description: 'The token from the verification email' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(200)
+  token!: string;
+}
+
+export class RefreshDto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  refreshToken!: string;
+}
+
+export class TokenResponseDto {
+  @ApiProperty()
+  accessToken!: string;
+
+  @ApiProperty()
+  refreshToken!: string;
+
+  @ApiProperty({ description: 'Access token lifetime in seconds' })
+  expiresIn!: number;
+}

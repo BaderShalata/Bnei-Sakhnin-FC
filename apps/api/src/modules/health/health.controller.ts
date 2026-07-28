@@ -1,6 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { PrismaService } from '@/shared/database/prisma.service';
+import { Public } from '@/shared/authz/authz.decorators';
 
 /**
  * Liveness and readiness are deliberately different endpoints.
@@ -13,6 +14,7 @@ import { PrismaService } from '@/shared/database/prisma.service';
  * degradation into an outage.
  */
 @ApiTags('health')
+@Public() // probes run before any credential exists; the guard denies by default
 @Controller('health')
 export class HealthController {
   constructor(private readonly prisma: PrismaService) {}

@@ -28,7 +28,13 @@
     "forceConsistentCasingInFileNames": true,
     "declaration": false,
     "sourceMap": true,
-    "incremental": true
+
+    // The build info MUST live inside outDir. `nest build` sets deleteOutDir, so if this
+    // file sat outside dist/ it would survive the wipe, tsc would conclude everything was
+    // already emitted, and the build would silently produce no main.js — a green build
+    // with no output. Keeping them together means they are always deleted as a pair.
+    "incremental": true,
+    "tsBuildInfoFile": "./dist/.tsbuildinfo"
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist", "**/*.spec.ts"]

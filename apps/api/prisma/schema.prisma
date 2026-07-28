@@ -60,6 +60,11 @@ model User {
   phoneVerifiedAt DateTime?  @map("phone_verified_at") @db.Timestamptz(3)
   status          UserStatus @default(active)
 
+  // Stored as a SHA-256 hash, like refresh tokens: a database leak must not yield a
+  // working verification link. Cleared once used.
+  emailVerificationTokenHash String?   @unique @map("email_verification_token_hash")
+  emailVerificationExpiresAt DateTime? @map("email_verification_expires_at") @db.Timestamptz(3)
+
   preferredLocale String @default("ar") @map("preferred_locale") @db.VarChar(5)
 
   mfaEnabled         Boolean @default(false) @map("mfa_enabled")

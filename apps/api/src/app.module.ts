@@ -1,11 +1,16 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { randomUUID } from 'node:crypto';
 
 import { loadEnv, type Env } from './config/env';
 import { DatabaseModule } from './shared/database/database.module';
+import { AuditModule } from './shared/audit/audit.module';
+import { AuthzModule } from './shared/authz/authz.module';
 import { HealthModule } from './modules/health/health.module';
+import { IdentityModule } from './modules/identity/identity.module';
 
 const env = loadEnv();
 
@@ -64,8 +69,24 @@ const env = loadEnv();
       },
     }),
 
+    ThrottlerModule.forRoot([
+      {
+        name: 'default',
+        ttl: env.RATE_LIMIT_WINDOW_SECONDS * 1000,
+        limit: env.RATE_LIMIT_MAX_REQUESTS,
+      },
+    ]),
+
     DatabaseModule,
+    AuditModule,
+    AuthzModule,
+    IdentityModule,
     HealthModule,
+  ],
+  providers: [
+    // Registered before AuthzGuard so rate limiting is applied before any password
+    // hashing or database work — otherwise the expensive path is the attackable one.
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
   ],
 })
 export class AppModule {}
