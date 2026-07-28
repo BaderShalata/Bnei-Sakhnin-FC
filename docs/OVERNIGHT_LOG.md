@@ -36,6 +36,27 @@ Read this first in the morning: **§ Needs your attention** is the only part tha
 
 ---
 
+## 14 — RTL regression tests, and the followed-players list  ✅
+
+**Chose assertions over golden images, deliberately.** Flutter goldens are font- and
+platform-sensitive: one generated here can fail on a CI runner for reasons unrelated to any
+regression, and a check that goes red for the wrong reason teaches everyone to ignore it —
+the exact failure the secret scanner already demonstrated tonight. The tests instead assert
+the properties that actually broke, and hold on any machine:
+
+- a signed goal difference keeps its sign leading in all three languages, and is laid out
+  LTR — with a companion test showing that removing the Directionality wrapper reinstates
+  the bug, so the wrapper is visibly load-bearing rather than decorative
+- tabular figures keep a changing score the same width, which is the property that mandate
+  exists for
+- the scoreline geometry test from earlier covers the reversed-score bug
+
+**Followed players list.** The follow API had no surface: a supporter could follow from a
+player's page but had no way to see who they follow, or to stop. A setting you cannot
+review is one people stop trusting. Unfollow is optimistic and rolls back on failure.
+
+---
+
 ## 13 — Database-backed tests  ✅
 
 Seventeen integration tests that touch real Postgres, in their own suite and their own CI

@@ -8,6 +8,7 @@ import '../../auth/data/auth_controller.dart';
 import '../../matches/presentation/matches_screen.dart';
 import '../../news/presentation/news_feed_screen.dart';
 import '../../search/presentation/search_screen.dart';
+import '../../squad/presentation/followed_players_screen.dart';
 import '../../settings/presentation/notification_settings_screen.dart';
 import '../../squad/presentation/squad_screen.dart';
 
@@ -113,6 +114,16 @@ class _AccountView extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: SakhninTokens.space4),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.star_outline),
+          label: Text(l10n.followedPlayers),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const FollowedPlayersScreen(),
+            ),
+          ),
+        ),
+        const SizedBox(height: SakhninTokens.space2),
         OutlinedButton.icon(
           icon: const Icon(Icons.notifications_outlined),
           label: Text(l10n.notificationSettings),
