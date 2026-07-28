@@ -20,6 +20,13 @@ jobs:
   secret-scan:
     name: Secret scan
     runs-on: ubuntu-latest
+    # gitleaks-action lists the pull request's commits through the API to scope its scan.
+    # Without pull-requests: read that call returns 403 and the job dies with an
+    # unhandled error — which reads exactly like a leaked secret in the checks list, but
+    # is a permissions gap. The workflow-level default of contents: read is not enough.
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,7 +49,7 @@ jobs:
       - name: Fail on credentials in source
         run: |
           set -uo pipefail
-          status=0
+          rc=0
 
           check() {
             local label="$1" pattern="$2"
@@ -54,7 +61,7 @@ jobs:
                   . 2>/dev/null); then
               echo "::error::${label}"
               echo "$matches"
-              status=1
+              rc=1
             fi
           }
 
@@ -66,12 +73,12 @@ jobs:
           check "Possible hardcoded API key in source" \
                 'x-apisports-key.*"[0-9a-f]{32}"'
 
-          if [ "$status" -ne 0 ]; then
+          if [ "$rc" -ne 0 ]; then
             echo ""
             echo "Secrets belong in a git-ignored Local.user.xcconfig, not in source."
             echo "See docs/CURRENT_STATE_AUDIT.md §9.1."
           fi
-          exit "$status"
+          exit "$rc"
 
       - name: Verify secret config files are ignored
         run: |
