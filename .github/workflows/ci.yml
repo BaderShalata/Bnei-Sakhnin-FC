@@ -74,6 +74,15 @@ jobs:
         run: npm run db:verify -w @sakhnin/api
       - name: Seed roles and permissions
         run: npm run db:seed -w @sakhnin/api
+      - name: Seed development fixtures
+        # The integration tests smoke-test read paths over seeded data, so CI needs the
+        # same fixtures a developer has locally. Order matters: squad and match detail
+        # both depend on teams existing.
+        run: |
+          npm run db:seed-content -w @sakhnin/api
+          npm run db:seed-football -w @sakhnin/api
+          npm run db:seed-squad -w @sakhnin/api
+          npm run db:seed-match-detail -w @sakhnin/api
       - run: npm run typecheck -w @sakhnin/api
       - run: npm run build -w @sakhnin/api
       - run: npm test -w @sakhnin/api
