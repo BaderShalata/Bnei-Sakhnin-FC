@@ -7,6 +7,7 @@ import { AuditService } from '@/shared/audit/audit.service';
 import { uuidv7 } from '@/shared/database/uuid';
 import { AppError } from '@/shared/errors/error-codes';
 import { DEFAULT_USER_ROLE } from '@/shared/authz/permissions';
+import { OutboxService, OUTBOX_TOPICS } from '@/shared/outbox/outbox.service';
 import { PasswordService } from './password.service';
 import { TokenService, type SessionContext, type TokenPair } from './token.service';
 import type { LoginDto, RegisterDto } from './dto/auth.dto';
@@ -47,6 +48,7 @@ export class AuthService {
     private readonly passwords: PasswordService,
     private readonly tokens: TokenService,
     private readonly audit: AuditService,
+    private readonly outbox: OutboxService,
   ) {}
 
   /**
@@ -99,6 +101,13 @@ export class AuthService {
       // signal goes to the genuine owner by email: "someone tried to register with your
       // address", which is useful to them and invisible to the attacker.
       await this.passwords.burnTiming();
+      await this.prisma.$transaction(async (tx) => {
+        await this.outbox.enqueue(
+          OUTBOX_TOPICS.EMAIL_DUPLICATE_REGISTRATION,
+          { to: dto.email, locale: dto.locale ?? 'ar' },
+          tx,
+        );
+      });
       this.logger.warn(
         { userId: existing.id },
         'Registration attempted for an existing address',
@@ -156,16 +165,15 @@ export class AuthService {
         },
         tx,
       );
-    });
 
-    // Real dispatch belongs to the notifications module. Until it exists, the link is
-    // logged in development only — never in staging or production, where it would put a
-    // credential into the log aggregator.
-    if (this.env.NODE_ENV === 'development') {
-      this.logger.log(
-        `[dev] Email verification token for ${dto.email}: ${verificationToken}`,
+      // Inside the transaction, deliberately. If the user row rolls back, so does the
+      // email — nobody receives a verification link for an account that does not exist.
+      await this.outbox.enqueue(
+        OUTBOX_TOPICS.EMAIL_VERIFICATION,
+        { to: dto.email, locale: dto.locale ?? 'ar', token: verificationToken },
+        tx,
       );
-    }
+    });
   }
 
   /**

@@ -2,6 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { PrismaService } from '@/shared/database/prisma.service';
 import { Public } from '@/shared/authz/authz.decorators';
+import { MailService } from '@/shared/mail/mail.service';
 
 /**
  * Liveness and readiness are deliberately different endpoints.
@@ -17,7 +18,10 @@ import { Public } from '@/shared/authz/authz.decorators';
 @Public() // probes run before any credential exists; the guard denies by default
 @Controller('health')
 export class HealthController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly mail: MailService,
+  ) {}
 
   @Get('live')
   @ApiOperation({ summary: 'Liveness probe — is the process running' })
@@ -31,8 +35,11 @@ export class HealthController {
     status: 'ok' | 'degraded';
     checks: Record<string, 'ok' | 'failing'>;
   }> {
-    const database = (await this.prisma.ping()) ? 'ok' : 'failing';
-    const checks = { database } as const;
+    const [database, smtp] = await Promise.all([
+      this.prisma.ping().then((ok) => (ok ? ('ok' as const) : ('failing' as const))),
+      this.mail.verifyConnection().then((ok) => (ok ? ('ok' as const) : ('failing' as const))),
+    ]);
+    const checks = { database, smtp } as const;
     const status = Object.values(checks).every((c) => c === 'ok') ? 'ok' : 'degraded';
     return { status, checks };
   }

@@ -8,6 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { loadEnv, type Env } from './config/env';
 import { DatabaseModule } from './shared/database/database.module';
 import { AuditModule } from './shared/audit/audit.module';
+import { MailModule } from './shared/mail/mail.module';
 import { AuthzModule } from './shared/authz/authz.module';
 import { HealthModule } from './modules/health/health.module';
 import { IdentityModule } from './modules/identity/identity.module';
@@ -79,6 +80,7 @@ const env = loadEnv();
 
     DatabaseModule,
     AuditModule,
+    MailModule,
     AuthzModule,
     IdentityModule,
     HealthModule,

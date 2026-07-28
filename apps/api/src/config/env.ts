@@ -58,7 +58,10 @@ export const envSchema = z
     S3_SECRET_KEY: z.string().min(1),
     S3_FORCE_PATH_STYLE: z.coerce.boolean().default(true),
 
-    SMTP_HOST: z.string().default('localhost'),
+    // 127.0.0.1 rather than 'localhost': Node prefers IPv6 (::1) when resolving
+    // localhost, but the local stack binds IPv4 only, so 'localhost' fails with
+    // ECONNREFUSED ::1:1025 on an otherwise correct configuration.
+    SMTP_HOST: z.string().default('127.0.0.1'),
     SMTP_PORT: z.coerce.number().int().positive().default(1025),
     SMTP_FROM: z.string().email().default('no-reply@sakhninfc.local'),
 
