@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -40,8 +42,17 @@ describe('email templates', () => {
     }
   });
 
-  it('uses the brand colour from the design tokens', () => {
-    expect(BRAND_PRIMARY).toBe('#C8102E');
+  it('uses the brand red from the design tokens, not an invented one', () => {
+    // Read from tokens.json rather than hardcoded here, so this fails if the two drift —
+    // which is the entire reason the constant is allowed to be duplicated at all.
+    const tokens = JSON.parse(
+      readFileSync(
+        join(__dirname, '..', '..', '..', '..', '..', 'packages', 'design-tokens', 'tokens.json'),
+        'utf8',
+      ),
+    ) as { color: { red: { '500': { $value: string } } } };
+
+    expect(BRAND_PRIMARY).toBe(tokens.color.red['500'].$value);
     expect(renderVerificationEmail('ar', 'https://api.test/v').html).toContain(BRAND_PRIMARY);
   });
 

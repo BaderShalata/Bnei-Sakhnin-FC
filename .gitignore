@@ -69,6 +69,12 @@ ui-debug.log*
 
 # Node / build output
 dist/
+
+# ...except the design tokens, whose generated output is committed on purpose: a colour
+# change must show up in the diff of the Dart and CSS files, not only in tokens.json, and
+# CI regenerates and diffs them to prove the platforms cannot drift apart.
+!packages/design-tokens/dist/
+!packages/design-tokens/dist/**
 .env
 .env.local
 *.tsbuildinfo

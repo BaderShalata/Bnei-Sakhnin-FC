@@ -1,0 +1,200 @@
+/* GENERATED FILE — DO NOT EDIT.
+/*
+/* Source: packages/design-tokens/tokens.json
+/* Regenerate: npm run build -w @sakhnin/design-tokens
+/*
+/* Edits here are overwritten and will fail CI, which regenerates and diffs. */
+
+:root {
+  --color-red-50: #FFF1F1;
+  --color-red-100: #FFDCDC;
+  --color-red-200: #FFB8B8;
+  --color-red-300: #FF7A7A;
+  --color-red-400: #FF4D4D;
+  --color-red-500: #D80000;
+  --color-red-600: #B00000;
+  --color-red-700: #8F0000;
+  --color-red-800: #6B0000;
+  --color-red-900: #4A0000;
+  --color-ink-50: #F7F7F8;
+  --color-ink-100: #E9E9EF;
+  --color-ink-200: #D4D4DC;
+  --color-ink-300: #A1A1AE;
+  --color-ink-500: #5A5A66;
+  --color-ink-700: #2E2E36;
+  --color-ink-900: #121214;
+  --color-white: #FFFFFF;
+  --color-semantic-success-light: #0F7B3F;
+  --color-semantic-success-dark: #3FD07E;
+  --color-semantic-warning-light: #8A5A00;
+  --color-semantic-warning-dark: #F0B429;
+  --color-semantic-danger-light: #C11414;
+  --color-semantic-danger-dark: #FF6B6B;
+  --color-semantic-info-light: #0B5FA5;
+  --color-semantic-info-dark: #5BB3F0;
+  --color-surface-bg-light: #FFFFFF;
+  --color-surface-bg-dark: #0E0E10;
+  --color-surface-base-light: #F7F7F8;
+  --color-surface-base-dark: #1A1A1D;
+  --color-surface-raised-light: #FFFFFF;
+  --color-surface-raised-dark: #232328;
+  --color-surface-border-light: #E4E4EA;
+  --color-surface-border-dark: #2E2E36;
+  --color-form-win-light: #0F7B3F;
+  --color-form-win-dark: #3FD07E;
+  --color-form-draw-light: #8A8A96;
+  --color-form-draw-dark: #A1A1AE;
+  --color-form-loss-light: #C11414;
+  --color-form-loss-dark: #FF6B6B;
+  --color-semantic-success: #0F7B3F;
+  --color-semantic-warning: #8A5A00;
+  --color-semantic-danger: #C11414;
+  --color-semantic-info: #0B5FA5;
+  --color-surface-bg: #FFFFFF;
+  --color-surface-base: #F7F7F8;
+  --color-surface-raised: #FFFFFF;
+  --color-surface-border: #E4E4EA;
+  --color-form-win: #0F7B3F;
+  --color-form-draw: #8A8A96;
+  --color-form-loss: #C11414;
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --radius-none: 0px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+  --radius-full: 9999px;
+  --icon-xs: 16px;
+  --icon-sm: 20px;
+  --icon-md: 24px;
+  --icon-lg: 32px;
+  --icon-xl: 48px;
+  --breakpoint-xs: 0px;
+  --breakpoint-sm: 360px;
+  --breakpoint-md: 600px;
+  --breakpoint-lg: 905px;
+  --breakpoint-xl: 1240px;
+  --breakpoint-2xl: 1440px;
+  --duration-instant: 100ms;
+  --duration-fast: 180ms;
+  --duration-normal: 250ms;
+  --duration-slow: 400ms;
+  --duration-celebration: 900ms;
+  --duration-reducedMotionCap: 100ms;
+  --touch-target-minimum: 48px;
+  --font-size-display-lg: 40px;
+  --line-height-display-lg: 48px;
+  --font-weight-display-lg: 800;
+  --font-size-display-md: 33px;
+  --line-height-display-md: 40px;
+  --font-weight-display-md: 800;
+  --font-size-heading-xl: 28px;
+  --line-height-heading-xl: 36px;
+  --font-weight-heading-xl: 700;
+  --font-size-heading-lg: 23px;
+  --line-height-heading-lg: 32px;
+  --font-weight-heading-lg: 700;
+  --font-size-heading-md: 19px;
+  --line-height-heading-md: 28px;
+  --font-weight-heading-md: 600;
+  --font-size-heading-sm: 17px;
+  --line-height-heading-sm: 24px;
+  --font-weight-heading-sm: 600;
+  --font-size-body-lg: 17px;
+  --line-height-body-lg: 26px;
+  --font-weight-body-lg: 400;
+  --font-size-body-md: 15px;
+  --line-height-body-md: 22px;
+  --font-weight-body-md: 400;
+  --font-size-body-sm: 13px;
+  --line-height-body-sm: 20px;
+  --font-weight-body-sm: 400;
+  --font-size-label-lg: 15px;
+  --line-height-label-lg: 20px;
+  --font-weight-label-lg: 600;
+  --font-size-label-md: 13px;
+  --line-height-label-md: 16px;
+  --font-weight-label-md: 600;
+  --font-size-label-sm: 11px;
+  --line-height-label-sm: 14px;
+  --font-weight-label-sm: 600;
+  --font-size-caption: 11px;
+  --line-height-caption: 16px;
+  --font-weight-caption: 400;
+  --font-size-mono-md: 15px;
+  --line-height-mono-md: 22px;
+  --font-weight-mono-md: 500;
+  --font-family-arabic: Tajawal, 'Noto Sans Arabic', sans-serif;
+  --font-family-hebrew: Assistant, 'Noto Sans Hebrew', sans-serif;
+  --font-family-latin: Inter, system-ui, sans-serif;
+  --font-family-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --gradient-brand: linear-gradient(135deg, #D80000, #8F0000);
+  --gradient-matchday: linear-gradient(180deg, #4A0000, #0E0E10);
+  --elevation-0: none;
+  --elevation-1: 0 1px 2px rgba(18,18,20,0.06);
+  --elevation-2: 0 2px 8px rgba(18,18,20,0.08);
+  --elevation-3: 0 8px 24px rgba(18,18,20,0.12);
+  --elevation-4: 0 16px 40px rgba(18,18,20,0.16);
+}
+
+/* Dark theme. Elevation is expressed through surface lightness, not shadow. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-semantic-success: #3FD07E;
+    --color-semantic-warning: #F0B429;
+    --color-semantic-danger: #FF6B6B;
+    --color-semantic-info: #5BB3F0;
+    --color-surface-bg: #0E0E10;
+    --color-surface-base: #1A1A1D;
+    --color-surface-raised: #232328;
+    --color-surface-border: #2E2E36;
+    --color-form-win: #3FD07E;
+    --color-form-draw: #A1A1AE;
+    --color-form-loss: #FF6B6B;
+  }
+}
+
+:root[data-theme="dark"] {
+  --color-semantic-success: #3FD07E;
+  --color-semantic-warning: #F0B429;
+  --color-semantic-danger: #FF6B6B;
+  --color-semantic-info: #5BB3F0;
+  --color-surface-bg: #0E0E10;
+  --color-surface-base: #1A1A1D;
+  --color-surface-raised: #232328;
+  --color-surface-border: #2E2E36;
+  --color-form-win: #3FD07E;
+  --color-form-draw: #A1A1AE;
+  --color-form-loss: #FF6B6B;
+}
+
+:root[data-theme="light"] {
+  --color-surface-bg: #FFFFFF;
+  --color-surface-base: #F7F7F8;
+  --color-surface-raised: #FFFFFF;
+  --color-surface-border: #E4E4EA;
+}
+
+/* Reduced motion: durations collapse; celebration animations become state changes. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 100ms;
+    --duration-fast: 100ms;
+    --duration-normal: 100ms;
+    --duration-slow: 100ms;
+    --duration-celebration: 100ms;
+    --duration-reducedMotionCap: 100ms;
+  }
+}

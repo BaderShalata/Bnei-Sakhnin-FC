@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  design-tokens:
+    name: Design tokens
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Verify generated output matches tokens.json
+        # Generated files are committed. If someone edits tokens.json without
+        # regenerating — or hand-edits a generated file — the platforms silently disagree
+        # about the brand colour. This is the check that makes that impossible.
+        run: npm run check -w @sakhnin/design-tokens
+      - name: Token invariants
+        # Contrast floors, touch-target minimum, brand red, RTL rules.
+        run: node packages/design-tokens/tokens.test.mjs
+
+  api:
+    name: API
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: sakhnin
+          POSTGRES_PASSWORD: sakhnin_ci
+          POSTGRES_DB: sakhnin
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U sakhnin"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://sakhnin:sakhnin_ci@127.0.0.1:5432/sakhnin?schema=public
+      REDIS_URL: redis://127.0.0.1:6379
+      # CI-only value. Not a secret in any meaningful sense — it signs tokens for a
+      # database that is destroyed when the job ends.
+      JWT_SECRET: ci-only-signing-key-not-used-anywhere-else-0123456789
+      S3_ACCESS_KEY: ci
+      S3_SECRET_KEY: ci
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run prisma:generate -w @sakhnin/api
+      - name: Apply migrations
+        run: npm run prisma:deploy -w @sakhnin/api
+      - name: Seed roles and permissions
+        run: npm run db:seed -w @sakhnin/api
+      - run: npm run typecheck -w @sakhnin/api
+      - run: npm run build -w @sakhnin/api
+      - run: npm test -w @sakhnin/api
+
+  firebase-rules:
+    name: Firestore rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: firebase/package-lock.json
+      - run: npm ci
+        working-directory: firebase
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Rules tests against the emulator
+        run: npx firebase emulators:exec --only firestore --project sakhnin-rules-test "npx vitest run"
+        working-directory: firebase

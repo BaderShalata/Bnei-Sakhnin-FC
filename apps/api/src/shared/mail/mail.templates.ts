@@ -19,8 +19,17 @@ export function isRtl(locale: Locale): boolean {
   return RTL_LOCALES.includes(locale);
 }
 
-/** Bnei Sakhnin red. Mirrors design-tokens `color.brand.primary`. */
-export const BRAND_PRIMARY = '#C8102E';
+/**
+ * Bnei Sakhnin red, mirroring design-tokens `color.red.500`.
+ *
+ * Duplicated rather than imported because email HTML cannot use CSS custom properties —
+ * clients strip them — so the literal has to appear inline. A test asserts it still equals
+ * the token value, because a duplicated constant with no check is how brand drift starts.
+ *
+ * This value was #C8102E until the design tokens landed: an invented colour that was never
+ * the club's. The authoritative red is sampled from the crest (DESIGN_SYSTEM.md §1.2).
+ */
+export const BRAND_PRIMARY = '#D80000';
 
 export interface RenderedEmail {
   subject: string;
