@@ -1,0 +1,269 @@
+import { Injectable, Logger } from '@nestjs/common';
+import type { MatchEventType, MatchStatus, Prisma } from '@prisma/client';
+
+import { PrismaService } from '@/shared/database/prisma.service';
+import { AuditService } from '@/shared/audit/audit.service';
+import { uuidv7 } from '@/shared/database/uuid';
+import { AppError } from '@/shared/errors/error-codes';
+
+/** Event types that change the score, and by which side they count for. */
+const SCORING: Record<string, 'scoring-team' | 'other-team'> = {
+  goal: 'scoring-team',
+  penalty_scored: 'scoring-team',
+  // An own goal is credited to the opposition. Recording it against the scorer's own team
+  // is the classic way a scoreline ends up one goal wrong on both sides at once.
+  own_goal: 'other-team',
+};
+
+@Injectable()
+export class MatchOperatorService {
+  private readonly logger = new Logger(MatchOperatorService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
+
+  /**
+   * Recompute the score from the surviving goal events.
+   *
+   * **The score is never entered directly.** It is derived, every time, from the events
+   * that exist. This makes a timeline that disagrees with its own scoreline structurally
+   * impossible rather than merely discouraged — which matters, because the seed produced
+   * exactly that mismatch the first time it was written by hand.
+   *
+   * Runs inside the caller's transaction so the events and the score can never be observed
+   * out of step.
+   */
+  private async recomputeScore(
+    tx: Prisma.TransactionClient,
+    matchId: string,
+  ): Promise<{ home: number; away: number }> {
+    const match = await tx.match.findUniqueOrThrow({
+      where: { id: matchId },
+      select: { homeTeamId: true, awayTeamId: true },
+    });
+
+    const events = await tx.matchEvent.findMany({
+      where: { matchId, deletedAt: null, type: { in: Object.keys(SCORING) as MatchEventType[] } },
+      select: { type: true, teamId: true },
+    });
+
+    let home = 0;
+    let away = 0;
+    for (const event of events) {
+      const rule = SCORING[event.type];
+      if (!rule || !event.teamId) continue;
+
+      const creditedTo =
+        rule === 'scoring-team'
+          ? event.teamId
+          : event.teamId === match.homeTeamId
+            ? match.awayTeamId
+            : match.homeTeamId;
+
+      if (creditedTo === match.homeTeamId) home += 1;
+      else away += 1;
+    }
+
+    await tx.match.update({
+      where: { id: matchId },
+      data: { homeScore: home, awayScore: away, version: { increment: 1 } },
+    });
+
+    return { home, away };
+  }
+
+  async setStatus(
+    matchId: string,
+    status: MatchStatus,
+    actorUserId: string,
+  ): Promise<{ status: string; homeScore: number | null; awayScore: number | null }> {
+    const match = await this.prisma.match.findUnique({ where: { id: matchId } });
+    if (!match) throw AppError.notFound('Match');
+
+    return this.prisma.$transaction(async (tx) => {
+      await tx.match.update({
+        where: { id: matchId },
+        data: {
+          status,
+          // Kick-off establishes 0-0. The score check constraint requires both columns or
+          // neither, and a live match with null scores would render as "vs" mid-game.
+          ...(status === 'live' && match.homeScore === null
+            ? { homeScore: 0, awayScore: 0 }
+            : {}),
+          ...(status !== 'live' ? { minute: null } : {}),
+          version: { increment: 1 },
+        },
+      });
+
+      const scores = await this.recomputeScore(tx, matchId);
+
+      await this.audit.record(
+        {
+          action: `match.${status}`,
+          entityType: 'match',
+          entityId: matchId,
+          actorUserId,
+          beforeState: { status: match.status },
+          afterState: { status, ...scores },
+        },
+        tx,
+      );
+
+      return { status, homeScore: scores.home, awayScore: scores.away };
+    });
+  }
+
+  async setMinute(matchId: string, minute: number | null, actorUserId: string): Promise<void> {
+    await this.prisma.match.update({
+      where: { id: matchId },
+      data: { minute, version: { increment: 1 } },
+    });
+    this.logger.debug({ matchId, minute, actorUserId }, 'Match minute updated');
+  }
+
+  async addEvent(
+    matchId: string,
+    input: {
+      type: MatchEventType;
+      minute: number;
+      stoppageMinute?: number;
+      teamId?: string;
+      playerId?: string;
+      relatedPlayerId?: string;
+      note?: string;
+    },
+    actorUserId: string,
+  ): Promise<{ eventId: string; homeScore: number; awayScore: number }> {
+    const match = await this.prisma.match.findUnique({
+      where: { id: matchId },
+      select: { id: true, homeTeamId: true, awayTeamId: true },
+    });
+    if (!match) throw AppError.notFound('Match');
+
+    if (input.teamId && input.teamId !== match.homeTeamId && input.teamId !== match.awayTeamId) {
+      throw AppError.validation('That team is not playing in this match');
+    }
+    if (SCORING[input.type] && !input.teamId) {
+      // Without a team a goal cannot be credited, and recomputing would silently drop it.
+      throw AppError.validation('A scoring event must say which team scored');
+    }
+
+    const eventId = uuidv7();
+
+    return this.prisma.$transaction(async (tx) => {
+      await tx.matchEvent.create({
+        data: {
+          id: eventId,
+          matchId,
+          type: input.type,
+          minute: input.minute,
+          stoppageMinute: input.stoppageMinute ?? null,
+          teamId: input.teamId ?? null,
+          playerId: input.playerId ?? null,
+          relatedPlayerId: input.relatedPlayerId ?? null,
+          note: input.note ?? null,
+          createdByUserId: actorUserId,
+        },
+      });
+
+      const scores = await this.recomputeScore(tx, matchId);
+
+      await this.audit.record(
+        {
+          action: 'match.event_added',
+          entityType: 'match_event',
+          entityId: eventId,
+          actorUserId,
+          afterState: { matchId, type: input.type, minute: input.minute, ...scores },
+        },
+        tx,
+      );
+
+      return { eventId, homeScore: scores.home, awayScore: scores.away };
+    });
+  }
+
+  /**
+   * Retract an event.
+   *
+   * Soft delete with a required reason, never a hard delete. Match-day corrections happen
+   * under pressure and are frequently themselves mistaken; keeping the retracted row means
+   * the sequence of what was announced and then withdrawn stays reconstructable, which is
+   * the only way to answer "did we award that goal or not" afterwards.
+   */
+  async retractEvent(
+    matchId: string,
+    eventId: string,
+    reason: string,
+    actorUserId: string,
+  ): Promise<{ homeScore: number; awayScore: number }> {
+    const event = await this.prisma.matchEvent.findFirst({
+      where: { id: eventId, matchId },
+    });
+    if (!event) throw AppError.notFound('Event');
+    if (event.deletedAt) throw AppError.conflict('That event has already been retracted');
+    if (!reason.trim()) throw AppError.validation('A reason is required to retract an event');
+
+    return this.prisma.$transaction(async (tx) => {
+      await tx.matchEvent.update({
+        where: { id: eventId },
+        data: { deletedAt: new Date(), deletedReason: reason.trim() },
+      });
+
+      const scores = await this.recomputeScore(tx, matchId);
+
+      await this.audit.record(
+        {
+          action: 'match.event_retracted',
+          entityType: 'match_event',
+          entityId: eventId,
+          actorUserId,
+          beforeState: { type: event.type, minute: event.minute },
+          afterState: { ...scores },
+          reason: reason.trim(),
+        },
+        tx,
+      );
+
+      return { homeScore: scores.home, awayScore: scores.away };
+    });
+  }
+
+  /** Operator view: includes retracted events, which the public timeline hides. */
+  async operatorTimeline(matchId: string) {
+    const match = await this.prisma.match.findUnique({
+      where: { id: matchId },
+      include: {
+        homeTeam: { include: { translations: true } },
+        awayTeam: { include: { translations: true } },
+        events: { orderBy: [{ minute: 'asc' }, { createdAt: 'asc' }] },
+      },
+    });
+    if (!match) throw AppError.notFound('Match');
+
+    const name = (t: { translations: { locale: string; shortName: string }[] }): string =>
+      t.translations.find((x) => x.locale === 'en')?.shortName ??
+      t.translations[0]?.shortName ??
+      '—';
+
+    return {
+      id: match.id,
+      status: match.status,
+      minute: match.minute,
+      homeScore: match.homeScore,
+      awayScore: match.awayScore,
+      homeTeam: { id: match.homeTeamId, name: name(match.homeTeam) },
+      awayTeam: { id: match.awayTeamId, name: name(match.awayTeam) },
+      events: match.events.map((e) => ({
+        id: e.id,
+        type: e.type,
+        minute: e.minute,
+        teamId: e.teamId,
+        retracted: e.deletedAt !== null,
+        retractedReason: e.deletedReason,
+      })),
+    };
+  }
+}

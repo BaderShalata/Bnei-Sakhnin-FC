@@ -16,6 +16,29 @@ Read this first in the morning: **§ Needs your attention** is the only part tha
 
 ---
 
+## 5 — Match-operator tooling  ✅
+
+Admin console for match day: kick off / half time / full time, event entry, and retraction.
+
+**The score is derived from goal events and cannot be typed.** There is no score field
+anywhere in the API or the UI. This is what makes a timeline that disagrees with its own
+scoreline structurally impossible rather than merely discouraged — and it matters because
+the match-detail seed produced exactly that mismatch the first time it was written by hand.
+
+**An own goal is credited to the opposition.** Recording it against the scorer's own team
+is the classic way a scoreline ends up wrong on both sides at once. Verified: home own goal
+at 40' moved the away score to 2, not the home score.
+
+**Retraction is a soft delete with a required reason.** Match-day corrections happen under
+pressure and are often themselves mistaken, so the retracted row stays — the operator sees
+it struck through with the reason, the public timeline hides it, and the score recomputes.
+Verified: retracting a goal took the score back down and the public feed never showed it.
+
+A scoring event without a team is refused, because it could not be credited and would be
+silently dropped by the recompute.
+
+---
+
 ## 4b — Admin image upload UI  ✅
 
 Editors can now attach cover images through the editor. Closes the gap noted below.
