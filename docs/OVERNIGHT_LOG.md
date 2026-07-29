@@ -102,6 +102,8 @@ npm ci
 npm run prisma:deploy -w @sakhnin/api && npm run db:verify -w @sakhnin/api
 npm run db:seed -w @sakhnin/api                                    # roles and permissions
 npm run db:seed-content -w @sakhnin/api                            # then football, squad, match-detail
+# There is no usable administrator in your database. The two I created to drive the admin
+# in a browser are suspended with passwords nobody knows, including me — see § Needs you 4.
 ADMIN_PASSWORD="$(openssl rand -base64 24)" \
   npm run create-admin -w @sakhnin/api -- --email you@club.test --role super_admin
 npm run dev -w @sakhnin/api          # API on :3000
@@ -111,6 +113,25 @@ cd apps/mobile && flutter run        # simulator
 
 Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots/`.
 `CHANGELOG.md` has the full record with reasoning.
+
+---
+
+## 24 — The overview now answers what people open it with  ✅
+
+It showed a count of the permissions you hold, which nobody has ever needed on landing. It
+answers three real questions now: what is going out and when, what is unfinished, and is
+anything stuck.
+
+Every number comes from data that exists — no placeholder charts, no invented metrics. That
+was the original page's stated principle and it still holds: a fabricated number on a
+dashboard is worse than an empty one, because somebody eventually believes it.
+
+The one that earns its place is **"published, missing a translation"**. Nothing else in the
+admin surfaces it, so a gap sits there until a supporter meets it as "not available in your
+language". The app says that honestly, but the club would rather fill it in.
+
+Verified including the failure path, not just the happy one: with an article thirty minutes
+overdue the `/health/work` banner appears and reads correctly.
 
 ---
 

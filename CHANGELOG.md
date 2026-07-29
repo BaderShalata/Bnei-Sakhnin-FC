@@ -100,6 +100,10 @@ connections between letters.
 - **`/health/work`** — counts scheduled articles and outbox messages that are overdue. A
   third probe rather than part of readiness: a stalled relay does not stop the process
   serving traffic, and pulling it from the load balancer would make the backlog worse.
+- **A working overview.** What is scheduled and when, what is still a draft, and which
+  published articles are missing a translation — the last of which nothing else in the
+  admin surfaced. Plus a banner when `/health/work` reports a backlog. Every figure is
+  derived from real data; there are no placeholder metrics.
 - **An audit log screen.** Read-only by construction — the table rejects UPDATE and DELETE
   at the database level and the controller has no write route. Behind `audit.read`, because
   reading a trail that names people is itself privileged.
