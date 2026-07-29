@@ -191,6 +191,47 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 40 — Every local-stack default in .env.example passed a production boot ⚠️ read this one
+
+Following the JWT placeholder in entry 39, the rest of the example turned out to be the same
+story. Verified by booting with each in turn before changing anything — **all five accepted
+with `NODE_ENV=production`**:
+
+| Setting                           | Value shipped in the example                                         |
+| --------------------------------- | -------------------------------------------------------------------- |
+| `REDIS_URL`                       | `redis://localhost:6380`                                             |
+| `S3_ENDPOINT`                     | `http://localhost:9000`                                              |
+| `SMTP_HOST`                       | `127.0.0.1`, with mailpit's port                                     |
+| `S3_ACCESS_KEY` / `S3_SECRET_KEY` | `sakhnin_local` / `sakhnin_local_dev` — published in this repository |
+| `DATABASE_URL`                    | `127.0.0.1`, which the **existing** guard missed                     |
+
+That last one is worth its own line. There was already a production guard on `DATABASE_URL`,
+and it was a substring test for the word "localhost" — so `postgresql://u:p@127.0.0.1:5432/x`
+walked straight past it. The guard existed, looked right, and did not cover the obvious
+second spelling of the thing it guarded against.
+
+**SMTP is the one that matters.** A database or Redis on loopback refuses to connect and the
+process dies loudly, which is survivable. Pointed at mailpit, every verification and
+password-reset message goes to a catcher that is not running — supporters register, never
+hear back, and nothing anywhere reports an error. It is the only one of the five that fails
+silently.
+
+### The test fixture named "a well-formed production environment" was not one
+
+It inherited the local Redis URL and the MinIO credentials from the shared fixture and
+passed anyway, because nothing checked either. The new guards failed it — which is the
+guards working — and it now holds values a real deployment would have.
+
+### And one of mine
+
+The commit fixing all of this went out with `./scripts/ci-locally.sh` **failing** on
+formatting. I ran the check, read "Not clean", and pushed regardless, because the commit and
+the check were separate commands and nothing stopped the second. Same shape as the docs edit
+dropped earlier today: the check reported the problem and I did not act on the report.
+Corrected in the commit after.
+
+---
+
 ## 39 — The placeholder JWT secret passed every length check ⚠️ read this one
 
 `.env.example` shipped

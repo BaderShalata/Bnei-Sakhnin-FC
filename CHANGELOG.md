@@ -114,6 +114,15 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Fixed — every local-stack default in `.env.example` passed a production boot
+
+Redis, S3, SMTP and the published MinIO credentials were all accepted with
+`NODE_ENV=production`, and the existing `DATABASE_URL` guard was a substring test for
+"localhost" that `127.0.0.1` walked past. SMTP is the dangerous one: pointed at mailpit,
+every verification and password-reset message goes to a catcher that is not running and
+nothing reports an error. One host-based check now covers all four addresses, and the
+published storage credentials are refused by name.
+
 #### Fixed — the placeholder JWT secret passed every length check
 
 `.env.example` shipped a 55-character placeholder, which satisfied both the development and
