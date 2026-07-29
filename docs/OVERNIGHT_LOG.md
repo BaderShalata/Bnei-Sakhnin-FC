@@ -78,6 +78,97 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 19 — Admin editors were erasing typed work  ⚠️ read this one
+
+Submitting any admin editor with a missing field showed the correct message and returned a
+**completely blank form**. Slug, category, all three languages of title, summary and body:
+gone, with the mistake still to correct.
+
+React resets uncontrolled fields inside a `<form action={…}>` once the action returns, and
+does not distinguish a rejected save from a successful one. All three editors used
+`defaultValue`, so all three did it. Found while testing the new staff editor; the article
+editor is where it hurts, because a body field holds a thousand words in three languages.
+
+`useFormFields` holds the values in state so the reset renders them straight back.
+Confirmed by driving a browser before and after: the player editor used to come back with
+both fields empty and now comes back with the text still in them.
+
+**Also fixed: the admin was hard to read in dark mode.** Most secondary text —
+table headers, slugs, dates, the operator console's minute markers — measured about 1.9:1,
+because it set a colour from the ink scale, and the ink scale deliberately does not flip
+with the theme (the status badges depend on that). Text on a flipping surface now comes
+from theme-aware variables. Third instance of this same mistake in the app, so the rule is
+written in `globals.css` rather than just the instances being fixed.
+
+---
+
+## 18 — Nothing was linting the API, and tests were never type-checked  ⚠️
+
+Two more of the shape this night keeps producing: the check existed, reported nothing, and
+was believed.
+
+**`apps/api` had a `lint` script, the typescript-eslint packages, and no config file.**
+Running it exits 2 with "ESLint couldn't find a configuration file". CI only ever ran the
+admin's lint step, so nobody saw it. The largest and most security-sensitive codebase in
+the repository was the one with no linter. There is a config now, on
+`recommendedTypeChecked` plus `no-floating-promises` — an un-awaited promise in a handler
+is how a write silently does not happen — and CI runs it.
+
+**`tsc --noEmit` never looked at a test.** `tsconfig.json` excluded `**/*.spec.ts`, and
+`prisma/` and `scripts/` were never in `include`. So the type-safety gate this project
+leans on skipped every test file, every seed and the schema-verification script. Including
+them surfaced four real errors that had been invisible. The build uses
+`tsconfig.build.json` now, which excludes tests from *compilation* without excluding them
+from *checking* — verified that `dist/` still has `main.js` and no `.spec.js`.
+
+`prefer-nullish-coalescing` is deliberately limited to non-strings. This codebase coalesces
+empty strings on purpose — `''` is not alt text — and `'' ?? fallback` keeps the empty
+string, so enforcing `??` there would have introduced the bug rather than prevented it.
+
+---
+
+## 17 — Featured articles reach the app  ✅
+
+`isFeatured` was set in the admin, returned by the API, parsed by the Dart model, and
+thrown away by the feed. An editor marking a piece as featured had no effect any supporter
+could see.
+
+The card is outlined in brand red **and** badged with a word, because a red border says
+nothing to a supporter with a colour vision deficiency or a phone in direct sun. It is
+deliberately not reordered: hoisting featured items client-side would break cursor
+pagination, since the cursor is the id of the last row the *server* returned.
+
+Making the badge legible turned up a real gap — `ColorScheme.onPrimary` is white in both
+themes, which is right on the light-mode red and about 3.1:1 on the lighter dark-mode one.
+The tokens have always shipped a matched pair per theme; nothing exposed it. A test now
+asserts the pair clears 4.5:1 in both, so the assertion rather than the palette is what
+keeps white-on-red from coming back.
+
+---
+
+## 16 — Article scheduling, and the staff screen  ✅
+
+**Scheduling.** `ArticleStatus.scheduled` had been in the schema since the content model
+landed and nothing used it, so an editor preparing a matchday piece had to be awake when it
+should go out. An admin now picks a future time and a polling relay promotes it when due.
+
+The ordering matters more than the relay does. The public query already gates on
+`published_at <= now()` regardless of status, so a stopped promoter **delays** an article
+rather than leaking it. A late announcement is a support ticket; an early one can be a
+signing nobody had approved. Verified end to end: an article scheduled 35 seconds out was
+absent from the feed, promoted by the live relay, and present 50 seconds later with its
+original timestamp intact.
+
+A past time is refused rather than published immediately — it is almost always a mistyped
+year or an unexpected timezone, and publishing would hide the mistake.
+
+**Staff screen.** Entry 15 said this was not worth building at that hour. It was, and it
+now exists: list, create and edit, mirroring the player editor. No version field, because
+the API deliberately does not lock staff optimistically — sending one would have implied a
+guarantee that is not there.
+
+---
+
 ## 15 — Admin staff management  ✅
 
 Coaching staff are now editable through the API alongside players. The role title is
@@ -90,9 +181,7 @@ an oversight: a staff list is edited rarely and by one person, so a version fiel
 ceremony without a matching risk. Players change during a transfer window with several
 people in the admin at once, which is where a silent overwrite actually costs something.
 
-The admin UI for staff is not built — the endpoints exist and are tested, but a screen was
-not worth adding at this hour when the player editor already demonstrates the pattern and
-staff change a handful of times a season.
+*Superseded by entry 16 — the admin screen exists now.*
 
 ---
 

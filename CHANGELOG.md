@@ -70,6 +70,50 @@ so the platforms cannot drift. Invariants assert contrast floors, the 48dp touch
 and the RTL rules — Arabic forbids letter-spacing, because tracking breaks the cursive
 connections between letters.
 
+#### Added — scheduling, staff and the featured treatment (2026-07-29)
+
+- **Article scheduling.** `ArticleStatus.scheduled` had existed in the schema since the
+  content model landed and nothing used it, so an editor preparing a matchday piece had to
+  be awake when it should go out. An admin sets a future time; a polling relay promotes it
+  when due. The ordering matters more than the relay: the public query gates on
+  `published_at <= now()` regardless of status, so a stopped promoter **delays** an article
+  rather than leaking it. A late announcement is a support ticket; an early one can be a
+  signing nobody had approved.
+- **Coaching staff in the admin.** `/admin/squad/staff` had existed with no way to reach it.
+  No version field, because the API deliberately does not lock staff optimistically —
+  sending one would have implied a guarantee that is not there.
+- **Featured articles in the app.** `isFeatured` was returned by the API, parsed by the Dart
+  model, and thrown away by the feed. The card is now outlined and badged — badged, because
+  a red border alone says nothing to a supporter with a colour vision deficiency or a phone
+  in direct sun. It is deliberately *not* reordered: hoisting featured items client-side
+  would break cursor pagination, since the cursor is the id of the last row the server sent.
+
+#### Fixed — two more of the same shape
+
+5. **Nothing was linting the API.** `apps/api` has had a `lint` script and the
+   typescript-eslint packages since the workspace was created, and no `eslint.config.mjs`.
+   The script exits 2 with "couldn't find a configuration file", and CI only ever ran the
+   admin's. The largest and most security-sensitive codebase here was the unlinted one.
+
+6. **`tsc --noEmit` never looked at a test.** `tsconfig.json` excluded `**/*.spec.ts`, and
+   `prisma/` and `scripts/` were never in `include` — so the project's type-safety gate
+   skipped every test, every seed and the schema-verification script. Including them turned
+   up four real errors that had been invisible. The build now uses `tsconfig.build.json`,
+   which excludes tests from compilation without excluding them from checking.
+
+#### Fixed — data loss in every admin editor
+
+Submitting an editor with a missing field showed the right message and returned a
+completely blank form. React resets uncontrolled fields inside a `<form action>` once the
+action returns, and does not distinguish a rejected save from a successful one; all three
+editors used `defaultValue`. The article editor is where it hurt: a body field holds a
+thousand words in three languages, and the way you find out is by losing an afternoon to a
+typo in a slug.
+
+Also fixed: most of the admin's secondary text measured about 1.9:1 in dark mode, because
+the ink scale in the tokens does not flip with the theme and should not — the status badges
+depend on it. Text on a flipping surface now comes from theme-aware variables instead.
+
 #### Fixed — the four that matter
 
 These are listed together because they share a shape: **the thing meant to provide
