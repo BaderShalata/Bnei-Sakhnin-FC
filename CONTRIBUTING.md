@@ -58,6 +58,17 @@ sitting directly beneath `Test Files 2 failed` is a passing count from a failing
 filtering for the line you expect is how a broken suite gets reported as green. This has
 already happened here.
 
+Or run the lot the way a runner would:
+
+```bash
+./scripts/ci-locally.sh
+```
+
+That executes every check in `.github/workflows/ci.yml` — design tokens, API, admin,
+mobile, and the Firestore rules against the emulator — and exits non-zero naming whatever
+failed. Catching a failure in ninety seconds locally beats catching it in eight minutes on
+a runner.
+
 CI runs format, lint, type-check, tests, dependency audit, and secret scanning. It will catch
 you; catching yourself is faster.
 

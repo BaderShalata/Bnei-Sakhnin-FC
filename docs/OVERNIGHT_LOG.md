@@ -11,6 +11,25 @@ Autonomous session, night of 2026-07-28. Newest entries first, below the summary
 Every claim here was re-checked against the repository and the running stack before this
 was written, rather than carried forward from an earlier entry.
 
+### 0. GitHub Actions has stopped running — billing
+
+**This one blocks everything else, and it is not a code problem.** As of
+2026-07-29 05:06 UTC every CI job fails before it starts, with:
+
+> The job was not started because recent account payments have failed or your spending
+> limit needs to be increased. Please check the 'Billing & plans' section in your settings.
+
+The last commit CI actually verified is `f298c28`. Everything after it has been verified
+**locally instead**, with `./scripts/ci-locally.sh`, which runs the same seventeen checks
+the workflow runs — design tokens, API (including migrations, schema verification and the
+database-backed integration tests), admin, mobile, and the Firestore rules against the
+emulator. Confirmed that script catches a failure rather than merely printing a tick:
+breaking a source file makes it exit 1 and name the check.
+
+That is a substitute, not a replacement. It runs on one machine, with one Node version,
+against a database that already has data in it. Until billing is sorted, "CI is green" is
+not a statement anyone can make about this branch.
+
 ### 1. Rotate the API-Sports key
 
 Confirmed still present in three commits — `4629af5` (4 files), `9e2c9ef` (2 files),
