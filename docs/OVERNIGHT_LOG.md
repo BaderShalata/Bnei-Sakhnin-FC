@@ -47,6 +47,16 @@ console access:
 Deliberately not stubbed with a placeholder token. That would create device rows that look
 reachable and are not, which is worse than the current state where the gap is visible.
 
+**One trap for whoever wires this up.** Quiet hours and per-category preferences are
+stored, validated and editable, and **nothing applies them**, because there is no send path
+at all yet. That is not a bug today — there is nothing to suppress — but the moment a send
+path exists it will deliver at 03:00 to someone who set quiet hours unless it asks. The
+window normally crosses midnight (22:00–07:00), which is the case this kind of check is
+usually written wrong, and `devices.timezone` is captured precisely so the decision can be
+made in the supporter's own time rather than the server's. Whatever sends should go through
+one function that answers "is this deliverable to this device right now", with that case
+tested.
+
 ### 4. A user cannot be deleted once they have done anything audited
 
 Found while cleaning up after myself, not by looking for it.
