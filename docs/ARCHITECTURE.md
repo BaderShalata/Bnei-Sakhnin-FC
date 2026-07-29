@@ -5,6 +5,15 @@
 **Companion documents:** `CURRENT_STATE_AUDIT.md`, `IMPLEMENTATION_PLAN.md`, `DATABASE_ERD.md`,
 `DESIGN_SYSTEM.md`, `EXISTING_WEBSITE_RELATIONSHIP.md`
 
+> **This describes the target architecture, not what exists.** Phases 1 and 2 built a
+> subset; ticketing, commerce, community and the scanner are not started. Where a section
+> describes something unbuilt it is marked _Not built yet_ inline — the marks were added
+> after a reader could reasonably have concluded from §4 that the mobile app already used
+> Drift and a generated API client, and from §6.2 that rate limiting ran on Redis.
+>
+> **`CHANGELOG.md` is the record of what actually exists.** When the two disagree, the
+> changelog is right and this document is a plan.
+
 ---
 
 ## 1. Architectural goals
@@ -179,18 +188,18 @@ apps/mobile/lib/
         └── presentation/ controllers/ screens/ widgets/
 ```
 
-| Concern        | Choice                      | Rationale                                                                                                                                                                      |
-| -------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| State          | Riverpod (code-gen)         | Compile-time safety, testable, no BuildContext coupling                                                                                                                        |
-| Navigation     | GoRouter                    | Declarative, first-class deep links, required for notification routing                                                                                                         |
-| HTTP           | Dio                         | Interceptors for auth refresh, retry, idempotency headers                                                                                                                      |
-| Models         | Freezed + json_serializable | Immutability and exhaustive state unions                                                                                                                                       |
-| Local DB       | **Drift**                   | Chosen over Isar: SQL is the right tool for the relational cache we need (fixtures, articles, tickets), migrations are first-class, and the maintenance situation is healthier |
-| Secure storage | flutter_secure_storage      | Refresh tokens, ticket signing material                                                                                                                                        |
-| Images         | cached_network_image        |                                                                                                                                                                                |
-| Push           | firebase_messaging          |                                                                                                                                                                                |
-| Crash          | firebase_crashlytics        |                                                                                                                                                                                |
-| API client     | Generated from OpenAPI      | Contract is the source of truth                                                                                                                                                |
+| Concern                                                      | Choice                      | Rationale                                                                                                                                                                      |
+| ------------------------------------------------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| State                                                        | Riverpod (code-gen)         | Compile-time safety, testable, no BuildContext coupling                                                                                                                        |
+| Navigation                                                   | GoRouter                    | Declarative, first-class deep links, required for notification routing                                                                                                         |
+| HTTP                                                         | Dio                         | Interceptors for auth refresh, retry, idempotency headers                                                                                                                      |
+| Models _(not built yet — hand-written `fromJson` today)_     | Freezed + json_serializable | Immutability and exhaustive state unions                                                                                                                                       |
+| Local DB _(not built yet)_                                   | **Drift**                   | Chosen over Isar: SQL is the right tool for the relational cache we need (fixtures, articles, tickets), migrations are first-class, and the maintenance situation is healthier |
+| Secure storage                                               | flutter_secure_storage      | Refresh tokens, ticket signing material                                                                                                                                        |
+| Images                                                       | cached_network_image        |                                                                                                                                                                                |
+| Push _(not built yet — blocked on credentials)_              | firebase_messaging          |                                                                                                                                                                                |
+| Crash _(not built yet)_                                      | firebase_crashlytics        |                                                                                                                                                                                |
+| API client _(not built yet — hand-written Dio client today)_ | Generated from OpenAPI      | Contract is the source of truth                                                                                                                                                |
 
 ### 4.1 The abstraction rule
 
@@ -251,11 +260,17 @@ Four distinct roles, on logically separate databases:
 
 1. **Cache** — standings, home layout, feature flags, article lists. Explicit TTLs and
    event-driven invalidation.
-2. **Queues** — BullMQ for notifications, media processing, wallet updates, imports, expiry
-   sweeps, reconciliation.
-3. **Locks** — advisory distributed locks. Note that Redis locks are **not** the correctness
+2. **Queues** _(not built yet)_ — BullMQ for notifications, media processing, wallet updates,
+   imports, expiry sweeps, reconciliation. Today the transactional outbox relay, the
+   scheduled-article publisher and the media sweeper are in-process polling loops.
+3. **Locks** _(not built yet)_ — advisory distributed locks. Note that Redis locks are **not** the correctness
    mechanism for seat inventory (see §7.1).
-4. **Rate limiting** — sliding-window counters per IP, per user, per endpoint class.
+4. **Rate limiting** _(partly built)_ — sliding-window counters per IP, per user, per endpoint
+   class. Today `@nestjs/throttler` keeps fixed-window counters **in process memory**, keyed by
+   IP, with per-route overrides on sign-in, registration and search. Two consequences worth
+   knowing before this is deployed: the limit is per instance rather than per cluster, and it
+   is only per-IP if `TRUST_PROXY_HOPS` matches the number of proxies actually in front (see
+   `apps/api/src/config/env.ts`).
 
 ### 6.3 Object storage and CDN
 
