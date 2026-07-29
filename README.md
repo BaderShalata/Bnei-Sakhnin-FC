@@ -3,34 +3,43 @@
 The official mobile platform for **Bnei Sakhnin Football Club** — mobile apps, backend API,
 administration dashboard, and stadium ticket scanner.
 
-> **Status: Phase 1 (Foundation), in progress.**
-> The directory skeleton exists; most applications are not yet implemented. See
-> [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for what is built, what is next,
-> and what is blocked.
+> **Status, corrected 2026-07-29: phases 1 and 2 are built.**
+> This said "the directory skeleton exists; most applications are not yet implemented", which
+> was true when it was written and stopped being true some time ago. The API, the Flutter
+> supporter app and the Next.js admin all run against a real database — news, matches, league
+> table, squad, staff, search, favourites and notification settings. Ticketing, commerce and
+> community are **not started**, and push notifications are blocked on Firebase credentials.
+>
+> `CHANGELOG.md` is the current record. `docs/OVERNIGHT_LOG.md` § Needs you lists what only
+> the club can do. `docs/IMPLEMENTATION_PLAN.md` is the original plan and its own status table
+> has not kept up.
 
 ---
 
 ## Repository layout
 
+Seven of these hold a README and nothing else, and they are marked as such — a directory
+that exists reads as a thing that exists.
+
 ```
 apps/
-  mobile/          Flutter — iOS + Android supporter app            (Phase 1)
-  api/             NestJS — backend API and workers                 (Phase 1)
-  admin/           Next.js — staff administration dashboard         (Phase 1)
-  ticket-scanner/  Flutter — stadium entry scanner, staff only      (Phase 4)
+  mobile/          Flutter — iOS + Android supporter app            built
+  api/             NestJS — backend API and workers                 built
+  admin/           Next.js — staff administration dashboard         built
+  ticket-scanner/  Flutter — stadium entry scanner, staff only      empty (Phase 4)
 
 packages/
-  api-contracts/   OpenAPI spec and generated clients
-  shared-types/    Types shared across TypeScript apps
-  shared-config/   Shared lint / tsconfig / env schema
-  design-tokens/   Single source of truth for colour, type, spacing
+  design-tokens/   Single source of truth for colour, type, spacing built
                    → generates Dart, CSS, and TypeScript outputs
+  api-contracts/   OpenAPI spec and generated clients               empty
+  shared-types/    Types shared across TypeScript apps              empty
+  shared-config/   Shared lint / tsconfig / env schema              empty
 
 infrastructure/
-  docker/          Local development stack
-  nginx/           Reverse proxy and TLS
-  terraform/       Infrastructure as code
-  monitoring/      Dashboards and alerts
+  docker/          Local development stack                          built
+  nginx/           Reverse proxy and TLS                            empty
+  terraform/       Infrastructure as code                           empty
+  monitoring/      Dashboards and alerts                            empty
 
 firebase/          Firestore rules + tests for the legacy app
 legacy/
@@ -38,6 +47,11 @@ legacy/
 docs/              Architecture, audits, plans, runbooks
 scripts/           Developer and operational tooling
 ```
+
+The empty packages are not idle bookkeeping. Nothing is shared between the API and the admin
+today — the admin declares its own view of every API response, so a field renamed in the API
+is caught by neither compiler until someone opens the page. Each of those READMEs says what
+belongs there and what its absence currently costs.
 
 ## The `legacy/` directory
 
@@ -60,16 +74,41 @@ It needs a git-ignored `legacy/ios-swiftui/Config/Local.user.xcconfig` — copy
 
 Prerequisites: Docker, Node 20+, Flutter (stable), Xcode (iOS), Android Studio (Android).
 
+This said the Firestore rules were "the only test suite that runs today" and that the local
+stack "arrives with the Phase 1 backend foundation". Both arrived; here is the real thing.
+
 ```bash
-# Firestore rules tests (the only test suite that runs today)
-cd firebase && npm install && npm test
+npm install                                       # workspaces, from the root
+docker compose -f infrastructure/docker/docker-compose.yml up -d
+
+cp apps/api/.env.example apps/api/.env            # then set JWT_SECRET — it will not boot without one
+npm run prisma:deploy -w @sakhnin/api
+npm run db:verify -w @sakhnin/api                 # asserts the objects Prisma cannot see
+npm run db:seed -w @sakhnin/api                   # roles and permissions; creates no users
+
+npm run dev -w @sakhnin/api                       # API on :3000
+npm run dev -w @sakhnin/admin                     # admin on :3001
+cd apps/mobile && flutter run --dart-define=API_URL=http://127.0.0.1:3000
 ```
 
-The full local stack (`docker compose up`) arrives with the Phase 1 backend foundation.
+`db:seed` deliberately creates no accounts. Make one with `create-admin` — see
+[`apps/api/README.md`](apps/api/README.md).
+
+To run everything the CI workflow runs, in one go:
+
+```bash
+./scripts/ci-locally.sh
+```
+
+That script exists because **GitHub Actions is currently refusing every job over a billing
+setting** — see `docs/OVERNIGHT_LOG.md` § Needs you 0. Until that is resolved, "CI is green"
+is not a statement anyone can make about this repository.
 
 ## Documentation
 
-Start with the audit, then the architecture, then the plan.
+**Start with [CHANGELOG.md](CHANGELOG.md) and [OVERNIGHT_LOG.md](docs/OVERNIGHT_LOG.md)** —
+they describe what is there now. The documents below were written before it was built, and
+each says at its head where it has since diverged.
 
 | Document                                                                  | What it covers                                            |
 | ------------------------------------------------------------------------- | --------------------------------------------------------- |
@@ -82,6 +121,7 @@ Start with the audit, then the architecture, then the plan.
 | [STORAGE_ASSESSMENT.md](docs/STORAGE_ASSESSMENT.md)                       | Why Cloud Storage stays disabled                          |
 | [EXISTING_WEBSITE_RELATIONSHIP.md](docs/EXISTING_WEBSITE_RELATIONSHIP.md) | Boundary with the club website                            |
 | [CHANGELOG.md](CHANGELOG.md)                                              | What changed, when, and why                               |
+| [OVERNIGHT_LOG.md](docs/OVERNIGHT_LOG.md)                                 | The autonomous build sessions — **read § Needs you**      |
 
 ## Non-negotiables
 

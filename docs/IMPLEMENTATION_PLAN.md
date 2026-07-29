@@ -2,10 +2,21 @@
 
 **Version:** 0.1 (Phase 0 deliverable)
 **Last updated:** 2026-07-26
-**Status:** Phase 0 in progress. Phase 1 blocked pending decisions in §3.
 
-This document is the working plan of record. It is updated at every phase boundary, and the
-phase status table in §2 is the authoritative view of progress.
+> **Status, corrected 2026-07-29.** This said "Phase 0 in progress. Phase 1 blocked pending
+> decisions in §3", and claimed §2 was "the authoritative view of progress". Neither holds:
+> **phases 1 and 2 are built and running**, and §2 was not updated as that happened.
+>
+> Read this as the plan that was drawn, not as a progress report. `CHANGELOG.md` is the
+> record of what was actually done; `docs/OVERNIGHT_LOG.md` § Needs you is the list of what
+> is genuinely blocked, and it is a different list from §3 — the live blockers are Firebase
+> credentials, two key rotations, a right-to-erasure decision, and GitHub Actions billing.
+>
+> The sizing, the gates and the sequencing for phases 4–7 are still worth reading. They were
+> never invalidated; they were simply overtaken for the first two phases.
+
+This document is the working plan of record for the phases that have not started. It is
+updated at every phase boundary.
 
 ---
 

@@ -1,9 +1,18 @@
 # Database ERD — Sakhnin FC Official Platform
 
-**Version:** 0.1 (Phase 0 deliverable — design, not yet migrated)
+**Version:** 0.1 (Phase 0 deliverable)
 **Engine:** PostgreSQL 16 · **ORM:** Prisma
-**Status:** Proposed. No migrations exist yet. Phases 4–7 tables are designed but will be created
-in their own phase.
+
+> **Status, corrected 2026-07-29.** This said "Proposed. No migrations exist yet", and that
+> is no longer true — **36 tables exist and are migrated.** Read this as the design that was
+> drawn first, not as a description of the database. `apps/api/prisma/schema.prisma` is the
+> only authority on what is actually there.
+>
+> Identity (§3), content (§4) and football (§5) are **built**, and the built names differ
+> from the ones drawn here — see the table at the head of §5. Engagement (§6), loyalty (§7),
+> ticketing (§8), payments (§9), commerce (§10) and community (§11) are **not built**: no
+> table in any of those sections exists, and their design has not been revisited against
+> anything real.
 
 ---
 
@@ -323,6 +332,25 @@ erDiagram
 ---
 
 ## 5. Football domain
+
+**Built — under different names.** The diagram below is the design; these are the tables.
+Anyone reading the diagram and writing a query against it gets an error naming a table that
+does not exist, which is a cheap failure. The expensive one is the last two rows: they are
+not renames, they are structure this section never drew.
+
+| Drawn here         | Actually built                                                               | Note                                                                     |
+| ------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `standings`        | `standing_rows`                                                              | One row per team per season, as designed.                                |
+| `staff`            | `staff_members`                                                              |                                                                          |
+| `match_lineups`    | `match_lineup_entries`                                                       | One row per player per match, as designed.                               |
+| `match_statistics` | `match_team_stats`                                                           | Per team per match, not per player.                                      |
+| —                  | `player_follows`                                                             | Favourites. Added with the mobile app; §6 has no equivalent.             |
+| —                  | `competition_translations`, `team_translations`, `staff_member_translations` | The convention in §1 applied to entities this section left untranslated. |
+
+The translation tables matter more than the renames. This section gave `players` a
+`player_translations` table and stopped there — so competitions, teams and staff would have
+had a single hardcoded name each, in one language, in an Arabic-first product. The
+convention was right in §1 and simply was not carried through here.
 
 ```mermaid
 erDiagram
