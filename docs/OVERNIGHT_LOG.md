@@ -129,6 +129,44 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 30 — The next-match card abandoned today's game at kick-off  ⚠️ read this one
+
+`nextMatch` filtered upcoming fixtures on `kickoffAt >= now`. So at 20:00:01 on match day —
+with the operator not yet having pressed "Kick off" — the card silently switched to the
+fixture six days later, and switched back whenever somebody in the ground remembered to
+press it.
+
+That gap is minutes long, it happens every single match day, and it lands at exactly the
+moment every supporter opens the app. Reproduced against the running API before changing
+anything: pushing the soonest kick-off two minutes into the past made the next match jump
+six days forward.
+
+Three hours of grace is a match plus a realistic delay. Beyond that, a fixture nobody ever
+started is not "next" either — it is a data problem, and advertising it would hide that.
+
+**A malformed identifier was a 500.** `GET /football/matches/not-a-uuid` returned "An
+unexpected error occurred" and logged an unhandled exception, because Prisma raises P2023
+when it cannot parse a UUID and nothing mapped it. Every bot probing a guessed path did the
+same, burying real errors in the log that exists to surface them. Mapped centrally, so all
+fourteen id-taking routes are covered rather than the one I happened to hit.
+
+**The countdown ticked forever once it reached zero** — ninety minutes of wasted wake-ups
+on the one day the screen stays open, and the widget's own note says a timer left running
+is a battery drain nobody attributes to the app that caused it.
+
+### One of my tests was asserting nothing, and I nearly shipped it
+
+The first version of "stops ticking once it reaches zero" relied on the framework
+complaining about a pending timer at teardown. It does not — `dispose()` cancels the timer
+anyway — so the test passed with the fix removed. It counts clock reads now, since every
+tick reads the clock exactly once, and with the fix removed it reports seven instead of two.
+
+That is the third time tonight a test of mine passed for the wrong reason. The habit that
+catches it is cheap: **delete the fix, watch the test fail, put the fix back.** It takes a
+minute and it is the only thing that distinguishes a test from a comment.
+
+---
+
 ## 29 — Stoppage time sorted by when it was typed  ⚠️ fixed
 
 The public timeline ordered by minute and then by `created_at`, ignoring `stoppage_minute`

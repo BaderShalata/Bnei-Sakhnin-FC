@@ -114,6 +114,18 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Fixed — the next-match card abandoned today's game at kick-off
+
+`nextMatch` required `kickoffAt >= now`, so between the scheduled kick-off and the operator
+pressing "Kick off" the card switched to the fixture six days later — a window of minutes
+that happens every match day, at the moment every supporter opens the app. There is a
+three-hour grace window now: a match plus a realistic delay.
+
+Also fixed: a malformed identifier in a path was a 500 rather than a 400 (Prisma's P2023
+was unmapped, so every bot probing a guessed URL logged an unhandled exception), and the
+mobile countdown kept ticking every second after kick-off, for the ninety minutes the
+screen stays open.
+
 #### Fixed — a stoppage-time event sorted by when it was typed
 
 The timeline ordered by minute then creation time and ignored `stoppage_minute`, so 45' and
