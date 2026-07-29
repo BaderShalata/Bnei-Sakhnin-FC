@@ -179,6 +179,38 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 38 — Deployment configuration: two ways it would have gone wrong quietly ✅
+
+**A missing `API_URL` looked like a healthy API being down.** Both the proxy and the API
+client fell back to `http://127.0.0.1:3000`. In a deployed environment that finds nothing,
+so the admin would report "the administration API is not responding" and send whoever is on
+call to investigate an API that is perfectly healthy — cause and symptom in different
+places. It refuses to guess in production now and the error names the variable, the same
+rule the API applies to itself.
+
+**The admin's `.env.example` was never committed.** `apps/admin/.gitignore` carries `.env*`
+— what Next's template ships — which swallowed the example along with the real ones. A
+fresh clone had no configuration reference for the admin at all.
+
+That is the second time this pattern class has bitten. CONTRIBUTING already records the
+first: a `.gitignore` entry containing a slash is anchored to the repository root, so
+`Config/Local.user.xcconfig` stopped matching when the file moved into `legacy/` and a
+secret stopped being ignored. Same shape — a pattern that quietly starts or stops matching
+and tells nobody.
+
+**Also covered: the failure screens had no translation tests.** Twelve now assert the exact
+strings for error, offline and empty in all three languages. Exact rather than "not empty",
+because a fallback to English is still a non-empty string and would pass anything looser —
+which matters, since this project has already shipped an English error message inside a
+Hebrew screen.
+
+One note on process. The first version of the `apiUrl` spec assigned to
+`process.env.NODE_ENV`, which Next types as read-only. Every test passed, because vitest
+does not typecheck — and `scripts/ci-locally.sh` failed on `admin: typecheck`. That is
+precisely why the runner does more than run tests.
+
+---
+
 ## 37 — Setting the importer to "false" switched it on ⚠️ read this one
 
 `z.coerce.boolean()` applies JavaScript truthiness to the string, so `"false"` is `true`.
