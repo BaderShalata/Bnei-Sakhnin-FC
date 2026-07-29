@@ -78,6 +78,24 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 15 — Admin staff management  ✅
+
+Coaching staff are now editable through the API alongside players. The role title is
+translated separately from the role enum — "Head Coach" and "المدرب الرئيسي" are the same
+role, and a supporter should read it in their own language rather than an English enum
+value, so both are required per language.
+
+**No optimistic locking here, unlike players.** That is a deliberate asymmetry rather than
+an oversight: a staff list is edited rarely and by one person, so a version field would be
+ceremony without a matching risk. Players change during a transfer window with several
+people in the admin at once, which is where a silent overwrite actually costs something.
+
+The admin UI for staff is not built — the endpoints exist and are tested, but a screen was
+not worth adding at this hour when the player editor already demonstrates the pattern and
+staff change a handful of times a season.
+
+---
+
 ## 14 — RTL regression tests, and the followed-players list  ✅
 
 **Chose assertions over golden images, deliberately.** Flutter goldens are font- and

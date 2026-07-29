@@ -27,6 +27,20 @@ export interface UpsertPlayerInput {
   translations: PlayerTranslationInput[];
 }
 
+export interface StaffTranslationInput {
+  locale: string;
+  fullName: string;
+  roleName: string;
+}
+
+export interface UpsertStaffInput {
+  slug: string;
+  role: string;
+  sortOrder?: number;
+  isActive?: boolean;
+  translations: StaffTranslationInput[];
+}
+
 @Injectable()
 export class AdminSquadService {
   constructor(
@@ -277,5 +291,166 @@ export class AdminSquadService {
     });
 
     return this.byId(id);
+  }
+
+  // ---- Staff -------------------------------------------------------------
+
+  async listStaff() {
+    const rows = await this.prisma.staffMember.findMany({
+      orderBy: [{ isActive: 'desc' }, { sortOrder: 'asc' }],
+      include: { translations: { select: { locale: true, fullName: true } } },
+    });
+
+    return rows.map((row) => ({
+      id: row.id,
+      slug: row.slug,
+      role: row.role,
+      sortOrder: row.sortOrder,
+      isActive: row.isActive,
+      locales: row.translations.map((t) => t.locale).sort(),
+      name:
+        row.translations.find((t) => t.locale === 'ar')?.fullName ??
+        row.translations[0]?.fullName ??
+        '(unnamed)',
+    }));
+  }
+
+  async staffById(id: string) {
+    const row = await this.prisma.staffMember.findUnique({
+      where: { id },
+      include: { translations: true },
+    });
+    if (!row) throw AppError.notFound('Staff member');
+
+    return {
+      id: row.id,
+      slug: row.slug,
+      role: row.role,
+      sortOrder: row.sortOrder,
+      isActive: row.isActive,
+      translations: row.translations.map((t) => ({
+        locale: t.locale,
+        fullName: t.fullName,
+        roleName: t.roleName,
+      })),
+    };
+  }
+
+  private validateStaff(input: UpsertStaffInput): void {
+    if (input.translations.length === 0) {
+      throw AppError.validation('A staff member needs a name in at least one language');
+    }
+    for (const t of input.translations) {
+      if (!(SUPPORTED_LOCALES as readonly string[]).includes(t.locale)) {
+        throw AppError.validation(`Unsupported locale "${t.locale}"`);
+      }
+      // The role name is translated separately from the role enum: "Head Coach" and
+      // "المدرب الرئيسي" are the same role, and a supporter should read it in their own
+      // language rather than an English enum value.
+      if (!t.fullName.trim() || !t.roleName.trim()) {
+        throw AppError.validation(
+          `Both a name and a role title are required for ${t.locale}`,
+        );
+      }
+    }
+  }
+
+  async createStaff(input: UpsertStaffInput, actorUserId: string) {
+    this.validateStaff(input);
+
+    const existing = await this.prisma.staffMember.findUnique({
+      where: { slug: input.slug },
+      select: { id: true },
+    });
+    if (existing) throw AppError.conflict('A staff member with that slug already exists');
+
+    const club = await this.prisma.team.findFirst({
+      where: { isClub: true },
+      select: { id: true },
+    });
+    if (!club) throw AppError.validation('No club team is configured');
+
+    const id = uuidv7();
+    await this.prisma.$transaction(async (tx) => {
+      await tx.staffMember.create({
+        data: {
+          id,
+          slug: input.slug,
+          teamId: club.id,
+          role: input.role as never,
+          sortOrder: input.sortOrder ?? 0,
+          isActive: input.isActive ?? true,
+          translations: {
+            create: input.translations.map((t) => ({
+              locale: t.locale,
+              fullName: t.fullName,
+              roleName: t.roleName,
+            })),
+          },
+        },
+      });
+      await this.audit.record(
+        {
+          action: 'staff.created',
+          entityType: 'staff_member',
+          entityId: id,
+          actorUserId,
+          afterState: { slug: input.slug, role: input.role },
+        },
+        tx,
+      );
+    });
+
+    return this.staffById(id);
+  }
+
+  async updateStaff(id: string, input: UpsertStaffInput, actorUserId: string) {
+    this.validateStaff(input);
+
+    const current = await this.prisma.staffMember.findUnique({ where: { id } });
+    if (!current) throw AppError.notFound('Staff member');
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.staffMember.update({
+        where: { id },
+        data: {
+          slug: input.slug,
+          role: input.role as never,
+          sortOrder: input.sortOrder ?? 0,
+          isActive: input.isActive ?? true,
+        },
+      });
+
+      // Replace the translation set wholesale, so removing a language removes it.
+      await tx.staffMemberTranslation.deleteMany({
+        where: { staffMemberId: id, locale: { notIn: input.translations.map((t) => t.locale) } },
+      });
+      for (const t of input.translations) {
+        await tx.staffMemberTranslation.upsert({
+          where: { staffMemberId_locale: { staffMemberId: id, locale: t.locale } },
+          update: { fullName: t.fullName, roleName: t.roleName },
+          create: {
+            staffMemberId: id,
+            locale: t.locale,
+            fullName: t.fullName,
+            roleName: t.roleName,
+          },
+        });
+      }
+
+      await this.audit.record(
+        {
+          action: 'staff.updated',
+          entityType: 'staff_member',
+          entityId: id,
+          actorUserId,
+          beforeState: { slug: current.slug, role: current.role },
+          afterState: { slug: input.slug, role: input.role },
+        },
+        tx,
+      );
+    });
+
+    return this.staffById(id);
   }
 }

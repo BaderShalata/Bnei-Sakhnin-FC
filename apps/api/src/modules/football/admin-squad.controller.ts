@@ -12,6 +12,7 @@ import {
 import { PERMISSIONS } from '@/shared/authz/permissions';
 import { AdminSquadService } from './admin-squad.service';
 
+
 class PlayerTranslationDto {
   @IsIn(['ar', 'he', 'en']) locale!: string;
   @IsString() @MinLength(1) @MaxLength(120) fullName!: string;
@@ -46,6 +47,42 @@ class UpsertPlayerDto {
 
 class UpdatePlayerDto extends UpsertPlayerDto {
   @IsInt() @Min(1) version!: number;
+}
+
+class StaffTranslationDto {
+  @IsIn(['ar', 'he', 'en']) locale!: string;
+  @IsString() @MinLength(1) @MaxLength(120) fullName!: string;
+
+  /// Translated separately from the role enum: "Head Coach" and "المدرب الرئيسي" are the
+  /// same role, and a supporter should read it in their own language.
+  @IsString() @MinLength(1) @MaxLength(80) roleName!: string;
+}
+
+class UpsertStaffDto {
+  @Matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
+    message: 'Slug must be lowercase words separated by single hyphens',
+  })
+  @MaxLength(80)
+  slug!: string;
+
+  @IsIn([
+    'head_coach',
+    'assistant_coach',
+    'goalkeeping_coach',
+    'fitness_coach',
+    'physiotherapist',
+    'analyst',
+    'manager',
+  ])
+  role!: string;
+
+  @IsOptional() @IsInt() @Min(0) @Max(99) sortOrder?: number;
+  @IsOptional() @IsBoolean() isActive?: boolean;
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => StaffTranslationDto)
+  translations!: StaffTranslationDto[];
 }
 
 @ApiTags('admin/squad')
@@ -88,5 +125,42 @@ export class AdminSquadController {
     @CurrentUser() user: AuthenticatedUser,
   ) {
     return this.squad.update(id, dto.version, dto, user.id);
+  }
+
+  @Get('staff')
+  @RequirePermissions(PERMISSIONS.PLAYER_MANAGE)
+  @ApiOperation({ summary: 'All staff, active and inactive' })
+  listStaff() {
+    return this.squad.listStaff();
+  }
+
+  @Get('staff/:id')
+  @RequirePermissions(PERMISSIONS.PLAYER_MANAGE)
+  @ApiOperation({ summary: 'One staff member with every translation' })
+  staffById(@Param('id') id: string) {
+    return this.squad.staffById(id);
+  }
+
+  @Post('staff')
+  @RequirePermissions(PERMISSIONS.PLAYER_MANAGE)
+  @ApiOperation({ summary: 'Add a staff member' })
+  createStaff(@Body() dto: UpsertStaffDto, @CurrentUser() user: AuthenticatedUser) {
+    return this.squad.createStaff(dto, user.id);
+  }
+
+  @Put('staff/:id')
+  @RequirePermissions(PERMISSIONS.PLAYER_MANAGE)
+  @ApiOperation({
+    summary: 'Update a staff member',
+    description:
+      'No optimistic locking here, unlike players: a staff list is edited rarely and by ' +
+      'one person, so a version field would be ceremony without a corresponding risk.',
+  })
+  updateStaff(
+    @Param('id') id: string,
+    @Body() dto: UpsertStaffDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.squad.updateStaff(id, dto, user.id);
   }
 }
