@@ -19,6 +19,27 @@ import { z } from 'zod';
 const NodeEnv = z.enum(['development', 'test', 'staging', 'production']);
 
 /**
+ * Whether a secret is still the one published in `.env.example`.
+ *
+ * The placeholder was 55 characters, so it satisfied both the 32-character development
+ * minimum and the 48-character production one. A deployment that copied the example and
+ * forgot the one step the README asks for would boot happily, signing every access token
+ * with a secret anyone who can read this repository already has — enough to forge a token
+ * for any account, including a super administrator.
+ *
+ * Length is not the property that matters. This file's own header says secrets are "never
+ * given a placeholder value that looks real"; the placeholder does not look real, and that
+ * turned out to be no protection at all, because nothing was checking.
+ *
+ * Rejected in every environment, not only production. A shared development secret is how a
+ * token minted against one environment turns out to work against another.
+ */
+function isPlaceholder(value: string): boolean {
+  const v = value.toLowerCase();
+  return v.includes('replace-me') || v.includes('changeme') || v.includes('your-secret');
+}
+
+/**
  * A boolean from an environment variable, read the way a person means it.
  *
  * Zod's coercion applies JavaScript truthiness to the string, so "false" is true, and so
@@ -78,7 +99,13 @@ export const envSchema = z
      * No default, by design. 32 bytes minimum — short secrets are brute-forceable, and a
      * JWT signing key is the credential that gates every authenticated request.
      */
-    JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
+    JWT_SECRET: z
+      .string()
+      .min(32, 'JWT_SECRET must be at least 32 characters')
+      .refine((v) => !isPlaceholder(v), {
+        message:
+          'JWT_SECRET is still the placeholder from .env.example. Generate one: openssl rand -base64 48',
+      }),
     JWT_ACCESS_TTL: z.string().default('15m'),
     JWT_REFRESH_TTL_DAYS: z.coerce.number().int().positive().default(30),
 

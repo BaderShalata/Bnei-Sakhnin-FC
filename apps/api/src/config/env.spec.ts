@@ -75,6 +75,45 @@ describe('loadEnv', () => {
     expect(() => loadEnv(rest as NodeJS.ProcessEnv)).toThrow(/DATABASE_URL/);
   });
 
+  it('refuses the placeholder secret published in .env.example', () => {
+    // The one that mattered: the old placeholder was 55 characters, so it cleared both the
+    // 32-character development minimum and the 48-character production one. A deployment
+    // that copied the example and skipped the one step the README asks for booted signing
+    // every token with a secret anyone who can read this repository already has.
+    //
+    // Refused in every environment, not only production: a shared development secret is
+    // how a token minted against one environment turns out to work against another.
+    for (const env of ['development', 'staging', 'production']) {
+      expect(() =>
+        loadEnv({
+          ...base,
+          NODE_ENV: env,
+          CORS_ORIGINS: 'https://admin.example',
+          API_PUBLIC_URL: 'https://api.example',
+          DATABASE_URL: 'postgresql://u:p@db.example:5432/x',
+          JWT_SECRET: 'replace-me-with-openssl-rand-base64-48-minimum-32-chars',
+        }),
+      ).toThrow(/placeholder/i);
+    }
+  });
+
+  it('refuses the other placeholder shapes people reach for', () => {
+    for (const secret of [
+      'changeme'.padEnd(48, '!'),
+      'your-secret-goes-here'.padEnd(48, '!'),
+      'REPLACE-ME'.padEnd(48, '!'),
+    ]) {
+      expect(() => loadEnv({ ...base, JWT_SECRET: secret })).toThrow(/placeholder/i);
+    }
+  });
+
+  it('accepts a real generated secret', () => {
+    // A guard that fires on a correct value gets removed, and then it guards nothing.
+    // This is the shape `openssl rand -base64 48` produces.
+    const generated = 'K8Zq3vX1nR7pL2mT9wY4bC6dF0gH5jN8sV1xA3zQ7eU2iO4kP6rM9tB0yD5fG7hJ';
+    expect(loadEnv({ ...base, JWT_SECRET: generated }).JWT_SECRET).toBe(generated);
+  });
+
   it('rejects a short JWT_SECRET', () => {
     expect(() => loadEnv({ ...base, JWT_SECRET: 'too-short' })).toThrow(/JWT_SECRET/);
   });
