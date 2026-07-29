@@ -114,6 +114,18 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Fixed — a photo uploaded in the admin had never reached a supporter
+
+The admin's image upload writes `photo_asset_id`. The public squad and player endpoints
+read `photo_url` — a column nothing has ever written to. Every photo an editor uploaded was
+magic-number verified, alt-texted, stored, confirmed, and then resolved to `null` on the
+way out; the mobile app did not render one at all. Both ends are fixed, the shape carries
+alternative text now, and staff join the same pipeline. Players and staff show a photo,
+with a fallback that reads as deliberate rather than as a broken image.
+
+Also: the content list can be filtered by status, and `status` is validated instead of cast
+into a Prisma enum filter — `?status=nonsense` used to be a 500.
+
 #### Fixed — two more of the same shape
 
 5. **Nothing was linting the API.** `apps/api` has had a `lint` script and the

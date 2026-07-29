@@ -116,6 +116,58 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 26 — Status filter on the content list  ✅
+
+With scheduling in place the list holds four kinds of thing at once, and the question an
+editor arrives with — "what is waiting to go out?" — had no answer short of reading every
+row. The filters are links rather than a client control, so each is a URL that can be
+bookmarked or sent to a colleague, and filtering happens server-side because the list is
+cursor paginated: filtering whichever page happened to load would hide articles that exist.
+
+The empty state names the filter. "No articles yet" under an active filter is untrue, and
+sends the reader looking for a bug instead of clicking "All".
+
+One real fix underneath: `status` was cast (`as never`) straight into a Prisma enum filter,
+so `?status=nonsense` returned a 500 with a Prisma error in it. It is a 400 naming the four
+valid values now.
+
+---
+
+## 25 — Photos of players and staff, all the way through  ⚠️ read this one
+
+**A photo uploaded through the admin had never once reached a supporter.** The admin writes
+`photo_asset_id`; the public squad and player endpoints read `photo_url`, a column nothing
+has ever written to. So every upload went through magic-number verification, alt text, a
+presigned PUT and a confirmation step — and then resolved to `null` on the way out. The
+pipeline worked perfectly and produced nothing anyone could see. The mobile app compounded
+it by not rendering a photo at all.
+
+Both endpoints now resolve the asset the way articles resolve a cover image, and return
+`photo: { url, altText }` rather than a bare string — a URL cannot carry alternative text,
+so the old field could not have described the image even once it started working. Staff
+join the same pipeline via a hand-written migration adding `photo_asset_id`, and the staff
+editor gains the upload control.
+
+**Three defects found by looking rather than by testing:**
+
+1. The fallback avatar was filled with `surfaceRaised` — pure white in the light theme, the
+   same colour as the card behind it. The initial floated with no container and read as a
+   layout bug. A border would not have fixed it: `border` is a hairline divider tone,
+   1.18:1 on the light surface.
+2. The loading placeholder had the identical bug, so an arriving photo was a hole in the
+   row.
+3. My own test was passing for the wrong reason. "An undescribed photo is not announced"
+   read the label off a node picked by hand and compared it to `''` — which passes whether
+   or not the lookup is right. Asserting on the image *flag* instead showed the widget was
+   wrong: `Semantics(image: true)` sets that flag regardless of `excludeSemantics`, so an
+   avatar with no alt text was still announced as "image" and nothing else.
+
+Verified end to end in a browser: a PNG uploaded through the staff editor was sniffed as
+`image/png`, attached to the head coach, and returned by `/football/staff?locale=ar` with
+its Arabic alt text — and it renders on the simulator.
+
+---
+
 ## 24 — The overview now answers what people open it with  ✅
 
 It showed a count of the permissions you hold, which nobody has ever needed on landing. It
