@@ -114,6 +114,15 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Added — abandoned uploads are cleaned up
+
+An upload that was ticketed and PUT but never confirmed left a `pending` row forever and an
+object in the bucket nothing referenced. Bytes that were never confirmed were never
+verified — the magic-number check happens at confirmation — so those were unvetted files of
+unknown type accumulating in the club's storage. A sweeper removes them fifteen minutes
+past the five-minute upload-URL expiry, deleting the object before the row so a failure
+leaves a record rather than an orphan.
+
 #### Fixed — a photo uploaded in the admin had never reached a supporter
 
 The admin's image upload writes `photo_asset_id`. The public squad and player endpoints

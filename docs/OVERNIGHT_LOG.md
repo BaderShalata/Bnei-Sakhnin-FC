@@ -119,6 +119,51 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 27 — Went looking for more breaks like the photo one  ✅
+
+The photo defect had a particular shape: every piece worked, and two halves referred to
+different columns. So I checked every field in the schema against every line of TypeScript
+and Dart in the repository — 318 fields across 152 files — to find the ones nothing
+touches.
+
+**Nothing else of that kind turned up.** What the sweep did find, and what each one is:
+
+| Field | What it means |
+| --- | --- |
+| `user_profiles.photo_asset_id`, `avatar_url` | No profile-photo feature exists at all. A gap, not a break — nothing promises one. |
+| `feature_flags.*` (8 fields), `idempotency_keys.*` | Whole models declared for Phase 3. Expected. |
+| `auth_identities.provider_user_id`, `firebase_uid` | Social sign-in is Phase 3. Expected. |
+| `consent_records.policy_version` | Nothing records consent — **and nothing asks for it either**, so there is no mismatch between what the app claims and what it stores. Checked the registration screen specifically. |
+| `user_sessions.last_used_at` | Defaults to the creation time and is never updated. Harmless today because nothing displays it; it would be wrong the moment a "your sessions" screen exists. |
+| `user_roles.granted_by` | Not recorded. The audit log covers who promoted whom, so the information is not lost. |
+| `seasons.starts_on`, `ends_on` | Unused by fixtures or standings. |
+| `players.photo_url`, `staff_members.photo_url` | The legacy columns from entry 25, deliberately left. |
+
+Worth saying plainly: this sweep would **not** have caught the photo bug. Both columns were
+in use — just by different halves. Finding that needed following one photo from the file
+picker to the phone, which is a different kind of checking and there is no substitute for it.
+
+---
+
+## 26.5 — Uploads that were started and never confirmed  ✅
+
+An upload is two client steps and one API verification: ticket, PUT, confirm. A client that
+closes the tab between the second and third left a `pending` row forever and, if the PUT
+landed, an object in the bucket that nothing references.
+
+Not just untidy. **Bytes that were never confirmed were never verified** — the magic-number
+check happens at confirmation — so an abandoned upload is an unvetted file of unknown type
+sitting in the club's bucket indefinitely. The rejection path already deletes on exactly
+that reasoning; this closes the case where nobody ever asked.
+
+Storage is deleted before the row. The other order removes the only record that the object
+exists, leaving an orphan nobody can later find. If the object delete fails, the row stays.
+
+Verified against the running stack rather than only in tests: an asset timestamped thirty
+minutes old was removed by a live poll 280 seconds later.
+
+---
+
 ## 26 — Status filter on the content list  ✅
 
 With scheduling in place the list holds four kinds of thing at once, and the question an
