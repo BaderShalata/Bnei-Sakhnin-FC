@@ -145,8 +145,20 @@ ADMIN_PASSWORD="$(openssl rand -base64 24)" \
 
 ### 6. Decisions I made that you may want to revisit
 
-- **Squad, fixtures, standings and articles are placeholder data.** Obviously fake on
-  purpose, so nobody mistakes it for the real squad. Real data replaces the seeds.
+- **Squad, fixtures, standings and articles are placeholder data**, and the distinction
+  inside that matters more than the sentence I first wrote here.
+
+  The **players and staff are unmistakably fake** — "Demo Player One", "لاعب تجريبي 1",
+  "שחקן דמו 1". Nobody could take those for a squad sheet.
+
+  The **opponents are real clubs**: Maccabi Haifa, Beitar Jerusalem, Hapoel Be'er Sheva.
+  Their fixtures are plausible and their **results and league positions are invented**. That
+  is fine for a demo and it is realistic, but it means a screenshot of the table or the
+  results page shows fabricated outcomes attributed to named real organisations — and the
+  fix earlier today, which made the table agree with the match data, made it _more_
+  convincing rather than less. Worth knowing before this is shown to anyone outside the
+  project, and worth replacing with real standings before it is shown to the club.
+
 - **Doha Stadium's stand/section/row/seat topology is still modelled, not real** (Audit
   Q17). Ticketing cannot be built accurately until the real topology is supplied.
 - **`.gitleaksignore` accepts one finding by fingerprint** — the Facebook token in the audit
