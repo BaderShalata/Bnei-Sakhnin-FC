@@ -76,7 +76,7 @@ async function main(): Promise<void> {
           passwordHash,
           emailVerifiedAt: new Date(),
           preferredLocale: 'ar',
-          profile: { create: { id: randomUUID(), displayName: email.split('@')[0] } },
+          profile: { create: { id: randomUUID(), displayName: email.split('@')[0] ?? email } },
           notificationPreferences: { create: { id: randomUUID() } },
         },
       });

@@ -27,8 +27,12 @@ interface SeedEvent {
   minute: number;
   stoppage?: number;
   team: string;
-  player?: string;
-  related?: string;
+  // `| undefined` explicitly, not just `?`. Under exactOptionalPropertyTypes an optional
+  // property refuses an explicitly-passed `undefined`, and `pick()` returns exactly that
+  // when the squad is short. This file was outside the type checker until tsconfig started
+  // including prisma/, which is why it compiled.
+  player?: string | undefined;
+  related?: string | undefined;
 }
 
 const GOAL_MINUTES = [12, 27, 34, 51, 63, 78, 88];

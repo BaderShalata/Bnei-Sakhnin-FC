@@ -36,7 +36,7 @@ class SetMinuteDto {
 }
 
 class AddEventDto {
-  @IsIn(EVENT_TYPES as unknown as string[])
+  @IsIn(EVENT_TYPES)
   type!: (typeof EVENT_TYPES)[number];
 
   @IsInt()

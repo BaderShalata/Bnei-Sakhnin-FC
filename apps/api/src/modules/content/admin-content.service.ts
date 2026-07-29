@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import type { Prisma } from '@prisma/client';
 
 import { PrismaService } from '@/shared/database/prisma.service';
 import { MediaService } from '../media/media.service';
@@ -239,11 +238,11 @@ export class AdminContentService {
           beforeState: {
             slug: current.slug,
             locales: current.translations.map((t) => t.locale),
-          } as Prisma.InputJsonValue,
+          },
           afterState: {
             slug: input.slug,
             locales: input.translations.map((t) => t.locale),
-          } as Prisma.InputJsonValue,
+          },
         },
         tx,
       );

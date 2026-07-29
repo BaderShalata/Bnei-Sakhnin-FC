@@ -84,6 +84,9 @@ jobs:
           npm run db:seed-squad -w @sakhnin/api
           npm run db:seed-match-detail -w @sakhnin/api
       - run: npm run typecheck -w @sakhnin/api
+      # The API had a lint script and no config, so this step would have failed from the
+      # day the workspace was created had anything ever run it. Nothing did.
+      - run: npm run lint -w @sakhnin/api
       - run: npm run build -w @sakhnin/api
       - run: npm test -w @sakhnin/api
       - name: Integration tests against the real database

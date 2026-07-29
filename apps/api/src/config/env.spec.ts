@@ -18,7 +18,7 @@ const base = {
 
 describe('loadEnv', () => {
   it('applies documented defaults in development', () => {
-    const env = loadEnv({ ...base } as NodeJS.ProcessEnv);
+    const env = loadEnv({ ...base });
     expect(env.NODE_ENV).toBe('development');
     expect(env.PORT).toBe(3000);
     expect(env.DEFAULT_LOCALE).toBe('ar'); // Arabic-first
@@ -32,14 +32,14 @@ describe('loadEnv', () => {
 
   it('rejects a short JWT_SECRET', () => {
     expect(() =>
-      loadEnv({ ...base, JWT_SECRET: 'too-short' } as NodeJS.ProcessEnv),
+      loadEnv({ ...base, JWT_SECRET: 'too-short' }),
     ).toThrow(/JWT_SECRET/);
   });
 
   it('reports every problem at once, not one per restart', () => {
     const { DATABASE_URL: _d, REDIS_URL: _r, ...rest } = base;
     try {
-      loadEnv(rest as NodeJS.ProcessEnv);
+      loadEnv(rest);
       expect.unreachable('should have thrown');
     } catch (e) {
       const message = (e as Error).message;
@@ -52,7 +52,7 @@ describe('loadEnv', () => {
     const env = loadEnv({
       ...base,
       CORS_ORIGINS: 'https://a.test, https://b.test ',
-    } as NodeJS.ProcessEnv);
+    });
     expect(env.CORS_ORIGINS).toEqual(['https://a.test', 'https://b.test']);
   });
 
@@ -70,26 +70,26 @@ describe('loadEnv', () => {
     });
 
     it('rejects wildcard CORS', () => {
-      expect(() => loadEnv({ ...prod, CORS_ORIGINS: '*' } as NodeJS.ProcessEnv)).toThrow(
+      expect(() => loadEnv({ ...prod, CORS_ORIGINS: '*' })).toThrow(
         /CORS_ORIGINS/,
       );
     });
 
     it('rejects a non-https public URL', () => {
       expect(() =>
-        loadEnv({ ...prod, API_PUBLIC_URL: 'http://api.sakhninfc.com' } as NodeJS.ProcessEnv),
+        loadEnv({ ...prod, API_PUBLIC_URL: 'http://api.sakhninfc.com' }),
       ).toThrow(/API_PUBLIC_URL/);
     });
 
     it('rejects a JWT secret that is merely long enough for development', () => {
       expect(() =>
-        loadEnv({ ...prod, JWT_SECRET: 'x'.repeat(32) } as NodeJS.ProcessEnv),
+        loadEnv({ ...prod, JWT_SECRET: 'x'.repeat(32) }),
       ).toThrow(/JWT_SECRET/);
     });
 
     it('refuses to boot with the content importer enabled', () => {
       expect(() =>
-        loadEnv({ ...prod, CONTENT_IMPORTER_ENABLED: 'true' } as NodeJS.ProcessEnv),
+        loadEnv({ ...prod, CONTENT_IMPORTER_ENABLED: 'true' }),
       ).toThrow(/importer must never run in production/);
     });
 
@@ -98,7 +98,7 @@ describe('loadEnv', () => {
         loadEnv({
           ...prod,
           DATABASE_URL: 'postgresql://u:p@localhost:5433/db',
-        } as NodeJS.ProcessEnv),
+        }),
       ).toThrow(/DATABASE_URL/);
     });
   });
