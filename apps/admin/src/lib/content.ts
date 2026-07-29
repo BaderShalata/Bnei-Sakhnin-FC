@@ -38,10 +38,13 @@ export interface CategoryOption {
   names: Record<string, string>;
 }
 
-export const listArticles = () =>
-  apiFetch<{ items: ArticleListItem[]; nextCursor: string | null }>(
-    '/admin/content/articles?limit=50',
+export const listArticles = (status?: string) => {
+  const query = new URLSearchParams({ limit: '50' });
+  if (status) query.set('status', status);
+  return apiFetch<{ items: ArticleListItem[]; nextCursor: string | null }>(
+    `/admin/content/articles?${query}`,
   );
+};
 
 export const getArticle = (id: string) =>
   apiFetch<ArticleDetail>(`/admin/content/articles/${id}`);

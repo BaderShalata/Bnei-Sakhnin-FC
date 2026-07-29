@@ -22,6 +22,9 @@ export interface UpsertArticleInput {
   coverImageId?: string;
 }
 
+/** The statuses the editorial view may be filtered by — the ArticleStatus enum. */
+const ARTICLE_STATUSES: readonly string[] = ['draft', 'scheduled', 'published', 'archived'];
+
 @Injectable()
 export class AdminContentService {
   constructor(
@@ -32,6 +35,15 @@ export class AdminContentService {
 
   /** Every article regardless of status — this is the editorial view, not the public one. */
   async list(params: { limit: number; cursor?: string; status?: string }) {
+    // Checked rather than cast. `status as never` handed an arbitrary query string
+    // straight to a Prisma enum filter, so `?status=nonsense` came back as a 500 with a
+    // Prisma error rather than as a refusal an editor could act on.
+    if (params.status && !ARTICLE_STATUSES.includes(params.status)) {
+      throw AppError.validation(
+        `Unknown status "${params.status}". Expected one of: ${ARTICLE_STATUSES.join(', ')}.`,
+      );
+    }
+
     const rows = await this.prisma.article.findMany({
       where: {
         deletedAt: null,

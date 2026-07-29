@@ -6,12 +6,25 @@ import styles from '../dashboard.module.css';
 import content from './content.module.css';
 import { StatusButtons } from './status-buttons';
 
-export default async function ContentPage() {
+/** Matches the ArticleStatus enum. The API refuses anything else. */
+const STATUSES = ['draft', 'scheduled', 'published', 'archived'] as const;
+
+export default async function ContentPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string }>;
+}) {
   await requirePermission('article.read');
   const canCreate = await hasPermission('article.create');
   const canPublish = await hasPermission('article.publish');
 
-  const result = await listArticles();
+  const { status } = await searchParams;
+  const active = STATUSES.find((s) => s === status);
+
+  // Filtered server-side rather than in the browser. The list is cursor-paginated, so
+  // filtering the page that happens to be loaded would hide articles that exist and show
+  // a count that means nothing.
+  const result = await listArticles(active);
 
   if (!result.ok) {
     // A failed load says what happened and offers a way forward, rather than rendering an
@@ -40,8 +53,35 @@ export default async function ContentPage() {
         )}
       </div>
 
+      {/* Links, not a client-side control: each filter is a real URL an editor can
+          bookmark or send to a colleague, and it survives a reload. */}
+      <nav className={content.filters} aria-label="Filter by status">
+        <Link
+          href="/content"
+          className={`${content.filter} ${!active ? content.filterActive : ''}`}
+        >
+          All
+        </Link>
+        {STATUSES.map((name) => (
+          <Link
+            key={name}
+            href={`/content?status=${name}`}
+            className={`${content.filter} ${active === name ? content.filterActive : ''}`}
+          >
+            {name}
+          </Link>
+        ))}
+      </nav>
+
       {items.length === 0 ? (
-        <p className={styles.muted}>No articles yet. Create the first one.</p>
+        // "No articles yet" under an active filter is wrong and misleading — there may
+        // be plenty, just none in this state. Saying which filter is on lets the editor
+        // clear it rather than wonder where everything went.
+        <p className={styles.muted}>
+          {active
+            ? `No ${active} articles.`
+            : 'No articles yet. Create the first one.'}
+        </p>
       ) : (
         <div className={content.tableWrap}>
           <table className={content.table}>
