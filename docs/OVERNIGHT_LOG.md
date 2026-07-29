@@ -1,38 +1,80 @@
 # Overnight build log
 
-Autonomous session, 2026-07-28 night. Newest entries at the top.
+Autonomous session, night of 2026-07-28. Newest entries first, below the summary.
 
-Read this first in the morning: **§ Needs your attention** is the only part that requires you.
+**Read § Needs you first.** Everything else is context you can take at your own pace.
 
 ---
 
-## Needs your attention
+## Needs you
 
-0. **Firebase Messaging — BLOCKED, needs you.** Devices register and preferences work, but
-   nothing can be delivered. Two things are required and both need Firebase console access:
+Every claim here was re-checked against the repository and the running stack before this
+was written, rather than carried forward from an earlier entry.
 
-   - **An iOS app registration for `com.sakhninfc.sakhninMobile`** in the `bnei-sakhnin`
-     project, and the `GoogleService-Info.plist` it produces. The legacy app's plist cannot
-     be reused — it is issued for bundle `com.BneiSakhninApp`, and a plist is bundle-specific,
-     so registration fails with the wrong one. An `google-services.json` is needed for
-     Android on the same basis.
-   - **A service-account key** (Project settings → Service accounts) so the API can send
-     through the FCM v1 API. It is a server credential: it belongs in a secret manager and
-     must never be committed.
+### 1. Rotate the API-Sports key
 
-   Also needed before anything reaches an iPhone: an **APNs authentication key** (.p8) from
-   the Apple developer account, uploaded to Firebase.
+Confirmed still present in three commits — `4629af5` (4 files), `9e2c9ef` (2 files),
+`c6df956` (3 files). It is out of the working tree, so nothing ships it any more, but
+**history is not a hiding place**: anyone with repository access can read it. Rotation is
+the only thing that closes this.
 
-   Deliberately not faked with a placeholder token. That would create device rows that look
-   reachable and are not, which is worse than the current honest state where the absence is
-   visible.
+The literal also appears once in `.github/workflows/security.yml`, deliberately — it is the
+detection rule that stops the same key being reintroduced. That adds no exposure beyond
+what history already holds.
 
+### 2. Rotate the Facebook client token
 
-1. **Rotate the API-Sports key.** Still live in git history (`4629af5`, `9e2c9ef`, `c6df956`).
-   Redaction reduced spread; only rotation removes the exposure. Nothing I can do from here.
-2. **Rotate the Facebook client token** alongside the Facebook app review
-   (`docs/CURRENT_STATE_AUDIT.md` §9.2). Accepted in `.gitleaksignore` for scanning purposes
-   only — that does not close the rotation.
+Confirmed in `legacy/ios-swiftui/BneiSakhninApp/BneiSakhninApp/Info.plist`. It is a
+shipped-app identifier rather than a server secret, so the urgency is lower — but it should
+go with the Facebook app review. Accepted in `.gitleaksignore` for scanning purposes only;
+that does not close the rotation.
+
+### 3. Firebase Messaging — blocked on credentials
+
+Confirmed: 1 device registered, 0 with a delivery token. Preferences, quiet hours and
+device lifecycle all work; nothing can be sent. Three things are needed and all require
+console access:
+
+- **An app registration for `com.sakhninfc.sakhninMobile`** in the `bnei-sakhnin` project,
+  and the `GoogleService-Info.plist` it produces. The legacy plist cannot be reused: it is
+  issued for bundle `com.BneiSakhninApp`, and a plist is bundle-specific. `google-services.json`
+  is needed for Android on the same basis.
+- **A service-account key** (Project settings → Service accounts) so the API can send via
+  the FCM v1 API. A server credential — secret manager, never committed.
+- **An APNs authentication key** (`.p8`) from the Apple developer account, uploaded to
+  Firebase, before anything reaches an iPhone.
+
+Deliberately not stubbed with a placeholder token. That would create device rows that look
+reachable and are not, which is worse than the current state where the gap is visible.
+
+### 4. Decisions I made that you may want to revisit
+
+- **Squad, fixtures, standings and articles are placeholder data.** Obviously fake on
+  purpose, so nobody mistakes it for the real squad. Real data replaces the seeds.
+- **Doha Stadium's stand/section/row/seat topology is still modelled, not real** (Audit
+  Q17). Ticketing cannot be built accurately until the real topology is supplied.
+- **`.gitleaksignore` accepts one finding by fingerprint** — the Facebook token in the audit
+  document. Scoped to a single secret, file, line and commit, with the reasoning inline.
+
+---
+
+## How to pick this up
+
+```bash
+docker compose -f infrastructure/docker/docker-compose.yml up -d   # postgres, redis, minio, mailpit
+npm ci
+npm run prisma:deploy -w @sakhnin/api && npm run db:verify -w @sakhnin/api
+npm run db:seed -w @sakhnin/api                                    # roles and permissions
+npm run db:seed-content -w @sakhnin/api                            # then football, squad, match-detail
+ADMIN_PASSWORD="$(openssl rand -base64 24)" \
+  npm run create-admin -w @sakhnin/api -- --email you@club.test --role super_admin
+npm run dev -w @sakhnin/api          # API on :3000
+npm run dev -w @sakhnin/admin        # admin on :3001
+cd apps/mobile && flutter run        # simulator
+```
+
+Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots/`.
+`CHANGELOG.md` has the full record with reasoning.
 
 ---
 
