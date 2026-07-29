@@ -49,6 +49,7 @@ run "api: integration tests" npm run test:integration -w @sakhnin/api
 # --- Admin -------------------------------------------------------------------------
 run "admin: typecheck" npm run typecheck -w @sakhnin/admin
 run "admin: lint" npm run lint -w @sakhnin/admin
+run "admin: tests" npm test -w @sakhnin/admin
 run "admin: build" npm run build -w @sakhnin/admin
 
 # --- Mobile ------------------------------------------------------------------------

@@ -108,6 +108,9 @@ jobs:
       - run: npm ci
       - run: npm run typecheck -w @sakhnin/admin
       - run: npm run lint -w @sakhnin/admin
+      # The admin's `test` script used to be `echo "no admin tests yet" && exit 0` — a
+      # check that reported success while checking nothing, and which no job ran anyway.
+      - run: npm test -w @sakhnin/admin
       - run: npm run build -w @sakhnin/admin
 
   mobile:
