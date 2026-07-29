@@ -47,7 +47,43 @@ console access:
 Deliberately not stubbed with a placeholder token. That would create device rows that look
 reachable and are not, which is worse than the current state where the gap is visible.
 
-### 4. Decisions I made that you may want to revisit
+### 4. A user cannot be deleted once they have done anything audited
+
+Found while cleaning up after myself, not by looking for it.
+
+I created a throwaway administrator to drive the admin in a browser, and could not delete
+it afterwards. Deleting a user cascades to `audit_logs.actor_user_id`, and the append-only
+trigger refuses:
+
+```
+audit_logs is append-only: UPDATE is not permitted
+HINT: Correct a mistaken entry by appending a new record, never by editing history.
+```
+
+The trigger is doing exactly what it was built to do — audit history that a delete can
+rewrite is not an audit trail. But it means **account deletion currently fails for any
+account that has ever performed an audited action**, which is every administrator and
+eventually every supporter who buys a ticket. That collides with a right-to-erasure
+request, and it is better to decide the answer now than during one.
+
+The usual resolution is to erase the *person* and keep the *record*: null or pseudonymise
+the personal fields on `users` and leave the audit rows pointing at an id that no longer
+identifies anybody. That is a deliberate design decision with legal weight, so I have not
+made it unilaterally.
+
+I left the throwaway account in place but neutralised — status `suspended`, `deleted_at`
+set, sessions revoked, and the password replaced with 32 random bytes that were hashed and
+never printed, so nobody knows it including me. Confirmed it now returns 401. **This is
+local only**; it exists in your development database and nowhere else.
+
+To create your own administrator:
+
+```bash
+ADMIN_PASSWORD="$(openssl rand -base64 24)" \
+  npm run create-admin -w @sakhnin/api -- --email you@club.test --role super_admin
+```
+
+### 5. Decisions I made that you may want to revisit
 
 - **Squad, fixtures, standings and articles are placeholder data.** Obviously fake on
   purpose, so nobody mistakes it for the real squad. Real data replaces the seeds.
