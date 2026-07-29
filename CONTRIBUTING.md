@@ -74,8 +74,14 @@ mobile, and the Firestore rules against the emulator — and exits non-zero nami
 failed. Catching a failure in ninety seconds locally beats catching it in eight minutes on
 a runner.
 
-CI runs format, lint, type-check, tests, dependency audit, and secret scanning. It will catch
-you; catching yourself is faster.
+CI runs formatting, lint, type-check, tests, secret scanning, and a dependency audit that
+fails on a **critical** vulnerability in a shipped dependency. It does not fail on `high` —
+there are eight of those in production dependencies today and every one needs a major
+upgrade, so a gate at that level would be red from the day it was added and ignored by the
+week after. The standing list is in `docs/OVERNIGHT_LOG.md`; it is a decision, not an
+oversight.
+
+CI will catch you; catching yourself is faster.
 
 ## Secrets — read this once, properly
 

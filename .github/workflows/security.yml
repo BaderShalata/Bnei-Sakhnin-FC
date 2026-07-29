@@ -171,6 +171,30 @@ jobs:
           fi
           echo "OK: no storage deploy step"
 
+  dependency-audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Production dependencies only, and only criticals.
+      #
+      # Both narrowings are deliberate. Dev-tree findings are in build tooling that never
+      # reaches a supporter, and mixing them in triples the count for no change in risk.
+      # And a gate that fails on every `high` would be red from the day it was added —
+      # there are eight in production right now, every one of them needing a major upgrade
+      # (NestJS 10 → 11, Next) that is a deliberate piece of work rather than a patch. A
+      # permanently red check gets ignored, and then so does the next one.
+      #
+      # This passes today and fails the day a critical appears in shipped code. The
+      # standing backlog is in docs/OVERNIGHT_LOG.md, not hidden behind a green tick.
+      - name: No critical vulnerabilities in shipped dependencies
+        run: npm audit --omit=dev --audit-level=critical
+
   firestore-rules:
     name: Firestore rules tests
     runs-on: ubuntu-latest

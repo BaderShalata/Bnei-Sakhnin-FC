@@ -76,7 +76,38 @@ made in the supporter's own time rather than the server's. Whatever sends should
 one function that answers "is this deliverable to this device right now", with that case
 tested.
 
-### 4. A user cannot be deleted once they have done anything audited
+### 4. Seventeen vulnerabilities in shipped dependencies, and one upgrade clears most of them
+
+Nothing was auditing dependencies. CONTRIBUTING claimed CI did; no workflow ran it. There is
+a job now, and it is deliberately narrow — see below for why.
+
+`npm audit --omit=dev` reports **17 in production code: 8 high, 9 moderate.** The ones worth
+your attention, because they touch paths this app actually uses:
+
+| Package                        | What                                     | Why it matters here                                           |
+| ------------------------------ | ---------------------------------------- | ------------------------------------------------------------- |
+| `nodemailer`                   | Email can reach an unintended domain     | This API sends every verification and password-reset message. |
+| `multer`                       | Denial of service via incomplete cleanup | The media upload path.                                        |
+| `sharp` → libvips              | Four CVEs                                | Image processing.                                             |
+| `lodash`                       | Code injection via `_.template`          | Reached through `@nestjs/swagger`.                            |
+| `js-yaml`                      | Prototype pollution                      | Same.                                                         |
+| `qs`, `body-parser`, `express` | Denial of service                        | Every request.                                                |
+
+**Almost all of them resolve to one change: NestJS 10 → 11.** That is a deliberate upgrade
+with breaking changes across the API, not something to apply unattended, so it is written
+down here rather than attempted.
+
+**Do not run `npm audit fix --force`.** It proposes `next@9.3.3` — a downgrade of seven
+major versions that would destroy the admin. `npm audit fix` without `--force` was run and
+changed exactly one transitive dev dependency; nothing in production is fixable without the
+major upgrade.
+
+The CI gate fails on a **critical** in a shipped dependency and not on `high`. There are
+eight highs today; a gate at that level would be red from the day it was added and ignored
+by the week after, which is how a check stops meaning anything. It passes now and will fail
+the day something genuinely urgent appears.
+
+### 5. A user cannot be deleted once they have done anything audited
 
 Found while cleaning up after myself, not by looking for it.
 
@@ -112,7 +143,7 @@ ADMIN_PASSWORD="$(openssl rand -base64 24)" \
   npm run create-admin -w @sakhnin/api -- --email you@club.test --role super_admin
 ```
 
-### 5. Decisions I made that you may want to revisit
+### 6. Decisions I made that you may want to revisit
 
 - **Squad, fixtures, standings and articles are placeholder data.** Obviously fake on
   purpose, so nobody mistakes it for the real squad. Real data replaces the seeds.
