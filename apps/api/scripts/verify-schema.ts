@@ -29,6 +29,9 @@ const REQUIRED_INDEXES = [
   'idx_article_translations_title_trgm',
   'idx_player_translations_search',
   'idx_player_translations_name_trgm',
+  // Partial, so Prisma cannot express it and therefore cannot see it — the same blind spot
+  // that let a generated migration DROP the four above.
+  'idx_outbox_messages_pending_attempt',
 ];
 
 const REQUIRED_EXTENSIONS = ['pg_trgm', 'citext'];

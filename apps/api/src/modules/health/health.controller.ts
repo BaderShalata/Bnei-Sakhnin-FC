@@ -54,25 +54,44 @@ export class HealthController {
     status: 'ok' | 'behind';
     overdueScheduledArticles: number;
     stuckOutboxMessages: number;
+    failedOutboxMessages: number;
   }> {
     // Five minutes, against a 30-second poll: long enough that a slow pass or a restart
     // does not raise an alert, short enough that a stopped relay is noticed while the
     // article is only late rather than missed entirely.
     const threshold = new Date(Date.now() - 5 * 60 * 1000);
 
-    const [overdueScheduledArticles, stuckOutboxMessages] = await Promise.all([
-      this.prisma.article.count({
-        where: { status: 'scheduled', deletedAt: null, publishedAt: { lte: threshold } },
-      }),
-      this.prisma.outboxMessage.count({
-        where: { status: 'pending', createdAt: { lte: threshold } },
-      }),
-    ]);
+    const [overdueScheduledArticles, stuckOutboxMessages, failedOutboxMessages] =
+      await Promise.all([
+        this.prisma.article.count({
+          where: { status: 'scheduled', deletedAt: null, publishedAt: { lte: threshold } },
+        }),
+        this.prisma.outboxMessage.count({
+          where: { status: 'pending', createdAt: { lte: threshold } },
+        }),
+        // Counted separately, and this omission was worse than a missing metric.
+        // `stuckOutboxMessages` matches on `status: 'pending'`, so the moment the relay
+        // gives up on a message it stops being pending and **drops out of the count**.
+        // This probe therefore returned to `ok` precisely when a message had been lost for
+        // good — reporting health at the exact moment it should have raised the alarm.
+        // Confirmed against the running stack: one permanently failed message, status
+        // `ok`, both counts zero.
+        //
+        // No time threshold. `failed` is terminal; the relay will never touch it again, so
+        // there is no window in which it is merely late.
+        this.prisma.outboxMessage.count({ where: { status: 'failed' } }),
+      ]);
 
     return {
-      status: overdueScheduledArticles === 0 && stuckOutboxMessages === 0 ? 'ok' : 'behind',
+      status:
+        overdueScheduledArticles === 0 &&
+        stuckOutboxMessages === 0 &&
+        failedOutboxMessages === 0
+          ? 'ok'
+          : 'behind',
       overdueScheduledArticles,
       stuckOutboxMessages,
+      failedOutboxMessages,
     };
   }
 

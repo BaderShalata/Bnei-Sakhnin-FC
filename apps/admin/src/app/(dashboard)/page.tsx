@@ -12,6 +12,7 @@ interface WorkHealth {
   status: 'ok' | 'behind';
   overdueScheduledArticles: number;
   stuckOutboxMessages: number;
+  failedOutboxMessages: number;
 }
 
 /**
@@ -77,7 +78,20 @@ export default async function OverviewPage() {
               {work.data.stuckOutboxMessages} email
               {work.data.stuckOutboxMessages === 1
                 ? ' is still waiting to send.'
-                : 's are still waiting to send.'}
+                : 's are still waiting to send.'}{' '}
+            </>
+          )}
+          {/* Deliberately different words. "Waiting to send" is late; this one is over —
+              the relay has given up and will never try again, so it needs a person. Without
+              this clause the banner could appear saying only "Background work is behind",
+              with both counts above at zero and no explanation, in the one case that
+              actually needs acting on. */}
+          {work.data.failedOutboxMessages > 0 && (
+            <>
+              {work.data.failedOutboxMessages} email
+              {work.data.failedOutboxMessages === 1
+                ? ' was given up on and will not be retried.'
+                : 's were given up on and will not be retried.'}
             </>
           )}
         </div>

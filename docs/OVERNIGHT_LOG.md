@@ -191,6 +191,81 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 44 — A verification email queued during a deploy died in twelve seconds, and the probe said ok ⚠️ read this one
+
+Two defects that compound into one bad outcome, both confirmed against the running stack
+before anything was changed.
+
+### The backoff only worked on messages younger than 96 seconds
+
+The relay retried with exponential backoff — measured from `created_at`. That works only
+while the message is younger than the longest wait. **A message queued while the relay was
+down is far older than that on its very first attempt**, so every wait was trivially
+satisfied.
+
+Inserted one pending message aged an hour and watched the running relay:
+
+```
+3603s old  retry=1  status=pending
+3606s old  retry=2  status=pending
+3609s old  retry=3  status=pending
+3612s old  retry=4  status=pending
+3616s old  retry=5  status=failed
+```
+
+**Five retries in twelve seconds, then permanently failed.** No backoff at all — in exactly
+the situation backoff exists for, since a relay restart means everything is recovering at
+once and SMTP most likely still is. For a verification email that means a supporter who
+registered during a deploy can never use their account.
+
+Backoff is now measured from a new `last_attempt_at`, stamped on every attempt. Re-run
+after the fix: retry=1, then six seconds later retry=2, then a twelve-second wait.
+
+### And the probe reported health at the moment the message was lost
+
+`/health/work` counts `stuckOutboxMessages` as `status: 'pending'`. The moment the relay
+gives up, the message stops being pending and **drops out of the count**. With one
+permanently failed message sitting in the table:
+
+```json
+{ "status": "ok", "overdueScheduledArticles": 0, "stuckOutboxMessages": 0 }
+```
+
+The probe went green _because_ the message had been lost for good. The relay's own comment
+says failed messages are "left in place for inspection" — nothing was inspecting, and the
+one thing that could have was filtering them out.
+
+`failedOutboxMessages` is now counted separately, with no time threshold: `failed` is
+terminal, so there is no window in which it is merely late. Same probe, same message, after:
+`{"status":"behind", …,"failedOutboxMessages":1}`.
+
+The admin's overview banner needed the third clause too — without it the alert could render
+saying only "Background work is behind", both other counts zero, with no explanation, in the
+one case that actually needs a person.
+
+### One thing left deliberately undone
+
+Five attempts at 6+12+24+48 spans **90 seconds**. That is seven times the twelve the broken
+schedule delivered, and still less than many deploys take. Lengthening the budget is a
+policy change with its own cost — a message sits pending longer before anyone is told — and
+the compensating control is the other half of this fix: giving up is now loud. **Whoever
+sets up alerting should decide whether 90 seconds is the right budget.** It is asserted as
+an exact number in `retry-schedule.spec.ts` so that changing it is a deliberate act.
+
+Eleven tests: six on the schedule as a plain function, five on the relay against a real
+database. Sabotage-checked in both halves — measuring from `createdAt` again fails two,
+dropping the `lastAttemptAt` stamp fails two more.
+
+While writing the relay tests: `processBatch` reads _every_ pending row, so a test with a
+failing fake mailer would bump the retry count of any genuine pending message in the
+development database. Fixtures are now purged before each test rather than accumulating.
+
+The new partial index is raw SQL that Prisma cannot express, so it is asserted in
+`verify-schema.ts` — the same blind spot that once let a generated migration DROP the four
+full-text indexes.
+
+---
+
 ## 43 — The app told a supporter in a full stadium that something went wrong ⚠️ read this one
 
 Every screen picks between two states: `OfflineView` when there is no usable connection,

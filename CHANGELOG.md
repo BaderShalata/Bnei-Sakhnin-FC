@@ -111,6 +111,29 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Fixed — a verification email queued during a deploy died in twelve seconds, and the probe said ok
+
+Two defects that compound. The relay's exponential backoff was measured from `created_at`,
+which works only while a message is younger than the longest wait — **a message queued while
+the relay was down is far older than that on its first attempt**, so every wait was
+trivially satisfied. Confirmed live: an hour-old message went retry=1 through retry=5 and
+`failed` across four consecutive polls, twelve seconds in total, with no backoff at all.
+That is precisely the moment backoff exists for, since a relay restart means SMTP is most
+likely still recovering too. For a verification email it means someone who registered during
+a deploy can never use their account. Backoff now measures from a new `last_attempt_at`
+stamped on every attempt.
+
+And `/health/work` counted only `status: 'pending'`, so the moment the relay gave up the
+message stopped being pending and dropped out of the count — the probe returned `ok`
+_because_ a message had been lost for good. `failedOutboxMessages` is now counted with no
+time threshold, since `failed` is terminal, and the admin's overview banner gained the
+matching clause; without it the alert could render saying only "Background work is behind"
+with no explanation.
+
+**Left deliberately undone:** five attempts span 90 seconds, still less than many deploys
+take. Lengthening the budget is a policy decision with its own cost, and giving up is now at
+least loud. Asserted as an exact number so changing it is deliberate.
+
 #### Fixed — the app told a supporter in a full stadium that something went wrong
 
 Every screen chooses between `OfflineView` and `ErrorView`, and all eleven choose correctly.

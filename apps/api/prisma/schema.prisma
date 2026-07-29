@@ -382,6 +382,10 @@ model OutboxMessage {
   publishedAt  DateTime? @map("published_at") @db.Timestamptz(3)
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
+  /// When the relay last tried. Backoff is measured from here, not from `createdAt` —
+  /// see the migration for what measuring it from creation did.
+  lastAttemptAt DateTime? @map("last_attempt_at") @db.Timestamptz(3)
+
   @@index([status, createdAt])
   @@map("outbox_messages")
 }
