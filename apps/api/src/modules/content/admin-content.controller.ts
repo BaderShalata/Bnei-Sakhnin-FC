@@ -78,8 +78,13 @@ class UpdateArticleDto extends UpsertArticleDto {
 }
 
 class SetStatusDto {
-  @IsIn(['draft', 'published', 'archived'])
-  status!: 'draft' | 'published' | 'archived';
+  @IsIn(['draft', 'scheduled', 'published', 'archived'])
+  status!: 'draft' | 'scheduled' | 'published' | 'archived';
+
+  /** Required when scheduling, and must be in the future. */
+  @IsOptional()
+  @IsString()
+  publishAt?: string;
 }
 
 @ApiTags('admin/content')
@@ -143,12 +148,17 @@ export class AdminContentController {
   // Publishing is a separate permission from editing on purpose: writing an article and
   // deciding it goes live are different responsibilities.
   @RequirePermissions(PERMISSIONS.ARTICLE_PUBLISH)
-  @ApiOperation({ summary: 'Publish, unpublish, or archive' })
+  @ApiOperation({
+    summary: 'Publish, schedule, unpublish, or archive',
+    description:
+      'Scheduling needs a future publishAt. The article stays invisible until then ' +
+      'regardless of status, because the public query gates on published_at <= now().',
+  })
   setStatus(
     @Param('id') id: string,
     @Body() dto: SetStatusDto,
     @CurrentUser() user: AuthenticatedUser,
   ) {
-    return this.content.setStatus(id, dto.status, user.id);
+    return this.content.setStatus(id, dto.status, user.id, dto.publishAt);
   }
 }

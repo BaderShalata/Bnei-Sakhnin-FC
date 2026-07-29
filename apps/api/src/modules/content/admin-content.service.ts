@@ -252,16 +252,50 @@ export class AdminContentService {
     return this.byId(id);
   }
 
-  /** Publishing is a separate permission from editing, and is always audited. */
-  async setStatus(id: string, status: 'draft' | 'published' | 'archived', actorUserId: string) {
+  /**
+   * Publishing is a separate permission from editing, and is always audited.
+   *
+   * `scheduled` requires a future `publishAt`. The article is not visible until that
+   * moment either way — the public query gates on `published_at <= now()` regardless of
+   * status — so a failed promoter delays an article rather than leaking it early. That
+   * ordering is deliberate: the safe failure is the one where nothing appears.
+   */
+  async setStatus(
+    id: string,
+    status: 'draft' | 'scheduled' | 'published' | 'archived',
+    actorUserId: string,
+    publishAt?: string,
+  ) {
     const current = await this.prisma.article.findFirst({
       where: { id, deletedAt: null },
       include: { translations: { select: { locale: true, body: true } } },
     });
     if (!current) throw AppError.notFound('Article');
 
-    if (status === 'published' && current.translations.length === 0) {
+    if (
+      (status === 'published' || status === 'scheduled') &&
+      current.translations.length === 0
+    ) {
       throw AppError.validation('An article cannot be published with no translations');
+    }
+
+    let scheduledFor: Date | null = null;
+    if (status === 'scheduled') {
+      if (!publishAt) {
+        throw AppError.validation('Scheduling needs a date and time to publish');
+      }
+      scheduledFor = new Date(publishAt);
+      if (Number.isNaN(scheduledFor.getTime())) {
+        throw AppError.validation('That publish time is not a valid date');
+      }
+      if (scheduledFor <= new Date()) {
+        // Scheduling something for the past is almost always a mistake — a mistyped year,
+        // or a timezone the editor did not expect. Publishing it immediately would hide
+        // the error; refusing surfaces it while it is still cheap to correct.
+        throw AppError.validation(
+          'That time has already passed. Publish it now instead, or pick a future time.',
+        );
+      }
     }
 
     await this.prisma.$transaction(async (tx) => {
@@ -270,9 +304,14 @@ export class AdminContentService {
         data: {
           status,
           // Set once, on first publish, so re-publishing does not reorder the feed and
-          // push an old article back to the top.
+          // push an old article back to the top. Scheduling writes the chosen time
+          // directly, which is what both the promoter and the public query read.
           publishedAt:
-            status === 'published' && !current.publishedAt ? new Date() : current.publishedAt,
+            status === 'scheduled'
+              ? scheduledFor
+              : status === 'published' && !current.publishedAt
+                ? new Date()
+                : current.publishedAt,
           version: { increment: 1 },
         },
       });
