@@ -122,8 +122,10 @@ console.log('\nDisciplinary cards');
   // meaning in a match timeline.
   const y = tokens.color.card.yellow;
   const r = tokens.color.card.red;
-  check('yellow and red cards differ in both themes',
-    y.light.$value !== r.light.$value && y.dark.$value !== r.dark.$value);
+  check(
+    'yellow and red cards differ in both themes',
+    y.light.$value !== r.light.$value && y.dark.$value !== r.dark.$value,
+  );
   check(
     `card yellow is not the warning colour ${tokens.color.semantic.warning.light.$value}`,
     y.light.$value !== tokens.color.semantic.warning.light.$value,
@@ -163,10 +165,7 @@ check('no font size below 11px', Math.min(...sizes) >= 11);
 for (const [name, node] of Object.entries(tokens.font.scale)) {
   if (name.startsWith('$')) continue;
   const { size, lineHeight } = node.$value;
-  check(
-    `${name} line height (${lineHeight}) exceeds size (${size})`,
-    lineHeight > size,
-  );
+  check(`${name} line height (${lineHeight}) exceeds size (${size})`, lineHeight > size);
 }
 
 console.log('\nRTL rules');
@@ -201,8 +200,6 @@ const css = existsSync(join(HERE, 'dist', 'tokens.css'))
 check('CSS output uses no left/right physical properties', !/:\s*(left|right)\b/.test(css));
 
 console.log(
-  failures === 0
-    ? '\nAll token invariants hold.\n'
-    : `\n${failures} invariant(s) violated.\n`,
+  failures === 0 ? '\nAll token invariants hold.\n' : `\n${failures} invariant(s) violated.\n`,
 );
 process.exit(failures === 0 ? 0 : 1);

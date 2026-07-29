@@ -172,8 +172,8 @@ export function ArticleEditor({ article, categories }: Props) {
           {/* dir="auto" so this English hint stays left-to-right inside an RTL pane.
               Without it the full stop jumps to the front of the sentence. */}
           <p className={styles.hint} dir="auto">
-            Leave every field in a language blank to publish without that translation.
-            Readers will see the Arabic version, labelled as such.
+            Leave every field in a language blank to publish without that translation. Readers
+            will see the Arabic version, labelled as such.
           </p>
         </div>
       ))}
@@ -186,12 +186,14 @@ export function ArticleEditor({ article, categories }: Props) {
         {/* Saving is blocked while an upload is in flight. Otherwise the article can be
             saved with the previous image — or none — while the editor believes the new
             one attached, which is the legacy admin's defect in a new place. */}
-        <button
-          type="submit"
-          className={styles.primaryButton}
-          disabled={pending || uploading}
-        >
-          {uploading ? 'Waiting for upload…' : pending ? 'Saving…' : article ? 'Save changes' : 'Create draft'}
+        <button type="submit" className={styles.primaryButton} disabled={pending || uploading}>
+          {uploading
+            ? 'Waiting for upload…'
+            : pending
+              ? 'Saving…'
+              : article
+                ? 'Save changes'
+                : 'Create draft'}
         </button>
         {state.savedId && article && <span className={styles.saved}>Saved</span>}
       </div>

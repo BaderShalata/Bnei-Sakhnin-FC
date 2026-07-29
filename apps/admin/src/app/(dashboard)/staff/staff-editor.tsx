@@ -175,8 +175,8 @@ export function StaffEditor({ staff }: Props) {
               maxLength={80}
             />
             <span className={styles.hint} dir="auto">
-              What supporters read — “المدرب الرئيسي”, “Head Coach”. Translated, not
-              copied from the role above.
+              What supporters read — “المدرب الرئيسي”, “Head Coach”. Translated, not copied
+              from the role above.
             </span>
           </label>
         </div>
@@ -189,11 +189,7 @@ export function StaffEditor({ staff }: Props) {
       <div className={styles.actions}>
         {/* Blocked while an upload is in flight, or the record saves with the previous
             photo while the editor believes the new one attached. */}
-        <button
-          type="submit"
-          className={styles.primaryButton}
-          disabled={pending || uploading}
-        >
+        <button type="submit" className={styles.primaryButton} disabled={pending || uploading}>
           {uploading
             ? 'Waiting for upload…'
             : pending

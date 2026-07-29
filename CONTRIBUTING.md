@@ -91,7 +91,7 @@ Secrets belong in:
 - a secret manager, in deployed environments
 
 **A subtlety that has already bitten this repository:** a `.gitignore` pattern containing a
-slash is *anchored to the repository root*. `Config/Local.user.xcconfig` matches only at the
+slash is _anchored to the repository root_. `Config/Local.user.xcconfig` matches only at the
 root — when that file moved into `legacy/`, it silently stopped being ignored. Prefer
 unanchored patterns (`Local.user.xcconfig`) or `**/`-prefixed ones for files that might move.
 
@@ -125,7 +125,7 @@ Reviewers should ask, in roughly this order:
 2. What happens when the network fails halfway through?
 3. Does this work in Arabic, right-to-left, at 200% text size?
 4. Is the failure path visible to the user, or does it fail silently?
-5. Would a colleague understand *why* this is written this way in six months?
+5. Would a colleague understand _why_ this is written this way in six months?
 
 Question 4 deserves emphasis. The single most common defect class found in the Phase 0 audit was
 **silent failure** — `print()` to a console nobody reads, a `nil` coalesced to `""`, a document

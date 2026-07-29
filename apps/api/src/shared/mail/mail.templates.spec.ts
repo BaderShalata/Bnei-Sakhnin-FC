@@ -47,7 +47,17 @@ describe('email templates', () => {
     // which is the entire reason the constant is allowed to be duplicated at all.
     const tokens = JSON.parse(
       readFileSync(
-        join(__dirname, '..', '..', '..', '..', '..', 'packages', 'design-tokens', 'tokens.json'),
+        join(
+          __dirname,
+          '..',
+          '..',
+          '..',
+          '..',
+          '..',
+          'packages',
+          'design-tokens',
+          'tokens.json',
+        ),
         'utf8',
       ),
     ) as { color: { red: { '500': { $value: string } } } };

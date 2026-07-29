@@ -128,8 +128,8 @@ export default async function PreviewArticlePage({
           )}
           {article.data.coverImage && !article.data.coverImage.altText && (
             <p className={preview.warning} dir="auto">
-              This cover image has no alternative text, so it is invisible to a supporter
-              using a screen reader.
+              This cover image has no alternative text, so it is invisible to a supporter using
+              a screen reader.
             </p>
           )}
 

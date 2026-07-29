@@ -12,8 +12,7 @@ export const PERMISSIONS_KEY = 'authz:permissions';
  * forgetting a guard silently expose the route, which is the failure mode this design
  * exists to prevent.
  */
-export const Public = (): MethodDecorator & ClassDecorator =>
-  SetMetadata(PUBLIC_KEY, true);
+export const Public = (): MethodDecorator & ClassDecorator => SetMetadata(PUBLIC_KEY, true);
 
 /**
  * Declares the permissions a route requires. All listed permissions must be held.

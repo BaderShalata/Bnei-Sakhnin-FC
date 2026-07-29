@@ -70,8 +70,7 @@ export class HealthController {
     ]);
 
     return {
-      status:
-        overdueScheduledArticles === 0 && stuckOutboxMessages === 0 ? 'ok' : 'behind',
+      status: overdueScheduledArticles === 0 && stuckOutboxMessages === 0 ? 'ok' : 'behind',
       overdueScheduledArticles,
       stuckOutboxMessages,
     };

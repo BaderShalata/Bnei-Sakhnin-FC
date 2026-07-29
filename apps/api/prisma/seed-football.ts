@@ -13,12 +13,48 @@ import { randomUUID } from 'node:crypto';
 const prisma = new PrismaClient();
 
 const TEAMS = [
-  { slug: 'bnei-sakhnin', isClub: true, ar: ['بني سخنين', 'سخنين'], he: ['בני סכנין', 'סכנין'], en: ['Bnei Sakhnin', 'Sakhnin'] },
-  { slug: 'maccabi-haifa', isClub: false, ar: ['مكابي حيفا', 'حيفا'], he: ['מכבי חיפה', 'חיפה'], en: ['Maccabi Haifa', 'Haifa'] },
-  { slug: 'hapoel-beer-sheva', isClub: false, ar: ['هبوعيل بئر السبع', 'بئر السبع'], he: ['הפועל באר שבע', 'ב"ש'], en: ['Hapoel Beer Sheva', 'Beer Sheva'] },
-  { slug: 'maccabi-tel-aviv', isClub: false, ar: ['مكابي تل أبيب', 'تل أبيب'], he: ['מכבי תל אביב', 'ת"א'], en: ['Maccabi Tel Aviv', 'Tel Aviv'] },
-  { slug: 'beitar-jerusalem', isClub: false, ar: ['بيتار القدس', 'بيتار'], he: ['בית"ר ירושלים', 'בית"ר'], en: ['Beitar Jerusalem', 'Beitar'] },
-  { slug: 'hapoel-haifa', isClub: false, ar: ['هبوعيل حيفا', 'هـ. حيفا'], he: ['הפועל חיפה', 'ה. חיפה'], en: ['Hapoel Haifa', 'H. Haifa'] },
+  {
+    slug: 'bnei-sakhnin',
+    isClub: true,
+    ar: ['بني سخنين', 'سخنين'],
+    he: ['בני סכנין', 'סכנין'],
+    en: ['Bnei Sakhnin', 'Sakhnin'],
+  },
+  {
+    slug: 'maccabi-haifa',
+    isClub: false,
+    ar: ['مكابي حيفا', 'حيفا'],
+    he: ['מכבי חיפה', 'חיפה'],
+    en: ['Maccabi Haifa', 'Haifa'],
+  },
+  {
+    slug: 'hapoel-beer-sheva',
+    isClub: false,
+    ar: ['هبوعيل بئر السبع', 'بئر السبع'],
+    he: ['הפועל באר שבע', 'ב"ש'],
+    en: ['Hapoel Beer Sheva', 'Beer Sheva'],
+  },
+  {
+    slug: 'maccabi-tel-aviv',
+    isClub: false,
+    ar: ['مكابي تل أبيب', 'تل أبيب'],
+    he: ['מכבי תל אביב', 'ת"א'],
+    en: ['Maccabi Tel Aviv', 'Tel Aviv'],
+  },
+  {
+    slug: 'beitar-jerusalem',
+    isClub: false,
+    ar: ['بيتار القدس', 'بيتار'],
+    he: ['בית"ר ירושלים', 'בית"ר'],
+    en: ['Beitar Jerusalem', 'Beitar'],
+  },
+  {
+    slug: 'hapoel-haifa',
+    isClub: false,
+    ar: ['هبوعيل حيفا', 'هـ. حيفا'],
+    he: ['הפועל חיפה', 'ה. חיפה'],
+    en: ['Hapoel Haifa', 'H. Haifa'],
+  },
 ];
 
 const hours = (h: number) => new Date(Date.now() + h * 60 * 60 * 1000);
@@ -27,13 +63,61 @@ const days = (d: number) => hours(d * 24);
 /** Kick-off times are stored UTC; these are simply offsets from now so the fixture list
  *  always straddles the present moment however long after seeding it is viewed. */
 const MATCHES = [
-  { home: 'maccabi-haifa', away: 'bnei-sakhnin', at: days(-12), status: 'finished' as const, hs: 1, as: 2, venue: 'Sammy Ofer Stadium', round: 'Round 1' },
-  { home: 'bnei-sakhnin', away: 'beitar-jerusalem', at: days(-6), status: 'finished' as const, hs: 3, as: 1, venue: 'Doha Stadium', round: 'Round 2' },
-  { home: 'hapoel-haifa', away: 'bnei-sakhnin', at: days(-2), status: 'finished' as const, hs: 0, as: 0, venue: 'Sammy Ofer Stadium', round: 'Round 3' },
+  {
+    home: 'maccabi-haifa',
+    away: 'bnei-sakhnin',
+    at: days(-12),
+    status: 'finished' as const,
+    hs: 1,
+    as: 2,
+    venue: 'Sammy Ofer Stadium',
+    round: 'Round 1',
+  },
+  {
+    home: 'bnei-sakhnin',
+    away: 'beitar-jerusalem',
+    at: days(-6),
+    status: 'finished' as const,
+    hs: 3,
+    as: 1,
+    venue: 'Doha Stadium',
+    round: 'Round 2',
+  },
+  {
+    home: 'hapoel-haifa',
+    away: 'bnei-sakhnin',
+    at: days(-2),
+    status: 'finished' as const,
+    hs: 0,
+    as: 0,
+    venue: 'Sammy Ofer Stadium',
+    round: 'Round 3',
+  },
   // Deliberately close, so the countdown shows hours rather than a flat number of days.
-  { home: 'bnei-sakhnin', away: 'maccabi-tel-aviv', at: hours(30), status: 'scheduled' as const, venue: 'Doha Stadium', round: 'Round 4' },
-  { home: 'hapoel-beer-sheva', away: 'bnei-sakhnin', at: days(8), status: 'scheduled' as const, venue: 'Turner Stadium', round: 'Round 5' },
-  { home: 'bnei-sakhnin', away: 'hapoel-haifa', at: days(15), status: 'scheduled' as const, venue: 'Doha Stadium', round: 'Round 6' },
+  {
+    home: 'bnei-sakhnin',
+    away: 'maccabi-tel-aviv',
+    at: hours(30),
+    status: 'scheduled' as const,
+    venue: 'Doha Stadium',
+    round: 'Round 4',
+  },
+  {
+    home: 'hapoel-beer-sheva',
+    away: 'bnei-sakhnin',
+    at: days(8),
+    status: 'scheduled' as const,
+    venue: 'Turner Stadium',
+    round: 'Round 5',
+  },
+  {
+    home: 'bnei-sakhnin',
+    away: 'hapoel-haifa',
+    at: days(15),
+    status: 'scheduled' as const,
+    venue: 'Doha Stadium',
+    round: 'Round 6',
+  },
 ];
 
 async function main(): Promise<void> {
@@ -59,7 +143,12 @@ async function main(): Promise<void> {
   const season = await prisma.season.upsert({
     where: { competitionId_label: { competitionId: competition.id, label: '2026/27' } },
     update: { isCurrent: true },
-    create: { id: randomUUID(), competitionId: competition.id, label: '2026/27', isCurrent: true },
+    create: {
+      id: randomUUID(),
+      competitionId: competition.id,
+      label: '2026/27',
+      isCurrent: true,
+    },
   });
 
   const teamIds = new Map<string, string>();
@@ -185,7 +274,12 @@ export async function seedStandings(): Promise<void> {
           const ours = (home ? m.homeScore : m.awayScore) ?? 0;
           const theirs = (home ? m.awayScore : m.homeScore) ?? 0;
           return {
-            outcome: ours > theirs ? ('W' as const) : ours === theirs ? ('D' as const) : ('L' as const),
+            outcome:
+              ours > theirs
+                ? ('W' as const)
+                : ours === theirs
+                  ? ('D' as const)
+                  : ('L' as const),
             gf: ours,
             ga: theirs,
           };
@@ -223,15 +317,29 @@ export async function seedStandings(): Promise<void> {
       await prisma2.standingRow.upsert({
         where: { seasonId_teamId: { seasonId: season.id, teamId: row.team.id } },
         update: {
-          position, played: row.played, won: row.won, drawn: row.drawn, lost: row.lost,
-          goalsFor: row.goalsFor, goalsAgainst: row.goalsAgainst,
-          points: row.points, recentForm: row.recentForm,
+          position,
+          played: row.played,
+          won: row.won,
+          drawn: row.drawn,
+          lost: row.lost,
+          goalsFor: row.goalsFor,
+          goalsAgainst: row.goalsAgainst,
+          points: row.points,
+          recentForm: row.recentForm,
         },
         create: {
-          id: randomUUID(), seasonId: season.id, teamId: row.team.id,
-          position, played: row.played, won: row.won, drawn: row.drawn, lost: row.lost,
-          goalsFor: row.goalsFor, goalsAgainst: row.goalsAgainst,
-          points: row.points, recentForm: row.recentForm,
+          id: randomUUID(),
+          seasonId: season.id,
+          teamId: row.team.id,
+          position,
+          played: row.played,
+          won: row.won,
+          drawn: row.drawn,
+          lost: row.lost,
+          goalsFor: row.goalsFor,
+          goalsAgainst: row.goalsAgainst,
+          points: row.points,
+          recentForm: row.recentForm,
         },
       });
       position += 1;

@@ -10,12 +10,12 @@
 
 ### 1.1 Sources examined
 
-| Source | What it provided | Confidence |
-|--------|------------------|-----------|
-| Club crest, `SakhninGallery/Sakhnin512.png` | Authoritative brand colours, sampled per-pixel | **High** — primary source |
-| `sakhninfc.com/ara/home` CSS bundles (142 KB, 3 files) | Typography stack, surface treatment | **High** — measured |
-| `sakhninfc.com` markup and rendering | Layout patterns, content hierarchy, imagery style | Medium |
-| Legacy app `Assets.xcassets` | Existing in-app colour usage | Medium — inconsistent with crest |
+| Source                                                 | What it provided                                  | Confidence                       |
+| ------------------------------------------------------ | ------------------------------------------------- | -------------------------------- |
+| Club crest, `SakhninGallery/Sakhnin512.png`            | Authoritative brand colours, sampled per-pixel    | **High** — primary source        |
+| `sakhninfc.com/ara/home` CSS bundles (142 KB, 3 files) | Typography stack, surface treatment               | **High** — measured              |
+| `sakhninfc.com` markup and rendering                   | Layout patterns, content hierarchy, imagery style | Medium                           |
+| Legacy app `Assets.xcassets`                           | Existing in-app colour usage                      | Medium — inconsistent with crest |
 
 ### 1.2 The crest
 
@@ -44,11 +44,11 @@ custom brand CSS variables — the only `:root` declarations found were
 The genuinely valuable finding is the **typography stack**, which is deliberate and directly
 reusable:
 
-| Font | Script | Role on the website |
-|------|--------|---------------------|
-| **Tajawal** | Arabic | Primary Arabic face |
-| **Assistant** | Hebrew | Primary Hebrew face |
-| **Inter** | Latin | Primary English face |
+| Font          | Script | Role on the website  |
+| ------------- | ------ | -------------------- |
+| **Tajawal**   | Arabic | Primary Arabic face  |
+| **Assistant** | Hebrew | Primary Hebrew face  |
+| **Inter**     | Latin  | Primary English face |
 
 This is a correct, well-chosen per-script pairing, and adopting it gives the app visual continuity
 with the club's existing web presence at no cost.
@@ -70,53 +70,53 @@ viewports. This is a mobile-first product and needs its own layout language.
 
 Ramp anchored on the crest value at `500`.
 
-| Token | Hex | Use |
-|-------|-----|-----|
-| `red.50` | `#FFF1F1` | Tinted backgrounds, selected rows |
-| `red.100` | `#FFDCDC` | Subtle fills, badge backgrounds |
-| `red.200` | `#FFB8B8` | Borders on tinted surfaces |
-| `red.300` | `#FF7A7A` | **Dark-theme primary text/icon** |
-| `red.400` | `#FF4D4D` | **Dark-theme accent, buttons** |
-| `red.500` | **`#D80000`** | **Brand primary — crest red** |
-| `red.600` | `#B00000` | Light-theme text on white where AAA needed |
-| `red.700` | `#8F0000` | Pressed states, deep gradient stop |
-| `red.800` | `#6B0000` | High-emphasis dark accents |
-| `red.900` | `#4A0000` | Deepest gradient stop |
+| Token     | Hex           | Use                                        |
+| --------- | ------------- | ------------------------------------------ |
+| `red.50`  | `#FFF1F1`     | Tinted backgrounds, selected rows          |
+| `red.100` | `#FFDCDC`     | Subtle fills, badge backgrounds            |
+| `red.200` | `#FFB8B8`     | Borders on tinted surfaces                 |
+| `red.300` | `#FF7A7A`     | **Dark-theme primary text/icon**           |
+| `red.400` | `#FF4D4D`     | **Dark-theme accent, buttons**             |
+| `red.500` | **`#D80000`** | **Brand primary — crest red**              |
+| `red.600` | `#B00000`     | Light-theme text on white where AAA needed |
+| `red.700` | `#8F0000`     | Pressed states, deep gradient stop         |
+| `red.800` | `#6B0000`     | High-emphasis dark accents                 |
+| `red.900` | `#4A0000`     | Deepest gradient stop                      |
 
 ### 2.2 Neutrals
 
-| Token | Hex | Use |
-|-------|-----|-----|
-| `ink.900` | `#121214` | Light-theme primary text |
+| Token     | Hex       | Use                                      |
+| --------- | --------- | ---------------------------------------- |
+| `ink.900` | `#121214` | Light-theme primary text                 |
 | `ink.700` | `#2E2E36` | Headings on dark surfaces, crest outline |
-| `ink.500` | `#5A5A66` | Light-theme secondary text |
-| `ink.300` | `#A1A1AE` | Dark-theme secondary text, disabled |
-| `ink.200` | `#D4D4DC` | Borders, dividers (light) |
-| `ink.100` | `#E9E9EF` | Skeleton base |
-| `ink.50` | `#F7F7F8` | Light surface |
-| `white` | `#FFFFFF` | Light background, text on red |
+| `ink.500` | `#5A5A66` | Light-theme secondary text               |
+| `ink.300` | `#A1A1AE` | Dark-theme secondary text, disabled      |
+| `ink.200` | `#D4D4DC` | Borders, dividers (light)                |
+| `ink.100` | `#E9E9EF` | Skeleton base                            |
+| `ink.50`  | `#F7F7F8` | Light surface                            |
+| `white`   | `#FFFFFF` | Light background, text on red            |
 
 ### 2.3 Semantic
 
-| Token | Light | Dark | Verified contrast |
-|-------|-------|------|-------------------|
-| `success` | `#0F7B3F` | `#3FD07E` | 5.35:1 / 9.67:1 |
-| `warning` | `#8A5A00` | `#F0B429` | 5.93:1 / 10.35:1 |
-| `danger` | `#C11414` | `#FF6B6B` | 6.22:1 / 6.95:1 |
-| `info` | `#0B5FA5` | `#5BB3F0` | 6.57:1 / 8.40:1 |
+| Token     | Light     | Dark      | Verified contrast |
+| --------- | --------- | --------- | ----------------- |
+| `success` | `#0F7B3F` | `#3FD07E` | 5.35:1 / 9.67:1   |
+| `warning` | `#8A5A00` | `#F0B429` | 5.93:1 / 10.35:1  |
+| `danger`  | `#C11414` | `#FF6B6B` | 6.22:1 / 6.95:1   |
+| `info`    | `#0B5FA5` | `#5BB3F0` | 6.57:1 / 8.40:1   |
 
 `danger` is deliberately distinct from `red.500`. Brand red appears constantly in this app; if
 destructive actions used the same colour they would be invisible as warnings.
 
 ### 2.4 Surfaces
 
-| Token | Light | Dark |
-|-------|-------|------|
-| `bg` | `#FFFFFF` | `#0E0E10` |
-| `surface` | `#F7F7F8` | `#1A1A1D` |
-| `surface.raised` | `#FFFFFF` | `#232328` |
-| `border` | `#E4E4EA` | `#2E2E36` |
-| `overlay` | `rgba(18,18,20,0.55)` | `rgba(0,0,0,0.70)` |
+| Token            | Light                 | Dark               |
+| ---------------- | --------------------- | ------------------ |
+| `bg`             | `#FFFFFF`             | `#0E0E10`          |
+| `surface`        | `#F7F7F8`             | `#1A1A1D`          |
+| `surface.raised` | `#FFFFFF`             | `#232328`          |
+| `border`         | `#E4E4EA`             | `#2E2E36`          |
+| `overlay`        | `rgba(18,18,20,0.55)` | `rgba(0,0,0,0.70)` |
 
 Dark theme uses `#0E0E10` rather than pure black: it avoids OLED smearing during scroll, and lets
 elevation be expressed by surface lightness rather than shadow, which is more legible on mobile.
@@ -125,24 +125,24 @@ elevation be expressed by surface lightness rather than shadow, which is more le
 
 Semantic and used consistently everywhere match state appears:
 
-| State | Light | Dark |
-|-------|-------|------|
-| Live | `#C11414` + pulsing dot | `#FF6B6B` + pulsing dot |
-| Half-time | `#8A5A00` | `#F0B429` |
-| Finished | `ink.500` | `ink.300` |
-| Scheduled | `info` | `info` dark |
-| Postponed / cancelled | `warning` | `warning` dark |
+| State                    | Light                             | Dark                              |
+| ------------------------ | --------------------------------- | --------------------------------- |
+| Live                     | `#C11414` + pulsing dot           | `#FF6B6B` + pulsing dot           |
+| Half-time                | `#8A5A00`                         | `#F0B429`                         |
+| Finished                 | `ink.500`                         | `ink.300`                         |
+| Scheduled                | `info`                            | `info` dark                       |
+| Postponed / cancelled    | `warning`                         | `warning` dark                    |
 | Win / Draw / Loss (form) | `#0F7B3F` / `#8A8A96` / `#C11414` | `#3FD07E` / `#A1A1AE` / `#FF6B6B` |
 
 **Form indicators must never rely on colour alone** — W/D/L glyphs accompany every chip.
 
 ### 2.6 Gradients
 
-| Token | Definition | Use |
-|-------|-----------|-----|
-| `gradient.brand` | `#D80000` → `#8F0000`, 135° | Primary buttons, hero overlays |
-| `gradient.matchday` | `#4A0000` → `#0E0E10`, 180° | Match-day hero, countdown |
-| `gradient.scrim` | `transparent` → `rgba(14,14,16,0.85)` | Text over photography |
+| Token               | Definition                            | Use                            |
+| ------------------- | ------------------------------------- | ------------------------------ |
+| `gradient.brand`    | `#D80000` → `#8F0000`, 135°           | Primary buttons, hero overlays |
+| `gradient.matchday` | `#4A0000` → `#0E0E10`, 180°           | Match-day hero, countdown      |
+| `gradient.scrim`    | `transparent` → `rgba(14,14,16,0.85)` | Text over photography          |
 
 **`gradient.scrim` is mandatory behind any text over an image.** Photography is unpredictable;
 without a scrim, contrast is not guaranteed.
@@ -151,20 +151,21 @@ without a scrim, contrast is not guaranteed.
 
 All values computed with the WCAG 2.1 relative-luminance formula:
 
-| Pair | Ratio | Grade |
-|------|-------|-------|
-| `red.500` on white | 5.36:1 | AA |
-| `red.500` on `ink.50` | 5.00:1 | AA |
-| `red.600` on white | 7.38:1 | AAA |
-| White on `red.500` | 5.36:1 | AA |
-| White on `red.700` | 9.69:1 | AAA |
-| `red.400` on dark `bg` | 5.90:1 | AA |
-| `red.300` on dark `bg` | 7.64:1 | AAA |
-| `ink.900` on white | 18.71:1 | AAA |
-| `ink.500` on white | 6.80:1 | AA |
-| `ink.300` on dark `bg` | 7.55:1 | AAA |
+| Pair                   | Ratio   | Grade |
+| ---------------------- | ------- | ----- |
+| `red.500` on white     | 5.36:1  | AA    |
+| `red.500` on `ink.50`  | 5.00:1  | AA    |
+| `red.600` on white     | 7.38:1  | AAA   |
+| White on `red.500`     | 5.36:1  | AA    |
+| White on `red.700`     | 9.69:1  | AAA   |
+| `red.400` on dark `bg` | 5.90:1  | AA    |
+| `red.300` on dark `bg` | 7.64:1  | AAA   |
+| `ink.900` on white     | 18.71:1 | AAA   |
+| `ink.500` on white     | 6.80:1  | AA    |
+| `ink.300` on dark `bg` | 7.55:1  | AAA   |
 
 **Rules that follow from these numbers:**
+
 - `red.500` on white passes AA but not AAA — fine for buttons and large text, **not** for body
   copy. Use `red.600` for red body text on light backgrounds.
 - `red.500` must **never** be used as a foreground on dark backgrounds (3.92:1, fails). Dark theme
@@ -178,11 +179,11 @@ All values computed with the WCAG 2.1 relative-luminance formula:
 
 ### 3.1 Families
 
-| Script | Family | Fallbacks |
-|--------|--------|-----------|
-| Arabic | **Tajawal** | `Noto Sans Arabic`, system Arabic |
-| Hebrew | **Assistant** | `Noto Sans Hebrew`, system Hebrew |
-| Latin / numerals | **Inter** | system sans |
+| Script           | Family        | Fallbacks                         |
+| ---------------- | ------------- | --------------------------------- |
+| Arabic           | **Tajawal**   | `Noto Sans Arabic`, system Arabic |
+| Hebrew           | **Assistant** | `Noto Sans Hebrew`, system Hebrew |
+| Latin / numerals | **Inter**     | system sans                       |
 
 All three are open-licensed, available at multiple weights, and pair well — similar x-height and
 a shared geometric-humanist character.
@@ -199,22 +200,22 @@ digits cause visible jitter in a live-updating scoreline.
 
 Base 16 px, 1.200 (minor third) ratio.
 
-| Token | Size | Line height | Weight | Use |
-|-------|------|-------------|--------|-----|
-| `display.lg` | 40 | 48 | 800 | Match-day hero, countdown digits |
-| `display.md` | 33 | 40 | 800 | Scoreline |
-| `heading.xl` | 28 | 36 | 700 | Screen titles |
-| `heading.lg` | 23 | 32 | 700 | Section headers |
-| `heading.md` | 19 | 28 | 600 | Card titles |
-| `heading.sm` | 17 | 24 | 600 | List item titles |
-| `body.lg` | 17 | 26 | 400 | Article body |
-| `body.md` | 15 | 22 | 400 | Default UI text |
-| `body.sm` | 13 | 20 | 400 | Secondary text |
-| `label.lg` | 15 | 20 | 600 | Buttons |
-| `label.md` | 13 | 16 | 600 | Tabs, chips |
-| `label.sm` | 11 | 14 | 600 | Badges, overlines |
-| `caption` | 11 | 16 | 400 | Timestamps, metadata |
-| `mono.md` | 15 | 22 | 500 | Ticket references, codes |
+| Token        | Size | Line height | Weight | Use                              |
+| ------------ | ---- | ----------- | ------ | -------------------------------- |
+| `display.lg` | 40   | 48          | 800    | Match-day hero, countdown digits |
+| `display.md` | 33   | 40          | 800    | Scoreline                        |
+| `heading.xl` | 28   | 36          | 700    | Screen titles                    |
+| `heading.lg` | 23   | 32          | 700    | Section headers                  |
+| `heading.md` | 19   | 28          | 600    | Card titles                      |
+| `heading.sm` | 17   | 24          | 600    | List item titles                 |
+| `body.lg`    | 17   | 26          | 400    | Article body                     |
+| `body.md`    | 15   | 22          | 400    | Default UI text                  |
+| `body.sm`    | 13   | 20          | 400    | Secondary text                   |
+| `label.lg`   | 15   | 20          | 600    | Buttons                          |
+| `label.md`   | 13   | 16          | 600    | Tabs, chips                      |
+| `label.sm`   | 11   | 14          | 600    | Badges, overlines                |
+| `caption`    | 11   | 16          | 400    | Timestamps, metadata             |
+| `mono.md`    | 15   | 22          | 500    | Ticket references, codes         |
 
 ### 3.3 Script-specific adjustments
 
@@ -260,13 +261,13 @@ use `radius.xl` with a notched edge (§6.4).
 Dark theme expresses elevation through surface lightness, not shadow — shadows are nearly
 invisible on dark backgrounds and cost performance.
 
-| Token | Light | Dark |
-|-------|-------|------|
-| `elevation.0` | none | `surface` |
-| `elevation.1` | `0 1px 2px rgba(18,18,20,0.06)` | `surface.raised` |
-| `elevation.2` | `0 2px 8px rgba(18,18,20,0.08)` | `surface.raised` + `border` |
-| `elevation.3` | `0 8px 24px rgba(18,18,20,0.12)` | `#2A2A30` |
-| `elevation.4` | `0 16px 40px rgba(18,18,20,0.16)` | `#32323A` |
+| Token         | Light                             | Dark                        |
+| ------------- | --------------------------------- | --------------------------- |
+| `elevation.0` | none                              | `surface`                   |
+| `elevation.1` | `0 1px 2px rgba(18,18,20,0.06)`   | `surface.raised`            |
+| `elevation.2` | `0 2px 8px rgba(18,18,20,0.08)`   | `surface.raised` + `border` |
+| `elevation.3` | `0 8px 24px rgba(18,18,20,0.12)`  | `#2A2A30`                   |
+| `elevation.4` | `0 16px 40px rgba(18,18,20,0.16)` | `#32323A`                   |
 
 ### 4.4 Icons and touch targets
 
@@ -278,13 +279,13 @@ usage will be one-handed, in a crowd, at a stadium.
 
 ### 4.5 Motion
 
-| Token | Duration | Curve | Use |
-|-------|----------|-------|-----|
-| `duration.instant` | 100 ms | `easeOut` | Ripples, toggles |
-| `duration.fast` | 180 ms | `easeOut` | Chips, tooltips |
-| `duration.normal` | 250 ms | `easeInOut` | Sheets, dialogs |
-| `duration.slow` | 400 ms | `easeInOut` | Page transitions |
-| `duration.celebration` | 900 ms | `easeOutBack` | Goal, badge earned |
+| Token                  | Duration | Curve         | Use                |
+| ---------------------- | -------- | ------------- | ------------------ |
+| `duration.instant`     | 100 ms   | `easeOut`     | Ripples, toggles   |
+| `duration.fast`        | 180 ms   | `easeOut`     | Chips, tooltips    |
+| `duration.normal`      | 250 ms   | `easeInOut`   | Sheets, dialogs    |
+| `duration.slow`        | 400 ms   | `easeInOut`   | Page transitions   |
+| `duration.celebration` | 900 ms   | `easeOutBack` | Goal, badge earned |
 
 **Reduced motion:** when the OS flag is set, all durations collapse to ≤ 100 ms, and looping,
 parallax, and celebration animations are replaced by static states. Goal celebrations become an
@@ -345,12 +346,12 @@ and a persistent indicator, rather than an error message. Directly remedies Audi
 
 ### 6.2 Buttons
 
-| Variant | Light | Dark |
-|---------|-------|------|
-| Primary | `gradient.brand`, white label | `red.400`, `ink.900` label |
-| Secondary | `red.50` fill, `red.600` label | `#2A1516` fill, `red.300` label |
-| Tertiary | transparent, `red.600` label | transparent, `red.300` label |
-| Destructive | `danger` fill, white label | `danger` dark fill, `ink.900` label |
+| Variant     | Light                          | Dark                                |
+| ----------- | ------------------------------ | ----------------------------------- |
+| Primary     | `gradient.brand`, white label  | `red.400`, `ink.900` label          |
+| Secondary   | `red.50` fill, `red.600` label | `#2A1516` fill, `red.300` label     |
+| Tertiary    | transparent, `red.600` label   | transparent, `red.300` label        |
+| Destructive | `danger` fill, white label     | `danger` dark fill, `ink.900` label |
 
 Height 48 dp. Radius `radius.md`. Loading replaces the label with a spinner **at the same width**
 so the layout does not shift.
@@ -428,19 +429,19 @@ structured data (name, position, number) rather than hand-written per image.
 
 ## 8. Accessibility commitments
 
-| Requirement | Commitment |
-|-------------|-----------|
-| Contrast | AA minimum throughout; AAA for body text where achievable. All values in §2.7 verified, not estimated |
-| Touch targets | 48 × 48 dp minimum |
-| Dynamic type | To 200%, with reflow above 130% |
-| Screen readers | Semantic labels on every interactive element; VoiceOver and TalkBack tested in all three languages |
-| Focus | Visible 2 dp focus ring; logical order; full keyboard navigation in admin |
-| Colour independence | No information conveyed by colour alone — every status carries an icon or text label |
-| Reduced motion | Honoured; celebrations become static |
-| High contrast | Dedicated token overrides reaching AAA |
-| Captions | Supported on video where available |
-| Errors | Announced to screen readers, associated with their field, never colour-only |
-| Live regions | Score changes announced politely, not assertively — a goal should not interrupt what is being read |
+| Requirement         | Commitment                                                                                            |
+| ------------------- | ----------------------------------------------------------------------------------------------------- |
+| Contrast            | AA minimum throughout; AAA for body text where achievable. All values in §2.7 verified, not estimated |
+| Touch targets       | 48 × 48 dp minimum                                                                                    |
+| Dynamic type        | To 200%, with reflow above 130%                                                                       |
+| Screen readers      | Semantic labels on every interactive element; VoiceOver and TalkBack tested in all three languages    |
+| Focus               | Visible 2 dp focus ring; logical order; full keyboard navigation in admin                             |
+| Colour independence | No information conveyed by colour alone — every status carries an icon or text label                  |
+| Reduced motion      | Honoured; celebrations become static                                                                  |
+| High contrast       | Dedicated token overrides reaching AAA                                                                |
+| Captions            | Supported on video where available                                                                    |
+| Errors              | Announced to screen readers, associated with their field, never colour-only                           |
+| Live regions        | Score changes announced politely, not assertively — a goal should not interrupt what is being read    |
 
 ---
 
@@ -460,8 +461,11 @@ match the source, so the platforms cannot silently drift apart.
 {
   "color": {
     "brand": {
-      "500": { "$value": "#D80000", "$type": "color",
-               "$description": "Crest red, sampled from official club crest" }
+      "500": {
+        "$value": "#D80000",
+        "$type": "color",
+        "$description": "Crest red, sampled from official club crest"
+      }
     }
   },
   "space": { "4": { "$value": "16px", "$type": "dimension" } }
@@ -492,16 +496,16 @@ are built is how design systems die.
 
 ## 11. Open design questions
 
-| # | Question | Needed by |
-|---|----------|-----------|
-| 1 | Does the club hold official brand guidelines (Pantone values, crest clear-space rules)? | Would supersede §1.2 sampling |
-| 2 | Is there an approved secondary colour beyond red/black/white? | Phase 1 |
-| 3 | Are licensed player photographs available at consistent quality and crop? | Phase 2 |
-| 4 | Does the club have an official Arabic wordmark for use alongside the crest? | Phase 1 |
-| 5 | Confirm Western numerals in Arabic UI is the club's preference | Phase 1 |
-| 6 | Sponsor placement rules — where sponsor blocks may and may not appear | Phase 2 |
+| #   | Question                                                                                | Needed by                     |
+| --- | --------------------------------------------------------------------------------------- | ----------------------------- |
+| 1   | Does the club hold official brand guidelines (Pantone values, crest clear-space rules)? | Would supersede §1.2 sampling |
+| 2   | Is there an approved secondary colour beyond red/black/white?                           | Phase 1                       |
+| 3   | Are licensed player photographs available at consistent quality and crop?               | Phase 2                       |
+| 4   | Does the club have an official Arabic wordmark for use alongside the crest?             | Phase 1                       |
+| 5   | Confirm Western numerals in Arabic UI is the club's preference                          | Phase 1                       |
+| 6   | Sponsor placement rules — where sponsor blocks may and may not appear                   | Phase 2                       |
 
 ---
 
-*Revised at each phase boundary. Token changes require regenerating all platform outputs in the
-same commit.*
+_Revised at each phase boundary. Token changes require regenerating all platform outputs in the
+same commit._

@@ -179,18 +179,18 @@ apps/mobile/lib/
         └── presentation/ controllers/ screens/ widgets/
 ```
 
-| Concern | Choice | Rationale |
-|---------|--------|-----------|
-| State | Riverpod (code-gen) | Compile-time safety, testable, no BuildContext coupling |
-| Navigation | GoRouter | Declarative, first-class deep links, required for notification routing |
-| HTTP | Dio | Interceptors for auth refresh, retry, idempotency headers |
-| Models | Freezed + json_serializable | Immutability and exhaustive state unions |
-| Local DB | **Drift** | Chosen over Isar: SQL is the right tool for the relational cache we need (fixtures, articles, tickets), migrations are first-class, and the maintenance situation is healthier |
-| Secure storage | flutter_secure_storage | Refresh tokens, ticket signing material |
-| Images | cached_network_image | |
-| Push | firebase_messaging | |
-| Crash | firebase_crashlytics | |
-| API client | Generated from OpenAPI | Contract is the source of truth |
+| Concern        | Choice                      | Rationale                                                                                                                                                                      |
+| -------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| State          | Riverpod (code-gen)         | Compile-time safety, testable, no BuildContext coupling                                                                                                                        |
+| Navigation     | GoRouter                    | Declarative, first-class deep links, required for notification routing                                                                                                         |
+| HTTP           | Dio                         | Interceptors for auth refresh, retry, idempotency headers                                                                                                                      |
+| Models         | Freezed + json_serializable | Immutability and exhaustive state unions                                                                                                                                       |
+| Local DB       | **Drift**                   | Chosen over Isar: SQL is the right tool for the relational cache we need (fixtures, articles, tickets), migrations are first-class, and the maintenance situation is healthier |
+| Secure storage | flutter_secure_storage      | Refresh tokens, ticket signing material                                                                                                                                        |
+| Images         | cached_network_image        |                                                                                                                                                                                |
+| Push           | firebase_messaging          |                                                                                                                                                                                |
+| Crash          | firebase_crashlytics        |                                                                                                                                                                                |
+| API client     | Generated from OpenAPI      | Contract is the source of truth                                                                                                                                                |
 
 ### 4.1 The abstraction rule
 
@@ -234,16 +234,16 @@ Next.js (App Router) + TypeScript + TanStack Query + React Hook Form + Zod, shar
 
 Full schema in `DATABASE_ERD.md`. Cross-cutting conventions:
 
-| Convention | Rule |
-|-----------|------|
-| Primary keys | UUIDv7 — time-sortable, index-friendly, non-enumerable |
-| Timestamps | `created_at`, `updated_at` as `timestamptz`, always UTC |
-| Soft delete | `deleted_at` only where recovery or audit genuinely requires it |
-| Money | **Integer minor units (agorot)** plus a `currency` column. Never floating point |
-| Translations | Separate `*_translations` tables keyed by `(entity_id, locale)` |
-| Concurrency | `version` column with optimistic locking on mutable business rules |
-| Enums | Postgres native enums for closed sets; check constraints elsewhere |
-| Audit | Append-only `audit_logs`; no updates, no deletes |
+| Convention   | Rule                                                                            |
+| ------------ | ------------------------------------------------------------------------------- |
+| Primary keys | UUIDv7 — time-sortable, index-friendly, non-enumerable                          |
+| Timestamps   | `created_at`, `updated_at` as `timestamptz`, always UTC                         |
+| Soft delete  | `deleted_at` only where recovery or audit genuinely requires it                 |
+| Money        | **Integer minor units (agorot)** plus a `currency` column. Never floating point |
+| Translations | Separate `*_translations` tables keyed by `(entity_id, locale)`                 |
+| Concurrency  | `version` column with optimistic locking on mutable business rules              |
+| Enums        | Postgres native enums for closed sets; check constraints elsewhere              |
+| Audit        | Append-only `audit_logs`; no updates, no deletes                                |
 
 ### 6.2 Redis
 
@@ -383,14 +383,14 @@ anomalies, queue backlog, and database health.
 
 The three probes answer three different questions and must not be conflated:
 
-| Probe | Question | Action on failure |
-| --- | --- | --- |
-| `/health/live` | Is the process running? | Restart the container. |
-| `/health/ready` | Can it serve traffic? | Remove from the load balancer; do **not** restart — the problem is a dependency. |
-| `/health/work` | Is background work keeping up? | Alert a human. Neither restart nor remove: a stalled relay is not fixed by either, and taking a capable instance out of rotation makes the backlog worse. |
+| Probe           | Question                       | Action on failure                                                                                                                                         |
+| --------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/health/live`  | Is the process running?        | Restart the container.                                                                                                                                    |
+| `/health/ready` | Can it serve traffic?          | Remove from the load balancer; do **not** restart — the problem is a dependency.                                                                          |
+| `/health/work`  | Is background work keeping up? | Alert a human. Neither restart nor remove: a stalled relay is not fixed by either, and taking a capable instance out of rotation makes the backlog worse. |
 
 `/health/work` exists because the transactional outbox and the scheduled-article publisher
-both fail *silently*. A message that is owed and never sent, or an article whose moment
+both fail _silently_. A message that is owed and never sent, or an article whose moment
 passed with nothing published, raises no error — the only evidence is an absence. The probe
 turns that absence into a number.
 
@@ -411,11 +411,11 @@ public API, and our investigation confirmed none exists.
 
 An `ExternalContentProvider` interface exists in `modules/integration/` with three adapters:
 
-| Adapter | Status |
-|---------|--------|
-| `ManualAdminContentProvider` | **Default and production source of truth** — our own database |
-| `FutureWebsiteApiProvider` | Placeholder. Implemented only if the website team provides a documented API |
-| `TemporaryPublicContentImporter` | Optional, backend-only, disabled by default, development seeding only |
+| Adapter                          | Status                                                                      |
+| -------------------------------- | --------------------------------------------------------------------------- |
+| `ManualAdminContentProvider`     | **Default and production source of truth** — our own database               |
+| `FutureWebsiteApiProvider`       | Placeholder. Implemented only if the website team provides a documented API |
+| `TemporaryPublicContentImporter` | Optional, backend-only, disabled by default, development seeding only       |
 
 The importer never runs in the Flutter app, is off by default in every environment, records
 source URL and import timestamp, deduplicates, logs failures, and touches only public data.
@@ -424,12 +424,12 @@ source URL and import timestamp, deduplicates, logs failures, and touches only p
 
 ## 10. Environments
 
-| Environment | Purpose | Data | Payments |
-|-------------|---------|------|----------|
-| Local | Docker Compose: Postgres, Redis, MinIO, Mailpit, API, admin | Seeded | Mock provider |
-| Development | Shared integration | Seeded | Sandbox |
-| Staging | Production mirror; release gate | Anonymised | Sandbox |
-| Production | Live | Real | Live |
+| Environment | Purpose                                                     | Data       | Payments      |
+| ----------- | ----------------------------------------------------------- | ---------- | ------------- |
+| Local       | Docker Compose: Postgres, Redis, MinIO, Mailpit, API, admin | Seeded     | Mock provider |
+| Development | Shared integration                                          | Seeded     | Sandbox       |
+| Staging     | Production mirror; release gate                             | Anonymised | Sandbox       |
+| Production  | Live                                                        | Real       | Live          |
 
 Configuration is environment variables only, validated at boot with Zod — the process refuses to
 start on a missing or malformed variable rather than failing at 3 a.m. on match day. Secrets come
@@ -457,40 +457,40 @@ Detailed STRIDE analysis in `docs/SECURITY_THREAT_MODEL.md`. Architectural commi
 
 ## 12. Architecture decision records
 
-| ID | Decision | Status | Rationale |
-|----|----------|--------|-----------|
-| ADR-001 | Greenfield Flutter rebuild; legacy SwiftUI app frozen as reference | **Accepted 2026-07-26** | No shared surface with the target; Android absent; prototype has critical security defects. Audit §13.1 |
-| ADR-002 | Monorepo in the existing repository | Accepted | Preserves history and branch record; one CI, shared contracts and tokens |
-| ADR-003 | Modular monolith, not microservices | Accepted | Cross-domain transactions; small team; modest traffic. §3 |
-| ADR-004 | PostgreSQL as system of record; Firebase reduced to FCM + Crashlytics | Accepted | Relational integrity is mandatory for ticketing and payments |
-| ADR-005 | Retain Firebase Auth as upstream social identity provider | Accepted | Existing users keep their sign-ins; avoids a risky identity migration |
-| ADR-006 | Drift over Isar for mobile persistence | Accepted | Relational cache, first-class migrations, healthier maintenance |
-| ADR-007 | Seat correctness enforced by DB constraints, not application locks | Accepted | Only mechanism that cannot be defeated by an application bug. §7.1 |
-| ADR-008 | Signed opaque QR tokens; scanners hold public keys only | Accepted | Lost scanner cannot mint tickets. §7.3 |
-| ADR-009 | Payment truth from signed webhook only | Accepted | Client redirect is attacker-controlled. §7.2 |
-| ADR-010 | Transactional outbox for all side effects | Accepted | Eliminates a whole class of consistency bugs. §8.4 |
-| ADR-011 | Money as integer agorot | Accepted | Float arithmetic on currency is a defect |
-| ADR-012 | REST + OpenAPI, not GraphQL | Accepted | Simpler caching and rate limiting; generated clients; team familiarity |
-| ADR-013 | SSE for live match, WebSocket only if bidirectional chat ships | Accepted | SSE survives proxies and reconnects more simply; chat is flagged and later |
-| ADR-014 | Postgres full-text search first, behind `SearchProvider` | Accepted | Sufficient at this scale; avoids running OpenSearch prematurely |
-| ADR-015 | Drop Facebook Login | **Accepted 2026-07-26** | High privacy/review cost, low expected usage. Audit §12 Q9. Providers are guest, email/password, Google, Apple |
-| ADR-016 | Bundle ID `com.sakhninfc.app` | **Accepted 2026-07-26** | Current `com.BneiSakhninApp` is non-standard; irreversible after first submission |
+| ID      | Decision                                                              | Status                  | Rationale                                                                                                      |
+| ------- | --------------------------------------------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------- |
+| ADR-001 | Greenfield Flutter rebuild; legacy SwiftUI app frozen as reference    | **Accepted 2026-07-26** | No shared surface with the target; Android absent; prototype has critical security defects. Audit §13.1        |
+| ADR-002 | Monorepo in the existing repository                                   | Accepted                | Preserves history and branch record; one CI, shared contracts and tokens                                       |
+| ADR-003 | Modular monolith, not microservices                                   | Accepted                | Cross-domain transactions; small team; modest traffic. §3                                                      |
+| ADR-004 | PostgreSQL as system of record; Firebase reduced to FCM + Crashlytics | Accepted                | Relational integrity is mandatory for ticketing and payments                                                   |
+| ADR-005 | Retain Firebase Auth as upstream social identity provider             | Accepted                | Existing users keep their sign-ins; avoids a risky identity migration                                          |
+| ADR-006 | Drift over Isar for mobile persistence                                | Accepted                | Relational cache, first-class migrations, healthier maintenance                                                |
+| ADR-007 | Seat correctness enforced by DB constraints, not application locks    | Accepted                | Only mechanism that cannot be defeated by an application bug. §7.1                                             |
+| ADR-008 | Signed opaque QR tokens; scanners hold public keys only               | Accepted                | Lost scanner cannot mint tickets. §7.3                                                                         |
+| ADR-009 | Payment truth from signed webhook only                                | Accepted                | Client redirect is attacker-controlled. §7.2                                                                   |
+| ADR-010 | Transactional outbox for all side effects                             | Accepted                | Eliminates a whole class of consistency bugs. §8.4                                                             |
+| ADR-011 | Money as integer agorot                                               | Accepted                | Float arithmetic on currency is a defect                                                                       |
+| ADR-012 | REST + OpenAPI, not GraphQL                                           | Accepted                | Simpler caching and rate limiting; generated clients; team familiarity                                         |
+| ADR-013 | SSE for live match, WebSocket only if bidirectional chat ships        | Accepted                | SSE survives proxies and reconnects more simply; chat is flagged and later                                     |
+| ADR-014 | Postgres full-text search first, behind `SearchProvider`              | Accepted                | Sufficient at this scale; avoids running OpenSearch prematurely                                                |
+| ADR-015 | Drop Facebook Login                                                   | **Accepted 2026-07-26** | High privacy/review cost, low expected usage. Audit §12 Q9. Providers are guest, email/password, Google, Apple |
+| ADR-016 | Bundle ID `com.sakhninfc.app`                                         | **Accepted 2026-07-26** | Current `com.BneiSakhninApp` is non-standard; irreversible after first submission                              |
 
 ---
 
 ## 13. Deferred decisions
 
-| Question | Needed by | Blocker reference |
-|----------|-----------|-------------------|
-| Cloud provider and region (Israel data-residency implications) | Phase 1 deploy | — |
-| Football data: provider licence vs. manual entry | Phase 2 | Audit Q11, Q14 |
-| Payment provider selection | Phase 4 | Audit Q22 |
-| External ticketing integration vs. replacement | Phase 4 | Audit Q16 |
-| Stadium seating topology | Phase 4 | Audit Q17 |
-| Chat: SSE vs. WebSocket vs. managed service | Phase 6 | — |
-| Search: whether Meilisearch is ever needed | Post-launch | — |
+| Question                                                       | Needed by      | Blocker reference |
+| -------------------------------------------------------------- | -------------- | ----------------- |
+| Cloud provider and region (Israel data-residency implications) | Phase 1 deploy | —                 |
+| Football data: provider licence vs. manual entry               | Phase 2        | Audit Q11, Q14    |
+| Payment provider selection                                     | Phase 4        | Audit Q22         |
+| External ticketing integration vs. replacement                 | Phase 4        | Audit Q16         |
+| Stadium seating topology                                       | Phase 4        | Audit Q17         |
+| Chat: SSE vs. WebSocket vs. managed service                    | Phase 6        | —                 |
+| Search: whether Meilisearch is ever needed                     | Post-launch    | —                 |
 
 ---
 
-*This document will be revised at each phase boundary. Changes to accepted ADRs require a new
-ADR superseding the old one, not an edit in place.*
+_This document will be revised at each phase boundary. Changes to accepted ADRs require a new
+ADR superseding the old one, not an edit in place._

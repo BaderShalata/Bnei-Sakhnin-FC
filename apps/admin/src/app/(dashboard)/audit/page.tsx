@@ -124,9 +124,7 @@ export default async function AuditPage({
                   </td>
                   <td>
                     {entry.entityType}
-                    {entry.entityId && (
-                      <div className={content.slug}>{entry.entityId}</div>
-                    )}
+                    {entry.entityId && <div className={content.slug}>{entry.entityId}</div>}
                   </td>
                   <td>{entry.reason ?? '—'}</td>
                 </tr>

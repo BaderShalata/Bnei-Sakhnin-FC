@@ -14,10 +14,7 @@ import { PermissionResolverService } from './permission-resolver.service';
 @Global()
 @Module({
   imports: [IdentityModule],
-  providers: [
-    PermissionResolverService,
-    { provide: APP_GUARD, useClass: AuthzGuard },
-  ],
+  providers: [PermissionResolverService, { provide: APP_GUARD, useClass: AuthzGuard }],
   exports: [PermissionResolverService],
 })
 export class AuthzModule {}

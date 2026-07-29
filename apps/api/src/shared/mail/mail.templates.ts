@@ -138,7 +138,8 @@ const VERIFY: Record<Locale, Strings> = {
     heading: 'Welcome to Bnei Sakhnin',
     body: 'To activate your account, please confirm your email address.',
     action: 'Confirm email address',
-    footer: 'If you did not create this account you can ignore this message. The link is valid for 24 hours.',
+    footer:
+      'If you did not create this account you can ignore this message. The link is valid for 24 hours.',
   },
 };
 

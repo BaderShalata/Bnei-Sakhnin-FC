@@ -39,7 +39,10 @@ export class ContentController {
    * (ARCHITECTURE.md §8.3). Arabic is the default because it is the club's primary
    * language, not because it is first alphabetically.
    */
-  private resolveLocale(explicit: string | undefined, acceptLanguage: string | undefined): string {
+  private resolveLocale(
+    explicit: string | undefined,
+    acceptLanguage: string | undefined,
+  ): string {
     if (explicit && isLocale(explicit)) return explicit;
     return parseAcceptLanguage(acceptLanguage)[0] ?? 'ar';
   }

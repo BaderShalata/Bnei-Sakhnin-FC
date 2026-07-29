@@ -9,17 +9,17 @@
 
 ## 0. Correction to my earlier report
 
-I previously described "two legacy upload locations". That was imprecise — it counted *files
-importing `FirebaseStorage`*, not call sites. There are **two files but five Storage call
+I previously described "two legacy upload locations". That was imprecise — it counted _files
+importing `FirebaseStorage`_, not call sites. There are **two files but five Storage call
 sites**, four of which write.
 
-| # | Purpose | File | Lines |
-|---|---------|------|-------|
-| 1 | Upload user avatar | `ProfileDetails.swift` | 299–306 |
-| 2 | Upload main content image | `AdminDashboardView.swift` | 619–640 |
-| 3 | Upload extra content images | `AdminDashboardView.swift` | 643–684 |
-| 4 | Upload content video | `AdminDashboardView.swift` | 687–706 |
-| 5 | **Delete** content image (not an upload) | `AdminDashboardView.swift` | 333–353 |
+| #   | Purpose                                  | File                       | Lines   |
+| --- | ---------------------------------------- | -------------------------- | ------- |
+| 1   | Upload user avatar                       | `ProfileDetails.swift`     | 299–306 |
+| 2   | Upload main content image                | `AdminDashboardView.swift` | 619–640 |
+| 3   | Upload extra content images              | `AdminDashboardView.swift` | 643–684 |
+| 4   | Upload content video                     | `AdminDashboardView.swift` | 687–706 |
+| 5   | **Delete** content image (not an upload) | `AdminDashboardView.swift` | 333–353 |
 
 ---
 
@@ -103,13 +103,13 @@ if imageURL.contains("firebasestorage.app") {          // :343
 
 ## 2. Target project and bucket
 
-| Property | Value | Source |
-|----------|-------|--------|
-| Firebase project | **`bnei-sakhnin`** | `GoogleService-Info.plist` → `PROJECT_ID` |
-| Project number | `692084603667` | `GCM_SENDER_ID` |
-| Configured bucket | **`bnei-sakhnin.firebasestorage.app`** | `GoogleService-Info.plist` → `STORAGE_BUCKET` |
-| iOS app ID | `1:692084603667:ios:0e72e31c735e08089738e6` | `GOOGLE_APP_ID` |
-| Bundle ID | `com.BneiSakhninApp` | `GoogleService-Info.plist` |
+| Property          | Value                                       | Source                                        |
+| ----------------- | ------------------------------------------- | --------------------------------------------- |
+| Firebase project  | **`bnei-sakhnin`**                          | `GoogleService-Info.plist` → `PROJECT_ID`     |
+| Project number    | `692084603667`                              | `GCM_SENDER_ID`                               |
+| Configured bucket | **`bnei-sakhnin.firebasestorage.app`**      | `GoogleService-Info.plist` → `STORAGE_BUCKET` |
+| iOS app ID        | `1:692084603667:ios:0e72e31c735e08089738e6` | `GOOGLE_APP_ID`                               |
+| Bundle ID         | `com.BneiSakhninApp`                        | `GoogleService-Info.plist`                    |
 
 Four of the five call sites use `Storage.storage()`, which resolves the bucket from
 `STORAGE_BUCKET`. The video path (§1.4) hardcodes the same value — redundant, and a maintenance
@@ -120,10 +120,10 @@ convention is `PROJECT_ID.appspot.com`.
 
 ### 2.1 Bucket probe — inconclusive on its own
 
-| Bucket | Unauthenticated REST probe |
-|--------|---------------------------|
-| `bnei-sakhnin.firebasestorage.app` | `403 Permission denied` |
-| `bnei-sakhnin.appspot.com` | `404 Not Found` |
+| Bucket                             | Unauthenticated REST probe |
+| ---------------------------------- | -------------------------- |
+| `bnei-sakhnin.firebasestorage.app` | `403 Permission denied`    |
+| `bnei-sakhnin.appspot.com`         | `404 Not Found`            |
 
 **These results cannot distinguish "bucket exists but denies anonymous listing" from "bucket does
 not exist".** Unauthenticated listing is refused in both cases. **The Firebase Console is the
@@ -137,13 +137,13 @@ nobody repeats it and misreads the 403 as proof of existence.
 All four upload paths are **compiled into the shipping binary and reachable at runtime.** None is
 behind a feature flag, build condition, or dead-code branch.
 
-| Path | Gate | Who can reach it |
-|------|------|------------------|
-| Avatar (§1.1) | **None beyond sign-in** | **Any authenticated user** |
-| Main image (§1.2) | Admin dashboard | Users who reach `AdminDashboardView` |
-| Extra images (§1.3) | Admin dashboard | Same |
-| Video (§1.4) | Admin dashboard | Same |
-| Delete (§1.5) | Admin dashboard | Same |
+| Path                | Gate                    | Who can reach it                     |
+| ------------------- | ----------------------- | ------------------------------------ |
+| Avatar (§1.1)       | **None beyond sign-in** | **Any authenticated user**           |
+| Main image (§1.2)   | Admin dashboard         | Users who reach `AdminDashboardView` |
+| Extra images (§1.3) | Admin dashboard         | Same                                 |
+| Video (§1.4)        | Admin dashboard         | Same                                 |
+| Delete (§1.5)       | Admin dashboard         | Same                                 |
 
 **The avatar path is the significant one.** It is not admin-gated: `PhotosPicker`
 (`ProfileDetails.swift:108`) sits in the main profile screen, and selecting a photo fires the
@@ -176,7 +176,7 @@ So the expected production reality is:
 `AdminDashboardView.swift:343` branches on whether an image URL contains `firebasestorage.app`,
 with an explicit else branch printing **"Skipped deleting image from old bucket"**.
 
-Someone wrote that defensively because they believed images existed in a *different, earlier*
+Someone wrote that defensively because they believed images existed in a _different, earlier_
 bucket. Three readings:
 
 1. **A different Firebase project** was used earlier in development, with Storage enabled there,
@@ -195,7 +195,7 @@ at it. Worth establishing before any migration.
 and `shopItems`:
 
 - All documents have `imageURL: ""` and `videoURL: ""` → **confirms no upload ever succeeded.**
-- Any document has a non-empty URL → note its host. If it is *not*
+- Any document has a non-empty URL → note its host. If it is _not_
   `bnei-sakhnin.firebasestorage.app`, that identifies the "old bucket" from §4.2.
 
 **Check B — did any avatar ever upload?** Inspect `users` documents for a `photoURL` field.
@@ -220,7 +220,7 @@ The four upload paths handle failure in **two materially different ways.**
 **Avatar (§1.1) — degrades correctly.**
 
 The `catch` at `ProfileDetails.swift:310–312` sets `errorMessage`, which is rendered in the UI.
-The Firestore write at `:307` is *inside* the `do` block, after the upload, so a failed upload
+The Firestore write at `:307` is _inside_ the `do` block, after the upload, so a failed upload
 writes nothing. **The user sees an error and no data is corrupted.** This is the only Storage
 call site in the app with correct failure handling.
 
@@ -260,12 +260,12 @@ selected**, with no count check anywhere.
 
 ### 5.3 Severity — and remediation
 
-| Path | Failure visible? | Corrupted data? | Severity | Status |
-|------|------------------|-----------------|----------|--------|
-| Avatar | **Yes** — inline error | No | Low | Already correct |
-| Main image | ~~No~~ **Yes** | ~~Empty `imageURL`~~ **No** | ~~High~~ | **Fixed 2026-07-27** |
-| Extra images | ~~No~~ **Yes** | ~~Silently short array~~ **No** | ~~High~~ | **Fixed 2026-07-27** |
-| Video | ~~No~~ **Yes** | ~~Empty `videoURL`~~ **No** | ~~High~~ | **Fixed 2026-07-27** |
+| Path         | Failure visible?       | Corrupted data?                 | Severity | Status               |
+| ------------ | ---------------------- | ------------------------------- | -------- | -------------------- |
+| Avatar       | **Yes** — inline error | No                              | Low      | Already correct      |
+| Main image   | ~~No~~ **Yes**         | ~~Empty `imageURL`~~ **No**     | ~~High~~ | **Fixed 2026-07-27** |
+| Extra images | ~~No~~ **Yes**         | ~~Silently short array~~ **No** | ~~High~~ | **Fixed 2026-07-27** |
+| Video        | ~~No~~ **Yes**         | ~~Empty `videoURL`~~ **No**     | ~~High~~ | **Fixed 2026-07-27** |
 
 ### 5.4 The fix applied
 
@@ -333,12 +333,12 @@ storage in the target architecture (`ARCHITECTURE.md` §6.3).
 
 ### 6.2 What to do instead
 
-| Horizon | Action |
-|---------|--------|
-| **Now** | Keep Storage disabled. Keep `firebase/storage.rules` undeployable (§7). |
-| **Now** | Run §4.3 Checks A and B to establish whether any object or URL exists anywhere. |
-| **Now** | Decide whether admins need working media before Phase 2 — see §6.3. |
-| **Phase 2** | Build the media module: object storage, pre-signed uploads, processing worker, CDN, moderation. This is already a Phase 2 deliverable. |
+| Horizon     | Action                                                                                                                                                            |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Now**     | Keep Storage disabled. Keep `firebase/storage.rules` undeployable (§7).                                                                                           |
+| **Now**     | Run §4.3 Checks A and B to establish whether any object or URL exists anywhere.                                                                                   |
+| **Now**     | Decide whether admins need working media before Phase 2 — see §6.3.                                                                                               |
+| **Phase 2** | Build the media module: object storage, pre-signed uploads, processing worker, CDN, moderation. This is already a Phase 2 deliverable.                            |
 | **Phase 2** | If §4.3 finds an "old bucket" with real objects, add a one-off migration script into the new storage. Record source URLs, per `EXISTING_WEBSITE_RELATIONSHIP.md`. |
 
 ### 6.3 The gap this leaves, stated plainly
@@ -351,7 +351,7 @@ interim — there are two options, and the choice belongs to the club:
   dashboard. Requires a small change to accept a URL instead of a picker. No new infrastructure,
   nothing to migrate later.
 - **Interim option B: enable Firebase Storage deliberately**, as a temporary measure. If chosen,
-  it must be accompanied by: deploying `firebase/storage.rules` *after* diffing, adding size
+  it must be accompanied by: deploying `firebase/storage.rules` _after_ diffing, adding size
   limits and content types at every call site, fixing the silent-failure corruption in §5.2, and
   an explicit ADR recording it as temporary with a migration commitment.
 
@@ -380,14 +380,14 @@ To lift the block: resolve §6.3, record the decision as an ADR, restore the fil
 
 ## 8. Open questions
 
-| # | Question | Owner | Blocks |
-|---|----------|-------|--------|
-| S1 | §4.3 Check A — do any `news`/`videos`/`shopItems` docs have non-empty media URLs? | Dev | Confirms §4.1 |
-| S2 | §4.3 Check B — do any `users` docs have a non-empty `photoURL`? | Dev | Confirms §4.1 |
-| S3 | If URLs exist, which bucket/project do they point at? Is it still accessible? | Dev | Migration scope |
-| S4 | Does the content team need working media uploads before Phase 2? (§6.3) | Club | Interim option A vs B |
-| S5 | Was an earlier Firebase project used? If so, which, and who controls it? | Dev | §4.2 |
+| #   | Question                                                                          | Owner | Blocks                |
+| --- | --------------------------------------------------------------------------------- | ----- | --------------------- |
+| S1  | §4.3 Check A — do any `news`/`videos`/`shopItems` docs have non-empty media URLs? | Dev   | Confirms §4.1         |
+| S2  | §4.3 Check B — do any `users` docs have a non-empty `photoURL`?                   | Dev   | Confirms §4.1         |
+| S3  | If URLs exist, which bucket/project do they point at? Is it still accessible?     | Dev   | Migration scope       |
+| S4  | Does the content team need working media uploads before Phase 2? (§6.3)           | Club  | Interim option A vs B |
+| S5  | Was an earlier Firebase project used? If so, which, and who controls it?          | Dev   | §4.2                  |
 
 ---
 
-*Storage remains blocked until S1–S4 are answered and an ADR records the decision.*
+_Storage remains blocked until S1–S4 are answered and an ADR records the decision._

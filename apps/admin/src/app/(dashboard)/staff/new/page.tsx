@@ -8,8 +8,8 @@ export default async function NewStaffPage() {
     <>
       <h1 className={styles.heading}>Add staff member</h1>
       <p className={styles.muted}>
-        Names and role titles are translated per language — the role dropdown only decides
-        how the club page groups them.
+        Names and role titles are translated per language — the role dropdown only decides how
+        the club page groups them.
       </p>
       <StaffEditor />
     </>

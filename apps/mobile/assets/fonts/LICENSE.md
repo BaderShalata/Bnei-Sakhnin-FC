@@ -4,11 +4,11 @@ All three families are licensed under the **SIL Open Font License 1.1**, which p
 bundling and redistribution inside an application. Full licence text:
 <https://openfontlicense.org/>
 
-| Family | Script | Copyright | Source |
-|--------|--------|-----------|--------|
-| Tajawal | Arabic | Copyright © 2016 Boutros International | <https://fonts.google.com/specimen/Tajawal> |
-| Assistant | Hebrew | Copyright © 2015 Ben Nathan | <https://fonts.google.com/specimen/Assistant> |
-| Inter | Latin, numerals | Copyright © 2016 The Inter Project Authors | <https://fonts.google.com/specimen/Inter> |
+| Family    | Script          | Copyright                                  | Source                                        |
+| --------- | --------------- | ------------------------------------------ | --------------------------------------------- |
+| Tajawal   | Arabic          | Copyright © 2016 Boutros International     | <https://fonts.google.com/specimen/Tajawal>   |
+| Assistant | Hebrew          | Copyright © 2015 Ben Nathan                | <https://fonts.google.com/specimen/Assistant> |
+| Inter     | Latin, numerals | Copyright © 2016 The Inter Project Authors | <https://fonts.google.com/specimen/Inter>     |
 
 ## Why these are bundled rather than fetched at runtime
 

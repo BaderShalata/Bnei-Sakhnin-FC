@@ -86,7 +86,9 @@ export class MatchDetailService {
     // becomes the slowest in the app.
     const playerIds = [
       ...new Set(
-        match.events.flatMap((e) => [e.playerId, e.relatedPlayerId]).filter((v): v is string => !!v),
+        match.events
+          .flatMap((e) => [e.playerId, e.relatedPlayerId])
+          .filter((v): v is string => !!v),
       ),
     ];
     const players = playerIds.length

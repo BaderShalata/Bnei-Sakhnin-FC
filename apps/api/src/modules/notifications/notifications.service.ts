@@ -50,10 +50,7 @@ export class NotificationsService {
     };
   }
 
-  async updatePreferences(
-    userId: string,
-    patch: Partial<Preferences>,
-  ): Promise<Preferences> {
+  async updatePreferences(userId: string, patch: Partial<Preferences>): Promise<Preferences> {
     for (const field of ['quietHoursStart', 'quietHoursEnd'] as const) {
       const value = patch[field];
       if (value !== undefined && value !== null && !HHMM.test(value)) {

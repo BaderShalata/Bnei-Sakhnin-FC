@@ -35,7 +35,8 @@ const BANNER_LINES = [
   'Edits here are overwritten and will fail CI, which regenerates and diffs.',
 ];
 
-const banner = (comment) => BANNER_LINES.map((l) => (l ? `${comment} ${l}` : comment)).join('\n');
+const banner = (comment) =>
+  BANNER_LINES.map((l) => (l ? `${comment} ${l}` : comment)).join('\n');
 
 /** camelCase for Dart/TS identifiers: "display-lg" -> "displayLg", "2xl" -> "s2xl". */
 const camel = (key) => {
@@ -67,7 +68,17 @@ const collect = (subtree) => [...walk(subtree ?? {})];
 // ---------------------------------------------------------------------------
 
 function buildDart() {
-  const lines = [banner('//'), '', '// ignore_for_file: constant_identifier_names', '', "import 'dart:ui';", '', 'abstract final class SakhninTokens {', '  const SakhninTokens._();', ''];
+  const lines = [
+    banner('//'),
+    '',
+    '// ignore_for_file: constant_identifier_names',
+    '',
+    "import 'dart:ui';",
+    '',
+    'abstract final class SakhninTokens {',
+    '  const SakhninTokens._();',
+    '',
+  ];
 
   lines.push('  // ---- Colour ----');
   for (const [path, value] of collect(tokens.color)) {
@@ -82,7 +93,9 @@ function buildDart() {
 
   lines.push('', '  // ---- Radius ----');
   for (const [path, value] of collect(tokens.radius)) {
-    lines.push(`  static const double radius${cap(camel(path.join('-')))} = ${Number(value)};`);
+    lines.push(
+      `  static const double radius${cap(camel(path.join('-')))} = ${Number(value)};`,
+    );
   }
 
   lines.push('', '  // ---- Icon sizes ----');
@@ -99,12 +112,16 @@ function buildDart() {
 
   lines.push('', '  // ---- Motion ----');
   for (const [path, value] of collect(tokens.duration)) {
-    lines.push(`  static const Duration duration${cap(camel(path.join('-')))} = Duration(milliseconds: ${Number(value)});`);
+    lines.push(
+      `  static const Duration duration${cap(camel(path.join('-')))} = Duration(milliseconds: ${Number(value)});`,
+    );
   }
 
   lines.push('', '  // ---- Breakpoints ----');
   for (const [path, value] of collect(tokens.breakpoint)) {
-    lines.push(`  static const double breakpoint${cap(camel(path.join('-')))} = ${Number(value)};`);
+    lines.push(
+      `  static const double breakpoint${cap(camel(path.join('-')))} = ${Number(value)};`,
+    );
   }
 
   lines.push('', '  // ---- Type scale ----');
@@ -118,15 +135,21 @@ function buildDart() {
   lines.push('', '  // ---- Per-script adjustments ----');
   for (const [path, value] of collect(tokens.font.script)) {
     const n = cap(camel(path.join('-')));
-    lines.push(`  static const double ${lower(n)}LineHeightMultiplier = ${value.lineHeightMultiplier};`);
+    lines.push(
+      `  static const double ${lower(n)}LineHeightMultiplier = ${value.lineHeightMultiplier};`,
+    );
     lines.push(`  static const double ${lower(n)}SizeMultiplier = ${value.sizeMultiplier};`);
-    lines.push(`  static const bool ${lower(n)}AllowLetterSpacing = ${value.allowLetterSpacing};`);
+    lines.push(
+      `  static const bool ${lower(n)}AllowLetterSpacing = ${value.allowLetterSpacing};`,
+    );
   }
 
   lines.push('', '  // ---- Font families ----');
   for (const [path, value] of collect(tokens.font.family)) {
     const n = cap(camel(path.join('-')));
-    lines.push(`  static const List<String> fontFamily${n} = <String>[${value.map((f) => `'${f}'`).join(', ')}];`);
+    lines.push(
+      `  static const List<String> fontFamily${n} = <String>[${value.map((f) => `'${f}'`).join(', ')}];`,
+    );
   }
 
   lines.push('}', '');
@@ -160,11 +183,16 @@ function buildCss() {
     }
   }
 
-  for (const [path, value] of collect(tokens.space)) light.push(`  --space-${path.join('-')}: ${value}px;`);
-  for (const [path, value] of collect(tokens.radius)) light.push(`  --radius-${path.join('-')}: ${value}px;`);
-  for (const [path, value] of collect(tokens.icon)) light.push(`  --icon-${path.join('-')}: ${value}px;`);
-  for (const [path, value] of collect(tokens.breakpoint)) light.push(`  --breakpoint-${path.join('-')}: ${value}px;`);
-  for (const [path, value] of collect(tokens.duration)) light.push(`  --duration-${path.join('-')}: ${value}ms;`);
+  for (const [path, value] of collect(tokens.space))
+    light.push(`  --space-${path.join('-')}: ${value}px;`);
+  for (const [path, value] of collect(tokens.radius))
+    light.push(`  --radius-${path.join('-')}: ${value}px;`);
+  for (const [path, value] of collect(tokens.icon))
+    light.push(`  --icon-${path.join('-')}: ${value}px;`);
+  for (const [path, value] of collect(tokens.breakpoint))
+    light.push(`  --breakpoint-${path.join('-')}: ${value}px;`);
+  for (const [path, value] of collect(tokens.duration))
+    light.push(`  --duration-${path.join('-')}: ${value}ms;`);
 
   light.push(`  --touch-target-minimum: ${tokens.touchTarget.minimum.$value}px;`);
 
@@ -176,7 +204,9 @@ function buildCss() {
   }
 
   for (const [path, value] of collect(tokens.font.family)) {
-    light.push(`  --font-family-${path.join('-')}: ${value.map((f) => (f.includes(' ') ? `'${f}'` : f)).join(', ')};`);
+    light.push(
+      `  --font-family-${path.join('-')}: ${value.map((f) => (f.includes(' ') ? `'${f}'` : f)).join(', ')};`,
+    );
   }
 
   for (const [name, node] of Object.entries(tokens.gradient)) {
@@ -218,7 +248,8 @@ function buildCss() {
     '@media (prefers-reduced-motion: reduce) {',
     '  :root {',
     ...collect(tokens.duration).map(
-      ([path]) => `    --duration-${path.join('-')}: ${tokens.duration.reducedMotionCap.$value}ms;`,
+      ([path]) =>
+        `    --duration-${path.join('-')}: ${tokens.duration.reducedMotionCap.$value}ms;`,
     ),
     '  }',
     '}',

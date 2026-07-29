@@ -14,7 +14,8 @@ const LOCALES = ['ar', 'he', 'en'] as const;
 
 /** Only languages actually filled in are sent — a blank tab is not a translation. */
 function collectTranslations(formData: FormData) {
-  const out: { locale: string; fullName: string; shortName: string; biography?: string }[] = [];
+  const out: { locale: string; fullName: string; shortName: string; biography?: string }[] =
+    [];
   for (const locale of LOCALES) {
     const fullName = String(formData.get(`fullName_${locale}`) ?? '').trim();
     const shortName = String(formData.get(`shortName_${locale}`) ?? '').trim();
@@ -47,7 +48,9 @@ export async function savePlayer(_prev: SaveState, formData: FormData): Promise<
   const squadNumberRaw = String(formData.get('squadNumber') ?? '').trim();
   const heightRaw = String(formData.get('heightCm') ?? '').trim();
   const dobRaw = String(formData.get('dateOfBirth') ?? '').trim();
-  const nationality = String(formData.get('nationality') ?? '').trim().toUpperCase();
+  const nationality = String(formData.get('nationality') ?? '')
+    .trim()
+    .toUpperCase();
   const photoAssetId = String(formData.get('photoAssetId') ?? '').trim();
 
   const payload = {

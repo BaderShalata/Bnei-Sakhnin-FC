@@ -70,10 +70,10 @@ describe('proxy', () => {
     // Refreshing *before* expiry rather than after: a token that dies mid-render is a 401
     // the render cannot recover from.
     fetchMock.mockResolvedValue(
-      new Response(
-        JSON.stringify({ accessToken: token(900), refreshToken: 'refresh-2' }),
-        { status: 200, headers: { 'content-type': 'application/json' } },
-      ),
+      new Response(JSON.stringify({ accessToken: token(900), refreshToken: 'refresh-2' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      }),
     );
 
     const response = await proxy(request('/content', session(token(10))));
@@ -134,10 +134,10 @@ describe('proxy', () => {
     // Refreshing something that might be fine costs one round trip. Using something that
     // is not fine costs the operator their session.
     fetchMock.mockResolvedValue(
-      new Response(
-        JSON.stringify({ accessToken: token(900), refreshToken: 'refresh-2' }),
-        { status: 200, headers: { 'content-type': 'application/json' } },
-      ),
+      new Response(JSON.stringify({ accessToken: token(900), refreshToken: 'refresh-2' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      }),
     );
     const noExp = `${Buffer.from('{}').toString('base64url')}.${Buffer.from(
       JSON.stringify({ sub: 'user-1' }),

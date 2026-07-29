@@ -187,7 +187,12 @@ export class AdminContentService {
    * overwrite each other, and "last write wins" means the first editor's work vanishes
    * with no trace and no warning.
    */
-  async update(id: string, expectedVersion: number, input: UpsertArticleInput, actorUserId: string) {
+  async update(
+    id: string,
+    expectedVersion: number,
+    input: UpsertArticleInput,
+    actorUserId: string,
+  ) {
     this.validate(input);
 
     const current = await this.prisma.article.findFirst({
@@ -220,7 +225,9 @@ export class AdminContentService {
         },
       });
       if (updated.count === 0) {
-        throw AppError.conflict('This article was changed by someone else. Reload and try again.');
+        throw AppError.conflict(
+          'This article was changed by someone else. Reload and try again.',
+        );
       }
 
       // Replace the translation set wholesale, so removing a language actually removes it.

@@ -19,9 +19,9 @@ export function ApiUnavailable() {
       <span className={styles.brandMark} aria-hidden="true" />
       <h1 className={styles.heading}>The administration API is not responding</h1>
       <p className={styles.muted}>
-        You are still signed in — this is the server, not your session, and nothing you
-        were working on has been lost. If it keeps happening, the API or its database is
-        probably down.
+        You are still signed in — this is the server, not your session, and nothing you were
+        working on has been lost. If it keeps happening, the API or its database is probably
+        down.
       </p>
       {/* A link rather than a button with a handler. This renders when something is
           already broken, and a link still works when JavaScript has not loaded — Link

@@ -45,9 +45,7 @@ export class MediaSweeper implements OnModuleInit, OnModuleDestroy {
     if (this.env.NODE_ENV === 'test') return;
 
     this.timer = setInterval(() => void this.tick(), MediaSweeper.POLL_INTERVAL_MS);
-    this.logger.log(
-      `Media sweeper polling every ${MediaSweeper.POLL_INTERVAL_MS / 60_000}m`,
-    );
+    this.logger.log(`Media sweeper polling every ${MediaSweeper.POLL_INTERVAL_MS / 60_000}m`);
   }
 
   onModuleDestroy(): void {

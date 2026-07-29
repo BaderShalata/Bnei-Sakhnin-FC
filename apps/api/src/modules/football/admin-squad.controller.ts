@@ -2,16 +2,28 @@ import { Body, Controller, Get, Param, Post, Put } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
-  IsArray, IsBoolean, IsIn, IsInt, IsISO8601, IsOptional, IsString,
-  Matches, Max, MaxLength, Min, MinLength, ValidateNested,
+  IsArray,
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsISO8601,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+  MinLength,
+  ValidateNested,
 } from 'class-validator';
 
 import {
-  CurrentUser, RequirePermissions, type AuthenticatedUser,
+  CurrentUser,
+  RequirePermissions,
+  type AuthenticatedUser,
 } from '@/shared/authz/authz.decorators';
 import { PERMISSIONS } from '@/shared/authz/permissions';
 import { AdminSquadService } from './admin-squad.service';
-
 
 class PlayerTranslationDto {
   @IsIn(['ar', 'he', 'en']) locale!: string;

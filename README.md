@@ -71,17 +71,17 @@ The full local stack (`docker compose up`) arrives with the Phase 1 backend foun
 
 Start with the audit, then the architecture, then the plan.
 
-| Document | What it covers |
-|----------|----------------|
-| [CURRENT_STATE_AUDIT.md](docs/CURRENT_STATE_AUDIT.md) | What existed before this project, and its problems |
-| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Target architecture and every significant decision (ADRs) |
-| [IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Phases, gates, risks, open decisions |
-| [DATABASE_ERD.md](docs/DATABASE_ERD.md) | Schema and the constraints that enforce correctness |
-| [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | Brand, tokens, typography, RTL rules |
-| [SECURITY_THREAT_MODEL.md](docs/SECURITY_THREAT_MODEL.md) | STRIDE model and accepted residual risks |
-| [STORAGE_ASSESSMENT.md](docs/STORAGE_ASSESSMENT.md) | Why Cloud Storage stays disabled |
-| [EXISTING_WEBSITE_RELATIONSHIP.md](docs/EXISTING_WEBSITE_RELATIONSHIP.md) | Boundary with the club website |
-| [CHANGELOG.md](CHANGELOG.md) | What changed, when, and why |
+| Document                                                                  | What it covers                                            |
+| ------------------------------------------------------------------------- | --------------------------------------------------------- |
+| [CURRENT_STATE_AUDIT.md](docs/CURRENT_STATE_AUDIT.md)                     | What existed before this project, and its problems        |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md)                                   | Target architecture and every significant decision (ADRs) |
+| [IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md)                     | Phases, gates, risks, open decisions                      |
+| [DATABASE_ERD.md](docs/DATABASE_ERD.md)                                   | Schema and the constraints that enforce correctness       |
+| [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)                                 | Brand, tokens, typography, RTL rules                      |
+| [SECURITY_THREAT_MODEL.md](docs/SECURITY_THREAT_MODEL.md)                 | STRIDE model and accepted residual risks                  |
+| [STORAGE_ASSESSMENT.md](docs/STORAGE_ASSESSMENT.md)                       | Why Cloud Storage stays disabled                          |
+| [EXISTING_WEBSITE_RELATIONSHIP.md](docs/EXISTING_WEBSITE_RELATIONSHIP.md) | Boundary with the club website                            |
+| [CHANGELOG.md](CHANGELOG.md)                                              | What changed, when, and why                               |
 
 ## Non-negotiables
 

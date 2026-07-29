@@ -30,17 +30,17 @@ Next.js admin, and a shared design-token system. The legacy app is frozen under
 - **Identity** — Argon2id passwords, rotating refresh tokens with reuse detection
   (presenting an already-rotated token revokes the entire family), permission-based RBAC
   with 35 permissions across 11 seeded roles. Registration is enumeration-safe: identical
-  status, body *and* timing whether or not the address exists, and no session until the
+  status, body _and_ timing whether or not the address exists, and no session until the
   address is verified.
 - **Transactional email** via an outbox written inside the same transaction as the change
   that caused it, so a rolled-back registration sends nothing and a committed one is
   durably owed a message. Arabic, Hebrew and English, RTL.
 - **Content** — articles with translations in their own table keyed by `(article_id,
-  locale)`, cursor pagination, and a fallback chain that never returns an empty string.
+locale)`, cursor pagination, and a fallback chain that never returns an empty string.
 - **Football** — fixtures, results, league table, match detail with timeline, lineups and
   statistics, squad and staff.
 - **Match operator** — kick-off, half time, full time, event entry and retraction. The
-  score is *derived* from goal events and cannot be typed.
+  score is _derived_ from goal events and cannot be typed.
 - **Media** — presigned uploads straight to storage, with the file's real type sniffed from
   its magic number at confirmation.
 - **Notifications** — per-category preferences, quiet hours, device registration and
@@ -85,7 +85,7 @@ connections between letters.
 - **Featured articles in the app.** `isFeatured` was returned by the API, parsed by the Dart
   model, and thrown away by the feed. The card is now outlined and badged — badged, because
   a red border alone says nothing to a supporter with a colour vision deficiency or a phone
-  in direct sun. It is deliberately *not* reordered: hoisting featured items client-side
+  in direct sun. It is deliberately _not_ reordered: hoisting featured items client-side
   would break cursor pagination, since the cursor is the id of the last row the server sent.
 
 #### Added — preview, staff on the app, and an operational probe
@@ -291,7 +291,7 @@ admin build, Flutter analyze and tests, and the Firestore rules suite against th
 
 - **App Check: leave as-is, do not add client code** (audit §9.5, downgraded High → Low).
   The original rating assumed permissive Firestore rules; with the verified claim-gated rules in
-  place the marginal value is small. Enabling it properly needs console configuration *before*
+  place the marginal value is small. Enabling it properly needs console configuration _before_
   client code — doing it in the wrong order would break the installed app. Removing the unused
   SPM product was also rejected: unpicking one of 30 linked Firebase products by hand-editing
   `project.pbxproj` risks breaking the build for no security gain, and the dependency is inert.
@@ -420,7 +420,7 @@ Phase 0.5 blockers are now closed.
 #### New findings
 
 - **§9.11 (S-14, High) — admin features may be silently non-functional in production.**
-  Production requires the `admin` claim to *read* `adminEmails`; the client determines admin
+  Production requires the `admin` claim to _read_ `adminEmails`; the client determines admin
   status by reading that collection and **never reads custom claims** (verified by grep — no
   `getIDTokenResult` anywhere). **Nothing in this repository sets the claim** — no Cloud
   Functions, no Admin SDK code. So either claims were set out-of-band and the mechanism is
@@ -548,14 +548,14 @@ Decisions D1–D4 in `IMPLEMENTATION_PLAN.md` §3.1. Phase 1 does not start unti
 
 ## Phase log
 
-| Phase | Name | Status | Completed |
-|-------|------|--------|-----------|
-| 0 | Discovery and planning | **Complete** | 2026-07-26 |
-| 0.5 | Containment | **Code complete** — blocked on key rotation + Firebase console access (D3) | — |
-| 1 | Foundation | Ready to start (D1, D2, D4 resolved) | — |
-| 2 | Content MVP | Blocked | — |
-| 3 | Engagement | Blocked | — |
-| 4 | Ticketing | Blocked | — |
-| 5 | Commerce | Blocked | — |
-| 6 | Community | Blocked | — |
-| 7 | Advanced | Blocked | — |
+| Phase | Name                   | Status                                                                     | Completed  |
+| ----- | ---------------------- | -------------------------------------------------------------------------- | ---------- |
+| 0     | Discovery and planning | **Complete**                                                               | 2026-07-26 |
+| 0.5   | Containment            | **Code complete** — blocked on key rotation + Firebase console access (D3) | —          |
+| 1     | Foundation             | Ready to start (D1, D2, D4 resolved)                                       | —          |
+| 2     | Content MVP            | Blocked                                                                    | —          |
+| 3     | Engagement             | Blocked                                                                    | —          |
+| 4     | Ticketing              | Blocked                                                                    | —          |
+| 5     | Commerce               | Blocked                                                                    | —          |
+| 6     | Community              | Blocked                                                                    | —          |
+| 7     | Advanced               | Blocked                                                                    | —          |

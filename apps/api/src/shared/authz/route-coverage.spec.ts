@@ -130,8 +130,9 @@ function parseHandlers(file: string): Handler[] {
 
 /** Counts HTTP-method decorators directly, as an independent check on the parser. */
 function countRouteDecorators(file: string): number {
-  return (readFileSync(file, 'utf8').match(/@(Get|Post|Put|Patch|Delete|Head|Options)\s*\(/g) ?? [])
-    .length;
+  return (
+    readFileSync(file, 'utf8').match(/@(Get|Post|Put|Patch|Delete|Head|Options)\s*\(/g) ?? []
+  ).length;
 }
 
 const controllerFiles = findControllerFiles(CONTROLLER_DIR);

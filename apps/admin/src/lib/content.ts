@@ -49,5 +49,4 @@ export const listArticles = (status?: string) => {
 export const getArticle = (id: string) =>
   apiFetch<ArticleDetail>(`/admin/content/articles/${id}`);
 
-export const listCategories = () =>
-  apiFetch<CategoryOption[]>('/admin/content/categories');
+export const listCategories = () => apiFetch<CategoryOption[]>('/admin/content/categories');

@@ -11,17 +11,17 @@ in their own phase.
 
 These apply to every table unless explicitly noted.
 
-| Convention | Rule | Reason |
-|-----------|------|--------|
-| Primary key | `id UUID` — **UUIDv7** | Time-sortable (good index locality), non-enumerable, safe to expose |
-| Timestamps | `created_at`, `updated_at` — `timestamptz`, UTC | Israel observes DST; local time in the DB is a bug factory |
-| Soft delete | `deleted_at timestamptz NULL` — **only where justified** | Applied to content, users, community. **Not** to tickets, payments, or ledger entries, which are immutable records |
-| Money | `*_minor BIGINT` + `currency CHAR(3)` | **Integer agorot.** Floating-point currency is a defect, per brief §26 |
-| Translations | Separate `*_translations` table, unique on `(entity_id, locale)` | Arbitrary language sets without schema change |
-| Locale | `locale VARCHAR(5)` — `ar`, `he`, `en` | ISO 639-1, extensible |
-| Optimistic locking | `version INTEGER` where concurrent edits are likely | Prevents lost updates in the admin dashboard |
-| Enums | Native Postgres enums for closed sets | Type safety at the storage layer |
-| Audit | `audit_logs` is **append-only** — no UPDATE, no DELETE | Enforced by a trigger and by permissions |
+| Convention         | Rule                                                             | Reason                                                                                                             |
+| ------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Primary key        | `id UUID` — **UUIDv7**                                           | Time-sortable (good index locality), non-enumerable, safe to expose                                                |
+| Timestamps         | `created_at`, `updated_at` — `timestamptz`, UTC                  | Israel observes DST; local time in the DB is a bug factory                                                         |
+| Soft delete        | `deleted_at timestamptz NULL` — **only where justified**         | Applied to content, users, community. **Not** to tickets, payments, or ledger entries, which are immutable records |
+| Money              | `*_minor BIGINT` + `currency CHAR(3)`                            | **Integer agorot.** Floating-point currency is a defect, per brief §26                                             |
+| Translations       | Separate `*_translations` table, unique on `(entity_id, locale)` | Arbitrary language sets without schema change                                                                      |
+| Locale             | `locale VARCHAR(5)` — `ar`, `he`, `en`                           | ISO 639-1, extensible                                                                                              |
+| Optimistic locking | `version INTEGER` where concurrent edits are likely              | Prevents lost updates in the admin dashboard                                                                       |
+| Enums              | Native Postgres enums for closed sets                            | Type safety at the storage layer                                                                                   |
+| Audit              | `audit_logs` is **append-only** — no UPDATE, no DELETE           | Enforced by a trigger and by permissions                                                                           |
 
 ### 1.1 Naming
 
@@ -614,7 +614,7 @@ erDiagram
 ### Design notes
 
 - **`prediction_rounds.rules_snapshot_id` is the mechanism the brief requires**: a round points at
-  an immutable `prediction_rules` row. Editing rules creates a *new* version for *future* rounds.
+  an immutable `prediction_rules` row. Editing rules creates a _new_ version for _future_ rounds.
   Historical scores can never silently change — which is the difference between a game supporters
   trust and one they don't.
 - **`poll_votes` has `UNIQUE (poll_id, user_id)`** for single-select and
@@ -974,7 +974,7 @@ erDiagram
 ### Design notes
 
 - **No column in this schema can hold a card number or CVV.** `saved_payment_methods` stores an
-  encrypted *provider token* plus display metadata only. This is a schema-level guarantee, not a
+  encrypted _provider token_ plus display metadata only. This is a schema-level guarantee, not a
   policy someone has to remember.
 - **`payment_events.provider_event_id` is `UNIQUE`** — webhook idempotency enforced by the
   database. A replayed webhook cannot double-process.
@@ -1358,24 +1358,24 @@ erDiagram
 
 Beyond primary and foreign keys:
 
-| Table | Index | Serves |
-|-------|-------|--------|
-| `articles` | `(status, published_at DESC)` | News feed |
-| `articles` | `(category_id, status, published_at DESC)` | Category filter |
-| `article_translations` | GIN full-text on `title`, `body_html` | Search |
-| `matches` | `(season_id, kickoff_at)` | Fixtures list |
-| `matches` | `(status, kickoff_at)` WHERE `status IN ('live','half_time')` | Live match lookup |
-| `match_events` | `(match_id, minute)` | Match timeline |
-| `standings` | `(season_id, position)` | League table |
-| `tickets` | `(user_id, status)` | "My tickets" |
-| `tickets` | `(match_id, status)` | Match sales reporting |
-| `tickets` | `qr_token_hash` | Scan lookup — must be fast at the gate |
-| `inventory_holds` | `(status, expires_at)` WHERE `status='active'` | Expiry sweep |
-| `loyalty_transactions` | `(user_id, created_at DESC)` | Points history |
-| `poll_votes` | `(poll_id, user_id)` UNIQUE | Duplicate prevention |
-| `notification_deliveries` | `(notification_id, status)` | Delivery reporting |
-| `audit_logs` | `(entity_type, entity_id, created_at DESC)` | Entity history |
-| `audit_logs` | `(actor_user_id, created_at DESC)` | Actor history |
+| Table                     | Index                                                         | Serves                                 |
+| ------------------------- | ------------------------------------------------------------- | -------------------------------------- |
+| `articles`                | `(status, published_at DESC)`                                 | News feed                              |
+| `articles`                | `(category_id, status, published_at DESC)`                    | Category filter                        |
+| `article_translations`    | GIN full-text on `title`, `body_html`                         | Search                                 |
+| `matches`                 | `(season_id, kickoff_at)`                                     | Fixtures list                          |
+| `matches`                 | `(status, kickoff_at)` WHERE `status IN ('live','half_time')` | Live match lookup                      |
+| `match_events`            | `(match_id, minute)`                                          | Match timeline                         |
+| `standings`               | `(season_id, position)`                                       | League table                           |
+| `tickets`                 | `(user_id, status)`                                           | "My tickets"                           |
+| `tickets`                 | `(match_id, status)`                                          | Match sales reporting                  |
+| `tickets`                 | `qr_token_hash`                                               | Scan lookup — must be fast at the gate |
+| `inventory_holds`         | `(status, expires_at)` WHERE `status='active'`                | Expiry sweep                           |
+| `loyalty_transactions`    | `(user_id, created_at DESC)`                                  | Points history                         |
+| `poll_votes`              | `(poll_id, user_id)` UNIQUE                                   | Duplicate prevention                   |
+| `notification_deliveries` | `(notification_id, status)`                                   | Delivery reporting                     |
+| `audit_logs`              | `(entity_type, entity_id, created_at DESC)`                   | Entity history                         |
+| `audit_logs`              | `(actor_user_id, created_at DESC)`                            | Actor history                          |
 
 `tickets.qr_token_hash` deserves emphasis: it is on the critical path of every scan at a turnstile
 with a queue behind it. It must be a single index lookup.
@@ -1404,17 +1404,17 @@ Seeds are **never** run against staging or production. The seed script refuses t
 
 ## 15. Open schema questions
 
-| # | Question | Blocks |
-|---|----------|--------|
-| 1 | Real stadium topology — stands, sections, rows, seat counts, gates | Ticketing tables cannot be populated |
-| 2 | Ticket type and concession catalogue | `ticket_types` seed |
-| 3 | VAT treatment: inclusive or exclusive; rate | `orders.tax_minor` semantics |
-| 4 | Membership benefit structure | Phase 7 membership tables |
-| 5 | Retention periods per data category | `PRIVACY_AND_RETENTION.md`, deletion jobs |
-| 6 | Whether an external ticketing provider must be integrated | May require an `external_ticket_ref` column |
-| 7 | Football statistics granularity required | `match_statistics` key set, and fantasy scoring later |
+| #   | Question                                                           | Blocks                                                |
+| --- | ------------------------------------------------------------------ | ----------------------------------------------------- |
+| 1   | Real stadium topology — stands, sections, rows, seat counts, gates | Ticketing tables cannot be populated                  |
+| 2   | Ticket type and concession catalogue                               | `ticket_types` seed                                   |
+| 3   | VAT treatment: inclusive or exclusive; rate                        | `orders.tax_minor` semantics                          |
+| 4   | Membership benefit structure                                       | Phase 7 membership tables                             |
+| 5   | Retention periods per data category                                | `PRIVACY_AND_RETENTION.md`, deletion jobs             |
+| 6   | Whether an external ticketing provider must be integrated          | May require an `external_ticket_ref` column           |
+| 7   | Football statistics granularity required                           | `match_statistics` key set, and fantasy scoring later |
 
 ---
 
-*Revised each phase. Tables for Phases 4–7 are designed here but created by their own phase's
-migrations — the schema is not built all at once.*
+_Revised each phase. Tables for Phases 4–7 are designed here but created by their own phase's
+migrations — the schema is not built all at once._

@@ -45,7 +45,8 @@ async function main(): Promise<void> {
   }
 
   const role = await prisma.role.findUnique({ where: { key: roleKey }, select: { id: true } });
-  if (!role) throw new Error(`Role "${roleKey}" is not seeded. Run: npm run db:seed -w @sakhnin/api`);
+  if (!role)
+    throw new Error(`Role "${roleKey}" is not seeded. Run: npm run db:seed -w @sakhnin/api`);
 
   const passwordHash = await argon2.hash(password, {
     type: argon2.argon2id,
@@ -84,7 +85,11 @@ async function main(): Promise<void> {
   await prisma.userRole.upsert({
     where: { userId_roleId: { userId: user.id, roleId: role.id } },
     update: {},
-    create: { userId: user.id, roleId: role.id, grantReason: 'created via create-admin script' },
+    create: {
+      userId: user.id,
+      roleId: role.id,
+      grantReason: 'created via create-admin script',
+    },
   });
 
   await prisma.auditLog.create({

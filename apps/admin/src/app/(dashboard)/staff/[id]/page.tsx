@@ -5,11 +5,7 @@ import { apiFetch } from '@/lib/api-client';
 import { StaffEditor } from '../staff-editor';
 import styles from '../../dashboard.module.css';
 
-export default async function EditStaffPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function EditStaffPage({ params }: { params: Promise<{ id: string }> }) {
   await requirePermission('player.manage');
   const { id } = await params;
 

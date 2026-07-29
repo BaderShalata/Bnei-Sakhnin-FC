@@ -41,7 +41,10 @@ export class FootballController {
     @Query('limit') limit?: string,
     @Headers('accept-language') accept?: string,
   ) {
-    return this.football.fixtures(this.locale(locale, accept), Math.min(Number(limit) || 20, 50));
+    return this.football.fixtures(
+      this.locale(locale, accept),
+      Math.min(Number(limit) || 20, 50),
+    );
   }
 
   @Get('results')
@@ -52,7 +55,10 @@ export class FootballController {
     @Query('limit') limit?: string,
     @Headers('accept-language') accept?: string,
   ) {
-    return this.football.results(this.locale(locale, accept), Math.min(Number(limit) || 20, 50));
+    return this.football.results(
+      this.locale(locale, accept),
+      Math.min(Number(limit) || 20, 50),
+    );
   }
 
   @Get('squad')
@@ -91,7 +97,10 @@ export class FootballController {
       'Goal difference is derived, not stored, so it cannot disagree with the two columns ' +
       'beside it. Point deductions are reported separately so the table explains itself.',
   })
-  standingsTable(@Query('locale') locale?: string, @Headers('accept-language') accept?: string) {
+  standingsTable(
+    @Query('locale') locale?: string,
+    @Headers('accept-language') accept?: string,
+  ) {
     return this.standings.table(this.locale(locale, accept));
   }
 

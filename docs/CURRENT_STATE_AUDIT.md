@@ -13,7 +13,7 @@
 > application, not a Flutter application.** The project brief assumes a Flutter codebase and
 > asks which existing components can be retained. The honest answer is that **no application
 > code can be retained** — the languages, UI frameworks, and platform targets do not overlap.
-> What *can* be retained are the club's brand assets, the localisation string content, the
+> What _can_ be retained are the club's brand assets, the localisation string content, the
 > Firebase project (as an auth/messaging provider only), and the product knowledge encoded in
 > the current screens.
 
@@ -34,13 +34,13 @@ migration. Section 13 sets out the reasoning and the alternatives considered.
 
 ### Immediate blockers (must be resolved before any further work)
 
-| # | Blocker | Severity | Owner |
-|---|---------|----------|-------|
-| B1 | Live API-Sports key committed in source **and in git history** | **Critical** | Dev team — rotate now |
-| B2 | Client-side privilege escalation: any user can grant themselves admin | **Critical** | Dev team |
-| B3 | No Firestore security rules committed to the repository | **Critical** | Dev team |
-| B4 | Platform decision (Flutter rewrite vs. continue native Swift) unconfirmed | **Blocking** | Club + dev team |
-| B5 | ~30 unknown business requirements (see §12) | **Blocking for Phases 4–7** | Club management |
+| #   | Blocker                                                                   | Severity                    | Owner                 |
+| --- | ------------------------------------------------------------------------- | --------------------------- | --------------------- |
+| B1  | Live API-Sports key committed in source **and in git history**            | **Critical**                | Dev team — rotate now |
+| B2  | Client-side privilege escalation: any user can grant themselves admin     | **Critical**                | Dev team              |
+| B3  | No Firestore security rules committed to the repository                   | **Critical**                | Dev team              |
+| B4  | Platform decision (Flutter rewrite vs. continue native Swift) unconfirmed | **Blocking**                | Club + dev team       |
+| B5  | ~30 unknown business requirements (see §12)                               | **Blocking for Phases 4–7** | Club management       |
 
 ---
 
@@ -138,43 +138,43 @@ that does not conflict (which the Flutter/monorepo target architecture provides)
 
 ### 2.1 Platform
 
-| Item | Value | Assessment |
-|------|-------|------------|
-| Language | Swift 5.0 language mode | Behind; Swift 6 available with strict concurrency |
-| UI framework | SwiftUI | Modern, but iOS-only |
-| Min deployment target | iOS 16.4 | Reasonable; excludes ~5% of devices |
-| Supported platforms | `iphoneos iphonesimulator macosx` | macOS listed but not a real target — misconfiguration |
-| Android | **None** | Brief requires Android |
-| Web admin | **None** | Brief requires Next.js admin |
-| Backend | **None** | Brief requires NestJS API |
-| Database | Firestore (NoSQL) | Brief requires PostgreSQL |
-| Strict concurrency | Not enabled | `@MainActor` used ad hoc |
+| Item                  | Value                             | Assessment                                            |
+| --------------------- | --------------------------------- | ----------------------------------------------------- |
+| Language              | Swift 5.0 language mode           | Behind; Swift 6 available with strict concurrency     |
+| UI framework          | SwiftUI                           | Modern, but iOS-only                                  |
+| Min deployment target | iOS 16.4                          | Reasonable; excludes ~5% of devices                   |
+| Supported platforms   | `iphoneos iphonesimulator macosx` | macOS listed but not a real target — misconfiguration |
+| Android               | **None**                          | Brief requires Android                                |
+| Web admin             | **None**                          | Brief requires Next.js admin                          |
+| Backend               | **None**                          | Brief requires NestJS API                             |
+| Database              | Firestore (NoSQL)                 | Brief requires PostgreSQL                             |
+| Strict concurrency    | Not enabled                       | `@MainActor` used ad hoc                              |
 
 ### 2.2 Dependencies (Swift Package Manager)
 
 Resolved from `Package.resolved`:
 
-| Package | Version | Notes |
-|---------|---------|-------|
-| firebase-ios-sdk | 11.14.0 | Current-ish. 30 Firebase products linked (see §2.3) |
-| GoogleSignIn-iOS | 8.0.0 | Current |
-| facebook-ios-sdk | 14.1.0 | Behind; also a privacy/ATT liability (see §9.6) |
-| AppAuth-iOS | 1.7.6 | Transitive |
-| GTMAppAuth | 4.1.1 | Transitive |
-| gtm-session-fetcher | 3.5.0 | Transitive |
-| GoogleUtilities | 8.1.0 | Transitive |
-| swift-protobuf | 1.30.0 | Transitive |
-| grpc-binary | 1.69.0 | Transitive |
-| abseil-cpp-binary | 1.2024072200.0 | Transitive |
-| leveldb | 1.22.5 | Transitive |
-| nanopb | 2.30910.0 | Transitive |
-| promises | 2.4.0 | Transitive |
-| GoogleDataTransport | 10.1.0 | Transitive |
-| GoogleAppMeasurement | 11.14.0 | Transitive |
-| google-ads-on-device-conversion | 2.0.0 | **Ad-tracking SDK — see §9.6** |
-| app-check | 11.2.0 | Linked but **not initialised in code** |
-| interop-ios-for-google-sdks | 101.0.0 | Transitive |
-| **Inject** | 1.5.2 | **Hot-reload dev tool linked into the app target — see §9.7** |
+| Package                         | Version        | Notes                                                         |
+| ------------------------------- | -------------- | ------------------------------------------------------------- |
+| firebase-ios-sdk                | 11.14.0        | Current-ish. 30 Firebase products linked (see §2.3)           |
+| GoogleSignIn-iOS                | 8.0.0          | Current                                                       |
+| facebook-ios-sdk                | 14.1.0         | Behind; also a privacy/ATT liability (see §9.6)               |
+| AppAuth-iOS                     | 1.7.6          | Transitive                                                    |
+| GTMAppAuth                      | 4.1.1          | Transitive                                                    |
+| gtm-session-fetcher             | 3.5.0          | Transitive                                                    |
+| GoogleUtilities                 | 8.1.0          | Transitive                                                    |
+| swift-protobuf                  | 1.30.0         | Transitive                                                    |
+| grpc-binary                     | 1.69.0         | Transitive                                                    |
+| abseil-cpp-binary               | 1.2024072200.0 | Transitive                                                    |
+| leveldb                         | 1.22.5         | Transitive                                                    |
+| nanopb                          | 2.30910.0      | Transitive                                                    |
+| promises                        | 2.4.0          | Transitive                                                    |
+| GoogleDataTransport             | 10.1.0         | Transitive                                                    |
+| GoogleAppMeasurement            | 11.14.0        | Transitive                                                    |
+| google-ads-on-device-conversion | 2.0.0          | **Ad-tracking SDK — see §9.6**                                |
+| app-check                       | 11.2.0         | Linked but **not initialised in code**                        |
+| interop-ios-for-google-sdks     | 101.0.0        | Transitive                                                    |
+| **Inject**                      | 1.5.2          | **Hot-reload dev tool linked into the app target — see §9.7** |
 
 ### 2.3 Firebase product over-linking
 
@@ -214,28 +214,28 @@ appropriate commercial licence, or the data must be sourced differently. See §1
 
 ### 3.1 Feature inventory
 
-| Feature | Implementation | State |
-|---------|----------------|-------|
-| Email/password sign-up & sign-in | Firebase Auth | Working |
-| Google Sign-In | GoogleSignIn 8.0 | Working |
-| Sign in with Apple | AuthenticationServices + nonce | Working |
-| Facebook Login | facebook-ios-sdk 14.1 | Working |
-| Profile setup & editing | Firestore `users` + Storage avatar | Working |
-| Admin mode toggle | Firestore `adminEmails` + hardcoded list | **Insecure** |
-| Admin dashboard (in-app) | `AdminDashboardView` (863 loc) | Partially working |
-| News list & detail | Firestore `news` | Working (basic) |
-| Videos | Firestore `videos` + AVKit | Working (basic) |
-| Shop item browse | Firestore `shopItems` | Working (browse only) |
-| Bag / cart | Firestore `users/{uid}/bag` | Working (no checkout) |
-| Fixtures list | API-Sports | Working |
-| Match detail (events, stats) | API-Sports | Working |
-| League standings | API-Sports | Working |
-| Match countdown | `CountdownView` | Working |
-| Local match reminders | `UNUserNotificationCenter` | Working (local only) |
-| Language switching (ar/he/en) | `Localizable.strings` + `@AppStorage` | **Partial — see §3.3** |
-| RTL layout | `environment(\.layoutDirection)` | Partial |
+| Feature                          | Implementation                           | State                  |
+| -------------------------------- | ---------------------------------------- | ---------------------- |
+| Email/password sign-up & sign-in | Firebase Auth                            | Working                |
+| Google Sign-In                   | GoogleSignIn 8.0                         | Working                |
+| Sign in with Apple               | AuthenticationServices + nonce           | Working                |
+| Facebook Login                   | facebook-ios-sdk 14.1                    | Working                |
+| Profile setup & editing          | Firestore `users` + Storage avatar       | Working                |
+| Admin mode toggle                | Firestore `adminEmails` + hardcoded list | **Insecure**           |
+| Admin dashboard (in-app)         | `AdminDashboardView` (863 loc)           | Partially working      |
+| News list & detail               | Firestore `news`                         | Working (basic)        |
+| Videos                           | Firestore `videos` + AVKit               | Working (basic)        |
+| Shop item browse                 | Firestore `shopItems`                    | Working (browse only)  |
+| Bag / cart                       | Firestore `users/{uid}/bag`              | Working (no checkout)  |
+| Fixtures list                    | API-Sports                               | Working                |
+| Match detail (events, stats)     | API-Sports                               | Working                |
+| League standings                 | API-Sports                               | Working                |
+| Match countdown                  | `CountdownView`                          | Working                |
+| Local match reminders            | `UNUserNotificationCenter`               | Working (local only)   |
+| Language switching (ar/he/en)    | `Localizable.strings` + `@AppStorage`    | **Partial — see §3.3** |
+| RTL layout                       | `environment(\.layoutDirection)`         | Partial                |
 
-### 3.2 What is *not* present at all
+### 3.2 What is _not_ present at all
 
 Push notifications (remote/FCM), ticketing, payments, wallet passes, QR/scanning, memberships,
 loyalty/gamification, polls, predictions, fantasy, community feed, chat, search, feature flags,
@@ -313,11 +313,11 @@ functional specification for Phase 2 of the rebuild.**
 
 ### 5.2 God objects
 
-| File | Lines | Concern |
-|------|-------|---------|
-| `MatchDetailView.swift` | 1,005 | View + networking + parsing + formatting |
-| `AdminDashboardView.swift` | 863 | Every admin CRUD operation, Storage uploads, admin grants |
-| `ProfileDetails.swift` | 745 | Profile UI + Storage + Firestore + admin state + sign-out |
+| File                       | Lines | Concern                                                   |
+| -------------------------- | ----- | --------------------------------------------------------- |
+| `MatchDetailView.swift`    | 1,005 | View + networking + parsing + formatting                  |
+| `AdminDashboardView.swift` | 863   | Every admin CRUD operation, Storage uploads, admin grants |
+| `ProfileDetails.swift`     | 745   | Profile UI + Storage + Firestore + admin state + sign-out |
 
 Roughly **44% of all Swift in the project lives in three files.** None is unit-testable in its
 current form.
@@ -392,7 +392,7 @@ retention schedules, audit logs, threat model, store-policy documentation.
 
 ## 7. Architecture concerns
 
-### 7.1 No backend — the client *is* the backend
+### 7.1 No backend — the client _is_ the backend
 
 The most consequential architectural fact: **all business logic runs on the user's device.**
 The app writes directly to Firestore and calls the football API directly. There is no server
@@ -402,15 +402,15 @@ This is workable for a read-mostly news app. It is **categorically unsuitable** 
 platform, because every high-value requirement in the brief depends on server-side enforcement
 that a Firestore-direct architecture cannot provide:
 
-| Requirement | Why client-direct fails |
-|-------------|-------------------------|
-| Seat inventory / no double-selling | Needs transactional locking in a relational DB |
-| Payment integrity | Needs server-side price calculation + signed webhooks |
-| QR ticket validity | Needs server-held signing keys and replay tracking |
-| Loyalty points | Needs a server-authoritative ledger; client writes are forgeable |
-| RBAC | Needs enforcement at the API layer, not the UI layer |
-| Audit logs | Needs a tamper-evident server-side record |
-| Prediction rule snapshots | Needs server-side versioning |
+| Requirement                        | Why client-direct fails                                          |
+| ---------------------------------- | ---------------------------------------------------------------- |
+| Seat inventory / no double-selling | Needs transactional locking in a relational DB                   |
+| Payment integrity                  | Needs server-side price calculation + signed webhooks            |
+| QR ticket validity                 | Needs server-held signing keys and replay tracking               |
+| Loyalty points                     | Needs a server-authoritative ledger; client writes are forgeable |
+| RBAC                               | Needs enforcement at the API layer, not the UI layer             |
+| Audit logs                         | Needs a tamper-evident server-side record                        |
+| Prediction rule snapshots          | Needs server-side versioning                                     |
 
 ### 7.2 No layering
 
@@ -451,24 +451,24 @@ narrowing that must be decided now rather than discovered later.
 
 ## 8. Technical debt register
 
-| ID | Item | Severity | Effort | Notes |
-|----|------|----------|--------|-------|
-| TD-01 | Zero tests, zero test targets | Critical | XL | Requires restructuring first |
-| TD-02 | No CI/CD | Critical | M | |
-| TD-03 | God objects (3 files, 2,613 loc) | High | L | |
-| TD-04 | Dual root views (`MainView` / `MainView1`) | High | S | Live bug |
-| TD-05 | Localisation ~18 keys; rest hardcoded English | High | L | Product-blocking |
-| TD-06 | `print()`-only error handling | High | M | |
-| TD-07 | 30 Firebase products linked, ~6 used | Medium | S | Includes deprecated DynamicLinks |
-| TD-08 | Hardcoded `season=2025` | Medium | S | Guaranteed future outage |
-| TD-09 | `.gitattributes` `merge=ours` on pbxproj | Medium | S | Silent work loss |
-| TD-10 | Force-unwrap in date sort comparator | Medium | S | Crash risk |
-| TD-11 | Dead entitlements / stale targets | Low | S | |
-| TD-12 | Duplicate + missing localisation keys | Low | S | |
-| TD-13 | `yourapp.com` placeholder deep link | Low | S | |
-| TD-14 | 14 branches, no hygiene policy | Medium | M | Audit before restructure |
-| TD-15 | `Inject` hot-reload lib in app target | Medium | S | See §9.7 |
-| TD-16 | Swift 5 mode, no strict concurrency | Low | M | |
+| ID    | Item                                          | Severity | Effort | Notes                            |
+| ----- | --------------------------------------------- | -------- | ------ | -------------------------------- |
+| TD-01 | Zero tests, zero test targets                 | Critical | XL     | Requires restructuring first     |
+| TD-02 | No CI/CD                                      | Critical | M      |                                  |
+| TD-03 | God objects (3 files, 2,613 loc)              | High     | L      |                                  |
+| TD-04 | Dual root views (`MainView` / `MainView1`)    | High     | S      | Live bug                         |
+| TD-05 | Localisation ~18 keys; rest hardcoded English | High     | L      | Product-blocking                 |
+| TD-06 | `print()`-only error handling                 | High     | M      |                                  |
+| TD-07 | 30 Firebase products linked, ~6 used          | Medium   | S      | Includes deprecated DynamicLinks |
+| TD-08 | Hardcoded `season=2025`                       | Medium   | S      | Guaranteed future outage         |
+| TD-09 | `.gitattributes` `merge=ours` on pbxproj      | Medium   | S      | Silent work loss                 |
+| TD-10 | Force-unwrap in date sort comparator          | Medium   | S      | Crash risk                       |
+| TD-11 | Dead entitlements / stale targets             | Low      | S      |                                  |
+| TD-12 | Duplicate + missing localisation keys         | Low      | S      |                                  |
+| TD-13 | `yourapp.com` placeholder deep link           | Low      | S      |                                  |
+| TD-14 | 14 branches, no hygiene policy                | Medium   | M      | Audit before restructure         |
+| TD-15 | `Inject` hot-reload lib in app target         | Medium   | S      | See §9.7                         |
+| TD-16 | Swift 5 mode, no strict concurrency           | Low      | M      |                                  |
 
 ---
 
@@ -500,6 +500,7 @@ extract the key and exhaust the club's quota or incur charges. Because it is in 
 deleting the line is not sufficient.
 
 **Required actions, in order:**
+
 1. **Rotate the key at API-Sports immediately.** Treat the current key as compromised.
 2. Move all football-data calls behind the new backend; the mobile app must never hold the key.
 3. Purge the value from history (`git filter-repo`) or, preferably, accept the rotation and
@@ -515,7 +516,7 @@ deleting the line is not sufficient.
   be treated as sensitive and rotated alongside the Facebook app review.
 - **`GoogleService-Info.plist`** (tracked) contains the Firebase API key, project number
   `692084603667`, and bundle configuration. This file is designed to ship inside the app and is
-  not a secret *in itself* — **but it is only safe when Firestore/Storage security rules and App
+  not a secret _in itself_ — **but it is only safe when Firestore/Storage security rules and App
   Check are correctly configured, and neither is true here** (§9.3, §9.5). The `.gitignore`
   contains a commented-out line for it, indicating the team was aware and undecided.
 
@@ -535,7 +536,7 @@ deleting the line is not sufficient.
 > Custom claims can only be set with the Firebase Admin SDK; a client cannot mint or
 > modify one. **The unauthenticated bootstrap write was always denied, and the escalation
 > described below was never exploitable in production.** The `⚠️ Failed to check
-> adminEmails` console message in the shipped code is the symptom of it failing on every
+adminEmails` console message in the shipped code is the symptom of it failing on every
 > launch.
 >
 > The production rules are genuinely well-constructed — deny-by-default, world-readable
@@ -581,7 +582,7 @@ items, uploading to Storage, and **granting admin to other accounts** (`AdminDas
 ~~**This alone disqualifies the current build from publication.**~~ — retracted; see the
 correction above. Production rules blocked this path.
 
-### 9.4 HIGH — `Config/Local.user.xcconfig` is untracked but *not* git-ignored
+### 9.4 HIGH — `Config/Local.user.xcconfig` is untracked but _not_ git-ignored
 
 `.gitignore` has no rule covering `Config/`. The file exists locally and holds
 `DEVELOPMENT_TEAM`. It is one `git add .` away from being committed. The `.sample` convention
@@ -719,26 +720,26 @@ additionally unlikely to permit commercial redistribution in a published app.
 
 ### 9.10 Summary table
 
-| ID | Finding | Severity | OWASP Mobile |
-|----|---------|----------|--------------|
-| S-01 | API-Sports key in source + history | ~~Critical~~ → **Resolved 2026-07-27** — key rotated, old key confirmed revoked | M1 / M10 |
-| S-02 | Unauthenticated admin bootstrap | ~~Critical~~ → **Medium** — production claim-gate blocked it; see §9.3 correction | M3 / M6 |
-| S-03 | No Firestore security rules in repo | ~~Critical~~ → **Resolved 2026-07-27** — production rules obtained, versioned, and covered by 33 tests | M6 |
-| S-04 | Client-side-only authorisation | High | M6 |
-| S-05 | Facebook client token committed | High | M1 |
-| S-06 | App Check unconfigured | High | M4 |
-| S-07 | `Config/Local.user.xcconfig` not ignored | High | M1 |
-| S-08 | Tracking SDKs without consent/ATT/manifest | Medium | M2 |
-| S-09 | `Inject` in production target | Medium | M8 |
-| S-10 | Client-controlled pricing | Medium | M4 |
-| S-11 | No error handling / silent failure | Medium | M8 |
-| S-12 | No audit logging | Medium | — |
-| S-13 | Storage rules never supplied or verified against production | **High** | M6 |
-| S-14 | Admin claim set by nothing in the repo — admin may be unreachable, and is unreproducible | **High** | M6 |
-| S-15 | Football data on Free tier: 100 req/day, called per-device | **High** | M4 |
+| ID   | Finding                                                                                  | Severity                                                                                               | OWASP Mobile |
+| ---- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------ |
+| S-01 | API-Sports key in source + history                                                       | ~~Critical~~ → **Resolved 2026-07-27** — key rotated, old key confirmed revoked                        | M1 / M10     |
+| S-02 | Unauthenticated admin bootstrap                                                          | ~~Critical~~ → **Medium** — production claim-gate blocked it; see §9.3 correction                      | M3 / M6      |
+| S-03 | No Firestore security rules in repo                                                      | ~~Critical~~ → **Resolved 2026-07-27** — production rules obtained, versioned, and covered by 33 tests | M6           |
+| S-04 | Client-side-only authorisation                                                           | High                                                                                                   | M6           |
+| S-05 | Facebook client token committed                                                          | High                                                                                                   | M1           |
+| S-06 | App Check unconfigured                                                                   | High                                                                                                   | M4           |
+| S-07 | `Config/Local.user.xcconfig` not ignored                                                 | High                                                                                                   | M1           |
+| S-08 | Tracking SDKs without consent/ATT/manifest                                               | Medium                                                                                                 | M2           |
+| S-09 | `Inject` in production target                                                            | Medium                                                                                                 | M8           |
+| S-10 | Client-controlled pricing                                                                | Medium                                                                                                 | M4           |
+| S-11 | No error handling / silent failure                                                       | Medium                                                                                                 | M8           |
+| S-12 | No audit logging                                                                         | Medium                                                                                                 | —            |
+| S-13 | Storage rules never supplied or verified against production                              | **High**                                                                                               | M6           |
+| S-14 | Admin claim set by nothing in the repo — admin may be unreachable, and is unreproducible | **High**                                                                                               | M6           |
+| S-15 | Football data on Free tier: 100 req/day, called per-device                               | **High**                                                                                               | M4           |
 
 > **Note on §9.3/§9.5 — RESOLVED 2026-07-27.** The live Firestore rules were supplied and are
-> now versioned at `firebase/backup/firestore.production-before-phase1.rules`. They *were*
+> now versioned at `firebase/backup/firestore.production-before-phase1.rules`. They _were_
 > locked down, so the practical severity of S-02 dropped exactly as anticipated above. The
 > rules are now committed, reviewable, and covered by 33 emulator tests.
 >
@@ -756,19 +757,19 @@ additionally unlikely to permit commercial redistribution in a published app.
 
 ## 10. Dependencies requiring upgrade or removal
 
-| Dependency | Action | Reason |
-|------------|--------|--------|
-| `FirebaseDynamicLinks` | **Remove** | Deprecated and shut down by Google |
-| `FirebaseVertexAI`, `FirebaseAI`, `FirebaseMLModelDownloader` | **Remove** | Unused; privacy/review burden |
-| `FirebaseInAppMessaging-Beta`, `FirebaseAppDistribution-Beta` | **Remove** | Beta SDKs, unused |
-| `*Combine-Community` (×5) | **Remove** | Unused |
-| `FirebaseDatabase`, `FirebaseFunctions`, `FirebasePerformance`, `FirebaseRemoteConfig` | **Remove** | Unused; replaced by own backend |
-| `google-ads-on-device-conversion` | **Remove** unless advertising is a confirmed requirement | Privacy disclosure burden |
-| `facebook-ios-sdk` 14.1.0 | **Decide** — upgrade or drop | Privacy cost is high; see §12 Q9 |
-| `Inject` 1.5.2 | **Debug-only** or remove | Dev tool in production target |
-| `app-check` | **Configure** or remove | Currently linked but inert |
-| `firebase-ios-sdk` | Keep — narrow to Auth, Messaging, Crashlytics | Target role |
-| Swift language mode | Upgrade 5 → 6 with strict concurrency | New codebase only |
+| Dependency                                                                             | Action                                                   | Reason                             |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------------- | ---------------------------------- |
+| `FirebaseDynamicLinks`                                                                 | **Remove**                                               | Deprecated and shut down by Google |
+| `FirebaseVertexAI`, `FirebaseAI`, `FirebaseMLModelDownloader`                          | **Remove**                                               | Unused; privacy/review burden      |
+| `FirebaseInAppMessaging-Beta`, `FirebaseAppDistribution-Beta`                          | **Remove**                                               | Beta SDKs, unused                  |
+| `*Combine-Community` (×5)                                                              | **Remove**                                               | Unused                             |
+| `FirebaseDatabase`, `FirebaseFunctions`, `FirebasePerformance`, `FirebaseRemoteConfig` | **Remove**                                               | Unused; replaced by own backend    |
+| `google-ads-on-device-conversion`                                                      | **Remove** unless advertising is a confirmed requirement | Privacy disclosure burden          |
+| `facebook-ios-sdk` 14.1.0                                                              | **Decide** — upgrade or drop                             | Privacy cost is high; see §12 Q9   |
+| `Inject` 1.5.2                                                                         | **Debug-only** or remove                                 | Dev tool in production target      |
+| `app-check`                                                                            | **Configure** or remove                                  | Currently linked but inert         |
+| `firebase-ios-sdk`                                                                     | Keep — narrow to Auth, Messaging, Crashlytics            | Target role                        |
+| Swift language mode                                                                    | Upgrade 5 → 6 with strict concurrency                    | New codebase only                  |
 
 ---
 
@@ -776,26 +777,26 @@ additionally unlikely to permit commercial redistribution in a published app.
 
 ### 11.1 Reuse as-is
 
-| Asset | Location | Notes |
-|-------|----------|-------|
-| Club crest, all sizes | `SakhninGallery/` | Authoritative brand mark; crest red sampled as **#D80000** |
-| Photography (fans, stadium) | `Assets.xcassets/` | Usable as placeholder content |
-| Arabic & Hebrew UI translations | `{ar,he}.lproj` | ~18 keys, but human-quality — seed the new ARB files |
-| Firebase project `bnei-sakhnin` | Console | Keep for **FCM + Crashlytics only** |
-| Bundle ID `com.BneiSakhninApp` | `Config/Base.xcconfig` | **Decide** — see §12 Q1 |
-| `Config/*.xcconfig` per-dev pattern | `Config/` | Good practice; port the *idea* to Flutter flavours |
+| Asset                               | Location               | Notes                                                      |
+| ----------------------------------- | ---------------------- | ---------------------------------------------------------- |
+| Club crest, all sizes               | `SakhninGallery/`      | Authoritative brand mark; crest red sampled as **#D80000** |
+| Photography (fans, stadium)         | `Assets.xcassets/`     | Usable as placeholder content                              |
+| Arabic & Hebrew UI translations     | `{ar,he}.lproj`        | ~18 keys, but human-quality — seed the new ARB files       |
+| Firebase project `bnei-sakhnin`     | Console                | Keep for **FCM + Crashlytics only**                        |
+| Bundle ID `com.BneiSakhninApp`      | `Config/Base.xcconfig` | **Decide** — see §12 Q1                                    |
+| `Config/*.xcconfig` per-dev pattern | `Config/`              | Good practice; port the _idea_ to Flutter flavours         |
 
 ### 11.2 Reuse as specification (port the behaviour, not the code)
 
-| Source | What to extract |
-|--------|-----------------|
-| `SignInView.swift` | Four-provider auth flow incl. correct Apple nonce handling |
-| `MatchDetailView.swift` | Match events/statistics information architecture |
-| `StandingsView.swift` | League-table column set and layout |
-| `CountdownView.swift` | Countdown UX — a validated supporter feature |
-| `FixturesAPI.swift` | Fixture splitting logic (last / upcoming / previous) |
-| `AdminDashboardView.swift` | The club's actual content-editing workflow needs |
-| `FiveMainPages/` | Confirms the five-tab navigation model is understood by the club |
+| Source                     | What to extract                                                  |
+| -------------------------- | ---------------------------------------------------------------- |
+| `SignInView.swift`         | Four-provider auth flow incl. correct Apple nonce handling       |
+| `MatchDetailView.swift`    | Match events/statistics information architecture                 |
+| `StandingsView.swift`      | League-table column set and layout                               |
+| `CountdownView.swift`      | Countdown UX — a validated supporter feature                     |
+| `FixturesAPI.swift`        | Fixture splitting logic (last / upcoming / previous)             |
+| `AdminDashboardView.swift` | The club's actual content-editing workflow needs                 |
+| `FiveMainPages/`           | Confirms the five-tab navigation model is understood by the club |
 
 ### 11.3 Refactor (only relevant if the "continue native Swift" option in §13 is chosen)
 
@@ -815,6 +816,7 @@ These cannot be resolved from the code and require answers from the club. Items 
 **[BLOCKING]** prevent the associated phase from starting.
 
 ### Identity & accounts
+
 1. **[BLOCKING — Phase 1]** Final bundle ID / package name? Current `com.BneiSakhninApp` is
    non-standard and does not match the club's domain. Recommend `com.sakhninfc.app`. Changing
    it after first App Store submission is not possible.
@@ -823,7 +825,7 @@ These cannot be resolved from the code and require answers from the club. Items 
 3. ~~**[BLOCKING — Phase 1]** Who has Firebase console access, and can they export the current
    Firestore/Storage rules?~~ **Partially resolved 2026-07-27** — Firestore rules supplied.
    **Storage rules still outstanding** (§9.11, S-13).
-3a. **[BLOCKING — Phase 1]** **Does any account actually hold the `admin` custom claim?** Check
+   3a. **[BLOCKING — Phase 1]** **Does any account actually hold the `admin` custom claim?** Check
    in the Firebase console (Authentication → a user → custom claims), or run
    `admin.auth().getUserByEmail('bnei.sakhnin.91@gmail.com')` and inspect `customClaims`. If no
    account has it, admin features have never worked in the app. Either way, **how the claim gets
@@ -834,6 +836,7 @@ These cannot be resolved from the code and require answers from the club. Items 
    Gmail addresses.
 
 ### Content & editorial
+
 6. Who are the content editors, and how many? What are their languages?
 7. Must every article exist in all three languages, or is per-language publishing acceptable?
 8. Is there an existing archive of news/media to migrate, and in what form?
@@ -843,6 +846,7 @@ These cannot be resolved from the code and require answers from the club. Items 
     (YouTube channel vs. self-hosted)?
 
 ### Football data
+
 11. **[BLOCKING — Phase 2]** Will match data be entered by club staff, imported from a
     provider, or both?
 12. Which competitions must be covered (Ligat ha'Al, State Cup, Toto Cup, youth teams)?
@@ -853,6 +857,7 @@ These cannot be resolved from the code and require answers from the club. Items 
 15. Is there an agreement with the Israel Football Association for official data?
 
 ### Ticketing
+
 16. **[BLOCKING — Phase 4]** Does the club already use an external ticketing company, and is
     the app expected to replace it or integrate with it?
 17. **[BLOCKING — Phase 4]** Full seating map of Doha Stadium — stands, sections, rows, seat
@@ -863,6 +868,7 @@ These cannot be resolved from the code and require answers from the club. Items 
 21. Ticket pricing model, concession categories, and who approves prices?
 
 ### Payments & commerce
+
 22. **[BLOCKING — Phase 4]** Which Israeli payment provider has the club been approved by
     (Tranzila, Cardcom, other)? Merchant onboarding lead time is typically weeks.
 23. Is there an existing merchandise supplier / fulfilment process?
@@ -870,6 +876,7 @@ These cannot be resolved from the code and require answers from the club. Items 
 25. Refund policy and authority?
 
 ### Legal & organisational
+
 26. **[BLOCKING before launch]** Is a lawyer engaged to review privacy policy, terms, ticket
     terms, and refund policy? All legal documents produced by this project are **drafts
     requiring professional review**.
@@ -892,18 +899,18 @@ these two states** — they share no language, framework, platform set, or data 
 
 Three options were considered:
 
-| Option | Description | Verdict |
-|--------|-------------|---------|
-| **A. In-place Flutter migration** | Add Flutter alongside Swift, migrate screen by screen via platform views | **Rejected.** Add-to-app Flutter integration is designed for large existing apps with substantial native investment. Here it would mean maintaining two UI stacks over ~6,000 lines of prototype code, and still delivers no Android app until the migration completes. Cost exceeds a rewrite. |
-| **B. Continue native, add Android separately** | Keep and harden SwiftUI, write a parallel Kotlin/Compose app | **Rejected** unless the club specifically wants native. Doubles all feature work permanently, needs two mobile teams, and contradicts the brief. Would only be right if deep iOS-specific capability were central — it is not. |
-| **C. Greenfield Flutter monorepo, current app as reference** | New `apps/mobile` in Flutter; existing Swift app kept read-only as a product spec and, if desired, kept on TestFlight until the new app reaches parity | **Recommended.** |
+| Option                                                       | Description                                                                                                                                            | Verdict                                                                                                                                                                                                                                                                                         |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A. In-place Flutter migration**                            | Add Flutter alongside Swift, migrate screen by screen via platform views                                                                               | **Rejected.** Add-to-app Flutter integration is designed for large existing apps with substantial native investment. Here it would mean maintaining two UI stacks over ~6,000 lines of prototype code, and still delivers no Android app until the migration completes. Cost exceeds a rewrite. |
+| **B. Continue native, add Android separately**               | Keep and harden SwiftUI, write a parallel Kotlin/Compose app                                                                                           | **Rejected** unless the club specifically wants native. Doubles all feature work permanently, needs two mobile teams, and contradicts the brief. Would only be right if deep iOS-specific capability were central — it is not.                                                                  |
+| **C. Greenfield Flutter monorepo, current app as reference** | New `apps/mobile` in Flutter; existing Swift app kept read-only as a product spec and, if desired, kept on TestFlight until the new app reaches parity | **Recommended.**                                                                                                                                                                                                                                                                                |
 
 **Recommendation: Option C.**
 
 The decisive arguments are that (1) the existing app is a prototype with no tests, no backend,
 and critical security defects, so there is little of durable value to preserve; (2) Android is a
 hard requirement and does not exist in any form; and (3) the platform's real complexity —
-ticketing, payments, RBAC, scanning, wallets — is *backend* complexity that must be built from
+ticketing, payments, RBAC, scanning, wallets — is _backend_ complexity that must be built from
 zero regardless of the mobile choice. The mobile framework decision is therefore much less
 expensive than it appears.
 
@@ -940,6 +947,7 @@ product going forward.
 ### 13.3 Sequenced path
 
 **Step 0 — Contain (immediately, before anything else)**
+
 - Rotate the API-Sports key.
 - Export and commit the current Firestore/Storage rules; lock down `adminEmails`.
 - Remove the client-side `ensureDefaultAdmin()` bootstrap.
@@ -947,48 +955,53 @@ product going forward.
 - Remove `merge=ours` from `.gitattributes`.
 - Audit the 14 branches; merge or delete.
 
-*These are small, safe changes to the existing app that reduce live risk. They are worth doing
-even though the app is being replaced, because it is presumably installed on real devices.*
+_These are small, safe changes to the existing app that reduce live risk. They are worth doing
+even though the app is being replaced, because it is presumably installed on real devices._
 
 **Step 1 — Restructure**
+
 - `git mv` the iOS app into `legacy/ios-swiftui/`.
 - Create the monorepo skeleton; add tooling, lint, format, and CI at the root.
 
 **Step 2 — Backend and contracts first**
+
 - NestJS + PostgreSQL + Prisma + Redis, with auth, RBAC, and the content domain.
 - OpenAPI contract published before mobile work starts, so the Flutter client is generated
   against a real specification rather than guessed.
 
 **Step 3 — Design system before screens**
+
 - Shared design tokens, then the Flutter design-system showcase screen the brief requires,
   validated in Arabic RTL, Hebrew RTL, and English LTR before any feature UI is written.
 
 **Step 4 — Feature parity, then beyond**
+
 - Rebuild the six validated behaviours from §4 against the new backend. That is the internal
   alpha and the point at which the legacy app can be retired.
 - Then proceed through the brief's Phases 3–7.
 
 **Step 5 — Retire legacy**
+
 - Once the Flutter app reaches parity in TestFlight, delete `legacy/` in a dedicated commit.
 
 ### 13.4 Migration risks
 
-| Risk | Impact | Likelihood | Mitigation |
-|------|--------|-----------|------------|
-| Leaked API key abused before rotation | Medium | High | Rotate today; it is a one-hour task |
-| Live Firestore rules are permissive | **Critical** | Unknown | Verify with console access before anything else |
-| Existing users' accounts orphaned by the move off Firestore | High | Medium | Keep Firebase Auth as the identity provider; migrate profile data with a one-off script; never break existing sign-ins |
-| Unmerged work lost across 14 branches | Medium | Medium | Branch audit in Step 0, before restructure |
-| Football data licence non-compliance | High | Medium | Resolve Q14 before Phase 2 |
-| Payment provider onboarding delays Phase 4 | High | High | Start merchant application in parallel with Phase 1 |
-| Stadium topology unavailable | High | Medium | Resolve Q17 before Phase 4; build against a modelled placeholder |
-| Scope expectation exceeds resourcing | High | High | Phase gates with explicit go/no-go; see `docs/IMPLEMENTATION_PLAN.md` |
-| Club editorial capacity insufficient to fill the CMS | Medium | Medium | Importer + seed content; train editors in Phase 2 |
-| Team unfamiliar with Flutter/NestJS | Medium | Unknown | Resolve staffing before Step 2 |
+| Risk                                                        | Impact       | Likelihood | Mitigation                                                                                                             |
+| ----------------------------------------------------------- | ------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Leaked API key abused before rotation                       | Medium       | High       | Rotate today; it is a one-hour task                                                                                    |
+| Live Firestore rules are permissive                         | **Critical** | Unknown    | Verify with console access before anything else                                                                        |
+| Existing users' accounts orphaned by the move off Firestore | High         | Medium     | Keep Firebase Auth as the identity provider; migrate profile data with a one-off script; never break existing sign-ins |
+| Unmerged work lost across 14 branches                       | Medium       | Medium     | Branch audit in Step 0, before restructure                                                                             |
+| Football data licence non-compliance                        | High         | Medium     | Resolve Q14 before Phase 2                                                                                             |
+| Payment provider onboarding delays Phase 4                  | High         | High       | Start merchant application in parallel with Phase 1                                                                    |
+| Stadium topology unavailable                                | High         | Medium     | Resolve Q17 before Phase 4; build against a modelled placeholder                                                       |
+| Scope expectation exceeds resourcing                        | High         | High       | Phase gates with explicit go/no-go; see `docs/IMPLEMENTATION_PLAN.md`                                                  |
+| Club editorial capacity insufficient to fill the CMS        | Medium       | Medium     | Importer + seed content; train editors in Phase 2                                                                      |
+| Team unfamiliar with Flutter/NestJS                         | Medium       | Unknown    | Resolve staffing before Step 2                                                                                         |
 
 ---
 
-## 14. What was *not* verified
+## 14. What was _not_ verified
 
 Stated explicitly so that nothing in this document is mistaken for a stronger claim than it is:
 
@@ -1025,5 +1038,5 @@ leaked API key, and verify the Firestore rules.**
 
 ---
 
-*Next documents: `docs/ARCHITECTURE.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/DATABASE_ERD.md`,
-`docs/DESIGN_SYSTEM.md`, `docs/EXISTING_WEBSITE_RELATIONSHIP.md`.*
+_Next documents: `docs/ARCHITECTURE.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/DATABASE_ERD.md`,
+`docs/DESIGN_SYSTEM.md`, `docs/EXISTING_WEBSITE_RELATIONSHIP.md`._

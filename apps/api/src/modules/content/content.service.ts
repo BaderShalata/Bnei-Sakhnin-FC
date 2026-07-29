@@ -66,9 +66,9 @@ export class ContentService {
 
     // Resolved together rather than one await per row: signing is cheap but a serial
     // loop over a page of twenty turns a fast query into a slow response.
-    const items = (
-      await Promise.all(page.map((row) => this.toSummary(row, locale)))
-    ).filter((item): item is ArticleSummary => item !== null);
+    const items = (await Promise.all(page.map((row) => this.toSummary(row, locale)))).filter(
+      (item): item is ArticleSummary => item !== null,
+    );
 
     return {
       items,

@@ -45,7 +45,11 @@ export class MatchOperatorService {
     });
 
     const events = await tx.matchEvent.findMany({
-      where: { matchId, deletedAt: null, type: { in: Object.keys(SCORING) as MatchEventType[] } },
+      where: {
+        matchId,
+        deletedAt: null,
+        type: { in: Object.keys(SCORING) as MatchEventType[] },
+      },
       select: { type: true, teamId: true },
     });
 
@@ -142,7 +146,11 @@ export class MatchOperatorService {
     });
     if (!match) throw AppError.notFound('Match');
 
-    if (input.teamId && input.teamId !== match.homeTeamId && input.teamId !== match.awayTeamId) {
+    if (
+      input.teamId &&
+      input.teamId !== match.homeTeamId &&
+      input.teamId !== match.awayTeamId
+    ) {
       throw AppError.validation('That team is not playing in this match');
     }
     if (SCORING[input.type] && !input.teamId) {
@@ -246,7 +254,8 @@ export class MatchOperatorService {
       include: {
         homeTeam: { include: { translations: true } },
         awayTeam: { include: { translations: true } },
-        events: { orderBy: [
+        events: {
+          orderBy: [
             { minute: 'asc' },
             // Stoppage time sorts within its minute: 45' happens before 45+2'.
             // Without this the two are separated only by createdAt, so an operator
@@ -256,7 +265,8 @@ export class MatchOperatorService {
             // last by default, which would put 45' after 45+2'.
             { stoppageMinute: { sort: 'asc', nulls: 'first' } },
             { createdAt: 'asc' },
-          ] },
+          ],
+        },
       },
     });
     if (!match) throw AppError.notFound('Match');

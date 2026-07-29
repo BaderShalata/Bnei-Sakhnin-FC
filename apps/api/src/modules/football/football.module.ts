@@ -12,7 +12,12 @@ import { SquadService } from './squad.service';
 import { StandingsService } from './standings.service';
 
 @Module({
-  controllers: [FootballController, MatchOperatorController, AdminSquadController, FollowsController],
+  controllers: [
+    FootballController,
+    MatchOperatorController,
+    AdminSquadController,
+    FollowsController,
+  ],
   providers: [
     FootballService,
     SquadService,
@@ -22,6 +27,12 @@ import { StandingsService } from './standings.service';
     AdminSquadService,
     FollowsService,
   ],
-  exports: [FootballService, SquadService, StandingsService, MatchDetailService, FollowsService],
+  exports: [
+    FootballService,
+    SquadService,
+    StandingsService,
+    MatchDetailService,
+    FollowsService,
+  ],
 })
 export class FootballModule {}

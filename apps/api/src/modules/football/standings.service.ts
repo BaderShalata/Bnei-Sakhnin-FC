@@ -26,7 +26,9 @@ export interface StandingRowView {
 export class StandingsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async table(locale: string): Promise<{ competition: string | null; season: string | null; rows: StandingRowView[] }> {
+  async table(
+    locale: string,
+  ): Promise<{ competition: string | null; season: string | null; rows: StandingRowView[] }> {
     const season = await this.prisma.season.findFirst({
       where: { isCurrent: true },
       include: { competition: { include: { translations: true } } },

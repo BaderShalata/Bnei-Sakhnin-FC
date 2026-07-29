@@ -59,7 +59,11 @@ export class StorageService implements OnModuleInit {
   }
 
   /** Presigned PUT. Short-lived: it is a write capability, not a link to share. */
-  async signedUploadUrl(key: string, contentType: string, expiresInSeconds = 300): Promise<string> {
+  async signedUploadUrl(
+    key: string,
+    contentType: string,
+    expiresInSeconds = 300,
+  ): Promise<string> {
     return getSignedUrl(
       this.client,
       new PutObjectCommand({

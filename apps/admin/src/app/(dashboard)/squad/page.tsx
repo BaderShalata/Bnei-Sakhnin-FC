@@ -35,7 +35,9 @@ export default async function SquadPage() {
     <>
       <div className={content.header}>
         <h1 className={styles.heading}>Squad</h1>
-        <Link href="/squad/new" className={content.primaryLink}>Add player</Link>
+        <Link href="/squad/new" className={content.primaryLink}>
+          Add player
+        </Link>
       </div>
 
       {result.data.length === 0 ? (

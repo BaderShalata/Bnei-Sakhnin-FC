@@ -50,7 +50,9 @@ async function ordered(): Promise<string[]> {
     ],
     select: { minute: true, stoppageMinute: true },
   });
-  return rows.map((r) => (r.stoppageMinute === null ? `${r.minute}` : `${r.minute}+${r.stoppageMinute}`));
+  return rows.map((r) =>
+    r.stoppageMinute === null ? `${r.minute}` : `${r.minute}+${r.stoppageMinute}`,
+  );
 }
 
 afterAll(async () => {

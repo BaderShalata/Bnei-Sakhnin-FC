@@ -13,15 +13,15 @@ npm test  -w @sakhnin/design-tokens       # check + invariants
 
 ## Outputs
 
-| File | Consumer | Shape |
-|------|----------|-------|
-| `dist/sakhnin_tokens.dart` | Flutter (`apps/mobile`) | `abstract final class SakhninTokens` |
-| `dist/tokens.css` | Admin (`apps/admin`) | CSS custom properties — light, dark, reduced-motion |
-| `dist/tokens.ts` | TypeScript consumers | `as const` object |
+| File                       | Consumer                | Shape                                               |
+| -------------------------- | ----------------------- | --------------------------------------------------- |
+| `dist/sakhnin_tokens.dart` | Flutter (`apps/mobile`) | `abstract final class SakhninTokens`                |
+| `dist/tokens.css`          | Admin (`apps/admin`)    | CSS custom properties — light, dark, reduced-motion |
+| `dist/tokens.ts`           | TypeScript consumers    | `as const` object                                   |
 
 ## Why generated files are committed
 
-So a colour change appears in the diff of the Dart *and* the CSS, not only in the JSON —
+So a colour change appears in the diff of the Dart _and_ the CSS, not only in the JSON —
 and so a stale generator cannot ship different values to different platforms unnoticed. CI
 regenerates and diffs; a mismatch fails the build.
 
@@ -53,7 +53,7 @@ still equals `color.red.500`.
 
 ## Adding a token
 
-1. Add it to `tokens.json` with a `$description` saying what it is *for*, not what it is.
+1. Add it to `tokens.json` with a `$description` saying what it is _for_, not what it is.
 2. `npm run build -w @sakhnin/design-tokens`
 3. Commit `tokens.json` and the regenerated `dist/` together.
 

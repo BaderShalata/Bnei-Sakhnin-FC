@@ -24,7 +24,10 @@ export function parseAcceptLanguage(header: string | undefined): Locale[] {
     .split(',')
     .map((part) => {
       const [tag, q] = part.trim().split(';q=');
-      return { tag: (tag ?? '').trim().split('-')[0]?.toLowerCase() ?? '', q: q ? Number(q) : 1 };
+      return {
+        tag: (tag ?? '').trim().split('-')[0]?.toLowerCase() ?? '',
+        q: q ? Number(q) : 1,
+      };
     })
     .sort((a, b) => b.q - a.q)
     .map((entry) => entry.tag)

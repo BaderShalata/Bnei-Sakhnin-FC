@@ -57,14 +57,15 @@ export class PostgresSearchProvider extends SearchProvider {
     if (term.length < 2) return [];
 
     const kinds = query.kinds ?? ['article', 'player'];
-    const config = query.locale === 'ar' ? 'arabic' : query.locale === 'en' ? 'english' : 'simple';
+    const config =
+      query.locale === 'ar' ? 'arabic' : query.locale === 'en' ? 'english' : 'simple';
 
     const rows = await this.prisma.$transaction(async (tx) => {
       await tx.$executeRawUnsafe(
         `SET LOCAL pg_trgm.word_similarity_threshold = ${PostgresSearchProvider.WORD_SIMILARITY_THRESHOLD}`,
       );
       return tx.$queryRawUnsafe<RawHit[]>(
-      `
+        `
       WITH q AS (
         SELECT
           plainto_tsquery($1::regconfig, $2) AS tsq,

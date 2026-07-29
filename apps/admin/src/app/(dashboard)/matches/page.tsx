@@ -26,10 +26,7 @@ export default async function MatchesPage() {
     apiFetch<Fixture[]>('/football/results?locale=en&limit=10'),
   ]);
 
-  const rows = [
-    ...(fixtures.ok ? fixtures.data : []),
-    ...(results.ok ? results.data : []),
-  ];
+  const rows = [...(fixtures.ok ? fixtures.data : []), ...(results.ok ? results.data : [])];
 
   return (
     <>
@@ -45,7 +42,9 @@ export default async function MatchesPage() {
                 <th>Kick-off</th>
                 <th>Status</th>
                 <th>Score</th>
-                <th><span className="visually-hidden">Actions</span></th>
+                <th>
+                  <span className="visually-hidden">Actions</span>
+                </th>
               </tr>
             </thead>
             <tbody>

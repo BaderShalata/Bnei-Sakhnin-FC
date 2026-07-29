@@ -78,9 +78,7 @@ export default async function ContentPage({
         // be plenty, just none in this state. Saying which filter is on lets the editor
         // clear it rather than wonder where everything went.
         <p className={styles.muted}>
-          {active
-            ? `No ${active} articles.`
-            : 'No articles yet. Create the first one.'}
+          {active ? `No ${active} articles.` : 'No articles yet. Create the first one.'}
         </p>
       ) : (
         <div className={content.tableWrap}>
@@ -91,7 +89,9 @@ export default async function ContentPage({
                 <th>Status</th>
                 <th>Languages</th>
                 <th>Updated</th>
-                <th><span className="visually-hidden">Actions</span></th>
+                <th>
+                  <span className="visually-hidden">Actions</span>
+                </th>
               </tr>
             </thead>
             <tbody>

@@ -18,6 +18,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+      - name: Formatting
+        # `npm run format` existed from the start and nothing ran it, so it reported 149
+        # problems that everyone had learned to ignore — which is worse than not having it.
+        run: npm run format
       - name: Verify generated output matches tokens.json
         # Generated files are committed. If someone edits tokens.json without
         # regenerating — or hand-edits a generated file — the platforms silently disagree

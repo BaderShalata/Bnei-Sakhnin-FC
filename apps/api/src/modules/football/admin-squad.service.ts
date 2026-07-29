@@ -258,7 +258,9 @@ export class AdminSquadService {
         },
       });
       if (updated.count === 0) {
-        throw AppError.conflict('This player was changed by someone else. Reload and try again.');
+        throw AppError.conflict(
+          'This player was changed by someone else. Reload and try again.',
+        );
       }
 
       await tx.playerTranslation.deleteMany({
@@ -267,7 +269,11 @@ export class AdminSquadService {
       for (const t of input.translations) {
         await tx.playerTranslation.upsert({
           where: { playerId_locale: { playerId: id, locale: t.locale } },
-          update: { fullName: t.fullName, shortName: t.shortName, biography: t.biography ?? null },
+          update: {
+            fullName: t.fullName,
+            shortName: t.shortName,
+            biography: t.biography ?? null,
+          },
           create: {
             playerId: id,
             locale: t.locale,
@@ -355,9 +361,7 @@ export class AdminSquadService {
       // "المدرب الرئيسي" are the same role, and a supporter should read it in their own
       // language rather than an English enum value.
       if (!t.fullName.trim() || !t.roleName.trim()) {
-        throw AppError.validation(
-          `Both a name and a role title are required for ${t.locale}`,
-        );
+        throw AppError.validation(`Both a name and a role title are required for ${t.locale}`);
       }
     }
   }
@@ -439,7 +443,10 @@ export class AdminSquadService {
 
       // Replace the translation set wholesale, so removing a language removes it.
       await tx.staffMemberTranslation.deleteMany({
-        where: { staffMemberId: id, locale: { notIn: input.translations.map((t) => t.locale) } },
+        where: {
+          staffMemberId: id,
+          locale: { notIn: input.translations.map((t) => t.locale) },
+        },
       });
       for (const t of input.translations) {
         await tx.staffMemberTranslation.upsert({

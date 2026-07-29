@@ -23,8 +23,8 @@ export default function DashboardError({
       <h1 className={styles.heading}>Something went wrong</h1>
       <div className={content.errorBox} role="alert">
         <p>
-          This page could not be loaded. The rest of the admin is unaffected — you are
-          still signed in.
+          This page could not be loaded. The rest of the admin is unaffected — you are still
+          signed in.
         </p>
         <button type="button" onClick={reset} className={content.primaryLink}>
           Try again

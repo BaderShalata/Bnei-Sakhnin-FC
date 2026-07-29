@@ -33,6 +33,7 @@ run() {
 }
 
 # --- Design tokens -----------------------------------------------------------------
+run "formatting" npm run format
 run "tokens: generated output matches tokens.json" npm run check -w @sakhnin/design-tokens
 run "tokens: invariants" node packages/design-tokens/tokens.test.mjs
 

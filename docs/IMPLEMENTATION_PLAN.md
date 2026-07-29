@@ -14,12 +14,12 @@ phase status table in §2 is the authoritative view of progress.
 Complexity is expressed in **T-shirt sizes with an engineer-week band**, assuming 2–3 engineers
 working in parallel:
 
-| Size | Band | Meaning |
-|------|------|---------|
-| S | < 1 week | Well-understood, low risk |
-| M | 1–3 weeks | Understood, some unknowns |
-| L | 3–6 weeks | Significant design work required |
-| XL | 6–12 weeks | Multiple subsystems, external dependencies |
+| Size | Band       | Meaning                                    |
+| ---- | ---------- | ------------------------------------------ |
+| S    | < 1 week   | Well-understood, low risk                  |
+| M    | 1–3 weeks  | Understood, some unknowns                  |
+| L    | 3–6 weeks  | Significant design work required           |
+| XL   | 6–12 weeks | Multiple subsystems, external dependencies |
 
 **These are estimates for planning, not commitments.** Bands widen considerably where external
 parties are involved — payment merchant onboarding and stadium access in particular are
@@ -52,17 +52,17 @@ gantt
     P7 Advanced               :p7, after p5, 60d
 ```
 
-| Phase | Name | Size | Depends on | Status |
-|-------|------|------|-----------|--------|
-| 0 | Discovery & planning | M | — | **In progress** |
-| 0.5 | Containment (security remediation of legacy app) | S | 0 | Not started |
-| 1 | Foundation | XL | 0.5, §3 decisions | Blocked |
-| 2 | Content MVP | XL | 1 | Blocked |
-| 3 | Engagement | L | 2 | Blocked |
-| 4 | Ticketing | XL | 2, external deps | Blocked |
-| 5 | Commerce | L | 4 | Blocked |
-| 6 | Community | L | 3 | Blocked |
-| 7 | Advanced (membership, season tickets, fantasy) | XL | 4, 5 | Blocked |
+| Phase | Name                                             | Size | Depends on        | Status          |
+| ----- | ------------------------------------------------ | ---- | ----------------- | --------------- |
+| 0     | Discovery & planning                             | M    | —                 | **In progress** |
+| 0.5   | Containment (security remediation of legacy app) | S    | 0                 | Not started     |
+| 1     | Foundation                                       | XL   | 0.5, §3 decisions | Blocked         |
+| 2     | Content MVP                                      | XL   | 1                 | Blocked         |
+| 3     | Engagement                                       | L    | 2                 | Blocked         |
+| 4     | Ticketing                                        | XL   | 2, external deps  | Blocked         |
+| 5     | Commerce                                         | L    | 4                 | Blocked         |
+| 6     | Community                                        | L    | 3                 | Blocked         |
+| 7     | Advanced (membership, season tickets, fantasy)   | XL   | 4, 5              | Blocked         |
 
 Phases 3 and 4 may run in parallel once Phase 2 lands, given sufficient staffing. Phase 4 is the
 critical path to revenue and has the longest external lead times — **its non-engineering
@@ -76,27 +76,27 @@ Nothing in Phase 1 can responsibly start until the first three are resolved.
 
 ### 3.1 Decisions required now
 
-| # | Decision | Owner | Status |
-|---|----------|-------|--------|
-| D1 | **ADR-001** — greenfield Flutter rebuild, legacy app frozen as reference | Club + dev team | **Resolved 2026-07-26 — approved** |
-| D2 | **Bundle ID / package name** | Club | **Resolved 2026-07-26 — `com.sakhninfc.app`** |
-| D3 | **Firebase console access** — export current Firestore/Storage rules | Dev team | **Partially resolved 2026-07-27.** Firestore rules supplied and versioned; §9.3 downgraded Critical → Medium. **Storage rules still outstanding**, and D3a below is now blocking |
-| D3a | **Does any account hold the `admin` custom claim, and how is it set?** | Dev team | **Open — blocking.** Nothing in the repo sets it; admin features may never have worked. Audit §9.11 |
-| D4 | **ADR-015** — drop Facebook Login | Club | **Resolved 2026-07-26 — dropped.** Providers: guest, email/password, Google, Apple |
-| D5 | Cloud provider + region (data-residency implications for Israeli users) | Club + dev team | Open — blocks Phase 1 deployment, not Phase 1 development |
+| #   | Decision                                                                 | Owner           | Status                                                                                                                                                                           |
+| --- | ------------------------------------------------------------------------ | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | **ADR-001** — greenfield Flutter rebuild, legacy app frozen as reference | Club + dev team | **Resolved 2026-07-26 — approved**                                                                                                                                               |
+| D2  | **Bundle ID / package name**                                             | Club            | **Resolved 2026-07-26 — `com.sakhninfc.app`**                                                                                                                                    |
+| D3  | **Firebase console access** — export current Firestore/Storage rules     | Dev team        | **Partially resolved 2026-07-27.** Firestore rules supplied and versioned; §9.3 downgraded Critical → Medium. **Storage rules still outstanding**, and D3a below is now blocking |
+| D3a | **Does any account hold the `admin` custom claim, and how is it set?**   | Dev team        | **Open — blocking.** Nothing in the repo sets it; admin features may never have worked. Audit §9.11                                                                              |
+| D4  | **ADR-015** — drop Facebook Login                                        | Club            | **Resolved 2026-07-26 — dropped.** Providers: guest, email/password, Google, Apple                                                                                               |
+| D5  | Cloud provider + region (data-residency implications for Israeli users)  | Club + dev team | Open — blocks Phase 1 deployment, not Phase 1 development                                                                                                                        |
 
 ### 3.2 External dependencies to start immediately (long lead times)
 
-| Dependency | Lead time | Needed by | Start when |
-|------------|-----------|-----------|-----------|
-| Apple Developer **Organization** account (D-U-N-S required) | 2–6 weeks | Phase 1 | **Now** |
-| Google Play organisation account | 1–2 weeks | Phase 1 | **Now** |
-| Payment provider merchant onboarding | 4–12 weeks | Phase 4 | **During Phase 1** |
-| Apple Wallet Pass Type ID + certificate | 1–2 weeks | Phase 4 | During Phase 2 |
-| Google Wallet issuer account | 2–4 weeks | Phase 4 | During Phase 2 |
-| Football data commercial licence | 2–6 weeks | Phase 2 | **Now** |
-| Legal review of privacy policy and terms | 2–4 weeks | Before launch | During Phase 2 |
-| Stadium seating map + gate topology | Unknown | Phase 4 | **Now** |
+| Dependency                                                  | Lead time  | Needed by     | Start when         |
+| ----------------------------------------------------------- | ---------- | ------------- | ------------------ |
+| Apple Developer **Organization** account (D-U-N-S required) | 2–6 weeks  | Phase 1       | **Now**            |
+| Google Play organisation account                            | 1–2 weeks  | Phase 1       | **Now**            |
+| Payment provider merchant onboarding                        | 4–12 weeks | Phase 4       | **During Phase 1** |
+| Apple Wallet Pass Type ID + certificate                     | 1–2 weeks  | Phase 4       | During Phase 2     |
+| Google Wallet issuer account                                | 2–4 weeks  | Phase 4       | During Phase 2     |
+| Football data commercial licence                            | 2–6 weeks  | Phase 2       | **Now**            |
+| Legal review of privacy policy and terms                    | 2–4 weeks  | Before launch | During Phase 2     |
+| Stadium seating map + gate topology                         | Unknown    | Phase 4       | **Now**            |
 
 > The pattern to avoid: reaching Phase 4 with the engineering complete and waiting six weeks for
 > a merchant account. Every item above should have a named owner before Phase 1 starts.
@@ -112,18 +112,18 @@ the plan survives contact with the work.
 
 ### Deliverables
 
-| Deliverable | Status |
-|-------------|--------|
-| `docs/CURRENT_STATE_AUDIT.md` | Done |
-| `docs/ARCHITECTURE.md` | Done |
-| `docs/IMPLEMENTATION_PLAN.md` | Done (this document) |
-| `docs/DATABASE_ERD.md` v1 | Done |
-| `docs/DESIGN_SYSTEM.md` v1 | Done |
-| `docs/EXISTING_WEBSITE_RELATIONSHIP.md` | Done |
-| `docs/SECURITY_THREAT_MODEL.md` | **Done** (delivered early, 2026-07-27) |
-| `docs/STORAGE_ASSESSMENT.md` | **Done** (2026-07-27) |
-| `docs/BRANCH_AUDIT.md` | **Done** (2026-07-26) |
-| Migration path proposal | Done (Audit §13) |
+| Deliverable                             | Status                                 |
+| --------------------------------------- | -------------------------------------- |
+| `docs/CURRENT_STATE_AUDIT.md`           | Done                                   |
+| `docs/ARCHITECTURE.md`                  | Done                                   |
+| `docs/IMPLEMENTATION_PLAN.md`           | Done (this document)                   |
+| `docs/DATABASE_ERD.md` v1               | Done                                   |
+| `docs/DESIGN_SYSTEM.md` v1              | Done                                   |
+| `docs/EXISTING_WEBSITE_RELATIONSHIP.md` | Done                                   |
+| `docs/SECURITY_THREAT_MODEL.md`         | **Done** (delivered early, 2026-07-27) |
+| `docs/STORAGE_ASSESSMENT.md`            | **Done** (2026-07-27)                  |
+| `docs/BRANCH_AUDIT.md`                  | **Done** (2026-07-26)                  |
+| Migration path proposal                 | Done (Audit §13)                       |
 
 ### Acceptance criteria
 
@@ -176,10 +176,10 @@ the Phase 1 decision, because the current app is presumably on real devices.
 
 ### Risks
 
-| Risk | Mitigation |
-|------|-----------|
-| Tightening rules breaks the installed app | Test rules against the current client before deploying; the app only *reads* `adminEmails`, so deny-write is safe |
-| Key rotation breaks installed apps mid-season | Rotate during a fixture gap; the app degrades to cached fixtures, not a crash |
+| Risk                                          | Mitigation                                                                                                        |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Tightening rules breaks the installed app     | Test rules against the current client before deploying; the app only _reads_ `adminEmails`, so deny-write is safe |
+| Key rotation breaks installed apps mid-season | Rotate during a fixture gap; the app degrades to cached fixtures, not a crash                                     |
 
 ### Gate
 
@@ -203,12 +203,14 @@ authentication, RBAC, localisation, and the design system in place. No product f
 ### Deliverables
 
 **Repository**
+
 - Monorepo restructure; legacy app `git mv`'d to `legacy/ios-swiftui/` with history preserved.
 - Workspace tooling, shared lint/format/type-check configuration, `packages/design-tokens`,
   `packages/api-contracts`, `packages/shared-types`, `packages/shared-config`.
 - `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`.
 
 **Backend (`apps/api`)**
+
 - NestJS + TypeScript strict + Prisma + PostgreSQL + Redis + BullMQ.
 - Migrations and seeds; environment validation that refuses to boot on bad config.
 - Identity module: registration, email/password, Firebase social-token exchange, email
@@ -220,19 +222,22 @@ authentication, RBAC, localisation, and the design system in place. No product f
 - OpenAPI published and client generation wired.
 
 **Mobile (`apps/mobile`)**
+
 - Flutter project with iOS + Android flavours (dev/staging/prod).
 - Riverpod, GoRouter, Dio with auth-refresh interceptor, Drift, secure storage, Freezed.
 - i18n scaffolding: ARB for ar/he/en, locale + direction resolution, Arabic default.
-- **Design-system showcase screen** — built and reviewed *before* any feature screen.
+- **Design-system showcase screen** — built and reviewed _before_ any feature screen.
 - Auth flows: guest, email/password, Google, Apple. (Facebook per D4.)
 - Analytics and Crashlytics abstractions.
 
 **Admin (`apps/admin`)**
+
 - Next.js App Router + TanStack Query + Zod + design tokens.
 - Cookie sessions, MFA, RBAC-driven navigation, RTL/LTR shell in three languages.
 - User, role, and feature-flag management. Audit log viewer.
 
 **Infrastructure**
+
 - Docker Compose: Postgres, Redis, MinIO, Mailpit, API, admin.
 - Dockerfiles, health checks, migration/seed/backup scripts.
 - GitHub Actions: install → format → lint → type-check → test → build → dependency audit →
@@ -253,21 +258,21 @@ authentication, RBAC, localisation, and the design system in place. No product f
 
 ### Tests required
 
-| Area | Tests |
-|------|-------|
-| Backend | Unit (services, guards); integration (auth flows, refresh rotation + reuse detection, RBAC denial paths); migration up/down |
-| Mobile | Unit (repositories, controllers); widget (auth screens, design-system components); golden (core components ×3 locales ×2 themes); localisation completeness; RTL layout |
-| Admin | Component; form validation; RBAC visibility; Playwright E2E for sign-in + MFA |
+| Area    | Tests                                                                                                                                                                   |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend | Unit (services, guards); integration (auth flows, refresh rotation + reuse detection, RBAC denial paths); migration up/down                                             |
+| Mobile  | Unit (repositories, controllers); widget (auth screens, design-system components); golden (core components ×3 locales ×2 themes); localisation completeness; RTL layout |
+| Admin   | Component; form validation; RBAC visibility; Playwright E2E for sign-in + MFA                                                                                           |
 
 ### Risks
 
-| Risk | Impact | Mitigation |
-|------|--------|-----------|
-| Team unfamiliar with Flutter/NestJS | High | Resolve staffing before starting; budget ramp-up time explicitly |
-| Firebase social-token exchange more complex than expected | Medium | Spike it in week 1; it is the one genuinely novel integration in this phase |
-| Monorepo tooling friction consumes disproportionate time | Medium | Choose one tool, keep configuration minimal, timebox to one week |
-| Existing users orphaned by the identity change | High | Firebase Auth retained upstream (ADR-005); write and test the profile migration script in this phase, not later |
-| Design system churns after screens are built | Medium | Showcase screen and design review **before** feature UI — this is why it is a Phase 1 deliverable |
+| Risk                                                      | Impact | Mitigation                                                                                                      |
+| --------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------- |
+| Team unfamiliar with Flutter/NestJS                       | High   | Resolve staffing before starting; budget ramp-up time explicitly                                                |
+| Firebase social-token exchange more complex than expected | Medium | Spike it in week 1; it is the one genuinely novel integration in this phase                                     |
+| Monorepo tooling friction consumes disproportionate time  | Medium | Choose one tool, keep configuration minimal, timebox to one week                                                |
+| Existing users orphaned by the identity change            | High   | Firebase Auth retained upstream (ADR-005); write and test the profile migration script in this phase, not later |
+| Design system churns after screens are built              | Medium | Showcase screen and design review **before** feature UI — this is why it is a Phase 1 deliverable               |
 
 ### Definition of done
 
@@ -330,13 +335,13 @@ Admin: Playwright E2E for the full publish workflow and the home-layout builder.
 
 ### Risks
 
-| Risk | Impact | Mitigation |
-|------|--------|-----------|
-| Football data licence unresolved (Audit Q14) | **Blocking** | Resolve during Phase 1; design for manual entry as the fallback so the phase is never blocked on a provider |
-| Match data entry burden on club staff | High | Importer for development; measure real entry time with an operator during the phase |
-| Home-layout builder is more complex than it looks | Medium | Ship a fixed default layout first; add reorder, then scheduling, then targeting — in that order |
-| Editorial capacity insufficient to fill the CMS | Medium | Seed content; train editors in this phase; `docs/CONTENT_EDITOR_GUIDE.md` is a deliverable |
-| Media storage costs underestimated | Low | Lifecycle rules and size caps from day one |
+| Risk                                              | Impact       | Mitigation                                                                                                  |
+| ------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------- |
+| Football data licence unresolved (Audit Q14)      | **Blocking** | Resolve during Phase 1; design for manual entry as the fallback so the phase is never blocked on a provider |
+| Match data entry burden on club staff             | High         | Importer for development; measure real entry time with an operator during the phase                         |
+| Home-layout builder is more complex than it looks | Medium       | Ship a fixed default layout first; add reorder, then scheduling, then targeting — in that order             |
+| Editorial capacity insufficient to fill the CMS   | Medium       | Seed content; train editors in this phase; `docs/CONTENT_EDITOR_GUIDE.md` is a deliverable                  |
+| Media storage costs underestimated                | Low          | Lifecycle rules and size caps from day one                                                                  |
 
 ### Definition of done
 
@@ -382,11 +387,11 @@ concurrent requests.
 
 ### Risks
 
-| Risk | Mitigation |
-|------|-----------|
-| Loyalty abuse | Ledger + idempotency + caps + audit; abuse tests are a gate, not a nice-to-have |
+| Risk                              | Mitigation                                                                                                                                                  |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Loyalty abuse                     | Ledger + idempotency + caps + audit; abuse tests are a gate, not a nice-to-have                                                                             |
 | Predictions perceived as gambling | **Free entry only, no stakes, no odds, no cash prizes.** Documented in `PAYMENT_AND_STORE_POLICY.md`; confirm against current store rules before submission |
-| Scoring disputes | Immutable rule snapshots per round; a user-visible explanation of how each score was computed |
+| Scoring disputes                  | Immutable rule snapshots per round; a user-visible explanation of how each score was computed                                                               |
 
 ---
 
@@ -439,15 +444,15 @@ This is the most heavily tested phase in the programme:
 
 ### Risks
 
-| Risk | Impact | Likelihood | Mitigation |
-|------|--------|-----------|------------|
-| Merchant onboarding delays the phase | High | High | Start during Phase 1; `MockPaymentProvider` keeps all other work unblocked |
-| Stadium connectivity fails on match day | **Critical** | Medium | Offline manifests are mandatory, not optional; field-test at the venue before any real sale |
-| Seat map inaccurate | High | Medium | Verify physically against the stadium before selling; a wrong seat map is a match-day incident |
-| Double-selling | **Critical** | Low with DB constraints | DB-enforced invariant (ARCHITECTURE §7.1) + concurrency tests as a release gate |
-| Wallet certificate handling | Medium | Medium | Certificates live only in backend secret storage; **never** in the Flutter app |
-| Scanner device lost or stolen | High | Medium | Public-key-only scanners; per-device revocation; documented lost-device procedure |
-| Store policy misread on digital vs. physical goods | High | Medium | `PAYMENT_AND_STORE_POLICY.md` written and re-verified against current rules before submission |
+| Risk                                               | Impact       | Likelihood              | Mitigation                                                                                     |
+| -------------------------------------------------- | ------------ | ----------------------- | ---------------------------------------------------------------------------------------------- |
+| Merchant onboarding delays the phase               | High         | High                    | Start during Phase 1; `MockPaymentProvider` keeps all other work unblocked                     |
+| Stadium connectivity fails on match day            | **Critical** | Medium                  | Offline manifests are mandatory, not optional; field-test at the venue before any real sale    |
+| Seat map inaccurate                                | High         | Medium                  | Verify physically against the stadium before selling; a wrong seat map is a match-day incident |
+| Double-selling                                     | **Critical** | Low with DB constraints | DB-enforced invariant (ARCHITECTURE §7.1) + concurrency tests as a release gate                |
+| Wallet certificate handling                        | Medium       | Medium                  | Certificates live only in backend secret storage; **never** in the Flutter app                 |
+| Scanner device lost or stolen                      | High         | Medium                  | Public-key-only scanners; per-device revocation; documented lost-device procedure              |
+| Store policy misread on digital vs. physical goods | High         | Medium                  | `PAYMENT_AND_STORE_POLICY.md` written and re-verified against current rules before submission  |
 
 ### Definition of done
 
@@ -492,11 +497,11 @@ delivered/returned/refunded; shipping and pickup; returns and refunds; low-stock
 
 ### Risks
 
-| Risk | Mitigation |
-|------|-----------|
+| Risk                                     | Mitigation                                                  |
+| ---------------------------------------- | ----------------------------------------------------------- |
 | No fulfilment process exists (Audit Q23) | Resolve before starting; pickup-only is a valid, simpler v1 |
-| VAT and invoicing incorrect (Audit Q24) | Accountant review is a gate, not a follow-up |
-| Inventory drift vs. physical stock | Inventory movement ledger + periodic reconciliation |
+| VAT and invoicing incorrect (Audit Q24)  | Accountant review is a gate, not a follow-up                |
+| Inventory drift vs. physical stock       | Inventory movement ledger + periodic reconciliation         |
 
 ---
 
@@ -518,12 +523,12 @@ not required for first production release.
 
 ### Risks
 
-| Risk | Mitigation |
-|------|-----------|
-| Moderation capacity insufficient | **Do not launch without named moderators and a rota.** Flag stays off until staffed |
-| Abuse, harassment, illegal content | Reporting, proactive filters, rapid takedown, documented escalation |
-| Legal exposure for hosted content | Legal review of community guidelines and takedown process |
-| Match-day toxicity spikes | Slow mode, per-match kill switch, pre-scheduled moderator coverage |
+| Risk                               | Mitigation                                                                          |
+| ---------------------------------- | ----------------------------------------------------------------------------------- |
+| Moderation capacity insufficient   | **Do not launch without named moderators and a rota.** Flag stays off until staffed |
+| Abuse, harassment, illegal content | Reporting, proactive filters, rapid takedown, documented escalation                 |
+| Legal exposure for hosted content  | Legal review of community guidelines and takedown process                           |
+| Match-day toxicity spikes          | Slow mode, per-match kill switch, pre-scheduled moderator coverage                  |
 
 ---
 
@@ -570,15 +575,15 @@ required · works in staging · meets accessibility expectations.
 
 ## 14. Rollback strategy
 
-| Layer | Mechanism |
-|-------|-----------|
-| Feature | Feature flag kill switch — the primary and fastest control |
-| Application | Rolling deployment with health checks; previous image redeployable |
-| Database | Expand/contract migrations only. Every migration reversible or paired with a documented forward fix. Backup taken immediately before production migration |
-| Mobile | Staged rollout (Play) and phased release (App Store); halt on crash-rate regression. Server-side flags mean most problems need no new build |
-| Payments | Refund path always available; reconciliation detects mismatches |
-| Ticketing | Sales flag off; manual entry fallback; scanner override with audit trail |
-| Data | Point-in-time recovery; **restore tested on a schedule**, per `BACKUP_AND_RESTORE.md` |
+| Layer       | Mechanism                                                                                                                                                 |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Feature     | Feature flag kill switch — the primary and fastest control                                                                                                |
+| Application | Rolling deployment with health checks; previous image redeployable                                                                                        |
+| Database    | Expand/contract migrations only. Every migration reversible or paired with a documented forward fix. Backup taken immediately before production migration |
+| Mobile      | Staged rollout (Play) and phased release (App Store); halt on crash-rate regression. Server-side flags mean most problems need no new build               |
+| Payments    | Refund path always available; reconciliation detects mismatches                                                                                           |
+| Ticketing   | Sales flag off; manual entry fallback; scanner override with audit trail                                                                                  |
+| Data        | Point-in-time recovery; **restore tested on a schedule**, per `BACKUP_AND_RESTORE.md`                                                                     |
 
 **Never** run a destructive migration in the same deployment as an application change. Expand,
 deploy, backfill, verify, then contract in a later release.
@@ -587,26 +592,26 @@ deploy, backfill, verify, then contract in a later release.
 
 ## 15. Open decisions register
 
-| ID | Decision | Needed by | Owner | Status |
-|----|----------|-----------|-------|--------|
-| D1 | Approve greenfield Flutter rebuild (ADR-001) | Phase 1 | Club + dev | **Resolved — approved** |
-| D2 | Bundle ID / package name (ADR-016) | Phase 1 | Club | **Resolved — `com.sakhninfc.app`** |
-| D3 | Firebase console access + rules export | Phase 0.5 | Dev | **Firestore resolved; Storage rules outstanding** |
-| D3a | Admin custom claim: who holds it, how is it set | Phase 1 | Dev | **Open — blocking** |
-| D6a | Football data plan upgrade (Free tier = 100 req/day) | Phase 2 | Club | **Open** — Audit §9.12 |
-| D4 | Drop Facebook Login (ADR-015) | Phase 1 | Club | **Resolved — dropped** |
-| D5 | Cloud provider and region | Phase 1 deploy | Club + dev | Open |
-| D6 | Football data: licence vs. manual entry | Phase 2 | Club | Open |
-| D7 | Competitions in scope | Phase 2 | Club | Open |
-| D8 | Payment provider | Phase 4 | Club | Open |
-| D9 | External ticketing: replace or integrate | Phase 4 | Club | Open |
-| D10 | Stadium seating topology | Phase 4 | Club | Open |
-| D11 | Merchandise fulfilment process | Phase 5 | Club | Open |
-| D12 | Moderation staffing | Phase 6 | Club | Open |
-| D13 | Membership benefit structure | Phase 7 | Club | Open |
+| ID  | Decision                                             | Needed by      | Owner      | Status                                            |
+| --- | ---------------------------------------------------- | -------------- | ---------- | ------------------------------------------------- |
+| D1  | Approve greenfield Flutter rebuild (ADR-001)         | Phase 1        | Club + dev | **Resolved — approved**                           |
+| D2  | Bundle ID / package name (ADR-016)                   | Phase 1        | Club       | **Resolved — `com.sakhninfc.app`**                |
+| D3  | Firebase console access + rules export               | Phase 0.5      | Dev        | **Firestore resolved; Storage rules outstanding** |
+| D3a | Admin custom claim: who holds it, how is it set      | Phase 1        | Dev        | **Open — blocking**                               |
+| D6a | Football data plan upgrade (Free tier = 100 req/day) | Phase 2        | Club       | **Open** — Audit §9.12                            |
+| D4  | Drop Facebook Login (ADR-015)                        | Phase 1        | Club       | **Resolved — dropped**                            |
+| D5  | Cloud provider and region                            | Phase 1 deploy | Club + dev | Open                                              |
+| D6  | Football data: licence vs. manual entry              | Phase 2        | Club       | Open                                              |
+| D7  | Competitions in scope                                | Phase 2        | Club       | Open                                              |
+| D8  | Payment provider                                     | Phase 4        | Club       | Open                                              |
+| D9  | External ticketing: replace or integrate             | Phase 4        | Club       | Open                                              |
+| D10 | Stadium seating topology                             | Phase 4        | Club       | Open                                              |
+| D11 | Merchandise fulfilment process                       | Phase 5        | Club       | Open                                              |
+| D12 | Moderation staffing                                  | Phase 6        | Club       | Open                                              |
+| D13 | Membership benefit structure                         | Phase 7        | Club       | Open                                              |
 
 Full context for each is in `CURRENT_STATE_AUDIT.md` §12.
 
 ---
 
-*Updated at every phase boundary. §2 is the authoritative status view.*
+_Updated at every phase boundary. §2 is the authoritative status view._

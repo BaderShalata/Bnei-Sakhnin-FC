@@ -73,12 +73,16 @@ const asAdmin = (uid = 'admin-uid', email = ADMIN_EMAIL) =>
 // ---------------------------------------------------------------------------
 describe('adminEmails — privilege escalation', () => {
   it('denies an anonymous client writing itself into adminEmails', async () => {
-    await assertFails(setDoc(doc(anon(), 'adminEmails', ATTACKER_EMAIL), { createdAt: new Date() }));
+    await assertFails(
+      setDoc(doc(anon(), 'adminEmails', ATTACKER_EMAIL), { createdAt: new Date() }),
+    );
   });
 
   it('denies a signed-in non-admin granting themselves admin', async () => {
     const db = asUser('attacker-uid', ATTACKER_EMAIL);
-    await assertFails(setDoc(doc(db, 'adminEmails', ATTACKER_EMAIL), { createdAt: new Date() }));
+    await assertFails(
+      setDoc(doc(db, 'adminEmails', ATTACKER_EMAIL), { createdAt: new Date() }),
+    );
   });
 
   it('denies the legacy cold-start bootstrap: anonymous listing of adminEmails', async () => {
@@ -105,7 +109,9 @@ describe('adminEmails — privilege escalation', () => {
     // Supports AdminDashboardView.swift:127. Note this does NOT grant the custom
     // claim — see the CHANGELOG operational note.
     await assertSucceeds(
-      setDoc(doc(asAdmin(), 'adminEmails', 'new.admin@example.test'), { createdAt: new Date() })
+      setDoc(doc(asAdmin(), 'adminEmails', 'new.admin@example.test'), {
+        createdAt: new Date(),
+      }),
     );
   });
 
@@ -114,7 +120,7 @@ describe('adminEmails — privilege escalation', () => {
       setDoc(doc(asAdmin(), 'adminEmails', 'x@example.test'), {
         createdAt: new Date(),
         role: 'superuser',
-      })
+      }),
     );
   });
 
@@ -168,14 +174,14 @@ describe('users', () => {
   it('allows a user to write their own bag', async () => {
     const db = asUser('user-1', USER_EMAIL);
     await assertSucceeds(
-      setDoc(doc(db, 'users/user-1/bag', 'bag-1'), { itemId: 'item-1', quantity: 1 })
+      setDoc(doc(db, 'users/user-1/bag', 'bag-1'), { itemId: 'item-1', quantity: 1 }),
     );
   });
 
   it("denies writing to another user's bag", async () => {
     const db = asUser('user-2', ATTACKER_EMAIL);
     await assertFails(
-      setDoc(doc(db, 'users/user-1/bag', 'bag-1'), { itemId: 'item-1', quantity: 1 })
+      setDoc(doc(db, 'users/user-1/bag', 'bag-1'), { itemId: 'item-1', quantity: 1 }),
     );
   });
 });
@@ -201,7 +207,9 @@ describe('public content', () => {
     });
 
     it(`allows admin write to ${collectionName}`, async () => {
-      await assertSucceeds(setDoc(doc(asAdmin(), collectionName, 'new-doc'), { title: 'Legit' }));
+      await assertSucceeds(
+        setDoc(doc(asAdmin(), collectionName, 'new-doc'), { title: 'Legit' }),
+      );
     });
   }
 });

@@ -92,7 +92,9 @@ export function PlayerEditor({ player }: Props) {
           <span className={styles.label}>Position</span>
           <select {...fields.bind('position')} className={styles.input}>
             {POSITIONS.map((p) => (
-              <option key={p} value={p}>{p}</option>
+              <option key={p} value={p}>
+                {p}
+              </option>
             ))}
           </select>
         </label>
@@ -137,11 +139,7 @@ export function PlayerEditor({ player }: Props) {
 
         <label className={styles.field}>
           <span className={styles.label}>Date of birth</span>
-          <input
-            {...fields.bind('dateOfBirth')}
-            type="date"
-            className={styles.input}
-          />
+          <input {...fields.bind('dateOfBirth')} type="date" className={styles.input} />
         </label>
       </div>
 
@@ -180,7 +178,12 @@ export function PlayerEditor({ player }: Props) {
 
       {/* Panes stay mounted, so switching language never discards typed text. */}
       {LOCALES.map((locale) => (
-        <div key={locale.code} hidden={activeLocale !== locale.code} dir={locale.dir} className={styles.pane}>
+        <div
+          key={locale.code}
+          hidden={activeLocale !== locale.code}
+          dir={locale.dir}
+          className={styles.pane}
+        >
           <label className={styles.field}>
             <span className={styles.label}>Full name</span>
             <input
@@ -211,11 +214,19 @@ export function PlayerEditor({ player }: Props) {
         </div>
       ))}
 
-      <p role="alert" aria-live="polite" className={styles.error}>{state.error ?? ''}</p>
+      <p role="alert" aria-live="polite" className={styles.error}>
+        {state.error ?? ''}
+      </p>
 
       <div className={styles.actions}>
         <button type="submit" className={styles.primaryButton} disabled={pending || uploading}>
-          {uploading ? 'Waiting for upload…' : pending ? 'Saving…' : player ? 'Save changes' : 'Add player'}
+          {uploading
+            ? 'Waiting for upload…'
+            : pending
+              ? 'Saving…'
+              : player
+                ? 'Save changes'
+                : 'Add player'}
         </button>
         {state.savedId && player && <span className={styles.saved}>Saved</span>}
       </div>

@@ -52,16 +52,16 @@ export async function apiFetch<T>(
 
   if (response.status === 204) return { ok: true, data: undefined as T };
 
-  const body = (await response.json().catch(() => null)) as
-    | { error?: ApiError }
-    | T
-    | null;
+  const body = (await response.json().catch(() => null)) as { error?: ApiError } | T | null;
 
   if (!response.ok) {
     const error = (body as { error?: ApiError })?.error;
     return {
       ok: false,
-      error: error ?? { code: 'INTERNAL_ERROR', message: `Request failed (${response.status})` },
+      error: error ?? {
+        code: 'INTERNAL_ERROR',
+        message: `Request failed (${response.status})`,
+      },
     };
   }
 

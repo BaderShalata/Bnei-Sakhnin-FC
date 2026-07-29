@@ -95,7 +95,7 @@ account that has ever performed an audited action**, which is every administrato
 eventually every supporter who buys a ticket. That collides with a right-to-erasure
 request, and it is better to decide the answer now than during one.
 
-The usual resolution is to erase the *person* and keep the *record*: null or pseudonymise
+The usual resolution is to erase the _person_ and keep the _record_: null or pseudonymise
 the personal fields on `users` and leave the audit rows pointing at an id that no longer
 identifies anybody. That is a deliberate design decision with legal weight, so I have not
 made it unilaterally.
@@ -148,7 +148,7 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
-## 33 — Tests for the session, and server actions checked  ✅
+## 33 — Tests for the session, and server actions checked ✅
 
 The lockout fix had been verified by driving a browser, which found the bug and leaves
 nothing to stop it returning. Eleven tests now cover the proxy's decision table, calling the
@@ -171,14 +171,14 @@ is an error that looks exactly like a real bug in whatever you touched last. Res
 
 ---
 
-## 32 — Every operator was locked out fifteen minutes after signing in  ⚠️ read this one first
+## 32 — Every operator was locked out fifteen minutes after signing in ⚠️ read this one first
 
 The access token lives fifteen minutes. The session cookie lives thirty days. Nothing
 refreshed it.
 
 So a quarter of an hour after signing in, every admin page entered an infinite redirect
-loop and the operator was shown Chrome's *"redirected you too many times. Try deleting your
-cookies"* — with a perfectly good refresh token sitting in that very cookie, unused. On
+loop and the operator was shown Chrome's _"redirected you too many times. Try deleting your
+cookies"_ — with a perfectly good refresh token sitting in that very cookie, unused. On
 match day that is the operator console going dark mid-game.
 
 It survived this long because every check anyone ran, including all of mine, signed in
@@ -206,24 +206,24 @@ Three separate faults, all now fixed and each verified against the running stack
 `requireUser` runs in `(dashboard)/layout.tsx`, because a layout is the one place a check
 cannot be forgotten. That puts its failure out of reach of every boundary:
 
-| Attempt | Why it does not catch it |
-| --- | --- |
-| `(dashboard)/error.tsx` | A segment boundary covers its page and children, not its own layout. |
-| `app/error.tsx` | A route group shares the segment level, so it is a sibling, not a parent. |
-| `app/global-error.tsx` | A client component. The failure is a server render; it never runs. |
+| Attempt                 | Why it does not catch it                                                  |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `(dashboard)/error.tsx` | A segment boundary covers its page and children, not its own layout.      |
+| `app/error.tsx`         | A route group shares the segment level, so it is a sibling, not a parent. |
+| `app/global-error.tsx`  | A client component. The failure is a server render; it never runs.        |
 
 Each was tried against a real outage and each left a blank 500. The layout handles it
 itself now — which also stops every page below making the same doomed request.
 
 ---
 
-## 31 — The league table contradicted the results page  ⚠️ fixed
+## 31 — The league table contradicted the results page ⚠️ fixed
 
 Maccabi Haifa's row said unbeaten, with a win as its most recent form entry. The results
 page one tap away showed them losing 1–2 to Sakhnin. Hapoel Haifa's form led with a loss
 where the record shows a 0–0 draw.
 
-The figures were hand-written and *internally* consistent — played equalled wins plus draws
+The figures were hand-written and _internally_ consistent — played equalled wins plus draws
 plus losses, points equalled 3W+D — which is exactly why nobody noticed. Consistency with
 itself is not consistency with the matches.
 
@@ -237,7 +237,7 @@ and named both disagreements.
 
 ---
 
-## 30 — The next-match card abandoned today's game at kick-off  ⚠️ read this one
+## 30 — The next-match card abandoned today's game at kick-off ⚠️ read this one
 
 `nextMatch` filtered upcoming fixtures on `kickoffAt >= now`. So at 20:00:01 on match day —
 with the operator not yet having pressed "Kick off" — the card silently switched to the
@@ -275,7 +275,7 @@ minute and it is the only thing that distinguishes a test from a comment.
 
 ---
 
-## 29 — Stoppage time sorted by when it was typed  ⚠️ fixed
+## 29 — Stoppage time sorted by when it was typed ⚠️ fixed
 
 The public timeline ordered by minute and then by `created_at`, ignoring `stoppage_minute`
 entirely. So 45' and 45+2' were separated only by which the operator entered first — and on
@@ -286,7 +286,7 @@ untrustworthy.
 Reproduced against the running API before fixing it, and confirmed correct afterwards.
 
 `nulls: 'first'` is the part that is easy to get wrong: Postgres sorts NULLs last in
-ascending order, so the obvious clause would have put 45' *after* 45+2' — the same bug with
+ascending order, so the obvious clause would have put 45' _after_ 45+2' — the same bug with
 extra steps.
 
 **And the operator console had no field for stoppage time at all.** The API accepted it, the
@@ -302,7 +302,7 @@ agrees with its scoreline caught it immediately. That test earned its place.
 
 ---
 
-## 28 — The session refresh had no tests  ✅
+## 28 — The session refresh had no tests ✅
 
 The most consequential client-side logic in the app was untested. The property that matters
 is not "a 401 refreshes" — it is that **five simultaneous 401s cause exactly one refresh**.
@@ -325,7 +325,7 @@ clients racing, not a database poke. Recorded here so nobody spends time re-chec
 
 ---
 
-## 27 — Went looking for more breaks like the photo one  ✅
+## 27 — Went looking for more breaks like the photo one ✅
 
 The photo defect had a particular shape: every piece worked, and two halves referred to
 different columns. So I checked every field in the schema against every line of TypeScript
@@ -334,16 +334,16 @@ touches.
 
 **Nothing else of that kind turned up.** What the sweep did find, and what each one is:
 
-| Field | What it means |
-| --- | --- |
-| `user_profiles.photo_asset_id`, `avatar_url` | No profile-photo feature exists at all. A gap, not a break — nothing promises one. |
-| `feature_flags.*` (8 fields), `idempotency_keys.*` | Whole models declared for Phase 3. Expected. |
-| `auth_identities.provider_user_id`, `firebase_uid` | Social sign-in is Phase 3. Expected. |
-| `consent_records.policy_version` | Nothing records consent — **and nothing asks for it either**, so there is no mismatch between what the app claims and what it stores. Checked the registration screen specifically. |
-| `user_sessions.last_used_at` | Defaults to the creation time and is never updated. Harmless today because nothing displays it; it would be wrong the moment a "your sessions" screen exists. |
-| `user_roles.granted_by` | Not recorded. The audit log covers who promoted whom, so the information is not lost. |
-| `seasons.starts_on`, `ends_on` | Unused by fixtures or standings. |
-| `players.photo_url`, `staff_members.photo_url` | The legacy columns from entry 25, deliberately left. |
+| Field                                              | What it means                                                                                                                                                                       |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `user_profiles.photo_asset_id`, `avatar_url`       | No profile-photo feature exists at all. A gap, not a break — nothing promises one.                                                                                                  |
+| `feature_flags.*` (8 fields), `idempotency_keys.*` | Whole models declared for Phase 3. Expected.                                                                                                                                        |
+| `auth_identities.provider_user_id`, `firebase_uid` | Social sign-in is Phase 3. Expected.                                                                                                                                                |
+| `consent_records.policy_version`                   | Nothing records consent — **and nothing asks for it either**, so there is no mismatch between what the app claims and what it stores. Checked the registration screen specifically. |
+| `user_sessions.last_used_at`                       | Defaults to the creation time and is never updated. Harmless today because nothing displays it; it would be wrong the moment a "your sessions" screen exists.                       |
+| `user_roles.granted_by`                            | Not recorded. The audit log covers who promoted whom, so the information is not lost.                                                                                               |
+| `seasons.starts_on`, `ends_on`                     | Unused by fixtures or standings.                                                                                                                                                    |
+| `players.photo_url`, `staff_members.photo_url`     | The legacy columns from entry 25, deliberately left.                                                                                                                                |
 
 Worth saying plainly: this sweep would **not** have caught the photo bug. Both columns were
 in use — just by different halves. Finding that needed following one photo from the file
@@ -351,7 +351,7 @@ picker to the phone, which is a different kind of checking and there is no subst
 
 ---
 
-## 26.5 — Uploads that were started and never confirmed  ✅
+## 26.5 — Uploads that were started and never confirmed ✅
 
 An upload is two client steps and one API verification: ticket, PUT, confirm. A client that
 closes the tab between the second and third left a `pending` row forever and, if the PUT
@@ -370,7 +370,7 @@ minutes old was removed by a live poll 280 seconds later.
 
 ---
 
-## 26 — Status filter on the content list  ✅
+## 26 — Status filter on the content list ✅
 
 With scheduling in place the list holds four kinds of thing at once, and the question an
 editor arrives with — "what is waiting to go out?" — had no answer short of reading every
@@ -387,7 +387,7 @@ valid values now.
 
 ---
 
-## 25 — Photos of players and staff, all the way through  ⚠️ read this one
+## 25 — Photos of players and staff, all the way through ⚠️ read this one
 
 **A photo uploaded through the admin had never once reached a supporter.** The admin writes
 `photo_asset_id`; the public squad and player endpoints read `photo_url`, a column nothing
@@ -412,7 +412,7 @@ editor gains the upload control.
    row.
 3. My own test was passing for the wrong reason. "An undescribed photo is not announced"
    read the label off a node picked by hand and compared it to `''` — which passes whether
-   or not the lookup is right. Asserting on the image *flag* instead showed the widget was
+   or not the lookup is right. Asserting on the image _flag_ instead showed the widget was
    wrong: `Semantics(image: true)` sets that flag regardless of `excludeSemantics`, so an
    avatar with no alt text was still announced as "image" and nothing else.
 
@@ -422,7 +422,7 @@ its Arabic alt text — and it renders on the simulator.
 
 ---
 
-## 24 — The overview now answers what people open it with  ✅
+## 24 — The overview now answers what people open it with ✅
 
 It showed a count of the permissions you hold, which nobody has ever needed on landing. It
 answers three real questions now: what is going out and when, what is unfinished, and is
@@ -441,7 +441,7 @@ overdue the `/health/work` banner appears and reads correctly.
 
 ---
 
-## 23 — The audit log is readable, and six nav links went nowhere  ✅
+## 23 — The audit log is readable, and six nav links went nowhere ✅
 
 Every administrative action has been recorded since the audit service landed, and there was
 no way to read any of it without opening a SQL client. An audit trail nobody can look at
@@ -467,7 +467,7 @@ returns on the day its screen exists.
 
 ---
 
-## 22 — A probe for work that fails by going quiet  ✅
+## 22 — A probe for work that fails by going quiet ✅
 
 Two things in this API fail silently. A scheduled article that is never promoted, and an
 email that is owed and never sent, raise no error anywhere — the only evidence is something
@@ -484,7 +484,7 @@ returns to `ok` by itself once the relay's next pass publishes it.
 
 ---
 
-## 21 — Coaching staff reach the app, and are covered by tests  ✅
+## 21 — Coaching staff reach the app, and are covered by tests ✅
 
 `/football/staff` had existed since the squad module landed and the app never called it. So
 staff could now be maintained in the admin and still nobody could see them, which makes
@@ -506,7 +506,7 @@ badge mirrors to the correct edge and the staff heading and titles right-align.
 
 ---
 
-## 20 — Article preview, and a tighter limit on search  ✅
+## 20 — Article preview, and a tighter limit on search ✅
 
 **Preview.** An editor could write in three languages and publish without ever seeing the
 result laid out — and scheduling made that worse, since an article can now go out at 07:00
@@ -519,7 +519,7 @@ get** rather than an empty column, labelled — an unlabelled fallback looks lik
 translation that exists.
 
 One bug caught by looking at the first screenshot of it: the preview took its text
-direction from the language *requested* rather than the one being *shown*, so an Arabic
+direction from the language _requested_ rather than the one being _shown_, so an Arabic
 fallback rendered inside an LTR column with the full stop at the front of every sentence.
 A preview that invents defects is worse than no preview.
 
@@ -536,7 +536,7 @@ return 429.
 
 ---
 
-## 19 — Admin editors were erasing typed work  ⚠️ read this one
+## 19 — Admin editors were erasing typed work ⚠️ read this one
 
 Submitting any admin editor with a missing field showed the correct message and returned a
 **completely blank form**. Slug, category, all three languages of title, summary and body:
@@ -560,7 +560,7 @@ written in `globals.css` rather than just the instances being fixed.
 
 ---
 
-## 18 — Nothing was linting the API, and tests were never type-checked  ⚠️
+## 18 — Nothing was linting the API, and tests were never type-checked ⚠️
 
 Two more of the shape this night keeps producing: the check existed, reported nothing, and
 was believed.
@@ -576,8 +576,8 @@ is how a write silently does not happen — and CI runs it.
 `prisma/` and `scripts/` were never in `include`. So the type-safety gate this project
 leans on skipped every test file, every seed and the schema-verification script. Including
 them surfaced four real errors that had been invisible. The build uses
-`tsconfig.build.json` now, which excludes tests from *compilation* without excluding them
-from *checking* — verified that `dist/` still has `main.js` and no `.spec.js`.
+`tsconfig.build.json` now, which excludes tests from _compilation_ without excluding them
+from _checking_ — verified that `dist/` still has `main.js` and no `.spec.js`.
 
 `prefer-nullish-coalescing` is deliberately limited to non-strings. This codebase coalesces
 empty strings on purpose — `''` is not alt text — and `'' ?? fallback` keeps the empty
@@ -585,7 +585,7 @@ string, so enforcing `??` there would have introduced the bug rather than preven
 
 ---
 
-## 17 — Featured articles reach the app  ✅
+## 17 — Featured articles reach the app ✅
 
 `isFeatured` was set in the admin, returned by the API, parsed by the Dart model, and
 thrown away by the feed. An editor marking a piece as featured had no effect any supporter
@@ -594,7 +594,7 @@ could see.
 The card is outlined in brand red **and** badged with a word, because a red border says
 nothing to a supporter with a colour vision deficiency or a phone in direct sun. It is
 deliberately not reordered: hoisting featured items client-side would break cursor
-pagination, since the cursor is the id of the last row the *server* returned.
+pagination, since the cursor is the id of the last row the _server_ returned.
 
 Making the badge legible turned up a real gap — `ColorScheme.onPrimary` is white in both
 themes, which is right on the light-mode red and about 3.1:1 on the lighter dark-mode one.
@@ -604,7 +604,7 @@ keeps white-on-red from coming back.
 
 ---
 
-## 16 — Article scheduling, and the staff screen  ✅
+## 16 — Article scheduling, and the staff screen ✅
 
 **Scheduling.** `ArticleStatus.scheduled` had been in the schema since the content model
 landed and nothing used it, so an editor preparing a matchday piece had to be awake when it
@@ -627,7 +627,7 @@ guarantee that is not there.
 
 ---
 
-## 15 — Admin staff management  ✅
+## 15 — Admin staff management ✅
 
 Coaching staff are now editable through the API alongside players. The role title is
 translated separately from the role enum — "Head Coach" and "المدرب الرئيسي" are the same
@@ -639,11 +639,11 @@ an oversight: a staff list is edited rarely and by one person, so a version fiel
 ceremony without a matching risk. Players change during a transfer window with several
 people in the admin at once, which is where a silent overwrite actually costs something.
 
-*Superseded by entry 16 — the admin screen exists now.*
+_Superseded by entry 16 — the admin screen exists now._
 
 ---
 
-## 14 — RTL regression tests, and the followed-players list  ✅
+## 14 — RTL regression tests, and the followed-players list ✅
 
 **Chose assertions over golden images, deliberately.** Flutter goldens are font- and
 platform-sensitive: one generated here can fail on a CI runner for reasons unrelated to any
@@ -664,7 +664,7 @@ review is one people stop trusting. Unfollow is optimistic and rolls back on fai
 
 ---
 
-## 13 — Database-backed tests  ✅
+## 13 — Database-backed tests ✅
 
 Seventeen integration tests that touch real Postgres, in their own suite and their own CI
 step so the unit suite stays fast and dependency-free.
@@ -676,7 +676,7 @@ commits while forty unit tests stayed green, because not one of them touches the
 unit suite reports 40 passed, the integration suite fails five tests, and the schema
 verifier names the missing objects. That is the gap these close.
 
-They are deliberately shallow — they notice that something is *gone*, not whether ranking
+They are deliberately shallow — they notice that something is _gone_, not whether ranking
 is good. Alongside search they assert invariants that would otherwise only surface in front
 of a supporter: no two active players sharing a squad number, every finished match carrying
 both scores, a match timeline agreeing with its own scoreline, and the league table adding
@@ -684,7 +684,7 @@ up.
 
 ---
 
-## 12 — Remaining screenshots reviewed, CHANGELOG written  ✅
+## 12 — Remaining screenshots reviewed, CHANGELOG written ✅
 
 Went through the rest of the Arabic and Hebrew captures. The article, squad, player and
 notification screens all render correctly — right-aligned, mirrored, no clipping, no
@@ -702,7 +702,7 @@ look identical until something stops you.
 
 ---
 
-## 11 — Search was broken, and nothing noticed  ⚠️ read this one too
+## 11 — Search was broken, and nothing noticed ⚠️ read this one too
 
 Reviewing the Hebrew screenshots showed search returning an error. It had been broken for
 several commits, and the cause is a process bug rather than a coding one.
@@ -719,6 +719,7 @@ Nothing caught it. Every API test is a pure unit test that never touches the dat
 to show the error card.
 
 Three fixes:
+
 - The generated columns are declared in schema.prisma as `Unsupported("tsvector")`, so the
   diff leaves them alone. The GIN indexes are declared too.
 - `scripts/verify-schema.ts` asserts every object Prisma cannot express still exists —
@@ -729,13 +730,13 @@ Three fixes:
 
 **Second bug from the same screenshot:** the error card read "An unexpected error occurred"
 in English inside a Hebrew screen. API messages are English by design — they are for logs
-and developers — so the client now translates by error *code*, which is the contract. The
+and developers — so the client now translates by error _code_, which is the contract. The
 server's own text is kept only for validation errors, where it carries specific detail no
 generic string could replace.
 
 ---
 
-## 10 — Arabic and Hebrew RTL sweep  ✅  ← read this one
+## 10 — Arabic and Hebrew RTL sweep ✅ ← read this one
 
 Captured all ten screens in Arabic and again in Hebrew. **Found the worst bug of the
 night.**
@@ -774,7 +775,7 @@ on that cell — a signed number is a left-to-right construct even inside Arabic
 
 ---
 
-## 9 — Favourite players  ✅
+## 9 — Favourite players ✅
 
 Follow/unfollow a player, so the "My players" notification toggle finally means something
 concrete: when a followed player scores, his followers are who gets told — and only those
@@ -794,7 +795,7 @@ page; asking the server about a follow they cannot have would fail for no reason
 
 ---
 
-## 8 — Admin squad management  ✅
+## 8 — Admin squad management ✅
 
 Staff can add and edit players without SQL. Mirrors the article editor deliberately — same
 trilingual tabs, same optimistic locking, same image upload — because a second editing
@@ -812,7 +813,7 @@ the new player appearing in the public squad endpoint.
 
 ---
 
-## 7 — Search  ✅  (last backlog item)
+## 7 — Search ✅ (last backlog item)
 
 Full-text search over articles and players, behind a `SearchProvider` interface so a real
 engine can replace Postgres without touching call sites (ARCHITECTURE.md §13.1).
@@ -841,7 +842,7 @@ Client-side: 300ms debounce, and a stale response is discarded if the query has 
 
 ---
 
-## 6 — Notification preferences and device registration  ✅
+## 6 — Notification preferences and device registration ✅
 
 Per-category toggles, quiet hours, and device lifecycle. Seven properties verified against
 the running API.
@@ -872,7 +873,7 @@ Sending a placeholder token would create rows that look reachable and are not.
 
 ---
 
-## 5.5 — Route-coverage guard was checking 20 of 37 routes  ⚠️ fixed
+## 5.5 — Route-coverage guard was checking 20 of 37 routes ⚠️ fixed
 
 Worth reading. The test that exists to guarantee no endpoint is reachable without a
 declared permission was silently skipping nearly half the API: its parser discarded pending
@@ -885,7 +886,7 @@ dangerous of the two to leave standing.
 
 ---
 
-## 5 — Match-operator tooling  ✅
+## 5 — Match-operator tooling ✅
 
 Admin console for match day: kick off / half time / full time, event entry, and retraction.
 
@@ -908,7 +909,7 @@ silently dropped by the recompute.
 
 ---
 
-## 4b — Admin image upload UI  ✅
+## 4b — Admin image upload UI ✅
 
 Editors can now attach cover images through the editor. Closes the gap noted below.
 
@@ -930,7 +931,7 @@ only that it accepted bytes.
 
 ---
 
-## 4 — Media upload  ✅ (API + mobile rendering)
+## 4 — Media upload ✅ (API + mobile rendering)
 
 Presigned uploads to MinIO. Bytes go straight from the browser to storage rather than
 through the API — proxying them would tie up a Node process for the length of every
@@ -948,7 +949,7 @@ Security decisions, each verified by trying to defeat it:
   dressed as an image.
 - **Signed GET URLs**, so the bucket is never public.
 
-**Bug caught while testing:** missing alternative text initially *rejected and deleted* the
+**Bug caught while testing:** missing alternative text initially _rejected and deleted_ the
 upload. That is hostile — it is a correctable mistake, and making it cost a re-upload
 teaches people to type "image" into the field, which defeats requiring it at all. Now the
 asset stays pending and the editor can simply confirm again.
@@ -961,7 +962,7 @@ be attached through the API. Next item.
 
 ---
 
-## 3 — Match detail  ✅
+## 3 — Match detail ✅
 
 API `/football/matches/:id`; mobile screen with Timeline / Lineups / Stats tabs, reached by
 tapping any fixture or result. Tabs rather than one scroll: on match day a supporter is
@@ -989,7 +990,7 @@ indistinguishable from a broken screen. Every finished match is now covered.
 
 ---
 
-## 2 — League table  ✅
+## 2 — League table ✅
 
 API `/football/standings`; mobile screen reached from Matches. The legacy app had standings
 and the audit listed it among the six behaviours worth preserving.
@@ -1008,7 +1009,7 @@ unreadable.
 
 ---
 
-## 1 — Squad and players  ✅
+## 1 — Squad and players ✅
 
 API `/football/squad`, `/football/players/:slug`, `/football/staff`; mobile Squad tab with
 player detail. Grouped goalkeepers-first; empty positions omitted rather than shown as bare
@@ -1025,6 +1026,7 @@ Seeded 11 players, one deliberately Arabic-only so the locale fallback is exerci
 screen too.
 
 **Two things caught while building:**
+
 - A screenshot appeared to show two nav tabs selected at once. It was the tap ripple caught
   mid-animation, not a bug — confirmed against the next screenshot. Worth recording because
   the instinct was to "fix" something that was already correct.

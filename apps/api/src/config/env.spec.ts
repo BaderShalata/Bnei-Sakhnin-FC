@@ -31,9 +31,7 @@ describe('loadEnv', () => {
   });
 
   it('rejects a short JWT_SECRET', () => {
-    expect(() =>
-      loadEnv({ ...base, JWT_SECRET: 'too-short' }),
-    ).toThrow(/JWT_SECRET/);
+    expect(() => loadEnv({ ...base, JWT_SECRET: 'too-short' })).toThrow(/JWT_SECRET/);
   });
 
   it('reports every problem at once, not one per restart', () => {
@@ -70,27 +68,23 @@ describe('loadEnv', () => {
     });
 
     it('rejects wildcard CORS', () => {
-      expect(() => loadEnv({ ...prod, CORS_ORIGINS: '*' })).toThrow(
-        /CORS_ORIGINS/,
-      );
+      expect(() => loadEnv({ ...prod, CORS_ORIGINS: '*' })).toThrow(/CORS_ORIGINS/);
     });
 
     it('rejects a non-https public URL', () => {
-      expect(() =>
-        loadEnv({ ...prod, API_PUBLIC_URL: 'http://api.sakhninfc.com' }),
-      ).toThrow(/API_PUBLIC_URL/);
+      expect(() => loadEnv({ ...prod, API_PUBLIC_URL: 'http://api.sakhninfc.com' })).toThrow(
+        /API_PUBLIC_URL/,
+      );
     });
 
     it('rejects a JWT secret that is merely long enough for development', () => {
-      expect(() =>
-        loadEnv({ ...prod, JWT_SECRET: 'x'.repeat(32) }),
-      ).toThrow(/JWT_SECRET/);
+      expect(() => loadEnv({ ...prod, JWT_SECRET: 'x'.repeat(32) })).toThrow(/JWT_SECRET/);
     });
 
     it('refuses to boot with the content importer enabled', () => {
-      expect(() =>
-        loadEnv({ ...prod, CONTENT_IMPORTER_ENABLED: 'true' }),
-      ).toThrow(/importer must never run in production/);
+      expect(() => loadEnv({ ...prod, CONTENT_IMPORTER_ENABLED: 'true' })).toThrow(
+        /importer must never run in production/,
+      );
     });
 
     it('refuses to boot pointed at a localhost database', () => {

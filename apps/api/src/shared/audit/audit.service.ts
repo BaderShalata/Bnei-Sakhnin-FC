@@ -31,10 +31,7 @@ export interface AuditEntry {
 export class AuditService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async record(
-    entry: AuditEntry,
-    tx?: Prisma.TransactionClient,
-  ): Promise<void> {
+  async record(entry: AuditEntry, tx?: Prisma.TransactionClient): Promise<void> {
     const client = tx ?? this.prisma;
     await client.auditLog.create({
       data: {

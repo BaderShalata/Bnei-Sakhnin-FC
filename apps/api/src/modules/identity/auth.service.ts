@@ -140,9 +140,7 @@ export class AuthService {
           email: dto.email,
           passwordHash,
           emailVerificationTokenHash: verificationHash,
-          emailVerificationExpiresAt: new Date(
-            Date.now() + AuthService.VERIFICATION_TTL_MS,
-          ),
+          emailVerificationExpiresAt: new Date(Date.now() + AuthService.VERIFICATION_TTL_MS),
           preferredLocale: dto.locale ?? 'ar',
           profile: {
             create: {
@@ -279,8 +277,12 @@ export class AuthService {
 
     // Successful login: clear the failure counter, and transparently upgrade the hash if
     // our cost parameters have risen since it was created.
-    const data: { failedLoginCount: number; lockedUntil: null; lastLoginAt: Date; passwordHash?: string } =
-      { failedLoginCount: 0, lockedUntil: null, lastLoginAt: new Date() };
+    const data: {
+      failedLoginCount: number;
+      lockedUntil: null;
+      lastLoginAt: Date;
+      passwordHash?: string;
+    } = { failedLoginCount: 0, lockedUntil: null, lastLoginAt: new Date() };
 
     if (this.passwords.needsRehash(user.passwordHash)) {
       data.passwordHash = await this.passwords.hash(dto.password);

@@ -5,11 +5,7 @@ import type { Request } from 'express';
 import { TokenService } from '@/modules/identity/token.service';
 import { AppError } from '@/shared/errors/error-codes';
 import { PermissionResolverService } from './permission-resolver.service';
-import {
-  PERMISSIONS_KEY,
-  PUBLIC_KEY,
-  type AuthenticatedUser,
-} from './authz.decorators';
+import { PERMISSIONS_KEY, PUBLIC_KEY, type AuthenticatedUser } from './authz.decorators';
 import type { Permission } from './permissions';
 
 /**

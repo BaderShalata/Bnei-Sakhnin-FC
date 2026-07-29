@@ -53,7 +53,9 @@ export class SquadService {
     private readonly media: MediaService,
   ) {}
 
-  async squad(locale: string): Promise<{ positions: { position: string; players: PlayerView[] }[] }> {
+  async squad(
+    locale: string,
+  ): Promise<{ positions: { position: string; players: PlayerView[] }[] }> {
     const rows = await this.prisma.player.findMany({
       where: { isActive: true, team: { isClub: true } },
       orderBy: [{ squadNumber: 'asc' }],
@@ -69,8 +71,8 @@ export class SquadService {
       players: views.filter(
         (view): view is PlayerView => view !== null && view.position === position,
       ),
-    // A position with no players is omitted rather than shown empty: an empty
-    // "Goalkeepers" heading looks like a loading failure.
+      // A position with no players is omitted rather than shown empty: an empty
+      // "Goalkeepers" heading looks like a loading failure.
     })).filter((group) => group.players.length > 0);
 
     return { positions: grouped };
@@ -113,9 +115,7 @@ export class SquadService {
           role: row.role,
           fullName: resolved.translation.fullName,
           roleName: resolved.translation.roleName,
-          photo: row.photoAssetId
-            ? await this.media.resolve(row.photoAssetId, locale)
-            : null,
+          photo: row.photoAssetId ? await this.media.resolve(row.photoAssetId, locale) : null,
         };
       }),
     );
@@ -136,7 +136,12 @@ export class SquadService {
       appearances: number;
       goals: number;
       assists: number;
-      translations: { locale: string; fullName: string; shortName: string; biography: string | null }[];
+      translations: {
+        locale: string;
+        fullName: string;
+        shortName: string;
+        biography: string | null;
+      }[];
     },
     locale: string,
   ): Promise<PlayerView | null> {

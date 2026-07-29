@@ -106,9 +106,7 @@ export const ROLE_DEFINITIONS: readonly RoleDefinition[] = [
     description:
       'Day-to-day administration across all domains, but cannot manage roles or permissions.',
     isSystem: true,
-    permissions: ALL_PERMISSIONS.filter(
-      (p) => p !== P.ROLE_MANAGE && p !== P.ROLE_GRANT,
-    ),
+    permissions: ALL_PERMISSIONS.filter((p) => p !== P.ROLE_MANAGE && p !== P.ROLE_GRANT),
   },
   {
     key: 'content_editor',
@@ -128,8 +126,7 @@ export const ROLE_DEFINITIONS: readonly RoleDefinition[] = [
   {
     key: 'match_operator',
     name: 'Match Operator',
-    description:
-      'Runs the live match centre on match day: events, lineups, and statistics.',
+    description: 'Runs the live match centre on match day: events, lineups, and statistics.',
     isSystem: true,
     permissions: [P.MATCH_READ, P.MATCH_OPERATE, P.MATCH_MANAGE, P.ARTICLE_READ],
   },

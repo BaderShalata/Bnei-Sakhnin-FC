@@ -107,9 +107,7 @@ export default async function OverviewPage() {
           <section className={styles.card}>
             <h2 className={styles.cardTitle}>Missing a language</h2>
             <p className={styles.cardValue}>{untranslated.length}</p>
-            <p className={styles.muted}>
-              Published without all three translations.
-            </p>
+            <p className={styles.muted}>Published without all three translations.</p>
           </section>
         </div>
       )}
@@ -158,8 +156,8 @@ export default async function OverviewPage() {
 
       {canReadArticles && !articles?.ok && (
         <p className={styles.muted}>
-          Content could not be loaded, so the counts above are not shown. The rest of the
-          admin is unaffected.
+          Content could not be loaded, so the counts above are not shown. The rest of the admin
+          is unaffected.
         </p>
       )}
 

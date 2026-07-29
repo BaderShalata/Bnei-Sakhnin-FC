@@ -14,28 +14,28 @@ commit, which is the current working HEAD.
 
 This was worth verifying rather than assuming. The `.gitattributes` `merge=ours` rule on
 `*.pbxproj` (Audit §1.2) silently discards incoming project-file changes on merge, so there was a
-real possibility that branches *looked* merged while their file registrations had been dropped.
+real possibility that branches _looked_ merged while their file registrations had been dropped.
 That is not what happened — the commits themselves are genuinely in `main`.
 
 ## 2. Inventory
 
-| Branch | Unique commits | Behind `main` | Last commit | Disposition |
-|--------|---------------:|--------------:|-------------|-------------|
-| `main` | — | — | 2025-12-01 · Merge PR #36 | **Keep** — default branch |
-| `tarek_matches` | **1** | 0 | 2025-12-02 · game notifications and match stats | **Keep** — active, unmerged |
-| `videoFixUpload` | 0 | 1 | 2025-12-01 · Video Upload Fixed | Delete — merged |
-| `countdownHome` | 0 | 3 | 2025-12-01 · Countdown Interface | Delete — merged |
-| `AdminShop` | 0 | 5 | 2025-12-01 · Merge branch 'main' into AdminShop | Delete — merged |
-| `Restructure-frontend` | 0 | 8 | 2025-12-01 · Countdown to Homepage and Standings | Delete — merged |
-| `tarek_match_stats` | 0 | 9 | 2025-11-12 · Merge PR #32 | Delete — merged |
-| `yazan_signup_fix` | 0 | 10 | 2025-11-12 · Finish profile and admin updates | Delete — merged |
-| `AdminWork` | 0 | 14 | 2025-11-07 · adding admin | Delete — merged |
-| `tarek_notifications` | 0 | 19 | 2025-10-31 · adding birthday notifications | Delete — merged |
-| `tarek_facebook_login` | 0 | 21 | 2025-10-31 · give me a commit message | Delete — merged |
-| `tarek_git_ignore` | 0 | 30 | 2025-09-26 · Clean up OS/Xcode junk files | Delete — merged |
-| `yazan_test` | 0 | 36 | 2025-09-24 · profile details and facebook login | Delete — merged |
-| `userProfile-branch` | 0 | 38 | 2025-06-19 · User login functionality | Delete — merged |
-| `stam` | 0 | 39 | 2025-06-18 · enabling sign in with google and apple | Delete — merged |
+| Branch                 | Unique commits | Behind `main` | Last commit                                         | Disposition                 |
+| ---------------------- | -------------: | ------------: | --------------------------------------------------- | --------------------------- |
+| `main`                 |              — |             — | 2025-12-01 · Merge PR #36                           | **Keep** — default branch   |
+| `tarek_matches`        |          **1** |             0 | 2025-12-02 · game notifications and match stats     | **Keep** — active, unmerged |
+| `videoFixUpload`       |              0 |             1 | 2025-12-01 · Video Upload Fixed                     | Delete — merged             |
+| `countdownHome`        |              0 |             3 | 2025-12-01 · Countdown Interface                    | Delete — merged             |
+| `AdminShop`            |              0 |             5 | 2025-12-01 · Merge branch 'main' into AdminShop     | Delete — merged             |
+| `Restructure-frontend` |              0 |             8 | 2025-12-01 · Countdown to Homepage and Standings    | Delete — merged             |
+| `tarek_match_stats`    |              0 |             9 | 2025-11-12 · Merge PR #32                           | Delete — merged             |
+| `yazan_signup_fix`     |              0 |            10 | 2025-11-12 · Finish profile and admin updates       | Delete — merged             |
+| `AdminWork`            |              0 |            14 | 2025-11-07 · adding admin                           | Delete — merged             |
+| `tarek_notifications`  |              0 |            19 | 2025-10-31 · adding birthday notifications          | Delete — merged             |
+| `tarek_facebook_login` |              0 |            21 | 2025-10-31 · give me a commit message               | Delete — merged             |
+| `tarek_git_ignore`     |              0 |            30 | 2025-09-26 · Clean up OS/Xcode junk files           | Delete — merged             |
+| `yazan_test`           |              0 |            36 | 2025-09-24 · profile details and facebook login     | Delete — merged             |
+| `userProfile-branch`   |              0 |            38 | 2025-06-19 · User login functionality               | Delete — merged             |
+| `stam`                 |              0 |            39 | 2025-06-18 · enabling sign in with google and apple | Delete — merged             |
 
 ## 3. The one unmerged commit
 
@@ -81,4 +81,4 @@ local copies.
 
 ---
 
-*Recorded as part of Phase 0.5. See `docs/IMPLEMENTATION_PLAN.md` §5.*
+_Recorded as part of Phase 0.5. See `docs/IMPLEMENTATION_PLAN.md` §5._

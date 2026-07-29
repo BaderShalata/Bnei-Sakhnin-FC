@@ -12,12 +12,7 @@ import { StorageService } from './storage.service';
  * to have thought of everything, and SVG in particular is a script-execution vector
  * dressed as an image, so it is deliberately absent.
  */
-const ALLOWED_MIME_TYPES = new Set([
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/avif',
-]);
+const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
 
 const MAX_BYTES = 8 * 1024 * 1024;
 
@@ -26,16 +21,19 @@ const SIGNATURES: { mime: string; test: (b: Buffer) => boolean }[] = [
   { mime: 'image/jpeg', test: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
   {
     mime: 'image/png',
-    test: (b) =>
-      b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47,
+    test: (b) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47,
   },
   {
     mime: 'image/webp',
-    test: (b) => b.subarray(0, 4).toString('ascii') === 'RIFF' && b.subarray(8, 12).toString('ascii') === 'WEBP',
+    test: (b) =>
+      b.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      b.subarray(8, 12).toString('ascii') === 'WEBP',
   },
   {
     mime: 'image/avif',
-    test: (b) => b.subarray(4, 8).toString('ascii') === 'ftyp' && b.subarray(8, 12).toString('ascii').startsWith('avif'),
+    test: (b) =>
+      b.subarray(4, 8).toString('ascii') === 'ftyp' &&
+      b.subarray(8, 12).toString('ascii').startsWith('avif'),
   },
 ];
 

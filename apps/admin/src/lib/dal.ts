@@ -42,9 +42,7 @@ export class ApiUnavailableError extends Error {
 }
 
 export type SessionState =
-  | { status: 'ok'; user: CurrentUser }
-  | { status: 'anonymous' }
-  | { status: 'unavailable' };
+  { status: 'ok'; user: CurrentUser } | { status: 'anonymous' } | { status: 'unavailable' };
 
 export const getSessionState = cache(async (): Promise<SessionState> => {
   const result = await apiFetch<CurrentUser>('/auth/me');
@@ -52,8 +50,7 @@ export const getSessionState = cache(async (): Promise<SessionState> => {
 
   // Only these mean "not signed in". Anything else — a 500, an unreachable API — means
   // we do not know, and guessing "signed out" is the expensive guess.
-  return result.error.code === 'AUTHENTICATION_REQUIRED' ||
-    result.error.code === 'FORBIDDEN'
+  return result.error.code === 'AUTHENTICATION_REQUIRED' || result.error.code === 'FORBIDDEN'
     ? { status: 'anonymous' }
     : { status: 'unavailable' };
 });

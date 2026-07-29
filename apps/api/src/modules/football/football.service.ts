@@ -94,10 +94,7 @@ export class FootballService {
   }
 
   /** Shared with MatchDetailService so the two cannot describe the same match differently. */
-  toPublicView(
-    row: Parameters<FootballService['toView']>[0],
-    locale: string,
-  ): MatchView {
+  toPublicView(row: Parameters<FootballService['toView']>[0], locale: string): MatchView {
     return this.toView(row, locale);
   }
 
@@ -111,8 +108,18 @@ export class FootballService {
       awayScore: number | null;
       venueName: string | null;
       round: string | null;
-      homeTeam: { slug: string; crestUrl: string | null; isClub: boolean; translations: { locale: string; name: string; shortName: string }[] };
-      awayTeam: { slug: string; crestUrl: string | null; isClub: boolean; translations: { locale: string; name: string; shortName: string }[] };
+      homeTeam: {
+        slug: string;
+        crestUrl: string | null;
+        isClub: boolean;
+        translations: { locale: string; name: string; shortName: string }[];
+      };
+      awayTeam: {
+        slug: string;
+        crestUrl: string | null;
+        isClub: boolean;
+        translations: { locale: string; name: string; shortName: string }[];
+      };
       season: { competition: { translations: { locale: string; name: string }[] } };
     },
     locale: string,
