@@ -14,9 +14,39 @@ body {
   padding: 0;
 }
 
+/* Text tones that follow the theme.
+   The ink scale deliberately does not flip — it is one fixed palette, and the badges that
+   sit on `--color-ink-100` depend on that. But any text placed on a surface that *does*
+   flip has to come from here instead, or it renders near-black on near-black once the
+   operator's machine is in dark mode. That has already shipped twice in this app: the
+   login button, and the muted text throughout this table. */
+:root {
+  --admin-text: var(--color-ink-900);
+  --admin-text-muted: var(--color-ink-500);
+  --admin-text-faint: var(--color-ink-300);
+  --admin-field-border: var(--color-ink-300);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --admin-text: var(--color-white);
+    /* ink-300, which clears 4.5:1 on the dark surfaces; ink-500 does not (1.9:1). */
+    --admin-text-muted: #a1a1ae;
+    --admin-text-faint: #6e6e7a;
+    --admin-field-border: var(--color-surface-border);
+  }
+}
+
+:root[data-theme='dark'] {
+  --admin-text: var(--color-white);
+  --admin-text-muted: #a1a1ae;
+  --admin-text-faint: #6e6e7a;
+  --admin-field-border: var(--color-surface-border);
+}
+
 body {
   background: var(--color-surface-bg);
-  color: var(--color-ink-900);
+  color: var(--admin-text);
   font-family: var(--font-family-latin);
   font-size: var(--font-size-body-md);
   line-height: var(--line-height-body-md);
@@ -27,16 +57,6 @@ body {
    so switching dir="rtl" mirrors the layout rather than requiring a second stylesheet. */
 [dir='rtl'] body {
   font-family: var(--font-family-arabic);
-}
-
-@media (prefers-color-scheme: dark) {
-  body {
-    color: var(--color-white);
-  }
-}
-
-:root[data-theme='dark'] body {
-  color: var(--color-white);
 }
 
 a {
