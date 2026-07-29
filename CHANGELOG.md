@@ -114,6 +114,13 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Fixed — the formatter had no configuration, so its check was noise
+
+`npm run format` reported 149 problems and nothing ran it, because there was no Prettier
+config: it measured the code against 80-column defaults the code was never written to. The
+config now records the style already in use, generated output and the frozen legacy app are
+excluded, and both CI and the local runner enforce it.
+
 #### Fixed — every operator was locked out fifteen minutes after signing in
 
 The access token lives fifteen minutes, the session cookie thirty days, and nothing
