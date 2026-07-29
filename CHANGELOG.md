@@ -88,6 +88,22 @@ connections between letters.
   in direct sun. It is deliberately *not* reordered: hoisting featured items client-side
   would break cursor pagination, since the cursor is the id of the last row the server sent.
 
+#### Added — preview, staff on the app, and an operational probe
+
+- **Article preview** in the admin, per language, showing the fallback a supporter would
+  actually be served and labelling it. Renders the body as text, never as HTML: a preview
+  that interpreted markup would be a stored-XSS surface aimed at the one browser holding an
+  editor's session.
+- **Coaching staff on the Squad tab**, with the translated job title rather than the role
+  enum. Flat rows, because there is no staff detail screen and a row that looks tappable
+  and does nothing is worse than one that plainly is not.
+- **`/health/work`** — counts scheduled articles and outbox messages that are overdue. A
+  third probe rather than part of readiness: a stalled relay does not stop the process
+  serving traffic, and pulling it from the load balancer would make the backlog worse.
+- **Search is rate-limited to 30/minute**, below the global 120. It is the only
+  unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
+  is also what stops it being answered from an index.
+
 #### Fixed — two more of the same shape
 
 5. **Nothing was linting the API.** `apps/api` has had a `lint` script and the

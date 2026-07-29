@@ -78,6 +78,75 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 22 — A probe for work that fails by going quiet  ✅
+
+Two things in this API fail silently. A scheduled article that is never promoted, and an
+email that is owed and never sent, raise no error anywhere — the only evidence is something
+that should have happened and did not, which nobody notices until a supporter asks where
+the announcement went.
+
+`/health/work` counts both, five minutes past due against a 30-second poll. It is a third
+endpoint on purpose: folding it into readiness would pull a perfectly capable instance out
+of the load balancer and make the backlog worse, and folding it into liveness would restart
+on the one symptom a restart cannot fix.
+
+Verified by making it fail — an article thirty minutes overdue reports `behind`, and it
+returns to `ok` by itself once the relay's next pass publishes it.
+
+---
+
+## 21 — Coaching staff reach the app, and are covered by tests  ✅
+
+`/football/staff` had existed since the squad module landed and the app never called it. So
+staff could now be maintained in the admin and still nobody could see them, which makes
+maintaining them pointless. They appear at the bottom of the Squad tab, showing the
+translated job title rather than the role enum.
+
+The row is flat, with no chevron and no ripple, because there is no staff detail screen to
+open — a row that looks tappable and does nothing is a worse answer than one that plainly
+is not. The staff fetch is also allowed to fail without failing the tab: someone who opened
+Squad came for the players.
+
+Five integration tests against real Postgres cover what an editor relies on without
+thinking about it — chiefly that unticking "currently on the staff" actually removes
+someone from the club page. A coach who has left and still appears is the club publishing
+something untrue about a named person.
+
+Captured the new mobile work in Arabic and Hebrew before calling it done. The featured
+badge mirrors to the correct edge and the staff heading and titles right-align.
+
+---
+
+## 20 — Article preview, and a tighter limit on search  ✅
+
+**Preview.** An editor could write in three languages and publish without ever seeing the
+result laid out — and scheduling made that worse, since an article can now go out at 07:00
+with nobody awake to look at it first.
+
+It is a reading column, not a phone mock-up, and it answers the two questions that only
+become visible once words are on a page: is a translation missing, and does an Arabic or
+Hebrew paragraph actually read right-to-left. It shows the **fallback a supporter would
+get** rather than an empty column, labelled — an unlabelled fallback looks like a
+translation that exists.
+
+One bug caught by looking at the first screenshot of it: the preview took its text
+direction from the language *requested* rather than the one being *shown*, so an Arabic
+fallback rendered inside an LTR column with the full stop at the front of every sentence.
+A preview that invents defects is worse than no preview.
+
+The body renders as text nodes, never as HTML. It is authored as plain text, and a preview
+that interpreted markup would be a stored-XSS surface aimed precisely at the one browser
+holding an editor's session.
+
+**Search rate limit.** Search is the most expensive public endpoint and the only
+unauthenticated one running trigram scans across two tables — the 0.45 similarity threshold
+that makes typo tolerance work is also what stops a query being answered from an index
+alone. Thirty a minute is far above a person (the client debounces at 300 ms) and brings a
+script to the ceiling in about two seconds. Verified: requests 1–30 return 200, 31–35
+return 429.
+
+---
+
 ## 19 — Admin editors were erasing typed work  ⚠️ read this one
 
 Submitting any admin editor with a missing field showed the correct message and returned a

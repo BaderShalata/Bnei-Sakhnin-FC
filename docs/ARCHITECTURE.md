@@ -378,8 +378,21 @@ class of bug outright.
 Structured JSON logs with `request_id` and `correlation_id` propagated from client through API,
 workers, and webhooks. Never logged: passwords, OTPs, full authorization headers, card data,
 payment tokens, private messages. Metrics, tracing, health checks (`/health/live`,
-`/health/ready`), and alerting on payment failures, webhook failures, scan anomalies, queue
-backlog, and database health.
+`/health/ready`, `/health/work`), and alerting on payment failures, webhook failures, scan
+anomalies, queue backlog, and database health.
+
+The three probes answer three different questions and must not be conflated:
+
+| Probe | Question | Action on failure |
+| --- | --- | --- |
+| `/health/live` | Is the process running? | Restart the container. |
+| `/health/ready` | Can it serve traffic? | Remove from the load balancer; do **not** restart — the problem is a dependency. |
+| `/health/work` | Is background work keeping up? | Alert a human. Neither restart nor remove: a stalled relay is not fixed by either, and taking a capable instance out of rotation makes the backlog worse. |
+
+`/health/work` exists because the transactional outbox and the scheduled-article publisher
+both fail *silently*. A message that is owed and never sent, or an article whose moment
+passed with nothing published, raises no error — the only evidence is an absence. The probe
+turns that absence into a number.
 
 ### 8.6 Feature flags
 
