@@ -1,6 +1,8 @@
 import Link from 'next/link';
 
-import { requireUser } from '@/lib/dal';
+import { getSessionState } from '@/lib/dal';
+import { redirect } from 'next/navigation';
+import { ApiUnavailable } from './api-unavailable';
 import { visibleNavItems } from '@/lib/navigation';
 import { logout } from '@/app/actions/auth';
 import styles from './dashboard.module.css';
@@ -13,7 +15,23 @@ import styles from './dashboard.module.css';
  * do not re-render on client navigation and so cannot be relied upon to gate anything.
  */
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireUser();
+  const session = await getSessionState();
+
+  // Handled here rather than thrown, and this is not a stylistic choice. The failure
+  // happens while the server renders a *layout*, and no error boundary can catch that:
+  // `(dashboard)/error.tsx` covers its page and children but not its own layout,
+  // `app/error.tsx` is a sibling because a route group shares the segment level, and
+  // `global-error.tsx` is a client component that never gets to run because the server
+  // render is what failed. All three were tried against a real outage and all three left
+  // the operator with a blank 500.
+  //
+  // Rendering the panel instead of `children` also stops every page below from making the
+  // same doomed request and failing in its own way.
+  if (session.status === 'unavailable') return <ApiUnavailable />;
+  // Via /logout, so the cookie goes with them — see dal.ts.
+  if (session.status === 'anonymous') redirect('/logout');
+
+  const user = session.user;
   const items = visibleNavItems(user.permissions);
 
   return (

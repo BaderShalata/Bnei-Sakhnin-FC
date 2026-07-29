@@ -136,3 +136,24 @@
   background: var(--color-red-50);
   color: var(--color-red-700);
 }
+
+.outage {
+  min-height: 100vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  max-width: 34rem;
+  margin-inline: auto;
+  padding: var(--space-6);
+  text-align: center;
+}
+
+.outageRetry {
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-brand-primary);
+  color: var(--color-brand-onPrimary);
+  text-decoration: none;
+  font-weight: var(--font-weight-label-lg);
+}

@@ -46,6 +46,31 @@ export async function readSession(): Promise<SessionTokens | null> {
   }
 }
 
+/**
+ * Seconds until the access token expires, from the token's own `exp` claim.
+ *
+ * Decoded, not verified. Verifying here would need the signing key in the admin, which is
+ * the API's business and nobody else's — and it would prove nothing useful, because the
+ * API verifies every request anyway. All this decides is *when to ask for a new one*, and
+ * a forged `exp` only makes the admin refresh at the wrong moment.
+ *
+ * Returns 0 for anything unparseable, so a malformed token is treated as already expired
+ * and gets refreshed rather than being used and rejected.
+ */
+export function secondsUntilExpiry(accessToken: string): number {
+  const payload = accessToken.split('.')[1];
+  if (!payload) return 0;
+  try {
+    const claims = JSON.parse(Buffer.from(payload, 'base64url').toString()) as {
+      exp?: number;
+    };
+    if (typeof claims.exp !== 'number') return 0;
+    return Math.max(0, claims.exp - Math.floor(Date.now() / 1000));
+  } catch {
+    return 0;
+  }
+}
+
 export async function destroySession(): Promise<void> {
   (await cookies()).delete(COOKIE_NAME);
 }
