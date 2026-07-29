@@ -111,6 +111,28 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Fixed — a supporter who missed their verification email could never use their account
+
+There was no way out at all. The link expires after 24 hours; registering again takes the
+already-exists branch and answers `202 verification_sent` without issuing anything; login
+refuses an unverified account; there is no resend endpoint anywhere; there is no
+password-reset flow; and the admin has no user management screen. Confirmed live end to end.
+It compounds with the outbox fix above — the relay gives up after 90 seconds of SMTP
+trouble, so "never received it" is the ordinary consequence of registering during a deploy.
+
+Registering for an address that exists but was never verified now issues a fresh link and
+sends it. Verified addresses are unchanged. Enumeration-safety survives — same response,
+same body, same 250 ms floor on every path — and the link goes to the address, not to
+whoever asked. The password is deliberately **not** updated: accepting one here would let
+anyone overwrite an unverified account's credentials and wait for the real owner to click.
+
+Verified end to end on the account that was stranded before the fix: register again → fresh
+link → relay published → token taken from the real message → verified → logged in.
+
+**Still missing, and it is a real gap:** there is no password reset. This recovers "I never
+got the email", not "I forgot my password". Worth building before launch — it needs its own
+token lifecycle, rate limiting and enumeration surface.
+
 #### Fixed — a revoked administrator stayed an administrator when Redis hiccuped
 
 `PermissionResolverService.invalidate()` caught a Redis failure, logged a warning and

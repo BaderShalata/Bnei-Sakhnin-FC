@@ -12,6 +12,28 @@ import { PasswordService } from './password.service';
 import { TokenService, type SessionContext, type TokenPair } from './token.service';
 import type { LoginDto, RegisterDto } from './dto/auth.dto';
 
+/** Verification links expire, so an old inbox is not a permanent foothold. */
+const VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * A fresh verification link.
+ *
+ * One function rather than two copies, because there are now two places that issue one —
+ * registering, and asking again for an address that was never verified. Two copies of "make
+ * a token, hash it, set an expiry" is exactly the pair that drifts, and the way it drifts is
+ * that one of them stops hashing.
+ *
+ * Hashed like a refresh token: a database leak must not yield a working link.
+ */
+function newVerification(): { token: string; hash: string; expiresAt: Date } {
+  const token = randomBytes(32).toString('base64url');
+  return {
+    token,
+    hash: createHash('sha256').update(token).digest('hex'),
+    expiresAt: new Date(Date.now() + VERIFICATION_TTL_MS),
+  };
+}
+
 /**
  * Registration, login, and sign-out.
  *
@@ -30,9 +52,6 @@ export class AuthService {
   /** Attempts before lock-out, and how long the lock lasts. */
   private static readonly MAX_FAILED_ATTEMPTS = 10;
   private static readonly LOCK_DURATION_MS = 15 * 60 * 1000;
-
-  /** Verification links expire, so an old inbox is not a permanent foothold. */
-  private static readonly VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
 
   /**
    * Every registration response is held to this floor, so the create and already-exists
@@ -90,27 +109,82 @@ export class AuthService {
     if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
   }
 
+  /**
+   * Replace an unverified account's link with a fresh one, and send it.
+   *
+   * The old token stops working, which is the point: a supporter who asks again wants the
+   * newest link to be the one that works, and leaving the previous one alive would widen
+   * the window on a token that may be sitting in an inbox someone else can read.
+   *
+   * Enqueued inside the transaction like the registration path, so a rolled-back update
+   * sends nothing — a link that does not match the stored hash is worse than no link.
+   */
+  private async issueVerification(userId: string, dto: RegisterDto): Promise<void> {
+    const { token, hash, expiresAt } = newVerification();
+    await this.prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: userId },
+        data: { emailVerificationTokenHash: hash, emailVerificationExpiresAt: expiresAt },
+      });
+      await this.outbox.enqueue(
+        OUTBOX_TOPICS.EMAIL_VERIFICATION,
+        { to: dto.email, locale: dto.locale ?? 'ar', token },
+        tx,
+      );
+    });
+  }
+
   private async registerInternal(dto: RegisterDto, context: SessionContext): Promise<void> {
     const existing = await this.prisma.user.findUnique({
       where: { email: dto.email },
-      select: { id: true },
+      select: { id: true, emailVerifiedAt: true },
     });
 
     if (existing) {
-      // Equalise timing against the hash the other branch computes, then stop. The real
-      // signal goes to the genuine owner by email: "someone tried to register with your
-      // address", which is useful to them and invisible to the attacker.
+      // Equalise timing against the hash the other branch computes. The outer floor pads
+      // every path to the same duration regardless, but this keeps the branches close
+      // enough that the floor is never the only thing doing the work.
       await this.passwords.burnTiming();
-      await this.prisma.$transaction(async (tx) => {
-        await this.outbox.enqueue(
-          OUTBOX_TOPICS.EMAIL_DUPLICATE_REGISTRATION,
-          { to: dto.email, locale: dto.locale ?? 'ar' },
-          tx,
+
+      if (existing.emailVerifiedAt) {
+        // A real account. The signal goes to the genuine owner by email — "someone tried
+        // to register with your address" — which is useful to them and invisible to the
+        // attacker.
+        await this.prisma.$transaction(async (tx) => {
+          await this.outbox.enqueue(
+            OUTBOX_TOPICS.EMAIL_DUPLICATE_REGISTRATION,
+            { to: dto.email, locale: dto.locale ?? 'ar' },
+            tx,
+          );
+        });
+        this.logger.warn(
+          { userId: existing.id },
+          'Registration attempted for an existing address',
         );
-      });
-      this.logger.warn(
+        return;
+      }
+
+      // Registered but never verified, so this is almost always the same person trying
+      // again because the first link never arrived or has expired. Before this, they were
+      // in a dead end with no way out at all: the address is taken so registering again
+      // did nothing, login refuses an unverified account, there is no resend endpoint and
+      // no password reset. A 24-hour link that goes astray meant the account could never
+      // be used, and the API answered every attempt with "verification_sent".
+      //
+      // Issuing a fresh link here gives no attacker anything — the link goes to the
+      // address, not to whoever asked. The response is unchanged, so this stays
+      // enumeration-safe.
+      //
+      // The password is deliberately **not** updated. Accepting a new one here would let
+      // anyone overwrite the credentials of an unverified account and wait for the real
+      // owner to click the link, handing over an account they had already created. Which
+      // does mean someone who has both lost the email and forgotten the password is still
+      // stuck — there is no password reset flow in this API at all. That gap is real and
+      // recorded; it is a larger piece of work than this.
+      await this.issueVerification(existing.id, dto);
+      this.logger.log(
         { userId: existing.id },
-        'Registration attempted for an existing address',
+        'Re-issued a verification link for an unverified address',
       );
       return;
     }
@@ -129,9 +203,7 @@ export class AuthService {
       );
     }
 
-    // Hashed like a refresh token: a database leak must not yield a working link.
-    const verificationToken = randomBytes(32).toString('base64url');
-    const verificationHash = createHash('sha256').update(verificationToken).digest('hex');
+    const { token: verificationToken, hash: verificationHash, expiresAt } = newVerification();
 
     await this.prisma.$transaction(async (tx) => {
       await tx.user.create({
@@ -140,7 +212,7 @@ export class AuthService {
           email: dto.email,
           passwordHash,
           emailVerificationTokenHash: verificationHash,
-          emailVerificationExpiresAt: new Date(Date.now() + AuthService.VERIFICATION_TTL_MS),
+          emailVerificationExpiresAt: expiresAt,
           preferredLocale: dto.locale ?? 'ar',
           profile: {
             create: {

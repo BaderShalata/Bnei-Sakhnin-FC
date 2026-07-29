@@ -143,7 +143,22 @@ ADMIN_PASSWORD="$(openssl rand -base64 24)" \
   npm run create-admin -w @sakhnin/api -- --email you@club.test --role super_admin
 ```
 
-### 6. Decisions I made that you may want to revisit
+### 6. There is no password reset, and that blocks launch
+
+Not a defect — a feature that does not exist. `/auth` offers register, verify-email, login,
+refresh, logout, logout-all and me. Nothing else. A supporter who forgets their password has
+no route back into their account, and neither does anyone helping them: the admin has no user
+management screen either.
+
+Entry 47 fixed the neighbouring dead end (a verification link that went astray), because
+that one had a safe answer inside registration. This one does not, and I have not invented
+it: a reset flow needs its own token lifecycle, its own rate limiting, its own enumeration
+surface, and a decision about whether a reset revokes existing sessions. Those are choices
+with security weight, not implementation details.
+
+It should exist before a real supporter registers.
+
+### 7. Decisions I made that you may want to revisit
 
 - **Squad, fixtures, standings and articles are placeholder data**, and the distinction
   inside that matters more than the sentence I first wrote here.
@@ -188,6 +203,79 @@ cd apps/mobile && flutter run        # simulator
 
 Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots/`.
 `CHANGELOG.md` has the full record with reasoning.
+
+---
+
+## 47 — A supporter who missed their verification email could never use their account, ever ⚠️ read this one
+
+There is no way out. Not a slow one — none.
+
+- The verification link expires after 24 hours.
+- Registering again does nothing: the address is taken, so it takes the
+  already-exists branch and answers `202 verification_sent` regardless.
+- Login refuses an unverified account.
+- **There is no resend endpoint** — not in the API, the app, or the admin.
+- **There is no password-reset flow at all.** The only mentions of one anywhere in the
+  repository are comments about SMTP configuration.
+- The admin has no user management screen: Overview, Content, Matches, Squad, Staff, Audit.
+
+So a link that goes astray means that address can never hold a working account, and the API
+says "verification_sent" every time they try.
+
+Confirmed against the running stack, start to finish:
+
+```
+1. register                    → 202 {"status":"verification_sent"}
+2. login                       → 401
+3. expire the link
+4. register again              → 202 {"status":"verification_sent"}
+   stored expiry afterwards    → still in the past — no way back in
+```
+
+**And this compounds with entry 44.** The outbox gives up on an email after 90 seconds of
+SMTP trouble. "Never received it" is not an unlucky edge case; it is the ordinary
+consequence of registering during a deploy.
+
+### The fix, and what it deliberately does not do
+
+Registering for an address that exists but was **never verified** now issues a fresh link
+and sends it. Verified addresses keep the existing behaviour exactly — the
+duplicate-registration notice to the real owner.
+
+Enumeration-safety survives: the response is the same 202 with the same body on every path,
+and the outer 250 ms floor already pads all of them to one duration. An attacker gains
+nothing, because the link goes to the address rather than to whoever asked for it.
+
+**The password is deliberately not updated.** Accepting a new one here would let anyone
+overwrite the credentials of an unverified account and then wait for the real owner to click
+the link, handing over an account they had already created.
+
+Which means this recovers "I never got the email" and **not** "I have forgotten my
+password". There is still no reset flow, and that is a real gap rather than an oversight in
+this change — it is a larger piece of work with its own token lifecycle, its own rate
+limiting and its own enumeration surface. Worth doing before launch.
+
+Verified end to end after the fix, on the same account that was stranded before it:
+register again → fresh link stored → relay published it → token pulled out of the real
+message in Mailpit → `verify-email` 200 → **login 200**.
+
+Seven tests, sabotage-checked: sending every existing address down the duplicate-notice
+branch again fails three.
+
+One thing tidied on the way: the token/hash/expiry triple now comes from a single
+`newVerification()`, because there are two callers now and two copies of "make a token, hash
+it, set an expiry" is exactly the pair that drifts — and the way it drifts is that one of
+them stops hashing.
+
+### Also checked, and already correct
+
+Rate limiting is **not** Redis-backed — `@nestjs/throttler` keeps counters in process
+memory, so the limit is per-instance and resets on restart. That is not a new find:
+`ARCHITECTURE.md` §268 already says so and marks it _partly built_. Recorded here only so
+the next pass does not spend time rediscovering it. Redis has exactly one consumer in this
+codebase, the permission cache.
+
+Email verification expiry itself is checked correctly, `timestamptz` throughout, UTC.
 
 ---
 
