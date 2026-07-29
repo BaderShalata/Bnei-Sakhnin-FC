@@ -111,6 +111,24 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Fixed — two of the three optimistic writes rolled back in silence
+
+Follow, unfollow and the notification switches all roll back correctly when the server
+refuses, each with a comment explaining why. Two of them then said nothing, so the supporter
+watches the app undo their own action for no stated reason — which reads as a tap that never
+registered, so they tap again. Unfollowing was worst: a row vanishes and then reappears. A
+rollback is only honest if the reason comes with it, which is the same argument that
+justified rolling back at all.
+
+The one path that did explain was doing it in English. It showed `ApiException.message` raw,
+and the client's own text for transport failures is hardcoded English — so an Arabic-speaking
+supporter who lost connection read "No connection. Check your network and try again." in an
+Arabic-first app. `localizedMessage` was already there and already used by every error
+screen.
+
+Not built: a `Semantics(liveRegion: true)` wrapper, once Material's `SnackBar` turned out to
+provide exactly that itself.
+
 #### Fixed — a verification email queued during a deploy died in twelve seconds, and the probe said ok
 
 Two defects that compound. The relay's exponential backoff was measured from `created_at`,

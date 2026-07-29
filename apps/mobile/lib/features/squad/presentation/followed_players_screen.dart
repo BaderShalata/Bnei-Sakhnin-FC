@@ -4,6 +4,7 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/api_exception_l10n.dart';
+import '../../../design_system/action_feedback.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/avatar.dart';
 import '../../../design_system/state_views.dart';
@@ -72,10 +73,17 @@ class _FollowedPlayersScreenState extends ConsumerState<FollowedPlayersScreen> {
 
     try {
       await ref.read(squadRepositoryProvider).setFollowing(player.slug, false);
-    } on ApiException {
+    } on ApiException catch (e) {
       // Put it back. A row that vanished while the server still holds the follow would
       // leave the supporter believing they had unfollowed someone they had not.
-      if (mounted) setState(() => _players = previous);
+      //
+      // The silent version of this was the worst of the three: a row disappears and then
+      // reappears, which looks like the app undoing the supporter's own action for no
+      // reason at all.
+      if (mounted) {
+        setState(() => _players = previous);
+        showActionFailed(context, e);
+      }
     } finally {
       if (mounted) setState(() => _removing.remove(player.slug));
     }

@@ -191,6 +191,48 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 45 — Two of the three optimistic writes rolled back in silence
+
+Every optimistic write path rolls back correctly when the server refuses: the follow button
+un-presses, the removed row returns, the switch flips back. Each has a comment explaining
+why — leaving the control where the supporter put it while the server disagrees means they
+believe something untrue.
+
+**Two of the three then said nothing at all.** The supporter watches the app undo what they
+just did, for no stated reason. The reasonable conclusion is that the tap did not register,
+so they tap again. Unfollowing was the worst: a row disappears and then reappears.
+
+A rollback is only honest if the reason comes with it — the same argument that justified
+rolling back in the first place. `showActionFailed` now does that for all three.
+
+### And the one that did explain was explaining in the wrong language
+
+`notification_settings_screen` showed `ApiException.message` — the raw string. That is fine
+for a validation error, where the server's own text carries detail no generic string could.
+But **the client synthesises its own text for transport failures and that text is hardcoded
+English**, so an Arabic-speaking supporter who lost connection read:
+
+> No connection. Check your network and try again.
+
+In an app whose entire premise is Arabic-first. `localizedMessage(context)` was already
+there, already used by every error _screen_; the one write path that reported inline did not
+use it.
+
+### Two things not built
+
+A `Semantics(liveRegion: true)` wrapper went into the helper first — then Material's own
+`SnackBar` turned out to wrap itself in exactly that. Removed rather than kept as a second
+copy.
+
+There is no widget test for the two call sites, only for the helper. Worth being plain about
+that. What does cover them is narrower than it looks and happened by luck: removing the
+`showActionFailed` call makes the bound exception variable unused, and `flutter analyze`
+fails on it. That would not catch `on ApiException { }` with nothing bound.
+
+Six tests on the helper, sabotage-checked: showing the raw message again fails two.
+
+---
+
 ## 44 — A verification email queued during a deploy died in twelve seconds, and the probe said ok ⚠️ read this one
 
 Two defects that compound into one bad outcome, both confirmed against the running stack

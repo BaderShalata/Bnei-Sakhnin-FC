@@ -4,6 +4,7 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/api_exception_l10n.dart';
+import '../../../design_system/action_feedback.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/avatar.dart';
 import '../../../design_system/state_views.dart';
@@ -81,10 +82,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           .read(squadRepositoryProvider)
           .setFollowing(widget.slug, !current);
       if (mounted) setState(() => _following = result);
-    } on ApiException {
+    } on ApiException catch (e) {
       // Put it back. Leaving it where the supporter tapped while the server disagrees is
       // worse than not moving — they would believe they were following someone they are not.
-      if (mounted) setState(() => _following = current);
+      //
+      // And say why. A button that un-presses itself in silence reads as a tap that did not
+      // register, so the supporter taps again.
+      if (mounted) {
+        setState(() => _following = current);
+        showActionFailed(context, e);
+      }
     } finally {
       if (mounted) setState(() => _togglingFollow = false);
     }

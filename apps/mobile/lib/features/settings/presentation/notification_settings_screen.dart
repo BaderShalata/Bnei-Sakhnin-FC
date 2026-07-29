@@ -83,7 +83,11 @@ class _NotificationSettingsScreenState
       if (mounted) {
         setState(() {
           _prefs = previous;
-          _saveError = e.message;
+          // `localizedMessage`, not `message`. The client synthesises its own text for
+          // transport failures and that text is hardcoded English, so the raw message put
+          // "No connection. Check your network" in front of an Arabic-speaking supporter —
+          // in an app whose whole point is being Arabic-first.
+          _saveError = e.localizedMessage(context);
         });
       }
     }
