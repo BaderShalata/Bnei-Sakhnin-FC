@@ -206,6 +206,54 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 48 — Anyone could lock a supporter out of their account permanently, for one request every fifteen minutes ⚠️ read this one
+
+`failedLoginCount` was cleared only by a **successful** login. Never by the lock expiring.
+
+So an account that had once reached ten failures sat at ten forever — permanently one failed
+attempt away from another fifteen-minute lock. Which means holding someone out of their
+account cost an attacker **one request every fifteen minutes**. Ninety-six a day, comfortably
+under any rate limit, indefinitely, against any address they know.
+
+Verified against the running stack:
+
+```
+count=10, lock expired
+  one wrong attempt        → 401
+  count=11, RE-LOCKED for another 15 minutes
+  owner, correct password  → 401
+```
+
+The correct password is refused while locked, so the owner has no way in — and with no
+password reset (§ Needs you 6) no way round it either. The two compound into an account that
+is simply gone.
+
+A served lock now settles the debt: once it expires the count starts again from zero. An
+attacker needs ten failures per window rather than one, and the owner gets nine attempts.
+Re-verified live on the same account — the identical wrong attempt leaves `count=1`, no lock,
+and the owner logs in.
+
+### The first version of this fix was worse than the bug
+
+Resetting the count when a lock had expired, without also clearing the now-stale
+`lockedUntil`, means **every** subsequent failure sees an expired lock and resets again. The
+count would have stuck at 1 and the account could never lock at all. A permanent lockout
+replaced by no lockout — a strictly worse trade, and invisible to the arithmetic.
+
+I caught it by tracing the second failure through by hand before running anything, and the
+integration test that pins it ("but the account can still be locked by ten fresh failures")
+exists because of it. It is the test that fails on that exact sabotage.
+
+Rate limiting also turned out to be doing real work here: an attempt to drive ten failures
+straight through the HTTP endpoint only landed eight, the rest rejected before reaching the
+service. Worth knowing that the two layers overlap.
+
+Eleven tests — five on the arithmetic as a plain function, six on what the row actually holds
+afterwards. Both halves sabotage-checked: never resetting fails five, resetting without
+clearing the stale lock fails two.
+
+---
+
 ## 47 — A supporter who missed their verification email could never use their account, ever ⚠️ read this one
 
 There is no way out. Not a slow one — none.

@@ -111,6 +111,26 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Fixed — anyone could lock a supporter out permanently, for one request every 15 minutes
+
+`failedLoginCount` was cleared only by a successful login, never by the lock expiring. An
+account that had once reached ten failures therefore sat at ten forever, permanently one
+attempt away from another fifteen-minute lock — so holding someone out of their account cost
+an attacker one request every fifteen minutes, indefinitely, against any address they know.
+The correct password is refused while locked, and with no password reset there is no way
+round it. Verified live: count 10, lock expired, one wrong attempt → count 11, re-locked,
+owner 401.
+
+A served lock now settles the debt — after it expires the count starts from zero, so an
+attacker needs ten failures per window and the owner gets nine attempts. Re-verified live:
+the identical attempt now leaves count 1, no lock, owner logs in.
+
+**The first version of this fix was worse than the bug.** Resetting the count without also
+clearing the stale `lockedUntil` meant every later failure saw an expired lock and reset
+again — the count would stick at 1 and the account could never lock at all. Caught by tracing
+the second failure by hand; the integration test that pins it is the one that fails on that
+exact sabotage.
+
 #### Fixed — a supporter who missed their verification email could never use their account
 
 There was no way out at all. The link expires after 24 hours; registering again takes the

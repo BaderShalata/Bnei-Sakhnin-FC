@@ -16,6 +16,31 @@ import type { LoginDto, RegisterDto } from './dto/auth.dto';
 const VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
 
 /**
+ * How many failures count against this account right now.
+ *
+ * The counter was cleared only by a *successful* login, never by the lock expiring. So an
+ * account that had once reached the limit sat at the limit forever, one failed attempt away
+ * from another lock — and that made a permanent lockout cost an attacker one request every
+ * fifteen minutes. Ninety-six a day, comfortably under any rate limit, and the owner could
+ * never get in because the correct password is refused while locked.
+ *
+ * Verified against the running stack: count 10, lock expired, one wrong attempt → count 11
+ * and locked again, and the real password then returned 401.
+ *
+ * A served lock settles the debt. After it expires the account starts again from zero, which
+ * is what makes the limit a *rate* rather than a permanent state, and it means an attacker
+ * needs ten failures per window instead of one while the owner gets nine attempts to sign in.
+ */
+export function effectiveFailureCount(
+  failedLoginCount: number,
+  lockedUntil: Date | null,
+  now: Date,
+): number {
+  if (lockedUntil && lockedUntil <= now) return 0;
+  return failedLoginCount;
+}
+
+/**
  * A fresh verification link.
  *
  * One function rather than two copies, because there are now two places that issue one —
@@ -332,7 +357,12 @@ export class AuthService {
     const valid = await this.passwords.verify(user.passwordHash, dto.password);
 
     if (!valid) {
-      await this.registerFailedAttempt(user.id, user.failedLoginCount, context);
+      // A lock that has already been served resets the budget — see effectiveFailureCount.
+      await this.registerFailedAttempt(
+        user.id,
+        effectiveFailureCount(user.failedLoginCount, user.lockedUntil, new Date()),
+        context,
+      );
       throw genericFailure;
     }
 
@@ -377,9 +407,12 @@ export class AuthService {
       where: { id: userId },
       data: {
         failedLoginCount: next,
-        ...(shouldLock
-          ? { lockedUntil: new Date(Date.now() + AuthService.LOCK_DURATION_MS) }
-          : {}),
+        // Either a new lock, or explicitly none. Leaving an expired `lockedUntil` in place
+        // looks harmless — the check at the top of `login` only honours a future value —
+        // but `effectiveFailureCount` reads it too, so a stale one would reset the count on
+        // *every* failure and the account could never lock again. Clearing it is what keeps
+        // "a served lock resets the budget" from becoming "there is no budget".
+        lockedUntil: shouldLock ? new Date(Date.now() + AuthService.LOCK_DURATION_MS) : null,
       },
     });
 
