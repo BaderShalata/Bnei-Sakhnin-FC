@@ -1,0 +1,121 @@
+import { afterAll, describe, expect, it } from 'vitest';
+
+import { closeDatabase, prisma } from '@/test/integration-setup';
+
+/**
+ * The league table against the matches it claims to summarise.
+ *
+ * The standings row is a *projection*, refreshed from the provider rather than computed
+ * from results — deliberately, because the league applies deductions and tie-break rules
+ * this model does not carry. That is the right call and it is also the risk: a projection
+ * is free to drift from the thing it projects, and nothing notices until a supporter reads
+ * a form guide that disagrees with the results page one tap away.
+ *
+ * Arithmetic (`played = W + D + L`, `points = 3W + D − deductions`) is covered elsewhere.
+ * These check the projection against reality.
+ */
+const OUTCOMES = ['W', 'D', 'L'];
+
+afterAll(async () => {
+  await closeDatabase();
+});
+
+describe('league table against the results (integration)', () => {
+  it('every form entry is a result, not a stray letter', async () => {
+    // The form guide carries the letter as well as the colour, so that a colour-blind
+    // supporter can read it. A junk value is therefore visible nonsense rather than a
+    // silently wrong tint.
+    const rows = await prisma.standingRow.findMany({
+      include: { team: { select: { slug: true } } },
+    });
+    const bad = rows.flatMap((row) =>
+      row.recentForm
+        .filter((f) => !OUTCOMES.includes(f))
+        .map((f) => `${row.team.slug}: ${JSON.stringify(f)}`),
+    );
+    expect(bad).toEqual([]);
+  });
+
+  it('the form guide is capped at five', async () => {
+    // The schema says the importer caps it. If it ever stops, the table row grows without
+    // limit and pushes the columns that matter off a 360dp screen.
+    const rows = await prisma.standingRow.findMany({
+      include: { team: { select: { slug: true } } },
+    });
+    const tooLong = rows
+      .filter((row) => row.recentForm.length > 5)
+      .map((row) => `${row.team.slug}: ${row.recentForm.length}`);
+    expect(tooLong).toEqual([]);
+  });
+
+  it('the form guide agrees with the matches that exist', async () => {
+    // The check that matters. Form is stored newest-first; finished matches are ordered
+    // the same way. Only as far as both go: the table summarises a season, and this
+    // database holds a handful of matches from it, so the older entries have nothing to
+    // be compared against. Where a result *does* exist, the letter must match it.
+    const rows = await prisma.standingRow.findMany({
+      include: { team: { select: { id: true, slug: true } } },
+    });
+
+    const disagreements: string[] = [];
+
+    for (const row of rows) {
+      const matches = await prisma.match.findMany({
+        where: {
+          status: 'finished',
+          OR: [{ homeTeamId: row.team.id }, { awayTeamId: row.team.id }],
+        },
+        orderBy: { kickoffAt: 'desc' },
+        select: {
+          kickoffAt: true,
+          homeTeamId: true,
+          homeScore: true,
+          awayScore: true,
+        },
+      });
+
+      const actual = matches.map((m) => {
+        const home = m.homeTeamId === row.team.id;
+        const ours = (home ? m.homeScore : m.awayScore) ?? 0;
+        const theirs = (home ? m.awayScore : m.homeScore) ?? 0;
+        return ours > theirs ? 'W' : ours === theirs ? 'D' : 'L';
+      });
+
+      const comparable = Math.min(actual.length, row.recentForm.length);
+      for (let i = 0; i < comparable; i += 1) {
+        if (actual[i] !== row.recentForm[i]) {
+          disagreements.push(
+            `${row.team.slug} #${i + 1}: table says ${row.recentForm[i]}, ` +
+              `the match on ${matches[i]!.kickoffAt.toISOString().slice(0, 10)} was a ${actual[i]}`,
+          );
+        }
+      }
+    }
+
+    expect(disagreements).toEqual([]);
+  });
+
+  it('a team cannot have played fewer matches than the results show', async () => {
+    // The projection may be ahead of the fixtures this database holds — that is expected,
+    // since it summarises a whole season. It must never be *behind* them: a table saying a
+    // team has played twice when three of its results are on the results page is a table
+    // contradicting the page beside it.
+    const rows = await prisma.standingRow.findMany({
+      include: { team: { select: { id: true, slug: true } } },
+    });
+
+    const behind: string[] = [];
+    for (const row of rows) {
+      const played = await prisma.match.count({
+        where: {
+          status: 'finished',
+          OR: [{ homeTeamId: row.team.id }, { awayTeamId: row.team.id }],
+        },
+      });
+      if (row.played < played) {
+        behind.push(`${row.team.slug}: table says ${row.played}, results show ${played}`);
+      }
+    }
+    expect(behind).toEqual([]);
+  });
+});

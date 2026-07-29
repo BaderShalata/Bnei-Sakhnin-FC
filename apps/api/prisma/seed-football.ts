@@ -121,10 +121,43 @@ main()
 /**
  * Standings.
  *
- * Appended to the football seed so the table always matches the teams above it. Figures are
- * arithmetically consistent — played equals wins plus draws plus losses, points equal
- * 3W+D — because a table that does not add up is the first thing a supporter notices.
+ * **Generated from the seeded results, not hand-written beside them.**
+ *
+ * The figures used to be typed out by hand and were arithmetically consistent — played
+ * equalled wins plus draws plus losses, points equalled 3W+D. They were not consistent with
+ * the matches: Maccabi Haifa's table row said unbeaten with a win as its most recent form
+ * entry, while the results page one tap away showed them losing 1–2 to Sakhnin. A supporter
+ * who reads both is being told two different things by the same app.
+ *
+ * So the known results come from the match rows, and only the older part of the season —
+ * which this database does not hold — is invented. That older part is padding, and it is
+ * labelled as such, but it can never contradict anything visible because there is nothing
+ * visible to contradict.
+ *
+ * The same reasoning fixed the match timeline earlier: goals are generated FROM the
+ * recorded score rather than typed alongside it, so the two cannot disagree.
  */
+
+/** Older results this database does not hold, per team, oldest first. Padding only. */
+const INVENTED_HISTORY: Record<string, ('W' | 'D' | 'L')[]> = {
+  'maccabi-haifa': ['W', 'W', 'D', 'W', 'W'],
+  'bnei-sakhnin': ['W', 'L', 'W', 'W'],
+  'maccabi-tel-aviv': ['L', 'D', 'W', 'D', 'W', 'W'],
+  'hapoel-beer-sheva': ['W', 'D', 'W', 'W', 'L', 'L'],
+  'beitar-jerusalem': ['D', 'W', 'L', 'D', 'L', 'W'],
+  'hapoel-haifa': ['L', 'D', 'L', 'L', 'L'],
+};
+
+/** Goals for the invented part, chosen so the totals stay plausible. */
+const INVENTED_GOALS: Record<string, { gf: number; ga: number }> = {
+  'maccabi-haifa': { gf: 12, ga: 3 },
+  'bnei-sakhnin': { gf: 6, ga: 4 },
+  'maccabi-tel-aviv': { gf: 10, ga: 7 },
+  'hapoel-beer-sheva': { gf: 9, ga: 8 },
+  'beitar-jerusalem': { gf: 6, ga: 10 },
+  'hapoel-haifa': { gf: 3, ga: 17 },
+};
+
 export async function seedStandings(): Promise<void> {
   const prisma2 = new PrismaClient();
   try {
@@ -132,31 +165,73 @@ export async function seedStandings(): Promise<void> {
     if (!season) return;
 
     const teams = await prisma2.team.findMany({ select: { id: true, slug: true } });
-    const table = [
-      { slug: 'maccabi-haifa', w: 5, d: 1, l: 0, gf: 14, ga: 4, form: ['W', 'W', 'D', 'W', 'W'] },
-      { slug: 'bnei-sakhnin', w: 4, d: 1, l: 1, gf: 11, ga: 6, form: ['D', 'W', 'W', 'L', 'W'] },
-      { slug: 'maccabi-tel-aviv', w: 3, d: 2, l: 1, gf: 10, ga: 7, form: ['W', 'D', 'W', 'D', 'L'] },
-      { slug: 'hapoel-beer-sheva', w: 3, d: 1, l: 2, gf: 9, ga: 8, form: ['L', 'W', 'W', 'D', 'W'] },
-      { slug: 'beitar-jerusalem', w: 1, d: 2, l: 3, gf: 6, ga: 10, form: ['L', 'D', 'L', 'W', 'D'] },
-      { slug: 'hapoel-haifa', w: 0, d: 1, l: 5, gf: 3, ga: 18, form: ['L', 'L', 'L', 'D', 'L'] },
-    ];
+    const finished = await prisma2.match.findMany({
+      where: { status: 'finished' },
+      orderBy: { kickoffAt: 'asc' },
+      select: {
+        homeTeamId: true,
+        awayTeamId: true,
+        homeScore: true,
+        awayScore: true,
+      },
+    });
+
+    const rows = teams.map((team) => {
+      // Real results, oldest first, so the invented history can simply precede them.
+      const real = finished
+        .filter((m) => m.homeTeamId === team.id || m.awayTeamId === team.id)
+        .map((m) => {
+          const home = m.homeTeamId === team.id;
+          const ours = (home ? m.homeScore : m.awayScore) ?? 0;
+          const theirs = (home ? m.awayScore : m.homeScore) ?? 0;
+          return {
+            outcome: ours > theirs ? ('W' as const) : ours === theirs ? ('D' as const) : ('L' as const),
+            gf: ours,
+            ga: theirs,
+          };
+        });
+
+      const invented = INVENTED_HISTORY[team.slug] ?? [];
+      const inventedGoals = INVENTED_GOALS[team.slug] ?? { gf: 0, ga: 0 };
+      const outcomes = [...invented, ...real.map((r) => r.outcome)];
+
+      return {
+        team,
+        won: outcomes.filter((o) => o === 'W').length,
+        drawn: outcomes.filter((o) => o === 'D').length,
+        lost: outcomes.filter((o) => o === 'L').length,
+        goalsFor: inventedGoals.gf + real.reduce((n, r) => n + r.gf, 0),
+        goalsAgainst: inventedGoals.ga + real.reduce((n, r) => n + r.ga, 0),
+        // Newest first, capped at five, as the column expects.
+        recentForm: outcomes.slice(-5).reverse(),
+      };
+    });
+
+    const table = rows
+      .map((r) => ({ ...r, points: r.won * 3 + r.drawn, played: r.won + r.drawn + r.lost }))
+      // Points, then goal difference, then goals scored — the league's own order, so the
+      // positions are not simply the order the teams were seeded in.
+      .sort(
+        (a, b) =>
+          b.points - a.points ||
+          b.goalsFor - b.goalsAgainst - (a.goalsFor - a.goalsAgainst) ||
+          b.goalsFor - a.goalsFor,
+      );
 
     let position = 1;
     for (const row of table) {
-      const team = teams.find((t) => t.slug === row.slug);
-      if (!team) continue;
-      const played = row.w + row.d + row.l;
-      const points = row.w * 3 + row.d;
       await prisma2.standingRow.upsert({
-        where: { seasonId_teamId: { seasonId: season.id, teamId: team.id } },
+        where: { seasonId_teamId: { seasonId: season.id, teamId: row.team.id } },
         update: {
-          position, played, won: row.w, drawn: row.d, lost: row.l,
-          goalsFor: row.gf, goalsAgainst: row.ga, points, recentForm: row.form,
+          position, played: row.played, won: row.won, drawn: row.drawn, lost: row.lost,
+          goalsFor: row.goalsFor, goalsAgainst: row.goalsAgainst,
+          points: row.points, recentForm: row.recentForm,
         },
         create: {
-          id: randomUUID(), seasonId: season.id, teamId: team.id,
-          position, played, won: row.w, drawn: row.d, lost: row.l,
-          goalsFor: row.gf, goalsAgainst: row.ga, points, recentForm: row.form,
+          id: randomUUID(), seasonId: season.id, teamId: row.team.id,
+          position, played: row.played, won: row.won, drawn: row.drawn, lost: row.lost,
+          goalsFor: row.goalsFor, goalsAgainst: row.goalsAgainst,
+          points: row.points, recentForm: row.recentForm,
         },
       });
       position += 1;
