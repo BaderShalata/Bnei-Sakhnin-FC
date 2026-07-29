@@ -19,9 +19,22 @@ import '../../../l10n/app_localizations.dart';
 ///     second and refreshes each minute instead, because a constantly changing number is
 ///     itself motion.
 class Countdown extends StatefulWidget {
-  const Countdown({super.key, required this.target, required this.colour});
+  const Countdown({
+    super.key,
+    required this.target,
+    required this.colour,
+    this.now = DateTime.now,
+  });
 
   final DateTime target;
+
+  /// The clock, injectable for tests.
+  ///
+  /// `tester.pump(duration)` advances Flutter's fake async clock so timers fire, but
+  /// `DateTime.now()` keeps returning real wall time — so without this there is no way to
+  /// test what happens when the clock runs out, which is the only moment that matters.
+  /// The API services take an injectable `now` for the same reason.
+  final DateTime Function() now;
 
   /// Explicit rather than inherited.
   ///
@@ -49,18 +62,27 @@ class _CountdownState extends State<Countdown> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _timer?.cancel();
+    // Nothing to count down to: do not start a timer at all.
+    if (_remaining == Duration.zero) return;
+
     final reduced = MediaQuery.disableAnimationsOf(context);
     _timer = Timer.periodic(
       reduced ? const Duration(minutes: 1) : const Duration(seconds: 1),
-      (_) {
+      (timer) {
         if (!mounted) return;
-        setState(() => _remaining = _computeRemaining());
+        final remaining = _computeRemaining();
+        setState(() => _remaining = remaining);
+        // Once it reaches kick-off there is nothing left to count, and a timer that keeps
+        // firing every second for the rest of the match is exactly the battery drain the
+        // note above says this widget avoids. On match day the screen stays open for
+        // ninety minutes, so this is not a rounding error.
+        if (remaining == Duration.zero) timer.cancel();
       },
     );
   }
 
   Duration _computeRemaining() {
-    final diff = widget.target.difference(DateTime.now());
+    final diff = widget.target.difference(widget.now());
     return diff.isNegative ? Duration.zero : diff;
   }
 

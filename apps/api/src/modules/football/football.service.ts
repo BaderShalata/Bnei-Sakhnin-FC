@@ -50,8 +50,23 @@ export class FootballService {
     });
     if (live) return this.toView(live, locale);
 
+    // A match whose kick-off time has passed but which the operator has not started yet
+    // is still the match a supporter came to see.
+    //
+    // Without the grace window this filter was `kickoffAt >= now`, so at 20:00:01 on match
+    // day the card silently switched to the fixture a fortnight away — at exactly the
+    // moment every supporter opens the app — and switched back whenever somebody in the
+    // ground remembered to press "Kick off". Verified against the running API before it
+    // was changed: pushing the soonest kick-off two minutes into the past made the next
+    // match jump six days forward.
+    //
+    // Three hours is a match plus a realistic delay. Beyond that, a fixture nobody ever
+    // started is not "next" either — it is a data problem, and continuing to advertise it
+    // would hide that.
+    const graceStart = new Date(Date.now() - 3 * 60 * 60 * 1000);
+
     const upcoming = await this.prisma.match.findFirst({
-      where: { status: 'scheduled', kickoffAt: { gte: new Date() } },
+      where: { status: 'scheduled', kickoffAt: { gte: graceStart } },
       orderBy: { kickoffAt: 'asc' },
       include: this.include,
     });

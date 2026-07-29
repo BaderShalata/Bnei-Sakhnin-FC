@@ -5,6 +5,7 @@ import {
   HttpException,
   Logger,
 } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import type { Request, Response } from 'express';
 import { AppError, ErrorCode, type ApiErrorBody } from './error-codes';
 
@@ -75,6 +76,31 @@ export class AllExceptionsFilter implements ExceptionFilter {
             code: this.codeForStatus(status),
             message: Array.isArray(message) ? message.join('; ') : message,
             ...(Array.isArray(message) ? { details: message } : {}),
+            ...(requestId ? { requestId } : {}),
+          },
+        },
+      };
+    }
+
+    // A malformed identifier in the path is the caller's mistake, not ours. Prisma
+    // raises P2023 when it cannot parse a UUID, and without this branch that surfaced as
+    // a 500: `GET /football/matches/not-a-uuid` returned "An unexpected error occurred"
+    // and logged an unhandled exception. Every bot probing a guessed path did the same,
+    // which buries real errors in the log it is supposed to make visible.
+    //
+    // The message deliberately does not echo the value back — a 400 that reflects
+    // attacker-controlled input into a response body is a small XSS surface for anything
+    // that renders errors as HTML.
+    if (
+      exception instanceof Prisma.PrismaClientKnownRequestError &&
+      exception.code === 'P2023'
+    ) {
+      return {
+        status: 400,
+        body: {
+          error: {
+            code: ErrorCode.VALIDATION_ERROR,
+            message: 'That identifier is not valid.',
             ...(requestId ? { requestId } : {}),
           },
         },
