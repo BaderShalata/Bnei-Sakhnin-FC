@@ -87,10 +87,14 @@ void main() {
       });
     }
 
-    testWidgets('an error state lays out right-to-left in Arabic', (tester) async {
+    testWidgets('an error state lays out right-to-left in Arabic', (
+      tester,
+    ) async {
       // The message is centred, so mirroring is not visible in the text itself. The
       // ambient direction is what the retry button and any future content depend on.
-      await tester.pumpWidget(_wrap(ErrorView(onRetry: () {}), const Locale('ar')));
+      await tester.pumpWidget(
+        _wrap(ErrorView(onRetry: () {}), const Locale('ar')),
+      );
       await tester.pumpAndSettle();
 
       expect(
@@ -100,7 +104,9 @@ void main() {
     });
 
     testWidgets('and left-to-right in English', (tester) async {
-      await tester.pumpWidget(_wrap(ErrorView(onRetry: () {}), const Locale('en')));
+      await tester.pumpWidget(
+        _wrap(ErrorView(onRetry: () {}), const Locale('en')),
+      );
       await tester.pumpAndSettle();
 
       expect(
@@ -109,7 +115,9 @@ void main() {
       );
     });
 
-    testWidgets('a message from the API replaces the generic one', (tester) async {
+    testWidgets('a message from the API replaces the generic one', (
+      tester,
+    ) async {
       // The API's own text is kept only where it carries detail no generic string could —
       // a validation failure naming the field. It must actually reach the screen.
       await tester.pumpWidget(

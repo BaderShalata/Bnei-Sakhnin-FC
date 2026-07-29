@@ -2,22 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/api/api_base_url.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/storage/token_storage.dart';
 import 'auth_repository.dart';
 import '../../settings/data/settings_repository.dart';
-
-/// Where the API lives.
-///
-/// 127.0.0.1 works from the iOS simulator, which shares the host network. A real Android
-/// device needs the host's LAN address; the Android emulator needs 10.0.2.2. Supplied at
-/// build time so no code change is needed:
-///   flutter run --dart-define=API_URL=http://192.168.1.20:3000
-const apiBaseUrl = String.fromEnvironment(
-  'API_URL',
-  defaultValue: 'http://127.0.0.1:3000',
-);
 
 final tokenStorageProvider = Provider<TokenStorage>(
   (ref) => TokenStorage.standard(),

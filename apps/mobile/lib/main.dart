@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/api/api_base_url.dart';
 import 'design_system/app_theme.dart';
 import 'features/auth/data/auth_controller.dart';
 import 'features/auth/presentation/sign_in_screen.dart';
@@ -9,7 +10,51 @@ import 'features/home/presentation/home_screen.dart';
 import 'l10n/app_localizations.dart';
 
 void main() {
+  // A release build with no --dart-define=API_URL points at loopback, and every request
+  // then fails at the network layer — which this app reports as "no connection", telling
+  // supporters to check their own network for a mistake made at build time.
+  //
+  // Refusing to start makes it the build's problem instead of theirs, and the first person
+  // to launch the build is the one who finds out.
+  if (isMisconfiguredRelease) {
+    runApp(const _MisconfiguredBuild());
+    return;
+  }
+
   runApp(const ProviderScope(child: SakhninApp()));
+}
+
+/// Shown instead of the app when a release build has no API address.
+///
+/// Deliberately not localised and not themed: it is for whoever built this, it must render
+/// with nothing else working, and a supporter should never see it — if one does, the build
+/// should not have left the machine.
+class _MisconfiguredBuild extends StatelessWidget {
+  const _MisconfiguredBuild();
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        backgroundColor: Color(0xFF7F0000),
+        body: Center(
+          child: Padding(
+            padding: EdgeInsets.all(32),
+            child: Text(
+              'This build has no API address.\n\n'
+              'It was compiled without --dart-define=API_URL, so it points at '
+              '127.0.0.1 and nothing will load.\n\n'
+              'Rebuild with:\n'
+              'flutter build --dart-define=API_URL=https://…',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white, fontSize: 16, height: 1.5),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Supported locales, in the club's order of priority.
