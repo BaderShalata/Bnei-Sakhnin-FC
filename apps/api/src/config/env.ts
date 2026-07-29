@@ -70,6 +70,26 @@ export const envSchema = z
     /** Default locale. Arabic is the club's primary language — see docs/DESIGN_SYSTEM.md. */
     DEFAULT_LOCALE: z.enum(['ar', 'he', 'en']).default('ar'),
 
+    /**
+     * How many reverse proxies sit in front of this process.
+     *
+     * Rate limiting keys on the client IP. With this at 0 — no proxy — Express reports the
+     * socket address, which is correct when nothing is in front. Behind a load balancer or
+     * TLS terminator that socket address is *the proxy's*, identical for every request, so
+     * **the entire user base shares one bucket**: verified locally that three distinct
+     * client addresses all received 429 once thirty combined requests had been made, one of
+     * them on its first request. On match day that is the app failing for everybody at once.
+     *
+     * A hop count rather than `true`. Trusting the header outright lets any client set
+     * `X-Forwarded-For` to whatever it likes — evading the limit entirely and poisoning
+     * every log line that records an address. A count tells Express exactly how many
+     * entries at the end of that header it wrote itself, and the client-controlled part is
+     * ignored.
+     *
+     * Set it to the number of proxies you actually run. Guessing high is the unsafe
+     * direction.
+     */
+    TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
     RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().positive().default(60),
     RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().positive().default(120),
 

@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { ValidationPipe, VersioningType } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { Logger } from 'nestjs-pino';
 import helmet from 'helmet';
@@ -14,8 +15,19 @@ async function bootstrap(): Promise<void> {
   // three hours later on a code path nobody exercised.
   const env = loadEnv();
 
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  // Typed as the Express application so `set('trust proxy', …)` is a real method rather
+  // than a reach through `getHttpAdapter().getInstance()`, which is `any`.
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    bufferLogs: true,
+  });
   app.useLogger(app.get(Logger));
+
+  // Must come before anything that reads a client address — rate limiting, and every log
+  // line carrying one. See TRUST_PROXY_HOPS in config/env.ts for why this is a count and
+  // not `true`.
+  if (env.TRUST_PROXY_HOPS > 0) {
+    app.set('trust proxy', env.TRUST_PROXY_HOPS);
+  }
 
   app.use(helmet());
 

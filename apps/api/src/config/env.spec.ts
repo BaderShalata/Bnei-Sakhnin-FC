@@ -23,6 +23,17 @@ describe('loadEnv', () => {
     expect(env.PORT).toBe(3000);
     expect(env.DEFAULT_LOCALE).toBe('ar'); // Arabic-first
     expect(env.CONTENT_IMPORTER_ENABLED).toBe(false);
+    // Zero means "nothing in front of us", which is right locally and wrong the moment a
+    // load balancer exists — at which point every request appears to come from the proxy
+    // and the whole user base shares one rate-limit bucket.
+    expect(env.TRUST_PROXY_HOPS).toBe(0);
+  });
+
+  it('reads the proxy hop count as a number, and refuses a negative one', () => {
+    expect(loadEnv({ ...base, TRUST_PROXY_HOPS: '2' }).TRUST_PROXY_HOPS).toBe(2);
+    // Not merely invalid — a negative hop count would be silently coerced by Express into
+    // trusting nothing, which is the failure this setting exists to prevent.
+    expect(() => loadEnv({ ...base, TRUST_PROXY_HOPS: '-1' })).toThrow();
   });
 
   it('rejects a missing DATABASE_URL', () => {
