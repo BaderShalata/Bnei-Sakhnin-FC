@@ -13,7 +13,7 @@
  */
 import { PrismaClient } from '@prisma/client';
 import * as argon2 from 'argon2';
-import { randomUUID } from 'node:crypto';
+import { uuidv7 } from '../src/shared/database/uuid';
 
 import { ROLE_DEFINITIONS } from '../src/shared/authz/permissions';
 
@@ -71,13 +71,13 @@ async function main(): Promise<void> {
       })
     : await prisma.user.create({
         data: {
-          id: randomUUID(),
+          id: uuidv7(),
           email,
           passwordHash,
           emailVerifiedAt: new Date(),
           preferredLocale: 'ar',
-          profile: { create: { id: randomUUID(), displayName: email.split('@')[0] ?? email } },
-          notificationPreferences: { create: { id: randomUUID() } },
+          profile: { create: { id: uuidv7(), displayName: email.split('@')[0] ?? email } },
+          notificationPreferences: { create: { id: uuidv7() } },
         },
       });
 
@@ -89,7 +89,7 @@ async function main(): Promise<void> {
 
   await prisma.auditLog.create({
     data: {
-      id: randomUUID(),
+      id: uuidv7(),
       action: existing ? 'user.admin_promoted' : 'user.admin_created',
       entityType: 'user',
       entityId: user.id,

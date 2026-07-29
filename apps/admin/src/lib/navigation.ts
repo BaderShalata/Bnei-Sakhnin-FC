@@ -21,13 +21,23 @@ export const NAV_ITEMS: readonly NavItem[] = [
   // Same permission as the squad: whoever maintains the players maintains the
   // coaching staff, and the API guards both routes with player.manage.
   { href: '/staff', labelKey: 'Staff', permission: 'player.manage' },
-  { href: '/tickets', labelKey: 'Tickets', permission: 'ticket.read' },
-  { href: '/store', labelKey: 'Store', permission: 'order.read' },
-  { href: '/community', labelKey: 'Community', permission: 'community.moderate' },
-  { href: '/users', labelKey: 'Users', permission: 'user.read' },
   { href: '/audit', labelKey: 'Audit log', permission: 'audit.read' },
-  { href: '/flags', labelKey: 'Feature flags', permission: 'feature_flag.manage' },
 ];
+
+/**
+ * Sections that are planned but not built.
+ *
+ * Deliberately not in NAV_ITEMS. A link that leads to a 404 does not read as "not built
+ * yet" — it reads as broken software, and the person clicking it cannot tell which. These
+ * are listed here so the omission stays visible in code review rather than being forgotten,
+ * and each one moves into NAV_ITEMS on the day its screen exists.
+ *
+ *   /tickets    ticket.read           Phase 3
+ *   /store      order.read            Phase 3
+ *   /community  community.moderate    Phase 3
+ *   /users      user.read             Phase 3
+ *   /flags      feature_flag.manage   Phase 3
+ */
 
 export function visibleNavItems(permissions: readonly string[]): NavItem[] {
   return NAV_ITEMS.filter((item) => !item.permission || permissions.includes(item.permission));
