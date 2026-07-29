@@ -148,6 +148,29 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 33 — Tests for the session, and server actions checked  ✅
+
+The lockout fix had been verified by driving a browser, which found the bug and leaves
+nothing to stop it returning. Eleven tests now cover the proxy's decision table, calling the
+real `proxy` rather than an extracted copy of its logic. Each of the three behaviours was
+confirmed to discriminate by breaking it: never refreshing fails three tests, not clearing
+the cookie fails two, treating an unreachable API as a signed-out operator fails two.
+
+**The admin had no test runner at all.** Its `test` script was
+`echo "no admin tests yet" && exit 0` — success reported without checking anything — and no
+CI job ran it regardless. It runs vitest now, wired into both the workflow and
+`scripts/ci-locally.sh`.
+
+**Server actions were checked and are fine.** They POST to the page URL, so the proxy
+covers them: with a tab left open past expiry, clicking a button that runs an action
+refreshed the token and the action succeeded. Verified rather than assumed.
+
+One thing that cost a diagnostic cycle and is now in CONTRIBUTING: rebuilding the admin
+while `next start` is serving leaves it handing out chunks from two builds, and the symptom
+is an error that looks exactly like a real bug in whatever you touched last. Restart it.
+
+---
+
 ## 32 — Every operator was locked out fifteen minutes after signing in  ⚠️ read this one first
 
 The access token lives fifteen minutes. The session cookie lives thirty days. Nothing

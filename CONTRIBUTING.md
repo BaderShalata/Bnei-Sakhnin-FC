@@ -64,6 +64,11 @@ Or run the lot the way a runner would:
 ./scripts/ci-locally.sh
 ```
 
+**Restart `next start` after a rebuild.** Rebuilding the admin while it is serving leaves
+it handing out chunks from two different builds, and the symptom is an error that looks
+like a real bug in whatever you touched last. It cost a diagnostic cycle here: a page threw
+"the API could not be reached" while the API was demonstrably healthy.
+
 That executes every check in `.github/workflows/ci.yml` — design tokens, API, admin,
 mobile, and the Firestore rules against the emulator — and exits non-zero naming whatever
 failed. Catching a failure in ninety seconds locally beats catching it in eight minutes on
