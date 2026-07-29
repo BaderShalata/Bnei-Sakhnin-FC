@@ -11,6 +11,11 @@ import 'package:sakhnin_mobile/main.dart' as app;
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  // Captured per locale, because the point of running this in Arabic is to see the staff
+  // rows and the featured badge mirror rather than to re-photograph the English build.
+  const locale = String.fromEnvironment('LOCALE_OVERRIDE', defaultValue: 'en');
+  const prefix = '30-$locale';
+
   testWidgets('squad and coaching staff', (tester) async {
     await binding.convertFlutterSurfaceToImage();
 
@@ -26,16 +31,18 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 12));
     }
 
+    await binding.takeScreenshot('$prefix-news-featured');
+
     await tester.tap(find.byIcon(Icons.groups_outlined));
     await tester.pump();
     await tester.pump(const Duration(seconds: 4));
-    await binding.takeScreenshot('30-squad-top');
+    await binding.takeScreenshot('$prefix-squad-top');
 
     // Scroll to the bottom, where the staff section is.
     await tester.drag(find.byType(ListView), const Offset(0, -4000));
     await tester.pump(const Duration(milliseconds: 600));
     await tester.drag(find.byType(ListView), const Offset(0, -4000));
     await tester.pump(const Duration(milliseconds: 600));
-    await binding.takeScreenshot('31-squad-staff');
+    await binding.takeScreenshot('$prefix-squad-staff');
   });
 }
