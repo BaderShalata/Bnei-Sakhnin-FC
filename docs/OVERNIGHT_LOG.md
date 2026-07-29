@@ -102,8 +102,11 @@ npm ci
 npm run prisma:deploy -w @sakhnin/api && npm run db:verify -w @sakhnin/api
 npm run db:seed -w @sakhnin/api                                    # roles and permissions
 npm run db:seed-content -w @sakhnin/api                            # then football, squad, match-detail
-# There is no usable administrator in your database. The two I created to drive the admin
-# in a browser are suspended with passwords nobody knows, including me — see § Needs you 4.
+# Signing in: there is an `admin@sakhninfc.test` from earlier in the session, but its
+# password was generated with `openssl rand` and never printed, so unless you kept it,
+# nobody can use it. The two accounts I created to drive the browser
+# (dev-admin@, shot-admin@) are suspended with passwords nobody knows, including me.
+# The line below makes you one you do know.
 ADMIN_PASSWORD="$(openssl rand -base64 24)" \
   npm run create-admin -w @sakhnin/api -- --email you@club.test --role super_admin
 npm run dev -w @sakhnin/api          # API on :3000
