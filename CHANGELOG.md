@@ -114,6 +114,14 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Fixed — setting the content importer to "false" switched it on
+
+`z.coerce.boolean()` applies JavaScript truthiness to a string, so `"false"`, `"0"`, `"no"`
+and `"off"` were all `true`. The importer that must never run was enabled by the value
+written to disable it, and `S3_FORCE_PATH_STYLE=false` left path style on — which would
+have broken every image URL on the first deploy to real S3. Booleans are parsed properly
+now and an unrecognised value is refused rather than guessed.
+
 #### Fixed — behind a proxy the whole crowd shared one rate-limit bucket
 
 Express was never told a proxy exists, so every request appeared to come from the same

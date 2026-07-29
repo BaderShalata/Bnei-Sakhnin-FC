@@ -179,6 +179,34 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 37 — Setting the importer to "false" switched it on ⚠️ read this one
+
+`z.coerce.boolean()` applies JavaScript truthiness to the string, so `"false"` is `true`.
+So is `"0"`, `"no"` and `"off"` — only the empty string is false. Two settings used it and
+both fail in the dangerous direction:
+
+- **`CONTENT_IMPORTER_ENABLED=false` enabled the importer.** The one
+  `docs/EXISTING_WEBSITE_RELATIONSHIP.md` §6 says must never run, switched on by the value
+  written to switch it off.
+- **`S3_FORCE_PATH_STYLE=false` left path style on** — the setting real AWS S3 needs, as
+  opposed to MinIO. The first deploy off the local stack would have produced broken URLs
+  for every image, with the configuration insisting otherwise.
+
+Found by accident, and only because production behaves differently: booting with
+`NODE_ENV=production` and the _correct_ value failed with "The content importer must never
+run in production", blaming the operator for setting it right. In every other environment
+it would have failed silently and in the worse direction.
+
+`envBoolean` reads true/false/1/0/yes/no/on/off and **rejects anything else** rather than
+falling back to the default — a silent fallback is how a typo becomes a setting nobody
+chose, and it is invisible precisely because the default looks safe.
+
+**Swagger was verified in the same run**, not merely read: `/api/docs` returns 404 under
+`NODE_ENV=production` while `/health/live` returns 200. The gate was correct; nobody had
+ever watched it work.
+
+---
+
 ## 36 — A long article was a 500, and the body had no maximum ⚠️ fixed
 
 An editor pasting a long trilingual article got "An unexpected error occurred", lost the
