@@ -29,6 +29,54 @@ export class HealthController {
     return { status: 'ok', uptime: Math.floor(process.uptime()) };
   }
 
+  /**
+   * Is background work keeping up?
+   *
+   * Deliberately a third endpoint rather than part of readiness. A stalled relay does not
+   * make this process unable to serve traffic, so folding it into `/health/ready` would
+   * pull a healthy instance out of the load balancer and make the problem worse. It is
+   * also not liveness: restarting on a backlog would restart on the exact symptom a
+   * restart cannot fix.
+   *
+   * Public, like the other two probes, because an infrastructure probe runs before any
+   * credential exists. It returns two integers and no content — the most an unauthenticated
+   * caller learns is that the club's relay is behind, which is the same thing they would
+   * infer from the announcement not appearing.
+   *
+   * Both counts exist because their failure mode is silence. A scheduled article that is
+   * never promoted, or an email that is owed and never sent, produces no error anywhere —
+   * the only evidence is something that should have happened and did not, which nobody
+   * notices until a supporter asks where the announcement went.
+   */
+  @Get('work')
+  @ApiOperation({ summary: 'Background work — is anything overdue' })
+  async work(): Promise<{
+    status: 'ok' | 'behind';
+    overdueScheduledArticles: number;
+    stuckOutboxMessages: number;
+  }> {
+    // Five minutes, against a 30-second poll: long enough that a slow pass or a restart
+    // does not raise an alert, short enough that a stopped relay is noticed while the
+    // article is only late rather than missed entirely.
+    const threshold = new Date(Date.now() - 5 * 60 * 1000);
+
+    const [overdueScheduledArticles, stuckOutboxMessages] = await Promise.all([
+      this.prisma.article.count({
+        where: { status: 'scheduled', deletedAt: null, publishedAt: { lte: threshold } },
+      }),
+      this.prisma.outboxMessage.count({
+        where: { status: 'pending', createdAt: { lte: threshold } },
+      }),
+    ]);
+
+    return {
+      status:
+        overdueScheduledArticles === 0 && stuckOutboxMessages === 0 ? 'ok' : 'behind',
+      overdueScheduledArticles,
+      stuckOutboxMessages,
+    };
+  }
+
   @Get('ready')
   @ApiOperation({ summary: 'Readiness probe — can the process serve traffic' })
   async ready(): Promise<{
