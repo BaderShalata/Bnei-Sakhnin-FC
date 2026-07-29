@@ -33,7 +33,7 @@ export async function setMatchStatus(
 
 export async function addMatchEvent(
   matchId: string,
-  input: { type: string; minute: number; teamId?: string },
+  input: { type: string; minute: number; stoppageMinute?: number; teamId?: string },
 ): Promise<OperatorResult> {
   await requirePermission('match.operate');
   const result = await apiFetch<{ homeScore: number; awayScore: number }>(

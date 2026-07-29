@@ -61,7 +61,17 @@ export class MatchDetailService {
           // table: a correction must be auditable even though supporters should not see
           // a goal appear and vanish.
           where: { deletedAt: null },
-          orderBy: [{ minute: 'asc' }, { createdAt: 'asc' }],
+          orderBy: [
+            { minute: 'asc' },
+            // Stoppage time sorts within its minute: 45' happens before 45+2'.
+            // Without this the two are separated only by createdAt, so an operator
+            // catching up — entering the 45+2 substitution and then the 45' card —
+            // produced a public timeline in the wrong order. `nulls: 'first'` because
+            // a null stoppage *is* the start of the minute, and Postgres sorts NULLs
+            // last by default, which would put 45' after 45+2'.
+            { stoppageMinute: { sort: 'asc', nulls: 'first' } },
+            { createdAt: 'asc' },
+          ],
         },
         lineup: true,
         teamStats: true,

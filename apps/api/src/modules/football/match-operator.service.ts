@@ -176,7 +176,15 @@ export class MatchOperatorService {
           entityType: 'match_event',
           entityId: eventId,
           actorUserId,
-          afterState: { matchId, type: input.type, minute: input.minute, ...scores },
+          afterState: {
+            matchId,
+            type: input.type,
+            minute: input.minute,
+            // Recorded too: 45 and 45+2 are different moments, and an audit entry that
+            // cannot tell them apart cannot settle a dispute about either.
+            ...(input.stoppageMinute ? { stoppageMinute: input.stoppageMinute } : {}),
+            ...scores,
+          },
         },
         tx,
       );
@@ -238,7 +246,17 @@ export class MatchOperatorService {
       include: {
         homeTeam: { include: { translations: true } },
         awayTeam: { include: { translations: true } },
-        events: { orderBy: [{ minute: 'asc' }, { createdAt: 'asc' }] },
+        events: { orderBy: [
+            { minute: 'asc' },
+            // Stoppage time sorts within its minute: 45' happens before 45+2'.
+            // Without this the two are separated only by createdAt, so an operator
+            // catching up — entering the 45+2 substitution and then the 45' card —
+            // produced a public timeline in the wrong order. `nulls: 'first'` because
+            // a null stoppage *is* the start of the minute, and Postgres sorts NULLs
+            // last by default, which would put 45' after 45+2'.
+            { stoppageMinute: { sort: 'asc', nulls: 'first' } },
+            { createdAt: 'asc' },
+          ] },
       },
     });
     if (!match) throw AppError.notFound('Match');
@@ -260,6 +278,7 @@ export class MatchOperatorService {
         id: e.id,
         type: e.type,
         minute: e.minute,
+        stoppageMinute: e.stoppageMinute,
         teamId: e.teamId,
         retracted: e.deletedAt !== null,
         retractedReason: e.deletedReason,

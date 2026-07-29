@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition } from "react";
 
-import { addMatchEvent, retractMatchEvent, setMatchStatus } from '../actions';
-import styles from './operator.module.css';
+import { addMatchEvent, retractMatchEvent, setMatchStatus } from "../actions";
+import styles from "./operator.module.css";
 
 export interface OperatorMatch {
   id: string;
@@ -17,23 +17,24 @@ export interface OperatorMatch {
     id: string;
     type: string;
     minute: number;
+    stoppageMinute: number | null;
     teamId: string | null;
     retracted: boolean;
     retractedReason: string | null;
   }[];
 }
 
-const SCORING_TYPES = ['goal', 'own_goal', 'penalty_scored'];
+const SCORING_TYPES = ["goal", "own_goal", "penalty_scored"];
 const EVENT_TYPES = [
-  { value: 'goal', label: 'Goal' },
-  { value: 'own_goal', label: 'Own goal' },
-  { value: 'penalty_scored', label: 'Penalty scored' },
-  { value: 'penalty_missed', label: 'Penalty missed' },
-  { value: 'yellow_card', label: 'Yellow card' },
-  { value: 'second_yellow', label: 'Second yellow' },
-  { value: 'red_card', label: 'Red card' },
-  { value: 'substitution', label: 'Substitution' },
-  { value: 'var_review', label: 'VAR review' },
+  { value: "goal", label: "Goal" },
+  { value: "own_goal", label: "Own goal" },
+  { value: "penalty_scored", label: "Penalty scored" },
+  { value: "penalty_missed", label: "Penalty missed" },
+  { value: "yellow_card", label: "Yellow card" },
+  { value: "second_yellow", label: "Second yellow" },
+  { value: "red_card", label: "Red card" },
+  { value: "substitution", label: "Substitution" },
+  { value: "var_review", label: "VAR review" },
 ];
 
 /**
@@ -53,13 +54,20 @@ export function OperatorConsole({ match }: { match: OperatorMatch }) {
     away: match.awayScore ?? 0,
   });
   const [status, setStatus] = useState(match.status);
-  const [type, setType] = useState('goal');
-  const [minute, setMinute] = useState('');
+  const [type, setType] = useState("goal");
+  const [minute, setMinute] = useState("");
+  const [stoppage, setStoppage] = useState("");
   const [teamId, setTeamId] = useState(match.homeTeam.id);
   const [retracting, setRetracting] = useState<string | null>(null);
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState("");
 
-  const run = (fn: () => Promise<{ error?: string; homeScore?: number; awayScore?: number }>) => {
+  const run = (
+    fn: () => Promise<{
+      error?: string;
+      homeScore?: number;
+      awayScore?: number;
+    }>,
+  ) => {
     setError(null);
     startTransition(async () => {
       const result = await fn();
@@ -84,10 +92,13 @@ export function OperatorConsole({ match }: { match: OperatorMatch }) {
         </div>
         <div className={styles.team}>{match.awayTeam.name}</div>
       </div>
-      <p className={styles.derived}>Derived from {match.events.filter((e) => !e.retracted).length} live events</p>
+      <p className={styles.derived}>
+        Derived from {match.events.filter((e) => !e.retracted).length} live
+        events
+      </p>
 
       <div className={styles.statusRow}>
-        {['live', 'half_time', 'finished'].map((s) => (
+        {["live", "half_time", "finished"].map((s) => (
           <button
             key={s}
             type="button"
@@ -101,7 +112,11 @@ export function OperatorConsole({ match }: { match: OperatorMatch }) {
               })
             }
           >
-            {s === 'live' ? 'Kick off' : s === 'half_time' ? 'Half time' : 'Full time'}
+            {s === "live"
+              ? "Kick off"
+              : s === "half_time"
+                ? "Half time"
+                : "Full time"}
           </button>
         ))}
       </div>
@@ -111,9 +126,15 @@ export function OperatorConsole({ match }: { match: OperatorMatch }) {
         <div className={styles.entryRow}>
           <label className={styles.field}>
             <span className={styles.label}>Type</span>
-            <select value={type} onChange={(e) => setType(e.target.value)} className={styles.input}>
+            <select
+              value={type}
+              onChange={(e) => setType(e.target.value)}
+              className={styles.input}
+            >
               {EVENT_TYPES.map((t) => (
-                <option key={t.value} value={t.value}>{t.label}</option>
+                <option key={t.value} value={t.value}>
+                  {t.label}
+                </option>
               ))}
             </select>
           </label>
@@ -130,57 +151,93 @@ export function OperatorConsole({ match }: { match: OperatorMatch }) {
             />
           </label>
 
+          {/* Separate from the minute rather than parsed out of "45+2". Stoppage time
+              is a different quantity from the minute — 45+2 is not 47 — and a free-text
+              field that has to be parsed under match-day pressure is a field that will be
+              typed wrong. */}
+          <label className={styles.field}>
+            <span className={styles.label}>Stoppage (optional)</span>
+            <input
+              type="number"
+              min={1}
+              max={15}
+              value={stoppage}
+              onChange={(e) => setStoppage(e.target.value)}
+              className={styles.input}
+            />
+            <span className={styles.hint}>
+              For 45+2, enter minute 45 and stoppage 2.
+            </span>
+          </label>
+
           <label className={styles.field}>
             <span className={styles.label}>
-              Team{needsTeam ? '' : ' (optional)'}
+              Team{needsTeam ? "" : " (optional)"}
             </span>
-            <select value={teamId} onChange={(e) => setTeamId(e.target.value)} className={styles.input}>
+            <select
+              value={teamId}
+              onChange={(e) => setTeamId(e.target.value)}
+              className={styles.input}
+            >
               <option value={match.homeTeam.id}>{match.homeTeam.name}</option>
               <option value={match.awayTeam.id}>{match.awayTeam.name}</option>
             </select>
           </label>
         </div>
 
-        {type === 'own_goal' && (
+        {type === "own_goal" && (
           // Said out loud, because an operator entering an own goal under pressure will
           // otherwise wonder why the wrong side's number went up.
           <p className={styles.hint}>
-            An own goal is credited to the opposing team. Select the team whose player put
-            it in their own net.
+            An own goal is credited to the opposing team. Select the team whose
+            player put it in their own net.
           </p>
         )}
 
         <button
           type="button"
           className={styles.primaryButton}
-          disabled={pending || minute === ''}
+          disabled={pending || minute === ""}
           onClick={() =>
             run(async () => {
               const r = await addMatchEvent(match.id, {
                 type,
                 minute: Number(minute),
+                ...(stoppage ? { stoppageMinute: Number(stoppage) } : {}),
                 ...(needsTeam || teamId ? { teamId } : {}),
               });
-              if (!r.error) setMinute('');
+              if (!r.error) {
+                setMinute("");
+                setStoppage("");
+              }
               return r;
             })
           }
         >
-          {pending ? 'Recording…' : 'Record'}
+          {pending ? "Recording…" : "Record"}
         </button>
       </fieldset>
 
       <p role="alert" aria-live="polite" className={styles.error}>
-        {error ?? ''}
+        {error ?? ""}
       </p>
 
       <h2 className={styles.legend}>Events</h2>
       <ul className={styles.events}>
-        {match.events.length === 0 && <li className={styles.hint}>Nothing recorded yet.</li>}
+        {match.events.length === 0 && (
+          <li className={styles.hint}>Nothing recorded yet.</li>
+        )}
         {match.events.map((event) => (
-          <li key={event.id} className={event.retracted ? styles.retracted : styles.event}>
-            <span className={styles.minute}>{event.minute}&apos;</span>
-            <span className={styles.type}>{event.type.replace('_', ' ')}</span>
+          <li
+            key={event.id}
+            className={event.retracted ? styles.retracted : styles.event}
+          >
+            <span className={styles.minute}>
+              {event.stoppageMinute
+                ? `${event.minute}+${event.stoppageMinute}'`
+                : `${event.minute}'`}
+            </span>
+            <span className={styles.type}>{event.type.replace("_", " ")}</span>
             {event.retracted ? (
               <span className={styles.retractedNote}>
                 retracted — {event.retractedReason}
@@ -199,10 +256,14 @@ export function OperatorConsole({ match }: { match: OperatorMatch }) {
                   disabled={pending || reason.trim().length < 3}
                   onClick={() =>
                     run(async () => {
-                      const r = await retractMatchEvent(match.id, event.id, reason);
+                      const r = await retractMatchEvent(
+                        match.id,
+                        event.id,
+                        reason,
+                      );
                       if (!r.error) {
                         setRetracting(null);
-                        setReason('');
+                        setReason("");
                       }
                       return r;
                     })
@@ -215,7 +276,7 @@ export function OperatorConsole({ match }: { match: OperatorMatch }) {
                   className={styles.statusButton}
                   onClick={() => {
                     setRetracting(null);
-                    setReason('');
+                    setReason("");
                   }}
                 >
                   Cancel
