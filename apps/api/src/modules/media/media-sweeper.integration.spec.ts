@@ -26,6 +26,17 @@ class FakeStorage {
 
 const PREFIX = 'sweeper-test/';
 
+/**
+ * Rows are created inside the grace period and judged with a clock the test moves forward.
+ *
+ * A row that is genuinely abandoned is due *now*, so the sweeper running inside a
+ * development API on the same database would remove it mid-test — and "keeps the row when
+ * the object cannot be deleted" would fail intermittently for a reason that looks like
+ * nothing. `sweep` takes an injectable `now` precisely so the test can be the only thing
+ * that considers a row due.
+ */
+const LATER = () => new Date(Date.now() + 60 * 60 * 1000);
+
 async function pending(ageMinutes: number): Promise<{ id: string; key: string }> {
   const id = randomUUID();
   const key = `${PREFIX}${id}.png`;
@@ -59,10 +70,10 @@ describe('media sweeper (integration)', () => {
   });
 
   it('removes an upload that was abandoned', async () => {
-    const { id, key } = await pending(30);
+    const { id, key } = await pending(1);
     const storage = new FakeStorage();
 
-    expect(await sweeper(storage).sweep()).toBe(1);
+    expect(await sweeper(storage).sweep(LATER())).toBe(1);
     expect(storage.deleted).toContain(key);
     expect(await prisma.mediaAsset.findUnique({ where: { id } })).toBeNull();
   });
@@ -73,6 +84,7 @@ describe('media sweeper (integration)', () => {
     const { id } = await pending(5);
     const storage = new FakeStorage();
 
+    // Judged at the real now, where five minutes is still inside the grace period.
     expect(await sweeper(storage).sweep()).toBe(0);
     expect(await prisma.mediaAsset.findUnique({ where: { id } })).not.toBeNull();
     expect(storage.deleted).toEqual([]);
@@ -94,28 +106,28 @@ describe('media sweeper (integration)', () => {
     });
     const storage = new FakeStorage();
 
-    expect(await sweeper(storage).sweep()).toBe(0);
+    expect(await sweeper(storage).sweep(LATER())).toBe(0);
     expect(await prisma.mediaAsset.findUnique({ where: { id } })).not.toBeNull();
   });
 
   it('keeps the row when the object cannot be deleted', async () => {
     // Storage first, then the row. The other order deletes the only record that the
     // object exists, leaving it in the bucket with nothing pointing at it.
-    const { id, key } = await pending(30);
+    const { id, key } = await pending(1);
     const storage = new FakeStorage();
     storage.failOn = key;
 
-    expect(await sweeper(storage).sweep()).toBe(0);
+    expect(await sweeper(storage).sweep(LATER())).toBe(0);
     expect(await prisma.mediaAsset.findUnique({ where: { id } })).not.toBeNull();
   });
 
   it('one failure does not stop the rest of the pass', async () => {
-    const bad = await pending(30);
-    const good = await pending(30);
+    const bad = await pending(1);
+    const good = await pending(1);
     const storage = new FakeStorage();
     storage.failOn = bad.key;
 
-    expect(await sweeper(storage).sweep()).toBe(1);
+    expect(await sweeper(storage).sweep(LATER())).toBe(1);
     expect(await prisma.mediaAsset.findUnique({ where: { id: good.id } })).toBeNull();
     expect(await prisma.mediaAsset.findUnique({ where: { id: bad.id } })).not.toBeNull();
   });
