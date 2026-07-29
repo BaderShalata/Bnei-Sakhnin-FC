@@ -179,6 +179,53 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 36 — A long article was a 500, and the body had no maximum ⚠️ fixed
+
+An editor pasting a long trilingual article got "An unexpected error occurred", lost the
+draft, and left an unhandled-exception entry that reads like a server bug. Measured against
+the running API first: 90KB accepted, 150KB a 500.
+
+Three separate faults:
+
+1. **The parser's limit was an accident.** Nothing set one, so Express's 100kb default
+   applied. An article carries three bodies, and Arabic and Hebrew are two bytes a
+   character in UTF-8 — a long piece in three languages passes 100kb easily.
+2. **A body-parser rejection was a 500.** `PayloadTooLargeError` is not a Nest
+   `HttpException`, so it fell through to the catch-all. Written against the error the
+   parser actually throws, reproduced in isolation rather than taken from the docs.
+3. **The article body had no maximum.** Title capped at 200, summary at 400, body
+   unbounded — so the only limit was whatever the parser happened to allow.
+
+Verified after: 150KB and 500KB return 400 naming `translations.0.body` and the limit,
+2000KB returns 413 with a message saying what to do.
+
+The filter has tests now — its first. One asserts an unexpected exception still leaks
+nothing: no stack, no SQL, no internal address. That is the property the whole class exists
+for and nothing was checking it.
+
+---
+
+## 35 — Behind a proxy, the whole crowd shared one rate-limit bucket ⚠️ read this one
+
+Rate limiting keys on the client IP, and Express was never told a proxy exists — so
+`req.ip` is the socket address, which behind a load balancer or TLS terminator is _the
+proxy's_, identical for every request in the system.
+
+Verified before changing anything: three completely distinct client addresses all received
+429 once thirty combined requests had been made, one of them on its very first request. In
+production that is the app failing for everybody at once, and match day — thousands of
+supporters refreshing the same score — is exactly when it would happen.
+
+`TRUST_PROXY_HOPS` is a hop **count**, not `true`. Trusting the header outright lets any
+client set `X-Forwarded-For` to whatever it likes, evading the limit entirely and poisoning
+every log line that records an address. Verified after: with the count at 1, one address
+exhausts its own thirty and starts receiving 429 while two others carry on unaffected.
+
+It defaults to 0, which is correct locally and wrong the moment a load balancer exists.
+`.env.example` says so in as many words, because guessing high is the unsafe direction.
+
+---
+
 ## 34 — Prettier had no configuration, so its check was noise ✅
 
 `npm run format` has existed since the monorepo was set up. It reported 149 problems and

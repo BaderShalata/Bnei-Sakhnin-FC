@@ -114,6 +114,21 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Fixed — behind a proxy the whole crowd shared one rate-limit bucket
+
+Express was never told a proxy exists, so every request appeared to come from the same
+address: three distinct clients were verified to share one bucket, one of them refused on
+its first request. `TRUST_PROXY_HOPS` is a hop count rather than `true`, because trusting
+the header outright lets a client forge its own address and bypass the limit entirely.
+
+#### Fixed — a long article was a 500, and its body had no maximum
+
+An editor pasting a long trilingual article lost the draft to "an unexpected error
+occurred". The body parser's 100kb default was never set deliberately, a rejection from it
+was not mapped to 413, and the article body had no length limit at all. Also: nothing was
+auditing dependencies despite CONTRIBUTING saying CI did — 17 vulnerabilities in shipped
+code are now recorded, most of which clear with a NestJS 10 → 11 upgrade.
+
 #### Fixed — the formatter had no configuration, so its check was noise
 
 `npm run format` reported 149 problems and nothing ran it, because there was no Prettier
