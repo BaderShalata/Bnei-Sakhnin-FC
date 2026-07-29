@@ -4,6 +4,7 @@ import { useActionState, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { ImageField } from '../content/image-field';
+import { useFormFields, useFormFlag } from '@/lib/use-form-fields';
 import { savePlayer, type SaveState } from './actions';
 import styles from '../content/content.module.css';
 
@@ -46,9 +47,27 @@ export function PlayerEditor({ player }: Props) {
   const [uploading, setUploading] = useState(false);
   const router = useRouter();
 
-  if (state.savedId && !player) router.replace(`/squad/${state.savedId}`);
-
   const find = (locale: string) => player?.translations.find((t) => t.locale === locale);
+
+  // Controlled, so a rejected submit does not erase what was typed — see useFormFields.
+  const fields = useFormFields({
+    slug: player?.slug ?? '',
+    position: player?.position ?? 'midfielder',
+    squadNumber: player?.squadNumber != null ? String(player.squadNumber) : '',
+    nationality: player?.nationality ?? '',
+    heightCm: player?.heightCm != null ? String(player.heightCm) : '',
+    dateOfBirth: player?.dateOfBirth ?? '',
+    ...Object.fromEntries(
+      LOCALES.flatMap((locale) => [
+        [`fullName_${locale.code}`, find(locale.code)?.fullName ?? ''],
+        [`shortName_${locale.code}`, find(locale.code)?.shortName ?? ''],
+        [`biography_${locale.code}`, find(locale.code)?.biography ?? ''],
+      ]),
+    ),
+  });
+  const active = useFormFlag('isActive', player?.isActive ?? true);
+
+  if (state.savedId && !player) router.replace(`/squad/${state.savedId}`);
 
   return (
     <form action={formAction} className={styles.editor}>
@@ -61,8 +80,7 @@ export function PlayerEditor({ player }: Props) {
         <label className={styles.field}>
           <span className={styles.label}>Slug</span>
           <input
-            name="slug"
-            defaultValue={player?.slug ?? ''}
+            {...fields.bind('slug')}
             required
             pattern="[a-z0-9]+(-[a-z0-9]+)*"
             className={styles.input}
@@ -72,7 +90,7 @@ export function PlayerEditor({ player }: Props) {
 
         <label className={styles.field}>
           <span className={styles.label}>Position</span>
-          <select name="position" defaultValue={player?.position ?? 'midfielder'} className={styles.input}>
+          <select {...fields.bind('position')} className={styles.input}>
             {POSITIONS.map((p) => (
               <option key={p} value={p}>{p}</option>
             ))}
@@ -84,11 +102,10 @@ export function PlayerEditor({ player }: Props) {
         <label className={styles.field}>
           <span className={styles.label}>Squad number</span>
           <input
-            name="squadNumber"
+            {...fields.bind('squadNumber')}
             type="number"
             min={1}
             max={99}
-            defaultValue={player?.squadNumber ?? ''}
             className={styles.input}
           />
           <span className={styles.hint}>Must be free among active players.</span>
@@ -97,10 +114,9 @@ export function PlayerEditor({ player }: Props) {
         <label className={styles.field}>
           <span className={styles.label}>Nationality</span>
           <input
-            name="nationality"
+            {...fields.bind('nationality')}
             maxLength={2}
             placeholder="IL"
-            defaultValue={player?.nationality ?? ''}
             className={styles.input}
           />
           <span className={styles.hint}>Two-letter country code.</span>
@@ -111,11 +127,10 @@ export function PlayerEditor({ player }: Props) {
         <label className={styles.field}>
           <span className={styles.label}>Height (cm)</span>
           <input
-            name="heightCm"
+            {...fields.bind('heightCm')}
             type="number"
             min={140}
             max={230}
-            defaultValue={player?.heightCm ?? ''}
             className={styles.input}
           />
         </label>
@@ -123,9 +138,8 @@ export function PlayerEditor({ player }: Props) {
         <label className={styles.field}>
           <span className={styles.label}>Date of birth</span>
           <input
-            name="dateOfBirth"
+            {...fields.bind('dateOfBirth')}
             type="date"
-            defaultValue={player?.dateOfBirth ?? ''}
             className={styles.input}
           />
         </label>
@@ -140,13 +154,13 @@ export function PlayerEditor({ player }: Props) {
       />
 
       <label className={styles.checkbox}>
-        <input type="checkbox" name="isActive" defaultChecked={player?.isActive ?? true} />
+        <input {...active.props} />
         Currently in the squad
       </label>
 
       <div className={styles.tabs} role="tablist" aria-label="Language">
         {LOCALES.map((locale) => {
-          const translated = Boolean(find(locale.code)?.fullName);
+          const translated = Boolean(fields.values[`fullName_${locale.code}`]);
           return (
             <button
               key={locale.code}
@@ -169,8 +183,7 @@ export function PlayerEditor({ player }: Props) {
           <label className={styles.field}>
             <span className={styles.label}>Full name</span>
             <input
-              name={`fullName_${locale.code}`}
-              defaultValue={find(locale.code)?.fullName ?? ''}
+              {...fields.bind(`fullName_${locale.code}`)}
               className={styles.input}
               maxLength={120}
             />
@@ -178,8 +191,7 @@ export function PlayerEditor({ player }: Props) {
           <label className={styles.field}>
             <span className={styles.label}>Short name</span>
             <input
-              name={`shortName_${locale.code}`}
-              defaultValue={find(locale.code)?.shortName ?? ''}
+              {...fields.bind(`shortName_${locale.code}`)}
               className={styles.input}
               maxLength={60}
             />
@@ -190,8 +202,7 @@ export function PlayerEditor({ player }: Props) {
           <label className={styles.field}>
             <span className={styles.label}>Biography</span>
             <textarea
-              name={`biography_${locale.code}`}
-              defaultValue={find(locale.code)?.biography ?? ''}
+              {...fields.bind(`biography_${locale.code}`)}
               className={styles.textarea}
               rows={6}
             />

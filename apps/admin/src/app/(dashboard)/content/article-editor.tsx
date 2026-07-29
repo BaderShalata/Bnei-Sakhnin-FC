@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
+import { useFormFields, useFormFlag } from '@/lib/use-form-fields';
 import { saveArticle, type SaveState } from './actions';
 import { ImageField } from './image-field';
 import styles from './content.module.css';
@@ -41,11 +42,28 @@ export function ArticleEditor({ article, categories }: Props) {
   const [uploading, setUploading] = useState(false);
   const router = useRouter();
 
+  const find = (locale: string) => article?.translations.find((t) => t.locale === locale);
+
+  // Controlled, so a rejected submit does not erase the article. This matters most here:
+  // a body field can hold a thousand words in three languages, and React blanks
+  // uncontrolled fields inside a <form action> once the action returns — including when
+  // it returns a validation error.
+  const fields = useFormFields({
+    slug: article?.slug ?? '',
+    categorySlug: article?.categorySlug ?? '',
+    ...Object.fromEntries(
+      LOCALES.flatMap((locale) => [
+        [`title_${locale.code}`, find(locale.code)?.title ?? ''],
+        [`summary_${locale.code}`, find(locale.code)?.summary ?? ''],
+        [`body_${locale.code}`, find(locale.code)?.body ?? ''],
+      ]),
+    ),
+  });
+  const featured = useFormFlag('isFeatured', article?.isFeatured ?? false);
+
   if (state.savedId && !article) {
     router.replace(`/content/${state.savedId}`);
   }
-
-  const find = (locale: string) => article?.translations.find((t) => t.locale === locale);
 
   return (
     <form action={formAction} className={styles.editor}>
@@ -58,8 +76,7 @@ export function ArticleEditor({ article, categories }: Props) {
         <label className={styles.field}>
           <span className={styles.label}>Slug</span>
           <input
-            name="slug"
-            defaultValue={article?.slug ?? ''}
+            {...fields.bind('slug')}
             required
             pattern="[a-z0-9]+(-[a-z0-9]+)*"
             title="Lowercase words separated by single hyphens"
@@ -70,11 +87,7 @@ export function ArticleEditor({ article, categories }: Props) {
 
         <label className={styles.field}>
           <span className={styles.label}>Category</span>
-          <select
-            name="categorySlug"
-            defaultValue={article?.categorySlug ?? ''}
-            className={styles.input}
-          >
+          <select {...fields.bind('categorySlug')} className={styles.input}>
             <option value="">None</option>
             {categories.map((c) => (
               <option key={c.slug} value={c.slug}>
@@ -92,14 +105,14 @@ export function ArticleEditor({ article, categories }: Props) {
       />
 
       <label className={styles.checkbox}>
-        <input type="checkbox" name="isFeatured" defaultChecked={article?.isFeatured} />
+        <input {...featured.props} />
         Feature this article
       </label>
 
       {/* Arabic first, and the tab order is the club's language order, not alphabetical. */}
       <div className={styles.tabs} role="tablist" aria-label="Language">
         {LOCALES.map((locale) => {
-          const translated = Boolean(find(locale.code)?.title);
+          const translated = Boolean(fields.values[`title_${locale.code}`]);
           return (
             <button
               key={locale.code}
@@ -132,8 +145,7 @@ export function ArticleEditor({ article, categories }: Props) {
           <label className={styles.field}>
             <span className={styles.label}>Title</span>
             <input
-              name={`title_${locale.code}`}
-              defaultValue={find(locale.code)?.title ?? ''}
+              {...fields.bind(`title_${locale.code}`)}
               className={styles.input}
               maxLength={200}
             />
@@ -142,8 +154,7 @@ export function ArticleEditor({ article, categories }: Props) {
           <label className={styles.field}>
             <span className={styles.label}>Summary</span>
             <input
-              name={`summary_${locale.code}`}
-              defaultValue={find(locale.code)?.summary ?? ''}
+              {...fields.bind(`summary_${locale.code}`)}
               className={styles.input}
               maxLength={400}
             />
@@ -152,8 +163,7 @@ export function ArticleEditor({ article, categories }: Props) {
           <label className={styles.field}>
             <span className={styles.label}>Body</span>
             <textarea
-              name={`body_${locale.code}`}
-              defaultValue={find(locale.code)?.body ?? ''}
+              {...fields.bind(`body_${locale.code}`)}
               className={styles.textarea}
               rows={16}
             />
