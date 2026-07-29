@@ -40,6 +40,38 @@ function isPlaceholder(value: string): boolean {
 }
 
 /**
+ * Whether a setting points at the machine it is running on.
+ *
+ * In production that means a service that is not there — and each one fails differently.
+ * A database or Redis pointed at loopback refuses to connect and the process dies loudly,
+ * which is survivable. **SMTP is the dangerous one:** with `SMTP_HOST` left at mailpit's
+ * address, every verification and password-reset message goes to a mail catcher that is
+ * not running, supporters register and never hear back, and nothing anywhere reports an
+ * error.
+ *
+ * Accepts either a URL or a bare hostname, because `SMTP_HOST` is a hostname and the rest
+ * are URLs.
+ *
+ * This replaces a substring test for the word "localhost" on DATABASE_URL alone, which
+ * `postgresql://u:p@127.0.0.1:5432/x` walked straight past — verified before it was
+ * changed.
+ */
+function pointsAtThisMachine(value: string): boolean {
+  const host = value.includes('://') ? (URL.canParse(value) ? new URL(value).hostname : '') : value;
+  const bare = host.replace(/^\[|\]$/g, '').toLowerCase();
+  return ['localhost', '127.0.0.1', '::1', '0.0.0.0', '10.0.2.2'].includes(bare);
+}
+
+/**
+ * The object-storage credentials published in `.env.example` for the local MinIO.
+ *
+ * Guarded for the same reason as the JWT placeholder: they are in the repository, so a
+ * deployment that copied the example and changed only the endpoint would authenticate to
+ * real storage with credentials anyone can read.
+ */
+const LOCAL_STACK_S3 = ['sakhnin_local', 'sakhnin_local_dev'];
+
+/**
  * A boolean from an environment variable, read the way a person means it.
  *
  * Zod's coercion applies JavaScript truthiness to the string, so "false" is true, and so
@@ -185,10 +217,25 @@ export const envSchema = z
       'CONTENT_IMPORTER_ENABLED',
       'The content importer must never run in production — see docs/EXISTING_WEBSITE_RELATIONSHIP.md §6',
     );
+    // Every one of these arrived as a local-stack default in `.env.example`, and every one
+    // was accepted in production before this — verified by booting with each in turn.
+    for (const [path, value] of [
+      ['DATABASE_URL', env.DATABASE_URL],
+      ['REDIS_URL', env.REDIS_URL],
+      ['S3_ENDPOINT', env.S3_ENDPOINT],
+      ['SMTP_HOST', env.SMTP_HOST],
+    ] as const) {
+      requireProd(
+        !pointsAtThisMachine(value),
+        path,
+        `${path} points at this machine in production. Nothing is listening there.`,
+      );
+    }
+
     requireProd(
-      !env.DATABASE_URL.includes('localhost'),
-      'DATABASE_URL',
-      'DATABASE_URL points at localhost in production',
+      !LOCAL_STACK_S3.includes(env.S3_ACCESS_KEY) && !LOCAL_STACK_S3.includes(env.S3_SECRET_KEY),
+      'S3_ACCESS_KEY',
+      'These are the local MinIO credentials from .env.example, which are published in the repository.',
     );
   });
 

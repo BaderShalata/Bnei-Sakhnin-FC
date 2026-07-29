@@ -139,12 +139,21 @@ describe('loadEnv', () => {
   });
 
   describe('production guards', () => {
+    // Genuinely well-formed. It previously inherited the local Redis URL and the MinIO
+    // credentials from `base` and still passed, because nothing checked either — so the
+    // fixture named "a well-formed production environment" was not one. The new guards
+    // failed it, which is the guards working.
     const prod = {
       ...base,
       NODE_ENV: 'production',
       DATABASE_URL: 'postgresql://u:p@db.internal:5432/db',
+      REDIS_URL: 'redis://cache.internal:6379',
       API_PUBLIC_URL: 'https://api.sakhninfc.com',
       CORS_ORIGINS: 'https://admin.sakhninfc.com',
+      S3_ENDPOINT: 'https://s3.eu-west-1.amazonaws.com',
+      S3_ACCESS_KEY: 'AKIAEXAMPLEKEY',
+      S3_SECRET_KEY: 'anexamplesecretnotfromtherepository',
+      SMTP_HOST: 'smtp.postmarkapp.com',
     };
 
     it('accepts a well-formed production environment', () => {
@@ -169,6 +178,34 @@ describe('loadEnv', () => {
       expect(() => loadEnv({ ...prod, CONTENT_IMPORTER_ENABLED: 'true' })).toThrow(
         /importer must never run in production/,
       );
+    });
+
+    it('refuses every local-stack default that .env.example ships', () => {
+      // All six were accepted in production before this, verified by booting with each in
+      // turn. They arrive together — someone copies the example, changes the database URL,
+      // and leaves the rest.
+      //
+      // SMTP is the one that matters most. Pointed at mailpit it fails *silently*: every
+      // verification and password-reset message goes to a catcher that is not running,
+      // supporters register and never hear back, and nothing reports an error anywhere.
+      const cases: [string, Record<string, string>][] = [
+        ['DATABASE_URL', { DATABASE_URL: 'postgresql://u:p@127.0.0.1:5432/x' }],
+        ['REDIS_URL', { REDIS_URL: 'redis://localhost:6380' }],
+        ['S3_ENDPOINT', { S3_ENDPOINT: 'http://localhost:9000' }],
+        ['SMTP_HOST', { SMTP_HOST: '127.0.0.1' }],
+        ['S3 credentials', { S3_ACCESS_KEY: 'sakhnin_local', S3_SECRET_KEY: 'sakhnin_local_dev' }],
+      ];
+      for (const [name, extra] of cases) {
+        expect(() => loadEnv({ ...prod, ...extra }), name).toThrow();
+      }
+    });
+
+    it('catches 127.0.0.1, not just the word localhost', () => {
+      // The guard this replaced was a substring test for "localhost" on DATABASE_URL
+      // alone, so `postgresql://u:p@127.0.0.1:5432/x` walked straight past it.
+      expect(() =>
+        loadEnv({ ...prod, DATABASE_URL: 'postgresql://u:p@127.0.0.1:5432/x' }),
+      ).toThrow(/points at this machine/);
     });
 
     it('refuses to boot pointed at a localhost database', () => {
