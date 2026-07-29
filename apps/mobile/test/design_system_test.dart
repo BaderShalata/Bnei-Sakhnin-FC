@@ -9,7 +9,11 @@ import 'package:sakhnin_mobile/l10n/app_localizations.dart';
 import 'package:sakhnin_mobile/main.dart';
 import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
-Widget _wrap(Widget child, {Locale locale = const Locale('ar'), Brightness brightness = Brightness.light}) {
+Widget _wrap(
+  Widget child, {
+  Locale locale = const Locale('ar'),
+  Brightness brightness = Brightness.light,
+}) {
   return ProviderScope(
     child: MaterialApp(
       locale: locale,
@@ -20,7 +24,9 @@ Widget _wrap(Widget child, {Locale locale = const Locale('ar'), Brightness brigh
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      theme: brightness == Brightness.light ? AppTheme.light(locale) : AppTheme.dark(locale),
+      theme: brightness == Brightness.light
+          ? AppTheme.light(locale)
+          : AppTheme.dark(locale),
       home: child,
     ),
   );
@@ -36,32 +42,43 @@ void main() {
 
     testWidgets('renders in all three languages', (tester) async {
       for (final code in ['ar', 'he', 'en']) {
-        await tester.pumpWidget(_wrap(const ShowcaseScreen(), locale: Locale(code)));
+        await tester.pumpWidget(
+          _wrap(const ShowcaseScreen(), locale: Locale(code)),
+        );
         await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull, reason: 'failed rendering $code');
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: 'failed rendering $code',
+        );
       }
     });
   });
 
   group('text direction', () {
-    testWidgets('Arabic and Hebrew lay out right-to-left, English left-to-right',
-        (tester) async {
-      for (final (code, expected) in [
-        ('ar', TextDirection.rtl),
-        ('he', TextDirection.rtl),
-        ('en', TextDirection.ltr),
-      ]) {
-        await tester.pumpWidget(_wrap(const ShowcaseScreen(), locale: Locale(code)));
-        await tester.pumpAndSettle();
-        final direction = Directionality.of(
-          tester.element(find.byType(ShowcaseScreen)),
-        );
-        expect(direction, expected, reason: '$code should be $expected');
-      }
-    });
+    testWidgets(
+      'Arabic and Hebrew lay out right-to-left, English left-to-right',
+      (tester) async {
+        for (final (code, expected) in [
+          ('ar', TextDirection.rtl),
+          ('he', TextDirection.rtl),
+          ('en', TextDirection.ltr),
+        ]) {
+          await tester.pumpWidget(
+            _wrap(const ShowcaseScreen(), locale: Locale(code)),
+          );
+          await tester.pumpAndSettle();
+          final direction = Directionality.of(
+            tester.element(find.byType(ShowcaseScreen)),
+          );
+          expect(direction, expected, reason: '$code should be $expected');
+        }
+      },
+    );
 
-    testWidgets('directional insets genuinely mirror, unlike physical ones',
-        (tester) async {
+    testWidgets('directional insets genuinely mirror, unlike physical ones', (
+      tester,
+    ) async {
       // Asserting Directionality alone proves nothing: a widget using EdgeInsets.only(
       // left:) reports rtl and still renders the wrong way round. This measures where a
       // directional inset actually puts its child, which is the property that matters.
@@ -96,10 +113,17 @@ void main() {
       final arabic = AppTheme.scriptMetrics(const Locale('ar'));
       final latin = AppTheme.scriptMetrics(const Locale('en'));
 
-      expect(arabic.lineScale, greaterThan(latin.lineScale),
-          reason: 'Tajawal needs more vertical room than Latin-tuned leading gives');
-      expect(arabic.sizeScale, greaterThan(latin.sizeScale),
-          reason: "Tajawal's effective x-height runs smaller than Inter's");
+      expect(
+        arabic.lineScale,
+        greaterThan(latin.lineScale),
+        reason:
+            'Tajawal needs more vertical room than Latin-tuned leading gives',
+      );
+      expect(
+        arabic.sizeScale,
+        greaterThan(latin.sizeScale),
+        reason: "Tajawal's effective x-height runs smaller than Inter's",
+      );
     });
 
     test('Arabic forbids letter spacing', () {
@@ -108,13 +132,18 @@ void main() {
       expect(AppTheme.scriptMetrics(const Locale('en')).allowTracking, isTrue);
     });
 
-    testWidgets('Arabic body text is rendered larger than English at the same token',
-        (tester) async {
-      double sizeFor(Locale locale) =>
-          AppTheme.light(locale).textTheme.bodyMedium!.fontSize!;
+    testWidgets(
+      'Arabic body text is rendered larger than English at the same token',
+      (tester) async {
+        double sizeFor(Locale locale) =>
+            AppTheme.light(locale).textTheme.bodyMedium!.fontSize!;
 
-      expect(sizeFor(const Locale('ar')), greaterThan(sizeFor(const Locale('en'))));
-    });
+        expect(
+          sizeFor(const Locale('ar')),
+          greaterThan(sizeFor(const Locale('en'))),
+        );
+      },
+    );
 
     test('every script uses its own font family', () {
       expect(AppTheme.fontFamilyFor(const Locale('ar')), 'Tajawal');
@@ -124,21 +153,33 @@ void main() {
   });
 
   group('theme is built from tokens, not literals', () {
-    test('dark theme does not use the crest red, which is unreadable on dark', () {
-      final dark = AppTheme.dark(const Locale('ar'));
-      expect(dark.colorScheme.primary, SakhninTokens.red400);
-      expect(dark.colorScheme.primary, isNot(SakhninTokens.red500));
-    });
+    test(
+      'dark theme does not use the crest red, which is unreadable on dark',
+      () {
+        final dark = AppTheme.dark(const Locale('ar'));
+        expect(dark.colorScheme.primary, SakhninTokens.red400);
+        expect(dark.colorScheme.primary, isNot(SakhninTokens.red500));
+      },
+    );
 
     test('light theme uses the AAA-safe red on white', () {
-      expect(AppTheme.light(const Locale('ar')).colorScheme.primary, SakhninTokens.red600);
+      expect(
+        AppTheme.light(const Locale('ar')).colorScheme.primary,
+        SakhninTokens.red600,
+      );
     });
 
     test('buttons meet the minimum touch target', () {
       final theme = AppTheme.light(const Locale('ar'));
       final size = theme.filledButtonTheme.style!.minimumSize!.resolve({});
-      expect(size!.height, greaterThanOrEqualTo(SakhninTokens.touchTargetMinimum));
-      expect(size.width, greaterThanOrEqualTo(SakhninTokens.touchTargetMinimum));
+      expect(
+        size!.height,
+        greaterThanOrEqualTo(SakhninTokens.touchTargetMinimum),
+      );
+      expect(
+        size.width,
+        greaterThanOrEqualTo(SakhninTokens.touchTargetMinimum),
+      );
     });
   });
 

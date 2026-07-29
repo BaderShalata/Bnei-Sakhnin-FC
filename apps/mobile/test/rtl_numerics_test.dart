@@ -16,26 +16,28 @@ import 'package:sakhnin_mobile/main.dart';
 ///   - a goal difference of +10 rendering as "10+", which reads as a different number
 ///   - a scoreline reading backwards, covered in rtl_scoreline_test.dart
 Widget _wrap(Widget child, Locale locale) => MaterialApp(
-      locale: locale,
-      supportedLocales: supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      home: Scaffold(body: child),
-    );
+  locale: locale,
+  supportedLocales: supportedLocales,
+  localizationsDelegates: const [
+    AppLocalizations.delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  home: Scaffold(body: child),
+);
 
 /// The shape the league table uses for a signed number.
 Widget _signed(int value) => Directionality(
-      textDirection: TextDirection.ltr,
-      child: Text(value > 0 ? '+$value' : '$value', key: const Key('gd')),
-    );
+  textDirection: TextDirection.ltr,
+  child: Text(value > 0 ? '+$value' : '$value', key: const Key('gd')),
+);
 
 void main() {
   group('signed goal difference', () {
-    testWidgets('keeps the sign leading in Arabic, Hebrew and English', (tester) async {
+    testWidgets('keeps the sign leading in Arabic, Hebrew and English', (
+      tester,
+    ) async {
       for (final locale in [
         const Locale('ar'),
         const Locale('he'),
@@ -46,19 +48,30 @@ void main() {
           await tester.pumpAndSettle();
 
           final text = tester.widget<Text>(find.byKey(const Key('gd'))).data;
-          expect(text, expected,
-              reason: '${locale.languageCode}: $value should render as $expected');
+          expect(
+            text,
+            expected,
+            reason: '${locale.languageCode}: $value should render as $expected',
+          );
 
           // The string being right is not enough — the widget must also be laid out
           // left-to-right, or the bidi algorithm moves the sign to the far end.
-          final direction = Directionality.of(tester.element(find.byKey(const Key('gd'))));
-          expect(direction, TextDirection.ltr,
-              reason: '${locale.languageCode}: a signed number must be laid out LTR');
+          final direction = Directionality.of(
+            tester.element(find.byKey(const Key('gd'))),
+          );
+          expect(
+            direction,
+            TextDirection.ltr,
+            reason:
+                '${locale.languageCode}: a signed number must be laid out LTR',
+          );
         }
       }
     });
 
-    testWidgets('without the LTR wrapper the direction is inherited — the bug', (tester) async {
+    testWidgets('without the LTR wrapper the direction is inherited — the bug', (
+      tester,
+    ) async {
       // Demonstrates that the Directionality wrapper is load-bearing rather than
       // decorative: remove it and the number inherits the RTL paragraph direction.
       await tester.pumpWidget(
@@ -66,14 +79,17 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final direction = Directionality.of(tester.element(find.byKey(const Key('naked'))));
+      final direction = Directionality.of(
+        tester.element(find.byKey(const Key('naked'))),
+      );
       expect(direction, TextDirection.rtl);
     });
   });
 
   group('tabular figures', () {
-    testWidgets('a changing score does not change the width of its container',
-        (tester) async {
+    testWidgets('a changing score does not change the width of its container', (
+      tester,
+    ) async {
       // Proportional digits make a live scoreline jitter as it updates. The design system
       // mandates tabular figures for scores, times and league positions; this checks the
       // property that mandate exists for.

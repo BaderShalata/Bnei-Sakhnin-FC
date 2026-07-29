@@ -153,6 +153,16 @@ class _ArticleCard extends StatelessWidget {
 
     return Card(
       clipBehavior: Clip.antiAlias,
+      // A featured article is outlined in the brand colour rather than moved to the top of
+      // the list. Reordering client-side would break cursor pagination — the cursor is the
+      // id of the last row the *server* returned, so a locally reordered list eventually
+      // asks for a page it has already shown.
+      shape: article.isFeatured
+          ? RoundedRectangleBorder(
+              side: BorderSide(color: colours.brandPrimary, width: 2),
+              borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
+            )
+          : null,
       child: InkWell(
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
@@ -171,6 +181,30 @@ class _ArticleCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
+                      // The badge carries a word, not just the outline colour. A supporter
+                      // with a colour vision deficiency, or reading in bright sunlight at
+                      // the Doha Stadium, gets nothing from the border alone.
+                      if (article.isFeatured) ...[
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: SakhninTokens.space2,
+                            vertical: SakhninTokens.space1,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colours.brandPrimary,
+                            borderRadius: BorderRadius.circular(
+                              SakhninTokens.radiusFull,
+                            ),
+                          ),
+                          child: Text(
+                            l10n.featured,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colours.brandOnPrimary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: SakhninTokens.space2),
+                      ],
                       if (article.categoryName != null)
                         Container(
                           padding: const EdgeInsets.symmetric(

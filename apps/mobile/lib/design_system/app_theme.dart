@@ -313,6 +313,12 @@ abstract final class AppTheme {
           cardOutline: brightness == Brightness.light
               ? SakhninTokens.cardOutlineLight
               : SakhninTokens.cardOutlineDark,
+          brandPrimary: brightness == Brightness.light
+              ? SakhninTokens.brandPrimaryLight
+              : SakhninTokens.brandPrimaryDark,
+          brandOnPrimary: brightness == Brightness.light
+              ? SakhninTokens.brandOnPrimaryLight
+              : SakhninTokens.brandOnPrimaryDark,
         ),
       ],
     );
@@ -338,6 +344,8 @@ class SakhninColours extends ThemeExtension<SakhninColours> {
     required this.cardYellow,
     required this.cardRed,
     required this.cardOutline,
+    required this.brandPrimary,
+    required this.brandOnPrimary,
   });
 
   final Color surfaceRaised;
@@ -353,6 +361,15 @@ class SakhninColours extends ThemeExtension<SakhninColours> {
   final Color cardRed;
   final Color cardOutline;
 
+  /// The crest red, and the colour that is legible on top of it.
+  ///
+  /// `ColorScheme.onPrimary` is white in both themes, which is right on the light-mode
+  /// red (#B00000) and wrong on the lighter dark-mode red (#FF4D4D) — white there measures
+  /// about 3.1:1, under the 4.5:1 small-text floor. The token file ships a matched pair
+  /// for each theme; this exposes it so a filled brand chip does not have to guess.
+  final Color brandPrimary;
+  final Color brandOnPrimary;
+
   @override
   SakhninColours copyWith({
     Color? surfaceRaised,
@@ -367,6 +384,8 @@ class SakhninColours extends ThemeExtension<SakhninColours> {
     Color? cardYellow,
     Color? cardRed,
     Color? cardOutline,
+    Color? brandPrimary,
+    Color? brandOnPrimary,
   }) => SakhninColours(
     surfaceRaised: surfaceRaised ?? this.surfaceRaised,
     border: border ?? this.border,
@@ -380,6 +399,8 @@ class SakhninColours extends ThemeExtension<SakhninColours> {
     cardYellow: cardYellow ?? this.cardYellow,
     cardRed: cardRed ?? this.cardRed,
     cardOutline: cardOutline ?? this.cardOutline,
+    brandPrimary: brandPrimary ?? this.brandPrimary,
+    brandOnPrimary: brandOnPrimary ?? this.brandOnPrimary,
   );
 
   @override
@@ -398,6 +419,8 @@ class SakhninColours extends ThemeExtension<SakhninColours> {
       cardYellow: Color.lerp(cardYellow, other.cardYellow, t)!,
       cardRed: Color.lerp(cardRed, other.cardRed, t)!,
       cardOutline: Color.lerp(cardOutline, other.cardOutline, t)!,
+      brandPrimary: Color.lerp(brandPrimary, other.brandPrimary, t)!,
+      brandOnPrimary: Color.lerp(brandOnPrimary, other.brandOnPrimary, t)!,
     );
   }
 }

@@ -132,6 +132,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get notAvailableInYourLanguage => 'לא זמין בשפה שלך';
 
   @override
+  String get featured => 'מומלץ';
+
+  @override
   String get today => 'היום';
 
   @override

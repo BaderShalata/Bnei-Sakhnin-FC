@@ -40,6 +40,7 @@
   "newsTab": "חדשות",
   "newsEmpty": "אין חדשות עדיין",
   "notAvailableInYourLanguage": "לא זמין בשפה שלך",
+  "featured": "מומלץ",
   "today": "היום",
   "yesterday": "אתמול",
   "daysAgo": "לפני {count} ימים",

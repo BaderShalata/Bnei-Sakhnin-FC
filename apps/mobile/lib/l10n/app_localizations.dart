@@ -340,6 +340,12 @@ abstract class AppLocalizations {
   /// **'غير متوفر بلغتك'**
   String get notAvailableInYourLanguage;
 
+  /// No description provided for @featured.
+  ///
+  /// In ar, this message translates to:
+  /// **'مميّز'**
+  String get featured;
+
   /// No description provided for @today.
   ///
   /// In ar, this message translates to:

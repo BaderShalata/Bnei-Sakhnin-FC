@@ -133,6 +133,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notAvailableInYourLanguage => 'غير متوفر بلغتك';
 
   @override
+  String get featured => 'مميّز';
+
+  @override
   String get today => 'اليوم';
 
   @override
