@@ -11,6 +11,12 @@ const MAX_BYTES = 8 * 1024 * 1024;
 interface Props {
   initialUrl?: string | null;
   initialAssetId?: string | null;
+  /**
+   * The form field the confirmed asset id is written to. Articles call it
+   * `coverImageId`; people have a `photoAssetId`. Naming a staff photo after an article's
+   * cover would have been a small lie that the next reader has to untangle.
+   */
+  name?: string;
   /** Raised whenever an upload starts or finishes, so the form can block submission. */
   onBusyChange?: (busy: boolean) => void;
 }
@@ -28,7 +34,12 @@ interface Props {
  * screen; the equivalent here would be an editor publishing without the image they thought
  * they had attached.
  */
-export function ImageField({ initialUrl, initialAssetId, onBusyChange }: Props) {
+export function ImageField({
+  initialUrl,
+  initialAssetId,
+  name = 'coverImageId',
+  onBusyChange,
+}: Props) {
   const [assetId, setAssetId] = useState(initialAssetId ?? '');
   const [previewUrl, setPreviewUrl] = useState(initialUrl ?? '');
   const [altAr, setAltAr] = useState('');
@@ -145,7 +156,7 @@ export function ImageField({ initialUrl, initialAssetId, onBusyChange }: Props) 
         }}
       />
 
-      <input type="hidden" name="coverImageId" value={assetId} />
+      <input type="hidden" name={name} value={assetId} />
 
       <p role="alert" aria-live="polite" className={styles.error}>
         {error ?? ''}

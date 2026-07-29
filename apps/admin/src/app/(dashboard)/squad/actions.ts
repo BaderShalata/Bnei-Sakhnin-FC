@@ -48,7 +48,7 @@ export async function savePlayer(_prev: SaveState, formData: FormData): Promise<
   const heightRaw = String(formData.get('heightCm') ?? '').trim();
   const dobRaw = String(formData.get('dateOfBirth') ?? '').trim();
   const nationality = String(formData.get('nationality') ?? '').trim().toUpperCase();
-  const photoAssetId = String(formData.get('coverImageId') ?? '').trim();
+  const photoAssetId = String(formData.get('photoAssetId') ?? '').trim();
 
   const payload = {
     slug: String(formData.get('slug') ?? '').trim(),

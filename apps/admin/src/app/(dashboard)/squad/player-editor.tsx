@@ -148,6 +148,7 @@ export function PlayerEditor({ player }: Props) {
       {/* The same upload control the article editor uses, so a player photo is verified
           and alt-texted like any other image rather than being a pasted URL. */}
       <ImageField
+        name="photoAssetId"
         initialUrl={player?.photo?.url ?? null}
         initialAssetId={player?.photo?.id ?? null}
         onBusyChange={setUploading}

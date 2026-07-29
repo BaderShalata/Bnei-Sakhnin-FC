@@ -5,6 +5,7 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
+import '../../../design_system/avatar.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
@@ -176,6 +177,8 @@ class _PlayerRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: SakhninTokens.space2),
+              PersonAvatar(name: player.fullName, photo: player.photo),
+              const SizedBox(width: SakhninTokens.space3),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,16 +243,24 @@ class _StaffRow extends StatelessWidget {
         vertical: SakhninTokens.space3,
         horizontal: SakhninTokens.space3,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Text(member.fullName, style: theme.textTheme.titleMedium),
-          Text(
-            // The translated job title, not the role enum — "المدرب الرئيسي", not
-            // "head_coach".
-            member.roleName,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colours.onSurfaceMuted,
+          PersonAvatar(name: member.fullName, photo: member.photo),
+          const SizedBox(width: SakhninTokens.space3),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(member.fullName, style: theme.textTheme.titleMedium),
+                Text(
+                  // The translated job title, not the role enum — "المدرب الرئيسي", not
+                  // "head_coach".
+                  member.roleName,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colours.onSurfaceMuted,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

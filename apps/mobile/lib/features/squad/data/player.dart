@@ -1,3 +1,5 @@
+import '../../../core/media/remote_image.dart';
+
 class Player {
   const Player({
     required this.id,
@@ -10,7 +12,7 @@ class Player {
     required this.assists,
     required this.isFallbackLocale,
     this.squadNumber,
-    this.photoUrl,
+    this.photo,
     this.nationality,
     this.dateOfBirth,
     this.heightCm,
@@ -23,7 +25,7 @@ class Player {
   final String position;
   final String fullName;
   final String shortName;
-  final String? photoUrl;
+  final RemoteImage? photo;
   final String? nationality;
   final DateTime? dateOfBirth;
   final int? heightCm;
@@ -54,7 +56,7 @@ class Player {
     position: j['position'] as String,
     fullName: j['fullName'] as String,
     shortName: j['shortName'] as String,
-    photoUrl: j['photoUrl'] as String?,
+    photo: RemoteImage.fromJson(j['photo'] as Map<String, dynamic>?),
     nationality: j['nationality'] as String?,
     dateOfBirth: j['dateOfBirth'] != null
         ? DateTime.parse(j['dateOfBirth'] as String)
@@ -87,7 +89,7 @@ class StaffMember {
     required this.role,
     required this.fullName,
     required this.roleName,
-    this.photoUrl,
+    this.photo,
   });
 
   final String id;
@@ -99,7 +101,7 @@ class StaffMember {
 
   /// The translated job title, which is what actually appears on screen.
   final String roleName;
-  final String? photoUrl;
+  final RemoteImage? photo;
 
   factory StaffMember.fromJson(Map<String, dynamic> json) => StaffMember(
     id: json['id'] as String,
@@ -107,6 +109,6 @@ class StaffMember {
     role: json['role'] as String,
     fullName: json['fullName'] as String,
     roleName: json['roleName'] as String,
-    photoUrl: json['photoUrl'] as String?,
+    photo: RemoteImage.fromJson(json['photo'] as Map<String, dynamic>?),
   );
 }

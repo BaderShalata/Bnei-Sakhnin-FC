@@ -35,7 +35,10 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.groups_outlined));
     await tester.pump();
-    await tester.pump(const Duration(seconds: 4));
+    // The squad tab now makes two round trips and then loads photos. Four seconds caught
+    // a loading frame once the avatars landed.
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pump(const Duration(milliseconds: 800));
     await binding.takeScreenshot('$prefix-squad-top');
 
     // Scroll to the bottom, where the staff section is.

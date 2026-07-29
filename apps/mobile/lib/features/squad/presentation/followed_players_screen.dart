@@ -5,6 +5,7 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
+import '../../../design_system/avatar.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/player.dart';
@@ -116,16 +117,25 @@ class _FollowedPlayersScreenState extends ConsumerState<FollowedPlayersScreen> {
               final player = _players[index];
               return ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: SizedBox(
-                  width: SakhninTokens.touchTargetMinimum,
-                  child: Text(
-                    player.squadNumber?.toString() ?? '—',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: theme.colorScheme.primary,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                // Shirt number and face together: the number is how supporters refer to
+                // a player, and the photo is how they recognise one.
+                leading: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: SakhninTokens.touchTargetMinimum,
+                      child: Text(
+                        player.squadNumber?.toString() ?? '—',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: SakhninTokens.space2),
+                    PersonAvatar(name: player.fullName, photo: player.photo),
+                  ],
                 ),
                 title: Text(player.fullName),
                 subtitle: Text(

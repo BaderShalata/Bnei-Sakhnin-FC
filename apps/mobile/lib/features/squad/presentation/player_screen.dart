@@ -5,6 +5,7 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
+import '../../../design_system/avatar.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
@@ -119,6 +120,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               Center(
                 child: Column(
                   children: [
+                    // Large here, because this is the one screen that is about this
+                    // person rather than about the squad.
+                    PersonAvatar(
+                      name: player.fullName,
+                      photo: player.photo,
+                      size: 112,
+                    ),
+                    const SizedBox(height: SakhninTokens.space3),
                     Text(
                       player.squadNumber?.toString() ?? '',
                       style: theme.textTheme.displayLarge?.copyWith(

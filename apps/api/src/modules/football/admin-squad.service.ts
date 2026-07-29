@@ -36,6 +36,7 @@ export interface StaffTranslationInput {
 export interface UpsertStaffInput {
   slug: string;
   role: string;
+  photoAssetId?: string;
   sortOrder?: number;
   isActive?: boolean;
   translations: StaffTranslationInput[];
@@ -328,6 +329,12 @@ export class AdminSquadService {
       role: row.role,
       sortOrder: row.sortOrder,
       isActive: row.isActive,
+      // Shaped like the player editor's `photo`, so the admin can pre-fill the upload
+      // control with what is already attached rather than making an editor re-upload to
+      // change anything else about the record.
+      photo: row.photoAssetId
+        ? { id: row.photoAssetId, ...(await this.media.resolve(row.photoAssetId, 'ar')) }
+        : null,
       translations: row.translations.map((t) => ({
         locale: t.locale,
         fullName: t.fullName,
@@ -370,6 +377,11 @@ export class AdminSquadService {
     });
     if (!club) throw AppError.validation('No club team is configured');
 
+    // Same check as a player photo: an asset that is pending has not been verified and
+    // one that was rejected is already deleted from storage, so attaching either would put
+    // a broken or unvetted image on the club page.
+    const photoAssetId = await this.resolvePhoto(input.photoAssetId);
+
     const id = uuidv7();
     await this.prisma.$transaction(async (tx) => {
       await tx.staffMember.create({
@@ -378,6 +390,7 @@ export class AdminSquadService {
           slug: input.slug,
           teamId: club.id,
           role: input.role as never,
+          photoAssetId,
           sortOrder: input.sortOrder ?? 0,
           isActive: input.isActive ?? true,
           translations: {
@@ -410,12 +423,15 @@ export class AdminSquadService {
     const current = await this.prisma.staffMember.findUnique({ where: { id } });
     if (!current) throw AppError.notFound('Staff member');
 
+    const photoAssetId = await this.resolvePhoto(input.photoAssetId);
+
     await this.prisma.$transaction(async (tx) => {
       await tx.staffMember.update({
         where: { id },
         data: {
           slug: input.slug,
           role: input.role as never,
+          photoAssetId,
           sortOrder: input.sortOrder ?? 0,
           isActive: input.isActive ?? true,
         },

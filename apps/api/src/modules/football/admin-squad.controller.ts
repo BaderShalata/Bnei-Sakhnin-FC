@@ -76,6 +76,7 @@ class UpsertStaffDto {
   ])
   role!: string;
 
+  @IsOptional() @IsString() photoAssetId?: string;
   @IsOptional() @IsInt() @Min(0) @Max(99) sortOrder?: number;
   @IsOptional() @IsBoolean() isActive?: boolean;
 

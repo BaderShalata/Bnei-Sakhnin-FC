@@ -48,10 +48,12 @@ export async function saveStaff(_prev: SaveState, formData: FormData): Promise<S
   }
 
   const sortOrderRaw = String(formData.get('sortOrder') ?? '').trim();
+  const photoAssetId = String(formData.get('photoAssetId') ?? '').trim();
 
   const payload = {
     slug: String(formData.get('slug') ?? '').trim(),
     role: String(formData.get('role') ?? 'assistant_coach'),
+    ...(photoAssetId ? { photoAssetId } : {}),
     ...(sortOrderRaw ? { sortOrder: Number(sortOrderRaw) } : {}),
     isActive: formData.get('isActive') === 'on',
     translations,

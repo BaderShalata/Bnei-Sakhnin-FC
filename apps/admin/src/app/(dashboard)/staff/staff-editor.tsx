@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
+import { ImageField } from '../content/image-field';
 import { useFormFields, useFormFlag } from '@/lib/use-form-fields';
 import { saveStaff, type SaveState } from './actions';
 import styles from '../content/content.module.css';
@@ -37,6 +38,7 @@ interface Props {
     role: string;
     sortOrder: number;
     isActive: boolean;
+    photo?: { id: string; url: string } | null;
     translations: Translation[];
   };
 }
@@ -46,6 +48,7 @@ const initial: SaveState = {};
 export function StaffEditor({ staff }: Props) {
   const [state, formAction, pending] = useActionState(saveStaff, initial);
   const [activeLocale, setActiveLocale] = useState('ar'); // Arabic first
+  const [uploading, setUploading] = useState(false);
   const router = useRouter();
 
   const find = (locale: string) => staff?.translations.find((t) => t.locale === locale);
@@ -114,6 +117,16 @@ export function StaffEditor({ staff }: Props) {
         </label>
       </div>
 
+      {/* The same control the article and player editors use, so a staff photo is
+          magic-number verified and alt-texted like any other image rather than being a
+          URL somebody pasted. */}
+      <ImageField
+        name="photoAssetId"
+        initialUrl={staff?.photo?.url ?? null}
+        initialAssetId={staff?.photo?.id ?? null}
+        onBusyChange={setUploading}
+      />
+
       <label className={styles.checkbox}>
         <input {...active.props} />
         Currently on the staff
@@ -174,8 +187,20 @@ export function StaffEditor({ staff }: Props) {
       </p>
 
       <div className={styles.actions}>
-        <button type="submit" className={styles.primaryButton} disabled={pending}>
-          {pending ? 'Saving…' : staff ? 'Save changes' : 'Add staff member'}
+        {/* Blocked while an upload is in flight, or the record saves with the previous
+            photo while the editor believes the new one attached. */}
+        <button
+          type="submit"
+          className={styles.primaryButton}
+          disabled={pending || uploading}
+        >
+          {uploading
+            ? 'Waiting for upload…'
+            : pending
+              ? 'Saving…'
+              : staff
+                ? 'Save changes'
+                : 'Add staff member'}
         </button>
         {state.savedId && staff && <span className={styles.saved}>Saved</span>}
       </div>
