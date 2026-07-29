@@ -1,4 +1,5 @@
 import 'server-only';
+import { apiUrl } from './api-url';
 import { readSession } from './session';
 
 /**
@@ -7,8 +8,6 @@ import { readSession } from './session';
  * Runs only on the server. The access token never reaches the browser, and neither does
  * the API base URL, which may be an internal address unreachable from the public network.
  */
-
-const API_URL = process.env.API_URL ?? 'http://127.0.0.1:3000';
 
 export interface ApiError {
   code: string;
@@ -35,7 +34,7 @@ export async function apiFetch<T>(
 
   let response: Response;
   try {
-    response = await fetch(`${API_URL}/api/v1${path}`, {
+    response = await fetch(`${apiUrl()}/api/v1${path}`, {
       ...rest,
       headers: { 'Content-Type': 'application/json', ...authHeaders, ...headers },
       // Admin data is never served stale: a moderator looking at a report queue must see

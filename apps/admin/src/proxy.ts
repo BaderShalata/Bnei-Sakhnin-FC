@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
+import { apiUrl } from './lib/api-url';
+
 /**
  * Route protection, and the one place the session is kept alive.
  *
@@ -30,7 +32,6 @@ import { NextResponse, type NextRequest } from 'next/server';
  */
 
 const COOKIE_NAME = 'sakhnin_admin_session';
-const API_URL = process.env.API_URL ?? 'http://127.0.0.1:3000';
 
 /**
  * Refresh this far ahead of expiry.
@@ -84,7 +85,7 @@ type RefreshOutcome =
 async function refresh(refreshToken: string): Promise<RefreshOutcome> {
   let response: Response;
   try {
-    response = await fetch(`${API_URL}/api/v1/auth/refresh`, {
+    response = await fetch(`${apiUrl()}/api/v1/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken }),
