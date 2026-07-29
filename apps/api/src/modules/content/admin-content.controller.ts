@@ -37,8 +37,14 @@ class TranslationDto {
   @MaxLength(400)
   summary?: string;
 
+  // Title is capped at 200 and summary at 400; the body had no bound at all, so the only
+  // limit was whatever the body parser happened to allow — an accident rather than a
+  // decision. Forty thousand characters is around seven thousand words, far longer than
+  // any club article, and exceeding it now names the field instead of failing as a
+  // parser error.
   @IsString()
   @MinLength(1)
+  @MaxLength(40_000)
   body!: string;
 }
 

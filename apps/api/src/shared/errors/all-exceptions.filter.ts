@@ -76,6 +76,32 @@ export class AllExceptionsFilter implements ExceptionFilter {
       };
     }
 
+    // A request body larger than the parser accepts. Express's body parser throws a
+    // PayloadTooLargeError that is not a Nest HttpException, so without this it fell to
+    // the catch-all below and came back as a 500: an editor pasting a long trilingual
+    // article was told "an unexpected error occurred", lost the draft, and left an
+    // unhandled-exception entry in the log that reads like a server bug.
+    //
+    // Checked against the error the parser actually throws (`type: 'entity.too.large'`,
+    // `status: 413`) rather than against what the documentation implies.
+    if (
+      typeof exception === 'object' &&
+      exception !== null &&
+      (exception as { type?: string }).type === 'entity.too.large'
+    ) {
+      return {
+        status: 413,
+        body: {
+          error: {
+            code: ErrorCode.VALIDATION_ERROR,
+            message:
+              'That is larger than the API accepts. Split it up, or attach large content as media rather than text.',
+            ...(requestId ? { requestId } : {}),
+          },
+        },
+      };
+    }
+
     // A malformed identifier in the path is the caller's mistake, not ours. Prisma
     // raises P2023 when it cannot parse a UUID, and without this branch that surfaced as
     // a 500: `GET /football/matches/not-a-uuid` returned "An unexpected error occurred"

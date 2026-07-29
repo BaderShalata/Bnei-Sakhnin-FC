@@ -29,6 +29,15 @@ async function bootstrap(): Promise<void> {
     app.set('trust proxy', env.TRUST_PROXY_HOPS);
   }
 
+  // A deliberate limit rather than the body parser's 100kb default.
+  //
+  // An article carries three bodies, and Arabic and Hebrew are two bytes a character in
+  // UTF-8 — so a long piece in three languages passes 100kb easily, and the default was
+  // rejecting real editorial work by accident rather than by decision. One megabyte is
+  // comfortably above any article and still far below anything worth calling an upload;
+  // media goes through presigned URLs straight to storage, never through here.
+  app.useBodyParser('json', { limit: '1mb' });
+
   app.use(helmet());
 
   app.enableCors({
