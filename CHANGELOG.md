@@ -114,6 +114,22 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Fixed — every operator was locked out fifteen minutes after signing in
+
+The access token lives fifteen minutes, the session cookie thirty days, and nothing
+refreshed it — so every admin page entered an infinite redirect loop a quarter of an hour
+after sign-in, with a valid refresh token sitting unused in the cookie. Refreshing now
+happens in the proxy (the only place a navigation can set a cookie), a render that must
+sign someone out goes through a `/logout` route handler that clears the cookie first, and
+an API outage renders a page saying the session survived rather than a blank 500.
+
+#### Fixed — the league table contradicted the results page
+
+Maccabi Haifa's row said unbeaten while the results page showed them losing to Sakhnin. The
+standings were hand-written and internally consistent, which is why it went unnoticed:
+consistency with itself is not consistency with the matches. They are derived from the
+seeded results now, with only the unseen part of the season invented.
+
 #### Fixed — the next-match card abandoned today's game at kick-off
 
 `nextMatch` required `kickoffAt >= now`, so between the scheduled kick-off and the operator

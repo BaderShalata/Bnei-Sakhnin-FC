@@ -148,6 +148,72 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 32 — Every operator was locked out fifteen minutes after signing in  ⚠️ read this one first
+
+The access token lives fifteen minutes. The session cookie lives thirty days. Nothing
+refreshed it.
+
+So a quarter of an hour after signing in, every admin page entered an infinite redirect
+loop and the operator was shown Chrome's *"redirected you too many times. Try deleting your
+cookies"* — with a perfectly good refresh token sitting in that very cookie, unused. On
+match day that is the operator console going dark mid-game.
+
+It survived this long because every check anyone ran, including all of mine, signed in
+fresh and finished inside the window. Found by deliberately forging an expired token rather
+than by waiting.
+
+Three separate faults, all now fixed and each verified against the running stack:
+
+1. **Nothing refreshed.** It happens in the proxy now, because a Server Component cannot
+   set a cookie during render. Doing it in `apiFetch` would obtain a token with nowhere to
+   keep it, so every request would rotate again — and the API revokes a token family when
+   an already-rotated token is presented, so that is how an operator gets signed out of
+   every device at once.
+2. **The loop was reachable without expiry.** A token that is invalid but not expired — a
+   revoked session, a tampered cookie — bounced the same way, because `requireUser`
+   redirected to /login while leaving the cookie for the proxy to bounce on. Renders now
+   sign out via a `/logout` route handler that clears the cookie first. Still reproducible
+   after fixing (1), which is how it was found.
+3. **An API outage was a blank 500.** It renders a page now, and the page says the operator
+   is still signed in and nothing is lost — because the instinct otherwise is to sign in
+   again on another device and make it worse.
+
+### Where the error boundary has to live, which took three tries
+
+`requireUser` runs in `(dashboard)/layout.tsx`, because a layout is the one place a check
+cannot be forgotten. That puts its failure out of reach of every boundary:
+
+| Attempt | Why it does not catch it |
+| --- | --- |
+| `(dashboard)/error.tsx` | A segment boundary covers its page and children, not its own layout. |
+| `app/error.tsx` | A route group shares the segment level, so it is a sibling, not a parent. |
+| `app/global-error.tsx` | A client component. The failure is a server render; it never runs. |
+
+Each was tried against a real outage and each left a blank 500. The layout handles it
+itself now — which also stops every page below making the same doomed request.
+
+---
+
+## 31 — The league table contradicted the results page  ⚠️ fixed
+
+Maccabi Haifa's row said unbeaten, with a win as its most recent form entry. The results
+page one tap away showed them losing 1–2 to Sakhnin. Hapoel Haifa's form led with a loss
+where the record shows a 0–0 draw.
+
+The figures were hand-written and *internally* consistent — played equalled wins plus draws
+plus losses, points equalled 3W+D — which is exactly why nobody noticed. Consistency with
+itself is not consistency with the matches.
+
+The known results now come from the match rows; only the older part of the season, which
+this database does not hold, is invented, and padding cannot contradict anything because
+there is nothing visible for it to contradict. Same fix the timeline got: goals are
+generated FROM the recorded score rather than typed beside it.
+
+No discrimination check was needed — the test failed on the real data the first time it ran
+and named both disagreements.
+
+---
+
 ## 30 — The next-match card abandoned today's game at kick-off  ⚠️ read this one
 
 `nextMatch` filtered upcoming fixtures on `kickoffAt >= now`. So at 20:00:01 on match day —
