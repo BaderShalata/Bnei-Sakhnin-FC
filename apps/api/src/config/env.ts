@@ -57,7 +57,11 @@ function isPlaceholder(value: string): boolean {
  * changed.
  */
 function pointsAtThisMachine(value: string): boolean {
-  const host = value.includes('://') ? (URL.canParse(value) ? new URL(value).hostname : '') : value;
+  const host = value.includes('://')
+    ? URL.canParse(value)
+      ? new URL(value).hostname
+      : ''
+    : value;
   const bare = host.replace(/^\[|\]$/g, '').toLowerCase();
   return ['localhost', '127.0.0.1', '::1', '0.0.0.0', '10.0.2.2'].includes(bare);
 }
@@ -233,7 +237,8 @@ export const envSchema = z
     }
 
     requireProd(
-      !LOCAL_STACK_S3.includes(env.S3_ACCESS_KEY) && !LOCAL_STACK_S3.includes(env.S3_SECRET_KEY),
+      !LOCAL_STACK_S3.includes(env.S3_ACCESS_KEY) &&
+        !LOCAL_STACK_S3.includes(env.S3_SECRET_KEY),
       'S3_ACCESS_KEY',
       'These are the local MinIO credentials from .env.example, which are published in the repository.',
     );

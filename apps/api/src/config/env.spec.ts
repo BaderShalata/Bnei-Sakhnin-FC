@@ -193,7 +193,10 @@ describe('loadEnv', () => {
         ['REDIS_URL', { REDIS_URL: 'redis://localhost:6380' }],
         ['S3_ENDPOINT', { S3_ENDPOINT: 'http://localhost:9000' }],
         ['SMTP_HOST', { SMTP_HOST: '127.0.0.1' }],
-        ['S3 credentials', { S3_ACCESS_KEY: 'sakhnin_local', S3_SECRET_KEY: 'sakhnin_local_dev' }],
+        [
+          'S3 credentials',
+          { S3_ACCESS_KEY: 'sakhnin_local', S3_SECRET_KEY: 'sakhnin_local_dev' },
+        ],
       ];
       for (const [name, extra] of cases) {
         expect(() => loadEnv({ ...prod, ...extra }), name).toThrow();
