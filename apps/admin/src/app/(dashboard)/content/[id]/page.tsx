@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { requirePermission } from '@/lib/dal';
@@ -21,7 +22,8 @@ export default async function EditArticlePage({
     <>
       <h1 className={styles.heading}>Edit article</h1>
       <p className={styles.muted}>
-        {article.data.status} · version {article.data.version}
+        {article.data.status} · version {article.data.version} ·{' '}
+        <Link href={`/content/${id}/preview`}>Preview</Link>
       </p>
       <ArticleEditor
         article={article.data}
