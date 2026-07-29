@@ -29,6 +29,40 @@ describe('loadEnv', () => {
     expect(env.TRUST_PROXY_HOPS).toBe(0);
   });
 
+  it('reads "false" as false, which Zod\'s coercion does not', () => {
+    // The bug this replaced: `z.coerce.boolean()` applies JavaScript truthiness to the
+    // string, so every one of these was `true`. Both settings it affected fail in the
+    // dangerous direction — `CONTENT_IMPORTER_ENABLED=false` switched **on** the importer
+    // that must never run, and `S3_FORCE_PATH_STYLE=false` would have produced broken
+    // URLs against real S3 on the day of a deploy.
+    for (const falsey of ['false', 'FALSE', '0', 'no', 'off', ' false ']) {
+      expect(loadEnv({ ...base, CONTENT_IMPORTER_ENABLED: falsey })).toMatchObject({
+        CONTENT_IMPORTER_ENABLED: false,
+      });
+    }
+    for (const truthy of ['true', 'TRUE', '1', 'yes', 'on']) {
+      expect(loadEnv({ ...base, CONTENT_IMPORTER_ENABLED: truthy })).toMatchObject({
+        CONTENT_IMPORTER_ENABLED: true,
+      });
+    }
+  });
+
+  it('refuses a boolean it does not recognise rather than guessing', () => {
+    // Falling back to the default would turn a typo into a setting nobody chose, and the
+    // typo would be invisible precisely because the default is the safe-looking value.
+    expect(() => loadEnv({ ...base, CONTENT_IMPORTER_ENABLED: 'maybe' })).toThrow(
+      /Expected a boolean/,
+    );
+    expect(() => loadEnv({ ...base, S3_FORCE_PATH_STYLE: 'ye' })).toThrow(
+      /Expected a boolean/,
+    );
+  });
+
+  it('keeps the documented defaults when a boolean is absent or empty', () => {
+    expect(loadEnv({ ...base }).S3_FORCE_PATH_STYLE).toBe(true);
+    expect(loadEnv({ ...base, S3_FORCE_PATH_STYLE: '' }).S3_FORCE_PATH_STYLE).toBe(true);
+  });
+
   it('reads the proxy hop count as a number, and refuses a negative one', () => {
     expect(loadEnv({ ...base, TRUST_PROXY_HOPS: '2' }).TRUST_PROXY_HOPS).toBe(2);
     // Not merely invalid — a negative hop count would be silently coerced by Express into

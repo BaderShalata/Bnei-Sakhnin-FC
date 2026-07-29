@@ -18,6 +18,38 @@ import { z } from 'zod';
 
 const NodeEnv = z.enum(['development', 'test', 'staging', 'production']);
 
+/**
+ * A boolean from an environment variable, read the way a person means it.
+ *
+ * Zod's coercion applies JavaScript truthiness to the string, so "false" is true, and so
+ * are "0", "no" and "off" — only the empty string is false. Two settings here used it and
+ * both failed in the dangerous direction:
+ *
+ *   - `CONTENT_IMPORTER_ENABLED=false` **enabled** the importer that
+ *     docs/EXISTING_WEBSITE_RELATIONSHIP.md §6 says must never run — and in production it
+ *     instead refused to boot, blaming the operator for writing the correct value.
+ *   - `S3_FORCE_PATH_STYLE=false`, which is what real AWS S3 needs as opposed to MinIO,
+ *     left path style on and would have produced broken URLs on the day of a deploy.
+ *
+ * An unrecognised value is rejected rather than guessed. Falling back to a default is how
+ * a typo silently becomes a setting nobody chose.
+ */
+const envBoolean = (defaultValue: boolean) =>
+  z
+    .string()
+    .optional()
+    .transform((raw, ctx) => {
+      if (raw === undefined || raw === '') return defaultValue;
+      const v = raw.trim().toLowerCase();
+      if (['true', '1', 'yes', 'on'].includes(v)) return true;
+      if (['false', '0', 'no', 'off'].includes(v)) return false;
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `Expected a boolean (true/false), got "${raw}"`,
+      });
+      return z.NEVER;
+    });
+
 export const envSchema = z
   .object({
     NODE_ENV: NodeEnv.default('development'),
@@ -56,7 +88,7 @@ export const envSchema = z
     S3_BUCKET: z.string().default('sakhnin-media'),
     S3_ACCESS_KEY: z.string().min(1),
     S3_SECRET_KEY: z.string().min(1),
-    S3_FORCE_PATH_STYLE: z.coerce.boolean().default(true),
+    S3_FORCE_PATH_STYLE: envBoolean(true),
 
     // 127.0.0.1 rather than 'localhost': Node prefers IPv6 (::1) when resolving
     // localhost, but the local stack binds IPv4 only, so 'localhost' fails with
@@ -97,7 +129,7 @@ export const envSchema = z
      * Optional content importer. Off by default in every environment, and must never run
      * in production — enforced below. See docs/EXISTING_WEBSITE_RELATIONSHIP.md §6.
      */
-    CONTENT_IMPORTER_ENABLED: z.coerce.boolean().default(false),
+    CONTENT_IMPORTER_ENABLED: envBoolean(false),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;
