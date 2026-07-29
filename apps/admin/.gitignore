@@ -32,6 +32,11 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# ...except the example, which is the whole point of an example. `.env*` is what Next's
+# template ships and it silently swallowed `.env.example`, so the admin had no committed
+# configuration reference at all — a new clone got the API's and had to read the source to
+# find out the admin needs API_URL. The API keeps its example the same way.
+!.env.example
 
 # vercel
 .vercel
