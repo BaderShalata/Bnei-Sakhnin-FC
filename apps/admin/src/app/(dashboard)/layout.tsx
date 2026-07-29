@@ -27,6 +27,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   //
   // Rendering the panel instead of `children` also stops every page below from making the
   // same doomed request and failing in its own way.
+  if (session.status === 'misconfigured') return <ApiUnavailable reason="misconfigured" />;
   if (session.status === 'unavailable') return <ApiUnavailable />;
   // Via /logout, so the cookie goes with them — see dal.ts.
   if (session.status === 'anonymous') redirect('/logout');

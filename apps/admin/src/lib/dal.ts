@@ -41,8 +41,26 @@ export class ApiUnavailableError extends Error {
   }
 }
 
+/**
+ * Raised when the admin's own configuration is what is wrong.
+ *
+ * Kept apart from `ApiUnavailableError` for one reason: they send the operator to different
+ * places. An outage means wait, or go and look at the API. A bad `API_URL` means the API is
+ * very likely fine and no amount of looking at it will help. Collapsing the two is what
+ * made a one-line configuration mistake read as a database failure.
+ */
+export class ApiMisconfiguredError extends Error {
+  constructor() {
+    super('The admin cannot address the API. See the server log.');
+    this.name = 'ApiMisconfiguredError';
+  }
+}
+
 export type SessionState =
-  { status: 'ok'; user: CurrentUser } | { status: 'anonymous' } | { status: 'unavailable' };
+  | { status: 'ok'; user: CurrentUser }
+  | { status: 'anonymous' }
+  | { status: 'unavailable' }
+  | { status: 'misconfigured' };
 
 export const getSessionState = cache(async (): Promise<SessionState> => {
   const result = await apiFetch<CurrentUser>('/auth/me');
@@ -50,8 +68,11 @@ export const getSessionState = cache(async (): Promise<SessionState> => {
 
   // Only these mean "not signed in". Anything else — a 500, an unreachable API — means
   // we do not know, and guessing "signed out" is the expensive guess.
-  return result.error.code === 'AUTHENTICATION_REQUIRED' || result.error.code === 'FORBIDDEN'
-    ? { status: 'anonymous' }
+  if (result.error.code === 'AUTHENTICATION_REQUIRED' || result.error.code === 'FORBIDDEN') {
+    return { status: 'anonymous' };
+  }
+  return result.error.code === 'CONFIGURATION_ERROR'
+    ? { status: 'misconfigured' }
     : { status: 'unavailable' };
 });
 
@@ -69,6 +90,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
  */
 export async function requireUser(): Promise<CurrentUser> {
   const state = await getSessionState();
+  if (state.status === 'misconfigured') throw new ApiMisconfiguredError();
   if (state.status === 'unavailable') throw new ApiUnavailableError();
   // Via /logout, not straight to /login: the cookie has to go with them. A render cannot
   // delete a cookie, and redirecting to /login while leaving one behind is what the proxy

@@ -43,3 +43,55 @@ describe('apiUrl', () => {
     expect(apiUrl()).toBe('https://api.sakhnin.example');
   });
 });
+
+/**
+ * Being set was the whole of the old check. A production admin pointed at
+ * `http://api.internal:3000` was accepted, and every request it makes carries
+ * `Authorization: Bearer <access token>` while the login form carries an administrator's
+ * password — both in the clear, on a deployment that looks entirely healthy.
+ */
+describe('apiUrl refuses to send credentials in the clear', () => {
+  it('rejects plaintext http to another host in production', () => {
+    vi.stubEnv('API_URL', 'http://api.internal.example:3000');
+    vi.stubEnv('NODE_ENV', 'production');
+    expect(() => apiUrl()).toThrow(/plaintext http to api\.internal\.example/);
+  });
+
+  it('rejects it for an IP address too, not just a name', () => {
+    // The API had exactly this hole the other way round: a guard written as a substring
+    // test for "localhost", which 127.0.0.1 walked straight past. Match on the host.
+    vi.stubEnv('API_URL', 'http://10.0.0.5:3000');
+    vi.stubEnv('NODE_ENV', 'production');
+    expect(() => apiUrl()).toThrow(/plaintext http/);
+  });
+
+  it('allows plaintext to this machine, where there is no wire to read', () => {
+    // An admin and an API on one host is a normal deployment. Refusing it would push
+    // operators towards a self-signed certificate for no gain.
+    for (const host of ['127.0.0.1', 'localhost', '[::1]']) {
+      vi.stubEnv('API_URL', `http://${host}:3000`);
+      vi.stubEnv('NODE_ENV', 'production');
+      expect(apiUrl()).toBe(`http://${host}:3000`);
+    }
+  });
+
+  it('allows plaintext to anywhere in development', () => {
+    vi.stubEnv('API_URL', 'http://192.168.1.40:3000');
+    vi.stubEnv('NODE_ENV', 'development');
+    expect(apiUrl()).toBe('http://192.168.1.40:3000');
+  });
+
+  it('names the value when it is not a URL at all', () => {
+    // Without this, `fetch` throws and apiFetch reports "Could not reach the API" — the
+    // operator goes to look at an API that is fine, for a typo in their own configuration.
+    vi.stubEnv('API_URL', 'api.sakhnin.example');
+    vi.stubEnv('NODE_ENV', 'development');
+    expect(() => apiUrl()).toThrow(/not a URL: "api\.sakhnin\.example"/);
+  });
+
+  it('refuses a scheme that is neither http nor https', () => {
+    vi.stubEnv('API_URL', 'ftp://api.sakhnin.example');
+    vi.stubEnv('NODE_ENV', 'production');
+    expect(() => apiUrl()).toThrow(/must be http or https/);
+  });
+});

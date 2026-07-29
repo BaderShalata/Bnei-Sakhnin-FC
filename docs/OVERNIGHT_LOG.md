@@ -20,7 +20,7 @@ was written, rather than carried forward from an earlier entry.
 > limit needs to be increased. Please check the 'Billing & plans' section in your settings.
 
 The last commit CI actually verified is `f298c28`. Everything after it has been verified
-**locally instead**, with `./scripts/ci-locally.sh`, which runs the same seventeen checks
+**locally instead**, with `./scripts/ci-locally.sh`, which runs the same twenty-one checks
 the workflow runs — design tokens, API (including migrations, schema verification and the
 database-backed integration tests), admin, mobile, and the Firestore rules against the
 emulator. Confirmed that script catches a failure rather than merely printing a tick:
@@ -188,6 +188,53 @@ cd apps/mobile && flutter run        # simulator
 
 Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots/`.
 `CHANGELOG.md` has the full record with reasoning.
+
+---
+
+## 41 — The admin would have sent an administrator's password over plaintext http ⚠️ read this one
+
+Entry 40 dealt with the API's own configuration. The admin has almost none — one variable,
+`API_URL` — and one guard on it, which checks that it is _set_.
+
+That is not enough. Every request the admin makes carries
+`Authorization: Bearer <access token>` (`api-client.ts`), and the login form posts an
+administrator's password. Over `http://` to any host but this machine, both cross a network
+in the clear.
+
+Verified against a running admin rather than by reading: a production build pointed at
+`http://10.0.0.5:3000` — this machine's LAN address, not loopback — served the dashboard
+normally, signed in, with everything looking entirely healthy.
+
+In production a remote API must now be `https`. Loopback stays allowed and deliberately so:
+an admin and an API sharing a host is a normal deployment and that traffic never reaches a
+wire. Confirmed the guard does not break that case, again against the running stack.
+
+A value that is not a URL at all is refused everywhere, not just in production — `fetch`
+would have failed on it and the operator been told the API was unreachable.
+
+### The part that was worse than the missing guard
+
+Writing it exposed something that had been true all along. `apiUrl()` was called **inside**
+`apiFetch`'s `try`, so its error was caught by the same `catch` that handles a dead API and
+reported as:
+
+> The administration API is not responding … the API or its database is probably down.
+
+That is exactly the misdirection the guard exists to prevent, and it applied to the older
+"`API_URL` is not set" guard too — a guard written to name the variable, whose message
+never reached anyone. Confirmed on screen before the fix, with a healthy API and a
+one-line configuration fault.
+
+The resolution now happens before the `try`, in both `api-client.ts` and the proxy, and a
+configuration fault is a distinct state (`misconfigured`) with its own panel: _"It has no
+usable address for the API, so it has not tried to call one — the API itself is probably
+fine."_ The variable is named; **its value is not** — that panel also renders for someone
+who is not signed in, and the value is usually an internal address. The full reason goes to
+the server log.
+
+Six unit tests, plus the aliasing needed to load server-only modules under vitest at all.
+Both guards checked by deleting them and watching the right tests fail — the host check
+reverted to the substring form the API had, which let `[::1]` through.
 
 ---
 

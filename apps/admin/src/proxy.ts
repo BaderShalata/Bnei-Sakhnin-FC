@@ -83,9 +83,25 @@ type RefreshOutcome =
   | { status: 'unavailable' };
 
 async function refresh(refreshToken: string): Promise<RefreshOutcome> {
+  // Outside the try, like the one in `api-client.ts`: a refusal from `apiUrl()` is a
+  // configuration fault, and reporting it as an unreachable API is what sends an operator
+  // to stare at a healthy one. Still `unavailable` — a bad address is emphatically not a
+  // rejected session, and signing the operator out over it would be the worst answer — but
+  // the reason reaches the log instead of vanishing.
+  let baseUrl: string;
+  try {
+    baseUrl = apiUrl();
+  } catch (error) {
+    console.error(
+      '[admin] API_URL is unusable:',
+      error instanceof Error ? error.message : error,
+    );
+    return { status: 'unavailable' };
+  }
+
   let response: Response;
   try {
-    response = await fetch(`${apiUrl()}/api/v1/auth/refresh`, {
+    response = await fetch(`${baseUrl}/api/v1/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken }),

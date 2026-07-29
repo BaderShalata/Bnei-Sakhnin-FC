@@ -114,6 +114,24 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Fixed — the admin would have sent an administrator's password over plaintext http
+
+Its one configuration variable, `API_URL`, was checked only for being set. Every request
+the admin makes carries `Authorization: Bearer <access token>` and the login form posts a
+password, so `http://` to any host but this machine puts both on the wire in the clear.
+Confirmed against a running admin: pointed at this machine's LAN address, a production
+build served the dashboard signed-in and looking entirely healthy. A remote API must now be
+`https`; loopback stays allowed, because an admin and an API sharing a host is a normal
+deployment and that traffic never reaches a wire.
+
+Writing the guard exposed the worse half. `apiUrl()` was called **inside** the `try` around
+`fetch`, so every configuration error — including the older "`API_URL` is not set" guard,
+written precisely to name the variable — was caught by the `catch` for a dead API and
+reported as _"the API or its database is probably down"_. The guard's message never reached
+anyone. Configuration faults are now a distinct state with their own panel, naming the
+variable but not its value: the same panel renders for a visitor who is not signed in, and
+the value is usually an internal address.
+
 #### Fixed — every local-stack default in `.env.example` passed a production boot
 
 Redis, S3, SMTP and the published MinIO credentials were all accepted with
