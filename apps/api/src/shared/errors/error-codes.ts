@@ -16,6 +16,15 @@ export const ErrorCode = {
   PAYMENT_FAILED: 'PAYMENT_FAILED',
   TICKET_ALREADY_USED: 'TICKET_ALREADY_USED',
   RATE_LIMITED: 'RATE_LIMITED',
+  /**
+   * A dependency this request needed is not answering.
+   *
+   * Distinct from INTERNAL_ERROR because it is not the caller's request that is at fault
+   * and retrying later is the right response, and distinct from VALIDATION_ERROR because
+   * blaming the caller's input for an outage is how an editor comes to believe their own
+   * file was broken.
+   */
+  SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
   INTERNAL_ERROR: 'INTERNAL_ERROR',
 } as const;
 
@@ -31,6 +40,7 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   TICKET_ALREADY_USED: 409,
   PAYMENT_FAILED: 402,
   RATE_LIMITED: 429,
+  SERVICE_UNAVAILABLE: 503,
   INTERNAL_ERROR: 500,
 };
 
@@ -78,5 +88,9 @@ export class AppError extends Error {
 
   static validation(message: string, details?: unknown): AppError {
     return new AppError(ErrorCode.VALIDATION_ERROR, message, details);
+  }
+
+  static unavailable(message: string): AppError {
+    return new AppError(ErrorCode.SERVICE_UNAVAILABLE, message);
   }
 }

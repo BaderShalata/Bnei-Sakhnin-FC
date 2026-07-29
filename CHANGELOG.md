@@ -114,6 +114,25 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Fixed — a storage blip deleted the editor's upload and blamed their file
+
+`head()` and `readPrefix()` returned `null` for every failure alike — a missing object, a
+refused connection, a timeout, a stream that broke part-way through. `confirmUpload` could
+only read that as "not a recognised image", which calls `reject()`, which **deletes the
+object**. The editor was told _"That file is not a supported image."_ about a file that was
+fine, and it was already gone. Twenty lines above sits a deliberate decision not to delete an
+upload over missing alt text, because making a correctable mistake cost a re-upload is
+hostile; an outage is not even the editor's mistake.
+
+A total MinIO outage does _not_ reproduce it — that takes the milder `head` branch. It needs
+`head` to succeed and `readPrefix` to fail, which is the likelier failure of the two: one is
+a small metadata call, the other transfers a body. Storage now returns `null` only for a
+genuinely absent object and raises `StorageUnavailableError` otherwise; the confirm path
+reads both objects before passing judgement, so nothing between the read and the verdict can
+reach `reject`. New `SERVICE_UNAVAILABLE` (503) tells the editor nothing has been lost.
+Verified end to end: storage down → 503, asset still pending; storage back → the same upload
+confirms.
+
 #### Fixed — the admin would have sent an administrator's password over plaintext http
 
 Its one configuration variable, `API_URL`, was checked only for being set. Every request

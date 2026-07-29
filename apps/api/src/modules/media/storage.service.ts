@@ -23,6 +23,40 @@ import { loadEnv } from '@/config/env';
  * duration of the transfer, which is precisely the wrong thing to do to an API that also
  * has to serve match-day traffic.
  */
+/**
+ * Storage did not answer.
+ *
+ * Deliberately not the same as "the object is not there". `head` and `readPrefix` used to
+ * return `null` for both, and the caller could only read that as "the file is missing or
+ * unreadable" — so a storage outage was reported to an editor as a problem with their file,
+ * and on the `readPrefix` path it **deleted the upload** on the way out. An outage that
+ * destroys the thing it failed to read is not an outage anyone can recover from.
+ */
+export class StorageUnavailableError extends Error {
+  constructor(
+    readonly operation: string,
+    readonly underlying: unknown,
+  ) {
+    super(`Storage did not answer a ${operation} request`);
+    this.name = 'StorageUnavailableError';
+  }
+}
+
+/**
+ * Did this failure mean the object is genuinely absent?
+ *
+ * `NotFound` is what HeadObject raises, `NoSuchKey` what GetObject raises, and the status
+ * code is the backstop for providers that name things differently. Everything else —
+ * connection refused, timeout, bad credentials, a broken stream part-way through a read —
+ * is the service failing to answer, and is not evidence about the object either way.
+ */
+export function isGenuinelyAbsent(error: unknown): boolean {
+  const e = error as { name?: string; $metadata?: { httpStatusCode?: number } };
+  return (
+    e?.name === 'NotFound' || e?.name === 'NoSuchKey' || e?.$metadata?.httpStatusCode === 404
+  );
+}
+
 @Injectable()
 export class StorageService implements OnModuleInit {
   private readonly logger = new Logger(StorageService.name);
@@ -84,6 +118,7 @@ export class StorageService implements OnModuleInit {
     );
   }
 
+  /** `null` means the object is not there. Anything else throws — see the class above. */
   async head(key: string): Promise<{ sizeBytes: number; contentType: string | null } | null> {
     try {
       const result = await this.client.send(
@@ -93,8 +128,10 @@ export class StorageService implements OnModuleInit {
         sizeBytes: result.ContentLength ?? 0,
         contentType: result.ContentType ?? null,
       };
-    } catch {
-      return null;
+    } catch (error) {
+      if (isGenuinelyAbsent(error)) return null;
+      this.logger.error({ err: error, key }, 'Storage did not answer a head request');
+      throw new StorageUnavailableError('head', error);
     }
   }
 
@@ -111,10 +148,15 @@ export class StorageService implements OnModuleInit {
       const chunks: Uint8Array[] = [];
       const stream = result.Body as AsyncIterable<Uint8Array> | undefined;
       if (!stream) return null;
+      // A stream that breaks part-way through lands in the catch below, and that is the
+      // realistic failure here: `head` is one small metadata call while this transfers a
+      // body, so this is the call that fails when the two disagree.
       for await (const chunk of stream) chunks.push(chunk);
       return Buffer.concat(chunks);
-    } catch {
-      return null;
+    } catch (error) {
+      if (isGenuinelyAbsent(error)) return null;
+      this.logger.error({ err: error, key }, 'Storage did not answer a read request');
+      throw new StorageUnavailableError('read', error);
     }
   }
 

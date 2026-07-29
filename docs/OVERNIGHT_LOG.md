@@ -191,6 +191,58 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 42 — A storage blip deleted the editor's upload and told them their file was broken ⚠️ read this one
+
+Entry 41 was a guard whose message got swallowed. Looking for the same shape in the API
+found something worse, because this one destroys data.
+
+`StorageService.head()` and `readPrefix()` both returned `null` for **every** failure —
+object genuinely missing, connection refused, timeout, bad credentials, a body stream that
+broke half way through. `confirmUpload` could only read `null` from `readPrefix` as "these
+bytes are not a recognised image", and that path calls `reject()`, which sets the asset to
+`rejected` **and deletes the object from storage**. The editor is told:
+
+> That file is not a supported image.
+
+Their perfectly good photo is gone, and they have been told it was their fault.
+
+What makes it sharper: twenty lines above, there is a deliberate decision _not_ to delete an
+upload when the alt text is missing, on the grounds that making a correctable mistake cost a
+re-upload is "the sort of hostility that teaches people to paste 'image' into the field and
+move on". An outage is not even the editor's mistake, and it deleted the file anyway.
+
+**Verified against the running stack, and the first attempt did not reproduce it.** Stopping
+MinIO entirely takes the milder `head` branch — "The upload did not complete. Try again.",
+misleading but harmless. The destructive path needs `head` to succeed and `readPrefix` to
+fail, which is the realistic case rather than an exotic one: `head` is a single small
+metadata call, `readPrefix` transfers a body. A total outage is precisely the shape of
+failure that never exposes this.
+
+Storage now distinguishes the two. `null` means the object is not there — nothing else. Any
+other failure raises `StorageUnavailableError`, and `confirmUpload` reads both objects
+before passing any judgement, so no branch between the read and the verdict can reach
+`reject`. The asset stays `pending`, the bytes stay put, and the editor gets a new
+`SERVICE_UNAVAILABLE` (503):
+
+> Storage is not responding, so this upload could not be checked. Nothing has been lost —
+> try again shortly.
+
+Re-verified end to end: MinIO stopped → 503 and the asset still `pending`; MinIO restarted →
+**the same upload confirms**, no re-upload needed.
+
+Sixteen tests — nine on the classification itself (a plain function: a 403 is not an absent
+object, a broken stream is not an absent object) and seven on the confirm path, including
+the two that stop this becoming "never reject anything": a genuine non-image is still
+rejected and deleted, and a genuinely missing object still reads as an incomplete upload.
+Both halves sabotage-checked; reverting the classification fails six, reverting the confirm
+path fails four.
+
+One aside worth keeping: cleaning up the probe data, the append-only trigger refused to let
+me delete the audit row for the probe upload and rolled back the whole statement with it.
+That is the trigger doing exactly its job — and the same behaviour described in § Needs you 5.
+
+---
+
 ## 41 — The admin would have sent an administrator's password over plaintext http ⚠️ read this one
 
 Entry 40 dealt with the API's own configuration. The admin has almost none — one variable,

@@ -5,7 +5,7 @@ import { PrismaService } from '@/shared/database/prisma.service';
 import { AuditService } from '@/shared/audit/audit.service';
 import { uuidv7 } from '@/shared/database/uuid';
 import { AppError } from '@/shared/errors/error-codes';
-import { StorageService } from './storage.service';
+import { StorageService, StorageUnavailableError } from './storage.service';
 
 /**
  * Only these are accepted. An allowlist rather than a blocklist: a blocklist is a promise
@@ -135,7 +135,33 @@ export class MediaService {
       );
     }
 
-    const head = await this.storage.head(asset.storageKey);
+    // Both reads are wrapped together, and nothing below this may run on a storage
+    // failure. `readPrefix` returning null used to be indistinguishable from "the bytes
+    // are not a recognised image", which fell through to `reject` — and `reject` deletes
+    // the object. A storage blip therefore destroyed a perfectly good upload and told the
+    // editor their file was not a supported image.
+    //
+    // That sits twenty lines below a deliberate decision not to delete an upload over
+    // *missing alt text*, on the grounds that making a correctable mistake cost a
+    // re-upload is hostile. An outage is not even the editor's mistake.
+    let head: Awaited<ReturnType<StorageService['head']>>;
+    let prefix: Buffer | null;
+    try {
+      head = await this.storage.head(asset.storageKey);
+      // Read before any judgement is passed, so no branch between here and the verdict can
+      // reach `reject` on an outage.
+      prefix = head ? await this.storage.readPrefix(asset.storageKey) : null;
+    } catch (error) {
+      if (!(error instanceof StorageUnavailableError)) throw error;
+      this.logger.error({ err: error, assetId }, 'Could not read a pending upload back');
+      // The asset stays `pending`: the bytes are still there and confirming again is all
+      // this needs once storage is answering.
+      throw AppError.unavailable(
+        'Storage is not responding, so this upload could not be checked. Nothing has been ' +
+          'lost — try again shortly.',
+      );
+    }
+
     if (!head) {
       throw AppError.validation('The upload did not complete. Try again.');
     }
@@ -144,7 +170,6 @@ export class MediaService {
       throw AppError.validation(`Images must be under ${MAX_BYTES / 1024 / 1024} MB`);
     }
 
-    const prefix = await this.storage.readPrefix(asset.storageKey);
     const detected = prefix ? sniff(prefix) : null;
 
     if (!detected || !ALLOWED_MIME_TYPES.has(detected)) {
