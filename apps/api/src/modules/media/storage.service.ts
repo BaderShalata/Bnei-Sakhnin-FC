@@ -114,13 +114,24 @@ export class StorageService implements OnModuleInit {
     }
   }
 
-  async delete(key: string): Promise<void> {
+  /**
+   * Removes an object, reporting whether it actually went.
+   *
+   * The failure is logged rather than thrown, because most callers are cleaning up after
+   * something that has already succeeded and should not be failed by the cleanup. The
+   * return value exists for the one caller that needs to know: the sweeper deletes the
+   * database row only once the object is gone, so a failed delete leaves a record of an
+   * object that is still there rather than orphaning it silently.
+   */
+  async delete(key: string): Promise<boolean> {
     try {
       await this.client.send(
         new DeleteObjectCommand({ Bucket: this.env.S3_BUCKET, Key: key }),
       );
+      return true;
     } catch (error) {
       this.logger.warn({ err: error, key }, 'Failed to delete object');
+      return false;
     }
   }
 
