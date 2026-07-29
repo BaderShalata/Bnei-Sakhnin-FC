@@ -100,6 +100,12 @@ connections between letters.
 - **`/health/work`** — counts scheduled articles and outbox messages that are overdue. A
   third probe rather than part of readiness: a stalled relay does not stop the process
   serving traffic, and pulling it from the load balancer would make the backlog worse.
+- **An audit log screen.** Read-only by construction — the table rejects UPDATE and DELETE
+  at the database level and the controller has no write route. Behind `audit.read`, because
+  reading a trail that names people is itself privileged.
+- **An audit log screen.** Read-only by construction — the table rejects UPDATE and DELETE
+  at the database level and the controller has no write route. Behind `audit.read`, because
+  reading a trail that names people is itself privileged.
 - **Search is rate-limited to 30/minute**, below the global 120. It is the only
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
@@ -116,6 +122,19 @@ connections between letters.
    skipped every test, every seed and the schema-verification script. Including them turned
    up four real errors that had been invisible. The build now uses `tsconfig.build.json`,
    which excludes tests from compilation without excluding them from checking.
+
+#### Fixed — the audit log sorted by the wrong column, and six links led nowhere
+
+The audit view ordered by id, on the reasoning that UUIDv7 sorts by time. It mostly does —
+but `create-admin` wrote its rows with `randomUUID`, and a v4 id sorts randomly, so the
+page came back visibly out of chronological order. Ordering an audit log on a property that
+every future writer has to remember to preserve is the wrong dependency; `created_at` is a
+default the database fills in. Caught by reading the timestamps down the column, not by a
+test — the assertion anyone would write ("returns rows") passes either way.
+
+Separately, six sidebar links (Tickets, Store, Community, Users, Feature flags) pointed at
+pages that do not exist. A link to nothing reads as broken software rather than as
+unfinished software, and the person clicking cannot tell which.
 
 #### Fixed — data loss in every admin editor
 

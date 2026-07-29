@@ -114,6 +114,32 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 23 — The audit log is readable, and six nav links went nowhere  ✅
+
+Every administrative action has been recorded since the audit service landed, and there was
+no way to read any of it without opening a SQL client. An audit trail nobody can look at
+deters nobody and answers no question. There is a screen now, behind `audit.read` —
+reading a trail that names people is itself a privileged act.
+
+**The first screenshot of it was visibly out of order, and that found a real bug.** The
+query ordered by id, on the reasoning that UUIDv7 sorts by time. It mostly does — 64 of the
+71 rows locally are v7 — but `create-admin` wrote its seven with `randomUUID`, and a v4 id
+sorts randomly. Ordering an audit log on a property every future writer has to remember to
+preserve is the wrong dependency; it orders by `created_at` now, with id as a tiebreaker so
+pages cannot overlap. `create-admin` uses `uuidv7` too.
+
+Worth noting how this was caught: not by a test, but by looking at the page and reading the
+timestamps down the column. The assertion I would have written — "returns rows" — would
+have passed.
+
+**Six navigation links pointed at 404s.** Tickets, Store, Community, Users and Feature
+flags were all in the sidebar and none of them existed. A link to nothing does not read as
+"not built yet", it reads as broken software, and whoever clicks it cannot tell which. They
+are listed in a comment beside `NAV_ITEMS` with the permission each will need, and each
+returns on the day its screen exists.
+
+---
+
 ## 22 — A probe for work that fails by going quiet  ✅
 
 Two things in this API fail silently. A scheduled article that is never promoted, and an
