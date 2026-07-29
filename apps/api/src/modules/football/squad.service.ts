@@ -3,6 +3,13 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@/shared/database/prisma.service';
 import { AppError } from '@/shared/errors/error-codes';
 import { resolveTranslation } from '../content/locale';
+import { MediaService } from '../media/media.service';
+
+/** A resolved image: a signed URL and the alternative text that travels with it. */
+export interface Photo {
+  url: string;
+  altText: string | null;
+}
 
 export interface PlayerView {
   id: string;
@@ -11,7 +18,7 @@ export interface PlayerView {
   position: string;
   fullName: string;
   shortName: string;
-  photoUrl: string | null;
+  photo: Photo | null;
   nationality: string | null;
   dateOfBirth: string | null;
   heightCm: number | null;
@@ -33,7 +40,7 @@ export interface StaffView {
   role: string;
   fullName: string;
   roleName: string;
-  photoUrl: string | null;
+  photo: Photo | null;
 }
 
 /** Goalkeepers first, then out from the back. Any other order reads as arbitrary. */
@@ -41,7 +48,10 @@ const POSITION_ORDER = ['goalkeeper', 'defender', 'midfielder', 'forward'] as co
 
 @Injectable()
 export class SquadService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly media: MediaService,
+  ) {}
 
   async squad(locale: string): Promise<{ positions: { position: string; players: PlayerView[] }[] }> {
     const rows = await this.prisma.player.findMany({
@@ -50,12 +60,15 @@ export class SquadService {
       include: { translations: true },
     });
 
+    // Resolved together rather than one await per row: signing is cheap, but a serial
+    // loop over a full squad turns a fast query into a slow response.
+    const views = await Promise.all(rows.map((row) => this.toView(row, locale)));
+
     const grouped = POSITION_ORDER.map((position) => ({
       position,
-      players: rows
-        .filter((row) => row.position === position)
-        .map((row) => this.toView(row, locale))
-        .filter((p): p is PlayerView => p !== null),
+      players: views.filter(
+        (view): view is PlayerView => view !== null && view.position === position,
+      ),
     // A position with no players is omitted rather than shown empty: an empty
     // "Goalkeepers" heading looks like a loading failure.
     })).filter((group) => group.players.length > 0);
@@ -70,7 +83,7 @@ export class SquadService {
     });
     if (!row) throw AppError.notFound('Player');
 
-    const base = this.toView(row, locale);
+    const base = await this.toView(row, locale);
     if (!base) throw AppError.notFound('Player');
 
     const resolved = resolveTranslation(row.translations, locale)!;
@@ -88,32 +101,35 @@ export class SquadService {
       include: { translations: true },
     });
 
-    // flatMap with a conditional array rather than map+filter+predicate: the predicate
-    // form needs the narrowed type to be assignable to the element type, and a Prisma
-    // enum column does not satisfy that against a plain `string` field.
-    return rows.flatMap<StaffView>((row) => {
-      const resolved = resolveTranslation(row.translations, locale);
-      if (!resolved) return [];
-      return [
-        {
+    const views = await Promise.all(
+      rows.map(async (row): Promise<StaffView | null> => {
+        const resolved = resolveTranslation(row.translations, locale);
+        // No name in any language means nothing a supporter could read, so the row is
+        // dropped rather than rendered as a person with no name.
+        if (!resolved) return null;
+        return {
           id: row.id,
           slug: row.slug,
           role: row.role,
           fullName: resolved.translation.fullName,
           roleName: resolved.translation.roleName,
-          photoUrl: row.photoUrl,
-        },
-      ];
-    });
+          photo: row.photoAssetId
+            ? await this.media.resolve(row.photoAssetId, locale)
+            : null,
+        };
+      }),
+    );
+
+    return views.filter((view): view is StaffView => view !== null);
   }
 
-  private toView(
+  private async toView(
     row: {
       id: string;
       slug: string;
       squadNumber: number | null;
       position: string;
-      photoUrl: string | null;
+      photoAssetId: string | null;
       nationality: string | null;
       dateOfBirth: Date | null;
       heightCm: number | null;
@@ -123,7 +139,7 @@ export class SquadService {
       translations: { locale: string; fullName: string; shortName: string; biography: string | null }[];
     },
     locale: string,
-  ): PlayerView | null {
+  ): Promise<PlayerView | null> {
     const resolved = resolveTranslation(row.translations, locale);
     if (!resolved) return null;
 
@@ -134,7 +150,11 @@ export class SquadService {
       position: row.position,
       fullName: resolved.translation.fullName,
       shortName: resolved.translation.shortName,
-      photoUrl: row.photoUrl,
+      // The media asset, not the legacy `photo_url` column. That column has never been
+      // written to, so every photo an editor uploaded through the admin was resolving to
+      // null here — the upload pipeline worked and nothing it produced ever reached a
+      // supporter.
+      photo: row.photoAssetId ? await this.media.resolve(row.photoAssetId, locale) : null,
       nationality: row.nationality,
       // Date only, no time: a birth date has no meaningful hour, and sending one invites
       // a timezone conversion that shifts it by a day.

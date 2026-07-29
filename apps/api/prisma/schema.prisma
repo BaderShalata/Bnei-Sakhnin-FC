@@ -771,8 +771,15 @@ model StaffMember {
   slug   String @unique @db.VarChar(80)
   teamId String @map("team_id") @db.Uuid
 
-  role     StaffRole
-  photoUrl String?   @map("photo_url")
+  role StaffRole
+
+  /// Legacy. Nothing has ever written to it; kept only so the column is not dropped in a
+  /// migration before anyone has confirmed no other system reads it.
+  photoUrl String? @map("photo_url")
+
+  /// Reuses the media pipeline, so a staff photo is verified and alt-texted like any other
+  /// image rather than being a URL somebody pasted. Matches `players.photo_asset_id`.
+  photoAssetId String? @map("photo_asset_id") @db.Uuid
 
   isActive  Boolean  @default(true) @map("is_active")
   sortOrder Int      @default(0) @map("sort_order")
