@@ -206,6 +206,59 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 49 — Two big security claims verified true; one small one was not
+
+Mostly a negative-results entry, which is worth writing down so nobody spends the time again.
+
+### Refresh-token reuse detection does exactly what the docs claim
+
+The strongest security claim in the codebase, and it holds end to end. Verified live rather
+than by reading:
+
+```
+1. log in                          → refresh token A
+2. rotate A                        → tokens B
+3. access token B                  → 200
+4. replay the already-rotated A    → 401 "revoked for security reasons"
+5. the family in the database      → A: rotated, B: reuse_detected
+6. access token B, working at (3)  → 401 "Session has been revoked"
+```
+
+Step 6 is the one that matters and the one most implementations get wrong. Revoking the
+family kills the **access** token too, immediately, because `AuthzGuard` checks
+`isSessionActive` on every non-public request — not just the refresh token. A stolen token
+does not buy the attacker fifteen minutes of API access while the JWT runs out.
+
+`revokeFamily` filters on `revokedAt: null`, which looks like it would skip things, and does
+— it skips the already-rotated token and catches its live successor. Correct as written.
+
+### logout-all revokes the caller too
+
+`{"revoked":2}`, and afterwards both devices return 401, including the one that made the
+call, and its refresh token is dead. Which is right: "sign out everywhere" that leaves you
+signed in is not what anyone means by it.
+
+### The one that was wrong: the app kept the tokens it had just been told were stolen
+
+`forceSignOut()` — the path taken when a refresh fails, i.e. a revoked session or **reuse
+detection** — set the state and stopped. The dead access and refresh tokens stayed in secure
+storage.
+
+That is the exact opposite of what the deliberate sign-out argues, twenty lines up in the
+same file: `logout()` clears storage _even when the network call fails_, because "leaving
+them because the network was down is how a shared device leaks a session". Two sign-out
+paths, and the one that kept the credentials was the one reached by suspected theft.
+
+They are revoked server-side so nothing can be done with them against this API, which is why
+this is the small find of the three. But it also meant every later launch spent a doomed
+round trip discovering they no longer work before showing the sign-in screen. Now cleared,
+after the state change so a slow secure-storage write cannot delay the screen.
+
+Three tests, sabotage-checked. Also removed a do-nothing test subclass I had written on the
+way — a class that overrides nothing is the same smell as a `case` that duplicates `default`.
+
+---
+
 ## 48 — Anyone could lock a supporter out of their account permanently, for one request every fifteen minutes ⚠️ read this one
 
 `failedLoginCount` was cleared only by a **successful** login. Never by the lock expiring.

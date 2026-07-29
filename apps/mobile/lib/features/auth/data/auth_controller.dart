@@ -123,10 +123,26 @@ class AuthController extends StateNotifier<AuthState> {
   }
 
   /// Called by the API client when refresh fails — reuse detected, or revoked session.
-  void forceSignOut() {
+  ///
+  /// The state change alone was not enough. This left the dead access and refresh tokens
+  /// sitting in secure storage, which is the opposite of what the other sign-out path
+  /// argues for twenty lines up: `logout()` clears storage *even when the network call
+  /// fails*, because "leaving them because the network was down is how a shared device
+  /// leaks a session". Two sign-out paths, and the one that did not clear was the one
+  /// reached by **reuse detection** — the server's judgement that the token was probably
+  /// stolen.
+  ///
+  /// They are revoked server-side, so nothing can be done with them against this API. But
+  /// keeping credentials from a suspected compromise on the device is the wrong instinct
+  /// whichever way it is argued, and it also made every subsequent launch spend a doomed
+  /// round trip discovering they no longer work before showing the sign-in screen.
+  Future<void> forceSignOut() async {
     state = const AuthSignedOut(
       message: 'Your session has ended. Please sign in again.',
     );
+    // After the state change, so a slow or failing write cannot delay the screen the
+    // supporter needs to see.
+    await _storage.clear();
   }
 }
 

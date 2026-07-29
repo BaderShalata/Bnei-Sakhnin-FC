@@ -111,6 +111,24 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Fixed — the app kept the tokens it had just been told were stolen
+
+`forceSignOut()` — the path taken when a refresh fails, meaning a revoked session or reuse
+detection — set the state and stopped, leaving the dead token pair in secure storage. The
+opposite of what the deliberate sign-out argues twenty lines up: `logout()` clears storage
+even when the network call fails, because "leaving them because the network was down is how a
+shared device leaks a session". Two sign-out paths, and the one that kept the credentials was
+the one reached by suspected theft. They are revoked server-side so nothing can be done with
+them, but it also meant every later launch spent a doomed round trip before showing sign-in.
+
+#### Verified — reuse detection and logout-all both do what the docs claim
+
+Checked live, not by reading, and nothing needed changing. Replaying an already-rotated
+refresh token returns 401, marks the successor `reuse_detected`, **and immediately kills the
+access token issued from it** — `AuthzGuard` checks session liveness on every non-public
+request, so a stolen token buys no window while the JWT runs out. `logout-all` revokes the
+caller's own session too.
+
 #### Fixed — anyone could lock a supporter out permanently, for one request every 15 minutes
 
 `failedLoginCount` was cleared only by a successful login, never by the lock expiring. An
