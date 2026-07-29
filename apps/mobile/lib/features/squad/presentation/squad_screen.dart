@@ -25,6 +25,7 @@ class SquadScreen extends ConsumerStatefulWidget {
 
 class _SquadScreenState extends ConsumerState<SquadScreen> {
   List<PositionGroup> _groups = [];
+  List<StaffMember> _staff = [];
   bool _loading = true;
   ApiException? _error;
 
@@ -41,10 +42,24 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
     });
     try {
       final locale = Localizations.localeOf(context).languageCode;
-      final groups = await ref.read(squadRepositoryProvider).squad(locale);
+      final repository = ref.read(squadRepositoryProvider);
+      final groups = await repository.squad(locale);
+
+      // The staff list is secondary, and it is fetched after rather than alongside so a
+      // failure here cannot take the squad down with it. A supporter who opened this tab
+      // came for the players; showing them an error card because the coaching list was
+      // briefly unavailable would be a worse answer than showing the squad without it.
+      List<StaffMember> staff = [];
+      try {
+        staff = await repository.staff(locale);
+      } on ApiException {
+        staff = [];
+      }
+
       if (mounted) {
         setState(() {
           _groups = groups;
+          _staff = staff;
           _loading = false;
         });
       }
@@ -103,6 +118,19 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
               ),
             ),
             for (final player in group.players) _PlayerRow(player: player),
+          ],
+          if (_staff.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.only(
+                top: SakhninTokens.space5,
+                bottom: SakhninTokens.space2,
+              ),
+              child: Text(
+                l10n.coachingStaff,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ),
+            for (final member in _staff) _StaffRow(member: member),
           ],
           const SizedBox(height: SakhninTokens.space10),
         ],
@@ -187,6 +215,44 @@ class _PlayerRow extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// A staff member.
+///
+/// Flat rather than a [Card] with an [InkWell], and with no chevron, because there is no
+/// staff detail screen to open. A row that looks tappable and does nothing is a worse
+/// answer than a row that plainly is not.
+class _StaffRow extends StatelessWidget {
+  const _StaffRow({required this.member});
+
+  final StaffMember member;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colours = theme.extension<SakhninColours>()!;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        vertical: SakhninTokens.space3,
+        horizontal: SakhninTokens.space3,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(member.fullName, style: theme.textTheme.titleMedium),
+          Text(
+            // The translated job title, not the role enum — "المدرب الرئيسي", not
+            // "head_coach".
+            member.roleName,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colours.onSurfaceMuted,
+            ),
+          ),
+        ],
       ),
     );
   }

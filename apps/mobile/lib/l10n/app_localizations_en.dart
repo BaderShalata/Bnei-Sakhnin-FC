@@ -133,6 +133,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notAvailableInYourLanguage => 'Not available in your language';
 
   @override
+  String get coachingStaff => 'Coaching staff';
+
+  @override
   String get featured => 'Featured';
 
   @override

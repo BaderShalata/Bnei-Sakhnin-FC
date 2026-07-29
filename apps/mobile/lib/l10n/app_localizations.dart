@@ -340,6 +340,12 @@ abstract class AppLocalizations {
   /// **'غير متوفر بلغتك'**
   String get notAvailableInYourLanguage;
 
+  /// No description provided for @coachingStaff.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجهاز الفني'**
+  String get coachingStaff;
+
   /// No description provided for @featured.
   ///
   /// In ar, this message translates to:

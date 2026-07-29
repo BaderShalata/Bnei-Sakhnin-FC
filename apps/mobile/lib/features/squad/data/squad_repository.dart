@@ -23,6 +23,16 @@ class SquadRepository {
         .toList();
   }
 
+  Future<List<StaffMember>> staff(String locale) async {
+    final data = await _api.get<List<dynamic>>(
+      '/football/staff?locale=$locale',
+      authenticated: false,
+    );
+    return data
+        .map((e) => StaffMember.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
   Future<Player> player(String slug, String locale) async {
     final data = await _api.get<Map<String, dynamic>>(
       '/football/players/$slug?locale=$locale',

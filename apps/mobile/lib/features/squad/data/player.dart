@@ -74,3 +74,39 @@ class PositionGroup {
   final String position;
   final List<Player> players;
 }
+
+/// A member of the coaching staff.
+///
+/// Deliberately not a [Player]: staff have no shirt number, no season statistics and no
+/// detail page, and modelling them as a player with those fields empty would invite a
+/// screen to render a blank stat line for the head coach.
+class StaffMember {
+  const StaffMember({
+    required this.id,
+    required this.slug,
+    required this.role,
+    required this.fullName,
+    required this.roleName,
+    this.photoUrl,
+  });
+
+  final String id;
+  final String slug;
+
+  /// The enum the club groups by — not what a supporter reads.
+  final String role;
+  final String fullName;
+
+  /// The translated job title, which is what actually appears on screen.
+  final String roleName;
+  final String? photoUrl;
+
+  factory StaffMember.fromJson(Map<String, dynamic> json) => StaffMember(
+    id: json['id'] as String,
+    slug: json['slug'] as String,
+    role: json['role'] as String,
+    fullName: json['fullName'] as String,
+    roleName: json['roleName'] as String,
+    photoUrl: json['photoUrl'] as String?,
+  );
+}
