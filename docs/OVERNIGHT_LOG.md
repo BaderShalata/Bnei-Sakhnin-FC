@@ -148,6 +148,41 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 34 — Prettier had no configuration, so its check was noise ✅
+
+`npm run format` has existed since the monorepo was set up. It reported 149 problems and
+nothing ever ran it — and CONTRIBUTING has been telling contributors to run it before
+pushing that whole time. A check everyone has learned to ignore is worse than no check,
+because it trains people to ignore the next one too.
+
+The cause was not a formatting problem. **There was no Prettier config**, so it measured
+the code against defaults the code was never written to — 80 columns, where this codebase
+is plainly written to about 95. The width was measured rather than picked: at 95 the
+existing code differs in 54 source files, against 90 at the default and 69 at 110.
+
+`.prettierignore` covers the three things that must not be touched: `legacy/` (frozen —
+reformatting it would bury a real security change in an unreadable diff), generated output
+(CI regenerates it and asserts `git diff --exit-code`, so rewriting it makes the generator
+and the repository disagree), and build artefacts. Confirmed afterwards that both
+generators still produce byte-identical output from the reformatted `tokens.json`.
+
+Both the workflow and `scripts/ci-locally.sh` run the check now.
+
+### Two things checked and left alone
+
+- **`apps/ticket-scanner` is an honest placeholder** — a README saying Phase 4, no code, and
+  deliberately absent from the `workspaces` list, so nothing tries to build it. Nothing to
+  fix.
+- **The matches screen's empty states are correct.** Everything empty shows a message;
+  section headings only render when they have something under them, so there is never a bare
+  "Fixtures" heading over nothing.
+
+Also re-verified the whole mobile app against the running API after today's server-side
+changes to the squad, standings and next-match shapes: the matches screen renders the next
+match with its countdown, the fixtures, and the results.
+
+---
+
 ## 33 — Tests for the session, and server actions checked ✅
 
 The lockout fix had been verified by driving a browser, which found the bug and leaves
