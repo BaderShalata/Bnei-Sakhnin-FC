@@ -114,6 +114,22 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Fixed — a stoppage-time event sorted by when it was typed
+
+The timeline ordered by minute then creation time and ignored `stoppage_minute`, so 45' and
+45+2' were separated only by which the operator entered first. On match day they catch up,
+which puts them in the wrong order. `nulls: 'first'` matters: Postgres sorts NULLs last, so
+the obvious clause would have put 45' after 45+2'. The operator console also had no field
+for stoppage time at all — the API accepted it and the app displayed it, with nothing in
+between.
+
+#### Added — session refresh is tested
+
+Five simultaneous 401s must cause exactly one refresh: the API revokes a token family when
+an already-rotated token is presented, so a client that fires five looks like theft and
+signs the supporter out everywhere. Confirmed the test discriminates by removing the lock
+and watching it report five.
+
 #### Added — abandoned uploads are cleaned up
 
 An upload that was ticketed and PUT but never confirmed left a `pending` row forever and an

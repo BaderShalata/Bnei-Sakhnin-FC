@@ -129,6 +129,56 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 29 — Stoppage time sorted by when it was typed  ⚠️ fixed
+
+The public timeline ordered by minute and then by `created_at`, ignoring `stoppage_minute`
+entirely. So 45' and 45+2' were separated only by which the operator entered first — and on
+match day they catch up, entering the 45+2 substitution and then remembering the 45' card.
+A timeline that contradicts what happened is the fastest way to make a match page
+untrustworthy.
+
+Reproduced against the running API before fixing it, and confirmed correct afterwards.
+
+`nulls: 'first'` is the part that is easy to get wrong: Postgres sorts NULLs last in
+ascending order, so the obvious clause would have put 45' *after* 45+2' — the same bug with
+extra steps.
+
+**And the operator console had no field for stoppage time at all.** The API accepted it, the
+app rendered it as "45+2'", and the person who would enter it had nowhere to type it. Same
+shape as the photo: each half working, nothing joining them. It is a separate input rather
+than a parsed "45+2", because 45+2 is not minute 47 and a field that must be parsed under
+match-day pressure is a field that gets typed wrong.
+
+One cleanup mistake worth recording: I removed the probe event with a direct `DELETE`
+rather than retracting it through the service, so the stored score still counted a goal the
+timeline no longer had. The integration test that asserts a finished match's timeline
+agrees with its scoreline caught it immediately. That test earned its place.
+
+---
+
+## 28 — The session refresh had no tests  ✅
+
+The most consequential client-side logic in the app was untested. The property that matters
+is not "a 401 refreshes" — it is that **five simultaneous 401s cause exactly one refresh**.
+
+The API rotates refresh tokens and revokes the whole family when an already-rotated one is
+presented. A client that fires five refreshes presents four stale tokens, which is
+indistinguishable from theft: the family is revoked and the supporter is signed out of
+every device they own, having done nothing but open a screen that makes several requests at
+once. The lock that prevents this is four lines and easy to lose in a refactor.
+
+Confirmed the test discriminates rather than merely passing: removing the lock makes it
+report five refreshes instead of one. A concurrency assertion that happens to pass is the
+easiest kind of false assurance there is.
+
+Also checked, and **correct as it stands, so nothing was changed**: a concurrent save on an
+article shows "This article was changed by someone else while you were editing. Reload to
+see their changes before saving yours", keeps everything the editor typed, and refuses the
+second attempt the same way rather than silently overwriting. Verified with two genuine
+clients racing, not a database poke. Recorded here so nobody spends time re-checking it.
+
+---
+
 ## 27 — Went looking for more breaks like the photo one  ✅
 
 The photo defect had a particular shape: every piece worked, and two halves referred to
