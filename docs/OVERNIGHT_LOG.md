@@ -191,6 +191,42 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 39 — The placeholder JWT secret passed every length check ⚠️ read this one
+
+`.env.example` shipped
+`JWT_SECRET=replace-me-with-openssl-rand-base64-48-minimum-32-chars`. That is 55 characters,
+so it satisfied the 32-character development minimum **and the 48-character production
+one**. A deployment that copied the example and skipped the single step the README asks for
+would boot happily, signing every access token with a secret anyone who can read this
+repository already has — enough to forge a token for any account, including a super
+administrator.
+
+Verified rather than reasoned about: `loadEnv` accepted it with `NODE_ENV=production` and
+every other production assertion satisfied.
+
+`env.ts`'s own header states the rule it was breaking — secrets are "never given a
+placeholder value that looks real". The placeholder does not look real. That was no
+protection at all, because nothing was checking: length was the only thing measured, and
+length was never the property that mattered.
+
+Placeholder-shaped secrets are refused in every environment now, not only production — a
+shared development secret is how a token minted against one environment turns out to work
+against another.
+
+### The clean clone that found it
+
+Cloned the repository fresh and followed the documented first-run path, which is worth
+doing occasionally in its own right. The good news first: **a clean clone builds.** Twelve
+checks — design tokens and their invariants, Prisma generate, API typecheck/lint/build/unit
+tests, admin typecheck/lint/tests/build, formatting — all pass, plus `flutter pub get`,
+`analyze` and `test`, and both generated-output guards are current. Nothing needed is
+missing from the repository.
+
+The secret was found at the step after that: copying the example and asking what happens
+next.
+
+---
+
 ## 38 — Deployment configuration: two ways it would have gone wrong quietly ✅
 
 **A missing `API_URL` looked like a healthy API being down.** Both the proxy and the API

@@ -114,6 +114,13 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Fixed — the placeholder JWT secret passed every length check
+
+`.env.example` shipped a 55-character placeholder, which satisfied both the development and
+production minimums — so a deployment that copied the example and skipped replacing it
+would sign every token with a secret published in this repository. Placeholder-shaped
+secrets are refused in every environment now.
+
 #### Fixed — setting the content importer to "false" switched it on
 
 `z.coerce.boolean()` applies JavaScript truthiness to a string, so `"false"`, `"0"`, `"no"`
