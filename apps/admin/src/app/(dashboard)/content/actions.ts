@@ -88,13 +88,15 @@ export async function saveArticle(_prev: SaveState, formData: FormData): Promise
 
 export async function setArticleStatus(
   id: string,
-  status: 'draft' | 'published' | 'archived',
+  status: 'draft' | 'scheduled' | 'published' | 'archived',
+  /** ISO instant. Required when scheduling; the API rejects a past or missing one. */
+  publishAt?: string,
 ): Promise<{ error?: string }> {
   await requirePermission('article.publish');
 
   const result = await apiFetch(`/admin/content/articles/${id}/status`, {
     method: 'PATCH',
-    body: JSON.stringify({ status }),
+    body: JSON.stringify(status === 'scheduled' ? { status, publishAt } : { status }),
   });
 
   if (!result.ok) return { error: result.error.message };

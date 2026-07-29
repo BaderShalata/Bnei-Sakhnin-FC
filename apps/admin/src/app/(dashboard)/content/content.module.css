@@ -64,7 +64,7 @@
 .table th {
   font-size: var(--font-size-label-sm);
   text-transform: uppercase;
-  color: var(--color-ink-500);
+  color: var(--admin-text-muted);
 }
 
 .table tbody tr:last-child td {
@@ -81,7 +81,7 @@
 }
 
 .slug {
-  color: var(--color-ink-500);
+  color: var(--admin-text-muted);
   font-size: var(--font-size-label-sm);
 }
 
@@ -104,10 +104,50 @@
   color: var(--color-red-700);
 }
 
-.archived,
-.scheduled {
+.archived {
   background: var(--color-ink-100);
   color: var(--color-ink-500);
+}
+
+/* Scheduled is a pending state, not a retired one. Sharing the archived grey made an
+   article that is about to go out look like one that had been taken down. */
+.scheduled {
+  background: var(--color-ink-100);
+  color: var(--color-semantic-warning);
+}
+
+.scheduleForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+.scheduleLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--admin-text-muted);
+  font-size: var(--font-size-label-sm);
+}
+
+.scheduleForm input[type='datetime-local'] {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--admin-field-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-base);
+  color: var(--admin-text);
+  font: inherit;
+}
+
+/* The time the editor picked, echoed back in their own timezone. A UTC instant shown
+   raw is how someone schedules an announcement three hours off without noticing. */
+.scheduledFor {
+  display: block;
+  margin-block-end: var(--space-1);
+  color: var(--admin-text-muted);
+  font-size: var(--font-size-label-sm);
 }
 
 .locales {
@@ -136,11 +176,11 @@
    noticed rather than discovered later by a reader. */
 .localeMissing {
   border: 1px dashed var(--color-surface-border);
-  color: var(--color-ink-300);
+  color: var(--admin-text-faint);
 }
 
 .date {
-  color: var(--color-ink-500);
+  color: var(--admin-text-muted);
   white-space: nowrap;
 }
 
@@ -200,7 +240,7 @@
 
 .hint {
   font-size: var(--font-size-label-sm);
-  color: var(--color-ink-500);
+  color: var(--admin-text-muted);
   margin-block-start: var(--space-1);
 }
 
@@ -267,7 +307,7 @@
 }
 
 .dotMissing {
-  border: 1px solid var(--color-ink-300);
+  border: 1px solid var(--admin-field-border);
 }
 
 .pane {

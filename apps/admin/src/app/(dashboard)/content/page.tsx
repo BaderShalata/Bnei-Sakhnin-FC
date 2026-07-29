@@ -96,7 +96,11 @@ export default async function ContentPage() {
                   </td>
                   <td>
                     {canPublish && (
-                      <StatusButtons id={article.id} status={article.status} />
+                      <StatusButtons
+                        id={article.id}
+                        status={article.status}
+                        publishedAt={article.publishedAt}
+                      />
                     )}
                   </td>
                 </tr>
