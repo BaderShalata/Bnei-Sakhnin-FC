@@ -111,6 +111,26 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Fixed — a revoked administrator stayed an administrator when Redis hiccuped
+
+`PermissionResolverService.invalidate()` caught a Redis failure, logged a warning and
+returned normally, so a revocation reported success while the stale cache entry kept
+authorising the account for the rest of its 60-second TTL. That is exactly what the design
+exists to prevent — its own comment rejects permissions-in-the-JWT because "a revoked role
+stays effective until the token expires, which is unacceptable". Confirmed against the
+running stack: a user with **zero roles** kept getting 200 from an endpoint behind
+`audit.read` until the entry expired.
+
+A cache that could not be deleted from cannot be trusted, so a failed invalidation now
+disables cache reads for the length of the TTL and permissions come from the database; after
+that anything undeleted has expired, so the window closes itself. Distrust is global, not
+per-user. Deliberately not thrown — failing role management outright when Redis is unwell
+would block revocation at the moment it matters most.
+
+Testing this required making the Redis client injectable and moving `loadEnv()` onto the
+branch that needs it: calling it unconditionally made the class impossible to construct
+without a full environment, which is why these paths had never been tested.
+
 #### Fixed — two of the three optimistic writes rolled back in silence
 
 Follow, unfollow and the notification switches all roll back correctly when the server

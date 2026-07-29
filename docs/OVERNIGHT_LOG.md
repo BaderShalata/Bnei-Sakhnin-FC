@@ -191,6 +191,64 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 46 — A revoked administrator stayed an administrator, and I took the API down proving it ⚠️ read this one
+
+`PermissionResolverService.invalidate()` caught a Redis failure, logged a warning, and
+returned normally. So a revocation reported success to the operator while the stale cache
+entry carried on authorising the account for the rest of its 60-second TTL.
+
+That is the exact outcome the design exists to prevent. Its own class comment rejects
+putting permissions in the JWT because "a revoked role stays effective until the token
+expires, **which is unacceptable** for actions like refunds and role grants" — and then a
+Redis hiccup produced the same thing, quietly, while telling the operator it had worked.
+
+Verified against the running stack. A probe administrator, then every role deleted with the
+cache entry left in place, which is exactly what a failed `del` leaves behind:
+
+```
+roles_left: 0
+  attempt 1: 200
+  attempt 2: 200
+  attempt 3: 200
+```
+
+A user with **zero roles**, fully authorised on an endpoint behind `audit.read`. It began
+returning 403 only once the entry expired on its own.
+
+A cache we could not delete from is a cache we cannot trust, so a failed invalidation now
+disables cache _reads_ for the length of the TTL and permissions come from the database.
+After that, anything we failed to delete has expired anyway — the window is self-closing.
+The distrust is global rather than per-user: a Redis that refused one delete is not a Redis
+whose other entries can be believed.
+
+Deliberately **not** thrown. Making role management fail outright when Redis is unwell would
+block an operator from revoking anything at all, at the moment they most need it to work.
+
+Eight tests, sabotage-checked — removing the distrust window fails three. Testing it at all
+required making the Redis client injectable, and `loadEnv()` moving to the branch that
+actually needs a connection string: calling it unconditionally made the class impossible to
+construct without a full environment, **which is why its failure paths had never been
+tested**.
+
+### And a mistake of mine, which is the more useful half of this entry
+
+That injectable parameter took the API down for about seven minutes.
+
+`redis?: Redis` is optional to TypeScript and means nothing to Nest's DI container. Nest
+read it as a dependency, found no `Redis` provider, and refused to start the application —
+not just this service. `@Optional()` is the decorator that says so, and I did not write it.
+
+Worse than the error was how long it lasted. I restarted with `until curl ...; do sleep 2;
+done`, which spins forever when the thing never comes up, and I noticed only when the
+command hit its own timeout. **A readiness loop that cannot fail is not a check.** The
+process had already exited with a stack trace in the log the whole time.
+
+Two rules out of it: a wait-for-ready loop needs a bounded attempt count and has to look at
+the log for a crash, and a DI-shaped change is not verified by a typecheck — only by
+watching the application boot.
+
+---
+
 ## 45 — Two of the three optimistic writes rolled back in silence
 
 Every optimistic write path rolls back correctly when the server refuses: the follow button

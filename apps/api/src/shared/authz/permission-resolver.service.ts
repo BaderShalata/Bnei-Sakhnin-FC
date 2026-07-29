@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import Redis from 'ioredis';
 
 import { PrismaService } from '@/shared/database/prisma.service';
@@ -25,7 +25,30 @@ export class PermissionResolverService {
   private readonly redis: Redis;
   private readonly ttlSeconds = 60;
 
-  constructor(private readonly prisma: PrismaService) {
+  /**
+   * Epoch milliseconds until which the cache must not be read.
+   *
+   * Set when an invalidation fails. See `invalidate()` — the short version is that a cache
+   * we could not delete from is a cache we cannot trust, and the only safe thing to do with
+   * an untrustworthy answer about permissions is not to use it.
+   */
+  private cacheDistrustedUntil = 0;
+
+  constructor(
+    private readonly prisma: PrismaService,
+    // Injectable so the failure paths can be tested. `@Optional()` is load-bearing: without
+    // it Nest treats the parameter as a dependency, finds no `Redis` provider, and refuses
+    // to start the whole application. A TypeScript `?` means nothing to the DI container —
+    // the decorator is the only thing that tells it this may be absent.
+    @Optional() redis?: Redis,
+  ) {
+    if (redis) {
+      this.redis = redis;
+      return;
+    }
+    // `loadEnv()` only on the path that actually needs a connection string. Calling it
+    // unconditionally made the class impossible to construct without a full environment,
+    // which is the reason its failure paths had never been tested.
     const env = loadEnv();
     this.redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: 2, lazyConnect: true });
     this.redis.connect().catch((err: unknown) => {
@@ -49,6 +72,9 @@ export class PermissionResolverService {
   }
 
   private async readCache(userId: string): Promise<Set<Permission> | null> {
+    // Returning null sends the caller to the database, which is the authoritative source.
+    // Slower, and correct.
+    if (Date.now() < this.cacheDistrustedUntil) return null;
     try {
       const raw = await this.redis.get(this.key(userId));
       if (!raw) return null;
@@ -59,6 +85,9 @@ export class PermissionResolverService {
   }
 
   private async writeCache(userId: string, permissions: Set<Permission>): Promise<void> {
+    // No point adding entries to a cache we have already decided not to read, and every
+    // one written now is another that would have to be deleted later.
+    if (Date.now() < this.cacheDistrustedUntil) return;
     try {
       await this.redis.setex(
         this.key(userId),
@@ -95,12 +124,41 @@ export class PermissionResolverService {
     return permissions;
   }
 
-  /** Called whenever a role is granted or revoked. */
+  /**
+   * Called whenever a role is granted or revoked.
+   *
+   * The failure path is the interesting one. This used to catch, log a warning and return
+   * normally — so a revocation reported success to the operator while the stale entry
+   * carried on authorising the account for the rest of its 60-second TTL. Confirmed against
+   * the running stack: with the roles deleted and the cache entry left in place, a user
+   * with **zero roles** kept getting 200 from an endpoint behind `audit.read`, and only
+   * started returning 403 once the entry expired.
+   *
+   * That is precisely the outcome this whole design exists to avoid. The class comment
+   * above rejects putting permissions in the JWT because "a revoked role stays effective
+   * until the token expires, which is unacceptable" — and then a Redis hiccup produced the
+   * same thing, quietly.
+   *
+   * So a failed invalidation now disables reads for the length of the TTL. After that any
+   * entry we failed to delete has expired on its own, so the window is self-closing. The
+   * cost is that every permission check goes to the database for a minute; the alternative
+   * is a revoked administrator who is still an administrator.
+   *
+   * Deliberately not thrown. Making role management fail outright when Redis is unwell
+   * would block the operator from revoking anything at all — the exact moment they most
+   * need it to work.
+   */
   async invalidate(userId: string): Promise<void> {
     try {
       await this.redis.del(this.key(userId));
     } catch (err) {
-      this.logger.warn({ err, userId }, 'Failed to invalidate permission cache');
+      this.cacheDistrustedUntil = Date.now() + this.ttlSeconds * 1000;
+      // Error, not warning: for the next minute this process is authorising from the
+      // database because it cannot trust its own cache, and that is worth seeing.
+      this.logger.error(
+        { err, userId, distrustedForSeconds: this.ttlSeconds },
+        'Could not invalidate permission cache — reading permissions from the database until it expires',
+      );
     }
   }
 
