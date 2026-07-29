@@ -1,9 +1,46 @@
+// ignore_for_file: prefer_initializing_formals
+
 import 'dart:io';
 
 import 'package:dio/dio.dart';
 
 import '../storage/token_storage.dart';
 import 'api_exception.dart';
+
+/// Did this transport failure mean the supporter has no usable connection?
+///
+/// A top-level function rather than a branch inside `_send`, so it can be tested without a
+/// socket. Getting it wrong is invisible in use: the app still shows *an* error state, just
+/// the wrong one, with the wrong advice.
+///
+/// It used to be a refused connection or a connect timeout, and nothing else. That misses
+/// the case this app exists for. **A congested stadium network does not refuse connections
+/// — it opens one and then crawls**, which arrives twenty seconds later as a receive
+/// timeout. Thirty thousand people on one cell at kick-off means the dominant failure was
+/// the one being reported as "something went wrong", which explains nothing and suggests
+/// nothing, when "no connection" was both true and actionable.
+///
+/// A captive portal — stadium wifi, a café, a hotel — is the same story from the other end.
+/// It intercepts TLS, so it surfaces as a handshake or certificate failure rather than
+/// anything network-shaped, and the supporter needs to be told to check their connection
+/// rather than that the club's app is broken.
+bool isTransportOffline(DioException e) {
+  switch (e.type) {
+    case DioExceptionType.connectionError:
+    case DioExceptionType.connectionTimeout:
+    case DioExceptionType.sendTimeout:
+    case DioExceptionType.receiveTimeout:
+    case DioExceptionType.badCertificate:
+      return true;
+    default:
+      // `unknown` carries whatever the platform threw. TlsException covers both handshake
+      // and certificate failures, which is the captive-portal case.
+      final inner = e.error;
+      return inner is SocketException ||
+          inner is TlsException ||
+          inner is HttpException;
+  }
+}
 
 /// HTTP client for the Sakhnin API.
 ///
@@ -18,7 +55,6 @@ import 'api_exception.dart';
 /// 2. **Offline is a first-class outcome**, not an unhandled exception. A connection
 ///    failure becomes ApiErrorCode.offline so the UI can show the offline state rather
 ///    than an error dialog that blames the user.
-// ignore_for_file: prefer_initializing_formals
 class ApiClient {
   ApiClient({required String baseUrl, required TokenStorage storage, Dio? dio})
     : _storage = storage,
@@ -72,9 +108,7 @@ class ApiClient {
         ),
       );
     } on DioException catch (e) {
-      if (e.type == DioExceptionType.connectionError ||
-          e.type == DioExceptionType.connectionTimeout ||
-          e.error is SocketException) {
+      if (isTransportOffline(e)) {
         throw const ApiException(
           ApiErrorCode.offline,
           'No connection. Check your network and try again.',

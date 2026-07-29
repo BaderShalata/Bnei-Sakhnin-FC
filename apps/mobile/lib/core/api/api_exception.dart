@@ -19,6 +19,10 @@ enum ApiErrorCode {
     'NOT_FOUND' => ApiErrorCode.notFound,
     'CONFLICT' => ApiErrorCode.conflict,
     'RATE_LIMITED' => ApiErrorCode.rateLimited,
+    // Anything else — including codes added to the API after this was written — becomes
+    // `internal`, which is retryable and says "something went wrong". That is the right
+    // default for an unknown server-side failure, so a new code is safe by construction
+    // rather than by remembering to come here.
     _ => ApiErrorCode.internal,
   };
 }

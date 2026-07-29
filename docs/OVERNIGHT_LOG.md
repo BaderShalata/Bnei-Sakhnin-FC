@@ -191,6 +191,49 @@ Screenshots of every screen in Arabic and Hebrew are in `apps/mobile/screenshots
 
 ---
 
+## 43 — The app told a supporter in a full stadium that something went wrong ⚠️ read this one
+
+Every screen picks between two states: `OfflineView` when there is no usable connection,
+`ErrorView` otherwise. All eleven screens choose correctly. The predicate behind them did
+not.
+
+It recognised a refused connection and a connect timeout, and nothing else. **A congested
+network does not refuse connections — it opens one and then crawls.** That arrives as a
+_receive_ timeout, twenty seconds after the tap, and was classified as a server problem:
+
+> Something went wrong
+
+Thirty thousand people on one cell at kick-off is the most likely failure this app will ever
+see, and it produced the message that explains least and suggests nothing. "No connection.
+Check your network" was both true and actionable, and it was right there.
+
+Two more went the same way. A **send** timeout — the request itself never gets out, which is
+what a weak uplink looks like. And a **captive portal**, which is stadium wifi, a café or a
+hotel: it intercepts TLS, so it surfaces as a handshake or certificate failure rather than
+anything network-shaped. The supporter has not signed in to the wifi, and the app told them
+the club's servers were broken.
+
+What makes this the hardest kind to notice: **nothing looks wrong.** An error state appears,
+with a retry button, exactly as designed. Only the words are wrong — and only for the people
+least able to do anything about it.
+
+The classification is now a top-level `isTransportOffline`, testable without a socket,
+covering connect/send/receive timeouts, connection errors, bad certificates, and
+`SocketException`/`TlsException`/`HttpException` inside a dio `unknown`. Ten tests, including
+three that keep it honest in the other direction — a 500 from a reachable server is not
+offline, and telling someone to check their connection would send them to restart a router
+that is working perfectly. Sabotage-checked: reverting to the original two cases fails four.
+
+**Not verified live.** Inducing a receive timeout means hanging the API, which is in use. The
+wiring is covered by a test that goes through the real `ApiClient` and a real `Dio` with a
+throwing adapter, rather than only the predicate in isolation.
+
+While here: `ApiErrorCode.fromWire` sends any unrecognised code to `internal`, which is
+retryable and honest, so yesterday's new `SERVICE_UNAVAILABLE` needed no change. Recorded
+because the tempting move was to add a case that does exactly what the default already does.
+
+---
+
 ## 42 — A storage blip deleted the editor's upload and told them their file was broken ⚠️ read this one
 
 Entry 41 was a guard whose message got swallowed. Looking for the same shape in the API

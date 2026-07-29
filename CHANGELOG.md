@@ -107,12 +107,26 @@ connections between letters.
 - **An audit log screen.** Read-only by construction — the table rejects UPDATE and DELETE
   at the database level and the controller has no write route. Behind `audit.read`, because
   reading a trail that names people is itself privileged.
-- **An audit log screen.** Read-only by construction — the table rejects UPDATE and DELETE
-  at the database level and the controller has no write route. Behind `audit.read`, because
-  reading a trail that names people is itself privileged.
 - **Search is rate-limited to 30/minute**, below the global 120. It is the only
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
+
+#### Fixed — the app told a supporter in a full stadium that something went wrong
+
+Every screen chooses between `OfflineView` and `ErrorView`, and all eleven choose correctly.
+The predicate behind them recognised a refused connection and a connect timeout only. **A
+congested network does not refuse connections — it opens one and then crawls**, which
+arrives as a _receive_ timeout and was reported as a server problem. Thirty thousand people
+on one cell at kick-off is the likeliest failure this app will ever see, and it produced the
+message that explains least. A send timeout and a captive portal (which intercepts TLS, so
+it looks like a certificate failure rather than a network one) went the same way.
+
+Hard to notice because nothing looks broken: an error state appears with a retry button
+exactly as designed, and only the words are wrong. `isTransportOffline` is now a top-level
+function covering all three timeout kinds, connection errors, bad certificates and
+socket/TLS/HTTP exceptions wrapped in dio's `unknown`. Ten tests, three of which keep it
+honest the other way — a 500 from a reachable server is not offline, and sending someone to
+restart a working router is its own kind of wrong.
 
 #### Fixed — a storage blip deleted the editor's upload and blamed their file
 
