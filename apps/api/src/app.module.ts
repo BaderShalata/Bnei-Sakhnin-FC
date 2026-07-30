@@ -17,6 +17,7 @@ import { FootballModule } from './modules/football/football.module';
 import { MediaModule } from './modules/media/media.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { EngagementModule } from './modules/engagement/engagement.module';
+import { TicketingModule } from './modules/ticketing/ticketing.module';
 import { SearchModule } from './modules/search/search.module';
 
 const env = loadEnv();
@@ -95,6 +96,7 @@ const env = loadEnv();
     NotificationsModule,
     SearchModule,
     EngagementModule,
+    TicketingModule,
     HealthModule,
   ],
   providers: [

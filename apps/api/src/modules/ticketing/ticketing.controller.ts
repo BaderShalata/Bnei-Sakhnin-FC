@@ -1,0 +1,128 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Headers,
+  Param,
+  Post,
+  Query,
+  RawBodyRequest,
+  Req,
+} from '@nestjs/common';
+import { ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
+import { IsInt, IsUUID, Max, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import type { Request } from 'express';
+
+import { CurrentUser, Public, type AuthenticatedUser } from '@/shared/authz/authz.decorators';
+import { AppError } from '@/shared/errors/error-codes';
+import { isLocale, parseAcceptLanguage } from '../content/locale';
+import { CheckoutService } from './checkout.service';
+import { InventoryService } from './inventory.service';
+
+class HoldDto {
+  @ApiProperty()
+  @IsUUID('all')
+  ticketTypeId!: string;
+
+  @ApiProperty({ example: 2 })
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  // A ceiling here as well as the per-type limit: the service knows what this type allows,
+  // but an unbounded number reaches it as an unbounded query first.
+  @Max(20)
+  quantity!: number;
+}
+
+class CheckoutDto {
+  @ApiProperty()
+  @IsUUID('all')
+  holdId!: string;
+}
+
+@ApiTags('tickets')
+@Controller({ path: 'tickets', version: '1' })
+export class TicketingController {
+  constructor(
+    private readonly inventory: InventoryService,
+    private readonly checkout: CheckoutService,
+  ) {}
+
+  @Get('availability/:matchId')
+  @Public()
+  @ApiOperation({
+    summary: 'What is on sale for a fixture',
+    description:
+      'Availability discounts holds that have lapsed but not yet been swept, so a stalled ' +
+      'worker cannot make a match look sold out.',
+  })
+  availability(
+    @Param('matchId') matchId: string,
+    @Query('locale') locale?: string,
+    @Headers('accept-language') accept?: string,
+  ) {
+    const resolved =
+      locale && isLocale(locale) ? locale : (parseAcceptLanguage(accept)[0] ?? 'ar');
+    return this.inventory.availability(matchId, resolved);
+  }
+
+  @Post('hold')
+  @ApiOperation({
+    summary: 'Claim tickets for ten minutes',
+    description:
+      'Returns the price computed from the catalogue. The client never sends an amount.',
+  })
+  hold(@Body() dto: HoldDto, @CurrentUser() user: AuthenticatedUser) {
+    return this.inventory.hold(dto.ticketTypeId, dto.quantity, user.id);
+  }
+
+  @Post('checkout')
+  @ApiOperation({
+    summary: 'Start payment for a hold',
+    description:
+      'Requires an Idempotency-Key header. A replay returns the original order rather than ' +
+      'creating a second one — double-tapping "pay" on a slow connection is the ordinary case.',
+  })
+  startCheckout(
+    @Body() dto: CheckoutDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Headers('idempotency-key') idempotencyKey?: string,
+  ) {
+    if (!idempotencyKey) {
+      throw AppError.validation('An Idempotency-Key header is required for checkout.');
+    }
+    return this.checkout.checkout(dto.holdId, user.id, idempotencyKey);
+  }
+
+  @Post('webhook')
+  @Public()
+  @ApiOperation({
+    summary: 'Payment provider callback',
+    description:
+      'Public because the provider has no session, and safe because the signature is ' +
+      'verified before the body is parsed. This — not the client’s redirect — is what ' +
+      'sells the tickets.',
+  })
+  webhook(
+    @Req() request: RawBodyRequest<Request>,
+    @Headers('x-signature') signature?: string,
+  ) {
+    // The raw body, not the parsed one: a signature is over bytes, and re-serialising a
+    // parsed object will not reproduce them.
+    const raw = request.rawBody?.toString('utf8');
+    if (!raw || !signature) throw AppError.forbidden('Invalid webhook signature');
+    return this.checkout.handleWebhook(raw, signature);
+  }
+
+  @Get('orders/:id')
+  @ApiOperation({ summary: 'One of the caller’s own orders' })
+  async order(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    const order = await this.checkout.describe(id);
+    // Ownership checked here rather than in the query, so a missing order and somebody
+    // else's order are the same answer.
+    const owned = await this.checkout.ownsOrder(id, user.id);
+    if (!owned) throw AppError.notFound('Order');
+    return order;
+  }
+}

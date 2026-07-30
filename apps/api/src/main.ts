@@ -19,6 +19,11 @@ async function bootstrap(): Promise<void> {
   // than a reach through `getHttpAdapter().getInstance()`, which is `any`.
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bufferLogs: true,
+    // Required for payment webhooks. A signature is over the bytes the provider sent, and
+    // re-serialising the parsed body will not reproduce them — key order and whitespace are
+    // not preserved. Without this every webhook fails signature verification, which looks
+    // exactly like an attack and is in fact a missing flag.
+    rawBody: true,
   });
   app.useLogger(app.get(Logger));
 

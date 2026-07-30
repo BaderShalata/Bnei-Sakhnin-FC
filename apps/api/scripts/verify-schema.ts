@@ -36,6 +36,9 @@ const REQUIRED_INDEXES = [
   // A service check alone loses to two requests arriving together — which is exactly what a
   // man-of-the-match poll gets on the final whistle.
   'uq_poll_votes_poll_user_option',
+  // The webhook replay defence: a provider retrying a delivery is normal, issuing a second
+  // set of tickets for it is not.
+  'uq_webhook_events_provider_event',
 ];
 
 /**
@@ -50,6 +53,16 @@ const REQUIRED_CONSTRAINTS = [
   'ck_prediction_rounds_window',
   'ck_loyalty_balance_after',
   'ck_loyalty_accounts_balance',
+  // The one that stops a stadium being oversold. ARCHITECTURE §7.1: "the invariant is
+  // enforced by the database, so no application bug or race can violate it."
+  'ck_ticket_types_inventory',
+  'ck_ticket_types_counters',
+  'ck_ticket_types_price',
+  // A hold cannot be both released and converted — that would mean the counters moved twice.
+  'ck_ticket_holds_outcome',
+  'ck_orders_total',
+  // A ticket marked used with no time is a scan nobody can investigate.
+  'ck_tickets_used',
 ];
 
 /**

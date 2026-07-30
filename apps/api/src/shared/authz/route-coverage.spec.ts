@@ -49,6 +49,12 @@ const AUTHENTICATED_ONLY: Record<string, string> = {
   'PredictionsController.answer': 'Submits the caller’s own prediction',
   'LoyaltyController.me': 'Reads the caller’s own balance and history',
 
+  // Ticketing. All three act on the caller's own basket or order, and the identity comes
+  // from the token — a userId parameter on any of them would be the bypass to look for.
+  'TicketingController.hold': 'Claims inventory for the caller',
+  'TicketingController.startCheckout': 'Pays for the caller’s own reservation',
+  'TicketingController.order': 'Reads the caller’s own order',
+
   'FollowsController.list': 'Lists the players the caller follows',
   'FollowsController.status': 'Reports whether the caller follows a player',
   'FollowsController.follow': 'Adds a follow for the caller',

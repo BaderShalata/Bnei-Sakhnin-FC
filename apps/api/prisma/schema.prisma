@@ -92,6 +92,9 @@ model User {
   predictionAnswers       PredictionAnswer[]
   loyaltyTransactions     LoyaltyTransaction[]
   loyaltyAccount          LoyaltyAccount?
+  ticketHolds             TicketHold[]
+  orders                  Order[]
+  tickets                 Ticket[]
 
   @@index([status])
   @@index([createdAt])
@@ -684,6 +687,7 @@ model Match {
   polls               Poll[]
   teamStats           MatchTeamStats[]
   predictionQuestions PredictionQuestion[]
+  ticketTypes         TicketType[]
 
   // "Next match" and "recent results" are both ordered by kickoff, so the index is.
   @@index([kickoffAt])
@@ -1289,4 +1293,215 @@ model LoyaltyAccount {
   /// Descending, for the leaderboard's only query.
   @@index([balance(sort: Desc)])
   @@map("loyalty_accounts")
+}
+
+// ─── Ticketing (Phase 4) ─────────────────────────────────────────────────────
+
+enum OrderStatus {
+  pending
+  paid
+  cancelled
+  refunded
+}
+
+enum PaymentStatus {
+  pending
+  authorised
+  captured
+  failed
+  refunded
+}
+
+enum TicketStatus {
+  issued
+  used
+  void
+}
+
+/// What is on sale for a fixture, and how much of it is left.
+///
+/// General admission: a capacity with counters, not a seat map. The counters are guarded by
+/// a CHECK constraint rather than by application code — `held + sold <= capacity` is the
+/// invariant the whole feature rests on, and an invariant enforced in a service is one that
+/// a second service, a script, or a race can walk past.
+model TicketType {
+  id      String @id @db.Uuid
+  matchId String @map("match_id") @db.Uuid
+  match   Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  key        String @db.VarChar(40)
+  /// Integer agorot. Never a float — floating-point currency is a defect, not a trade-off.
+  priceMinor Int    @map("price_minor")
+  currency   String @default("ILS") @db.Char(3)
+
+  capacity Int
+  held     Int @default(0)
+  sold     Int @default(0)
+
+  /// Beyond this, the type is off sale regardless of remaining capacity.
+  salesCloseAt DateTime @map("sales_close_at") @db.Timestamptz(3)
+
+  maxPerUser Int @default(6) @map("max_per_user")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  translations TicketTypeTranslation[]
+  holds        TicketHold[]
+  orderItems   OrderItem[]
+  tickets      Ticket[]
+
+  @@unique([matchId, key])
+  @@map("ticket_types")
+}
+
+model TicketTypeTranslation {
+  id           String     @id @db.Uuid
+  ticketTypeId String     @map("ticket_type_id") @db.Uuid
+  ticketType   TicketType @relation(fields: [ticketTypeId], references: [id], onDelete: Cascade)
+
+  locale String @db.VarChar(5)
+  name   String @db.VarChar(80)
+
+  @@unique([ticketTypeId, locale])
+  @@map("ticket_type_translations")
+}
+
+/// A short-lived claim on inventory while a supporter pays.
+///
+/// `expiresAt` is honoured on **every read path**, not only by the sweeper. A stalled worker
+/// must not be able to hold seats out of sale — the design says so explicitly, and it is the
+/// difference between a late job and a match that does not sell out.
+model TicketHold {
+  id           String     @id @db.Uuid
+  ticketTypeId String     @map("ticket_type_id") @db.Uuid
+  ticketType   TicketType @relation(fields: [ticketTypeId], references: [id], onDelete: Cascade)
+  userId       String     @map("user_id") @db.Uuid
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  quantity  Int
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  /// Set when the hold becomes an order, so a released hold and a converted one are
+  /// distinguishable rather than both simply absent.
+  releasedAt  DateTime? @map("released_at") @db.Timestamptz(3)
+  convertedAt DateTime? @map("converted_at") @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  order Order?
+
+  @@index([ticketTypeId, expiresAt])
+  @@index([userId])
+  @@map("ticket_holds")
+}
+
+model Order {
+  id     String      @id @db.Uuid
+  userId String      @map("user_id") @db.Uuid
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status OrderStatus @default(pending)
+
+  holdId String?     @unique @map("hold_id") @db.Uuid
+  hold   TicketHold? @relation(fields: [holdId], references: [id], onDelete: SetNull)
+
+  /// Computed server-side from the catalogue. The client sends identifiers and quantities,
+  /// never amounts — price tampering is already a defect this project has seen once.
+  totalMinor Int    @map("total_minor")
+  currency   String @default("ILS") @db.Char(3)
+
+  /// Replays return the original result rather than charging twice.
+  idempotencyKey String @unique @map("idempotency_key") @db.VarChar(160)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  items    OrderItem[]
+  payments Payment[]
+  tickets  Ticket[]
+
+  @@index([userId, createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id      String @id @db.Uuid
+  orderId String @map("order_id") @db.Uuid
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  ticketTypeId String     @map("ticket_type_id") @db.Uuid
+  ticketType   TicketType @relation(fields: [ticketTypeId], references: [id])
+
+  quantity       Int
+  /// The price at the moment of sale, copied rather than referenced: a later price change
+  /// must not rewrite what somebody was charged.
+  unitPriceMinor Int @map("unit_price_minor")
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+model Payment {
+  id      String        @id @db.Uuid
+  orderId String        @map("order_id") @db.Uuid
+  order   Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status  PaymentStatus @default(pending)
+
+  amountMinor Int    @map("amount_minor")
+  currency    String @default("ILS") @db.Char(3)
+
+  provider          String  @db.VarChar(40)
+  providerReference String? @map("provider_reference") @db.VarChar(120)
+
+  /// No card data. Ever. Only what a receipt needs.
+  cardBrand    String? @map("card_brand") @db.VarChar(20)
+  cardLastFour String? @map("card_last_four") @db.Char(4)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([orderId])
+  @@map("payments")
+}
+
+/// Every webhook the provider has sent, by their event id.
+///
+/// The unique index is the replay defence: a provider retrying a delivery is normal, and
+/// processing it twice would issue a second set of tickets.
+model WebhookEvent {
+  id          String    @id @db.Uuid
+  provider    String    @db.VarChar(40)
+  eventId     String    @map("event_id") @db.VarChar(160)
+  receivedAt  DateTime  @default(now()) @map("received_at") @db.Timestamptz(3)
+  processedAt DateTime? @map("processed_at") @db.Timestamptz(3)
+
+  @@unique([provider, eventId])
+  @@map("webhook_events")
+}
+
+/// An issued ticket.
+///
+/// `tokenNonce` is what the QR carries, never this row's id. A database identifier in a QR
+/// is an invitation to enumerate.
+model Ticket {
+  id           String       @id @db.Uuid
+  orderId      String       @map("order_id") @db.Uuid
+  order        Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  ticketTypeId String       @map("ticket_type_id") @db.Uuid
+  ticketType   TicketType   @relation(fields: [ticketTypeId], references: [id])
+  userId       String       @map("user_id") @db.Uuid
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status       TicketStatus @default(issued)
+
+  tokenNonce String @unique @map("token_nonce") @db.VarChar(64)
+
+  usedAt       DateTime? @map("used_at") @db.Timestamptz(3)
+  usedGate     String?   @map("used_gate") @db.VarChar(40)
+  usedByUserId String?   @map("used_by_user_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([orderId])
+  @@index([userId])
+  @@map("tickets")
 }

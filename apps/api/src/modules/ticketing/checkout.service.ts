@@ -1,0 +1,290 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import { randomBytes } from 'node:crypto';
+
+import { PrismaService } from '@/shared/database/prisma.service';
+import { AuditService } from '@/shared/audit/audit.service';
+import { uuidv7 } from '@/shared/database/uuid';
+import { AppError } from '@/shared/errors/error-codes';
+import { InventoryService } from './inventory.service';
+import { MockPaymentProvider, type WebhookPayload } from './payment-provider';
+
+/**
+ * Checkout and payment.
+ *
+ * Three rules from ARCHITECTURE §7.2, all of which are about not trusting the client:
+ *
+ * 1. **The total is computed server-side** from the held inventory. The request carries a
+ *    hold id, not an amount. Price tampering is not hypothetical here — the legacy app had
+ *    it (audit §9.8).
+ * 2. **Checkout is idempotent.** A replayed request returns the original order rather than
+ *    creating a second one, because a supporter double-tapping "pay" on a slow connection is
+ *    the ordinary case.
+ * 3. **The webhook sells the tickets, not the client.** A redirect back from the provider
+ *    proves nothing; a signed webhook does.
+ */
+@Injectable()
+export class CheckoutService {
+  private readonly logger = new Logger(CheckoutService.name);
+  private readonly provider = new MockPaymentProvider(
+    process.env.PAYMENT_WEBHOOK_SECRET ?? 'mock-secret-for-local-development',
+  );
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly inventory: InventoryService,
+    private readonly audit: AuditService,
+  ) {}
+
+  /** Start a payment for an existing hold. */
+  async checkout(holdId: string, userId: string, idempotencyKey: string, now = new Date()) {
+    if (!idempotencyKey || idempotencyKey.length < 8) {
+      throw AppError.validation('An Idempotency-Key header is required for checkout.');
+    }
+
+    const existing = await this.prisma.order.findUnique({
+      where: { idempotencyKey },
+      include: { payments: true },
+    });
+    if (existing) {
+      // The replay path. Returning the original result is the whole point of the key: the
+      // alternative is a second order, and eventually a second charge.
+      if (existing.userId !== userId) {
+        // Someone else's key. Refused rather than answered, since the reply would disclose
+        // another supporter's order.
+        throw AppError.forbidden();
+      }
+      return this.describe(existing.id);
+    }
+
+    const hold = await this.prisma.ticketHold.findUnique({
+      where: { id: holdId },
+      include: { ticketType: true },
+    });
+    if (!hold || hold.userId !== userId) throw AppError.notFound('Reservation');
+    if (hold.releasedAt || hold.expiresAt <= now) {
+      throw AppError.validation(
+        'That reservation has expired. Please choose your tickets again.',
+      );
+    }
+    if (hold.convertedAt)
+      throw AppError.conflict('That reservation has already been paid for.');
+
+    // Server-side, from the catalogue row. Nothing the caller sent contributes a number.
+    const unitPriceMinor = hold.ticketType.priceMinor;
+    const totalMinor = unitPriceMinor * hold.quantity;
+
+    const orderId = uuidv7();
+    const session = await this.provider.createSession(orderId, totalMinor);
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.order.create({
+        data: {
+          id: orderId,
+          userId,
+          holdId,
+          status: 'pending',
+          totalMinor,
+          currency: hold.ticketType.currency,
+          idempotencyKey,
+          items: {
+            create: [
+              {
+                id: uuidv7(),
+                ticketTypeId: hold.ticketTypeId,
+                quantity: hold.quantity,
+                unitPriceMinor,
+              },
+            ],
+          },
+          payments: {
+            create: [
+              {
+                id: uuidv7(),
+                status: 'pending',
+                amountMinor: totalMinor,
+                currency: hold.ticketType.currency,
+                provider: this.provider.name,
+                providerReference: session.reference,
+              },
+            ],
+          },
+        },
+      });
+
+      await this.audit.record(
+        {
+          action: 'order.created',
+          entityType: 'order',
+          entityId: orderId,
+          actorUserId: userId,
+          afterState: { totalMinor, quantity: hold.quantity },
+        },
+        tx,
+      );
+    });
+
+    return { orderId, totalMinor, redirectUrl: session.redirectUrl, status: 'pending' };
+  }
+
+  /**
+   * Handle a provider webhook.
+   *
+   * The signature is checked before the body is parsed, the event id is recorded for
+   * idempotency, and only then is anything sold. A retry from the provider is normal and
+   * must not issue a second set of tickets.
+   */
+  async handleWebhook(rawBody: string, signature: string, now = new Date()) {
+    const payload = this.provider.verify(rawBody, signature);
+    if (!payload) {
+      // Deliberately terse. A forged webhook should learn nothing about why it failed.
+      throw AppError.forbidden('Invalid webhook signature');
+    }
+
+    try {
+      await this.prisma.webhookEvent.create({
+        data: { id: uuidv7(), provider: this.provider.name, eventId: payload.eventId },
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        // Already handled. Acknowledged rather than refused, or the provider retries for
+        // ever against an endpoint that is working correctly.
+        this.logger.debug({ eventId: payload.eventId }, 'Webhook replay ignored');
+        return { status: 'already_processed' as const };
+      }
+      throw error;
+    }
+
+    return this.applyOutcome(payload, now);
+  }
+
+  private async applyOutcome(payload: WebhookPayload, now: Date) {
+    const payment = await this.prisma.payment.findFirst({
+      where: { providerReference: payload.reference },
+      include: { order: { include: { items: true } } },
+    });
+    if (!payment) {
+      this.logger.warn({ reference: payload.reference }, 'Webhook for an unknown payment');
+      return { status: 'unknown_payment' as const };
+    }
+
+    if (payload.outcome === 'failed') {
+      await this.prisma.$transaction(async (tx) => {
+        await tx.payment.update({ where: { id: payment.id }, data: { status: 'failed' } });
+        await tx.order.update({
+          where: { id: payment.orderId },
+          data: { status: 'cancelled' },
+        });
+      });
+      // The hold goes back on sale immediately rather than waiting to lapse: a failed
+      // payment is a decision, not a silence.
+      if (payment.order.holdId) await this.inventory.release(payment.order.holdId, now);
+      return { status: 'failed' as const };
+    }
+
+    // The amount is checked against what the order says, not trusted from the webhook. A
+    // provider that reports a smaller capture than the order is a reconciliation problem,
+    // and issuing tickets for it would make it a free one.
+    if (payload.amountMinor !== payment.order.totalMinor) {
+      this.logger.error(
+        {
+          orderId: payment.orderId,
+          expected: payment.order.totalMinor,
+          received: payload.amountMinor,
+        },
+        'Webhook amount does not match the order — not issuing tickets',
+      );
+      return { status: 'amount_mismatch' as const };
+    }
+
+    const tickets = await this.prisma.$transaction(async (tx) => {
+      if (payment.order.holdId) {
+        await this.inventory.convert(payment.order.holdId, tx, now);
+      }
+
+      await tx.payment.update({
+        where: { id: payment.id },
+        data: {
+          status: 'captured',
+          ...(payload.cardBrand ? { cardBrand: payload.cardBrand } : {}),
+          ...(payload.cardLastFour ? { cardLastFour: payload.cardLastFour } : {}),
+        },
+      });
+      await tx.order.update({ where: { id: payment.orderId }, data: { status: 'paid' } });
+
+      const created: string[] = [];
+      for (const item of payment.order.items) {
+        for (let i = 0; i < item.quantity; i += 1) {
+          const id = uuidv7();
+          await tx.ticket.create({
+            data: {
+              id,
+              orderId: payment.orderId,
+              ticketTypeId: item.ticketTypeId,
+              userId: payment.order.userId,
+              // The QR carries this, never the row id. A database identifier in a QR code
+              // is an invitation to enumerate.
+              tokenNonce: randomBytes(24).toString('base64url'),
+            },
+          });
+          created.push(id);
+        }
+      }
+
+      await this.audit.record(
+        {
+          action: 'order.paid',
+          entityType: 'order',
+          entityId: payment.orderId,
+          actorUserId: payment.order.userId,
+          afterState: { tickets: created.length, totalMinor: payment.order.totalMinor },
+        },
+        tx,
+      );
+
+      return created;
+    });
+
+    await this.prisma.webhookEvent.updateMany({
+      where: { provider: this.provider.name, eventId: payload.eventId },
+      data: { processedAt: now },
+    });
+
+    this.logger.log(
+      { orderId: payment.orderId, tickets: tickets.length },
+      'Order paid and tickets issued',
+    );
+    return { status: 'paid' as const, tickets: tickets.length };
+  }
+
+  async describe(orderId: string) {
+    const order = await this.prisma.order.findUnique({
+      where: { id: orderId },
+      include: { payments: true, tickets: { select: { id: true, status: true } } },
+    });
+    if (!order) throw AppError.notFound('Order');
+    return {
+      orderId: order.id,
+      status: order.status,
+      totalMinor: order.totalMinor,
+      currency: order.currency,
+      tickets: order.tickets.length,
+      redirectUrl: order.payments[0]
+        ? `/mock-checkout/${order.payments[0].providerReference}?order=${order.id}`
+        : null,
+    };
+  }
+
+  async ownsOrder(orderId: string, userId: string): Promise<boolean> {
+    const order = await this.prisma.order.findUnique({
+      where: { id: orderId },
+      select: { userId: true },
+    });
+    return order?.userId === userId;
+  }
+
+  /** Exposed so tests and the local mock checkout page can sign a body. */
+  signForTesting(rawBody: string): string {
+    return this.provider.sign(rawBody);
+  }
+}
