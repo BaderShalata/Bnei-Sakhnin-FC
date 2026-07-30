@@ -275,6 +275,52 @@ export class CheckoutService {
     };
   }
 
+  /**
+   * A supporter's tickets, each with a freshly minted QR token.
+   *
+   * Minted per request and short-lived rather than stored. A stored token is a permanent
+   * credential sitting in a database and in every screenshot ever taken of it; a fresh one
+   * means a picture posted online last week will not open a gate this week.
+   *
+   * Two hours, which comfortably covers the journey and the queue without covering the
+   * following fixture.
+   */
+  async ticketsFor(
+    userId: string,
+    tokens: { issue: (n: string, m: string, e: Date) => string },
+  ) {
+    const tickets = await this.prisma.ticket.findMany({
+      where: { userId, status: 'issued' },
+      include: {
+        ticketType: {
+          select: {
+            key: true,
+            matchId: true,
+            translations: true,
+            match: {
+              select: {
+                kickoffAt: true,
+                homeTeam: { select: { translations: true } },
+                awayTeam: { select: { translations: true } },
+              },
+            },
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    const expiresAt = new Date(Date.now() + 2 * 60 * 60 * 1000);
+    return tickets.map((ticket) => ({
+      id: ticket.id,
+      typeName: ticket.ticketType.translations[0]?.name ?? ticket.ticketType.key,
+      matchId: ticket.ticketType.matchId,
+      kickoffAt: ticket.ticketType.match.kickoffAt.toISOString(),
+      token: tokens.issue(ticket.tokenNonce, ticket.ticketType.matchId, expiresAt),
+      tokenExpiresAt: expiresAt.toISOString(),
+    }));
+  }
+
   async ownsOrder(orderId: string, userId: string): Promise<boolean> {
     const order = await this.prisma.order.findUnique({
       where: { id: orderId },

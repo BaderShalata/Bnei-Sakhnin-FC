@@ -54,6 +54,7 @@ const AUTHENTICATED_ONLY: Record<string, string> = {
   'TicketingController.hold': 'Claims inventory for the caller',
   'TicketingController.startCheckout': 'Pays for the caller’s own reservation',
   'TicketingController.order': 'Reads the caller’s own order',
+  'TicketingController.myTickets': 'Lists the caller’s own tickets',
 
   'FollowsController.list': 'Lists the players the caller follows',
   'FollowsController.status': 'Reports whether the caller follows a player',

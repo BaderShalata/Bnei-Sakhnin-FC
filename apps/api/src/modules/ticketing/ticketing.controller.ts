@@ -19,6 +19,7 @@ import { AppError } from '@/shared/errors/error-codes';
 import { isLocale, parseAcceptLanguage } from '../content/locale';
 import { CheckoutService } from './checkout.service';
 import { InventoryService } from './inventory.service';
+import { TicketTokenService } from './ticket-token';
 
 class HoldDto {
   @ApiProperty()
@@ -47,6 +48,7 @@ export class TicketingController {
   constructor(
     private readonly inventory: InventoryService,
     private readonly checkout: CheckoutService,
+    private readonly tokens: TicketTokenService,
   ) {}
 
   @Get('availability/:matchId')
@@ -113,6 +115,17 @@ export class TicketingController {
     const raw = request.rawBody?.toString('utf8');
     if (!raw || !signature) throw AppError.forbidden('Invalid webhook signature');
     return this.checkout.handleWebhook(raw, signature);
+  }
+
+  @Get('mine')
+  @ApiOperation({
+    summary: 'The caller’s tickets, with a QR token for each',
+    description:
+      'The token is minted per request and short-lived. A screenshot taken on the way to ' +
+      'the ground still works; one posted online last week does not.',
+  })
+  myTickets(@CurrentUser() user: AuthenticatedUser) {
+    return this.checkout.ticketsFor(user.id, this.tokens);
   }
 
   @Get('orders/:id')
