@@ -5,6 +5,17 @@ import { closeDatabase, prisma } from '@/test/integration-setup';
 import { LoyaltyService } from './loyalty.service';
 import { PredictionsService } from './predictions.service';
 import type { PrismaService } from '@/shared/database/prisma.service';
+import type { MembershipService } from '@/modules/membership/membership.service';
+import { NO_MEMBERSHIP } from '@/modules/membership/benefits';
+
+/**
+ * A stub membership service. These suites are about the behaviour under test, not about
+ * membership — a real one would make every expectation depend on a tier configuration that
+ * has nothing to do with what is being asserted.
+ */
+const noMembership = {
+  benefitsFor: () => Promise.resolve(NO_MEMBERSHIP),
+} as unknown as MembershipService;
 
 /**
  * Predictions, against a real database.
@@ -14,7 +25,7 @@ import type { PrismaService } from '@/shared/database/prisma.service';
  * snapshot rather than a reference, and because the snapshot is frozen by a database
  * trigger the moment it scores anything — not by a service remembering to.
  */
-const loyalty = () => new LoyaltyService(prisma as unknown as PrismaService);
+const loyalty = () => new LoyaltyService(prisma as unknown as PrismaService, noMembership);
 const service = () => new PredictionsService(prisma as unknown as PrismaService, loyalty());
 
 const users: string[] = [];

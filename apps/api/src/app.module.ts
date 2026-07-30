@@ -20,6 +20,7 @@ import { EngagementModule } from './modules/engagement/engagement.module';
 import { TicketingModule } from './modules/ticketing/ticketing.module';
 import { CommerceModule } from './modules/commerce/commerce.module';
 import { CommunityModule } from './modules/community/community.module';
+import { MembershipModule } from './modules/membership/membership.module';
 import { FlagsModule } from './shared/flags/flags.module';
 import { SearchModule } from './modules/search/search.module';
 
@@ -102,6 +103,7 @@ const env = loadEnv();
     TicketingModule,
     CommerceModule,
     CommunityModule,
+    MembershipModule,
     FlagsModule,
     HealthModule,
   ],

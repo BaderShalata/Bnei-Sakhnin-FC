@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 
+import { MembershipModule } from '../membership/membership.module';
+
 import { PollsController } from './polls.controller';
 import { PollsService } from './polls.service';
 import { AdminPollsController } from './admin-polls.controller';
@@ -16,6 +18,7 @@ import { PredictionsService } from './predictions.service';
  * Sunday evening. Predictions, the loyalty ledger and leaderboards follow into this module.
  */
 @Module({
+  imports: [MembershipModule],
   controllers: [
     PollsController,
     AdminPollsController,

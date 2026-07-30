@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 
+import { MembershipModule } from '../membership/membership.module';
+
 import { TicketingController } from './ticketing.controller';
 import { ScanController } from './scan.controller';
 import { ScanService } from './scan.service';
@@ -21,6 +23,7 @@ import { ScannerDeviceGuard } from './scanner-device.guard';
  * over an opaque nonce, verified at a gate that may have no network).
  */
 @Module({
+  imports: [MembershipModule],
   controllers: [
     TicketingController,
     ScanController,

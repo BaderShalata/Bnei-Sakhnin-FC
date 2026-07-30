@@ -124,6 +124,61 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Added — Phase 7: membership and season tickets (2026-07-30)
+
+Three tiers, a digital card, and — the part that makes it a membership rather than a badge —
+**benefits that are enforced**. A tier whose benefits are only printed on a card is a
+subscription the club cannot honour, which is a refund conversation rather than a feature. So
+each one bites somewhere real:
+
+- **The loyalty multiplier** is applied at the single place points enter the ledger, not at
+  each caller that awards them. A multiplier applied at the call site is one a new caller
+  forgets, and the supporter who paid for it never finds out. Deductions are deliberately
+  untouched — spending 100 points costs 100, not 150, or membership punishes the member for
+  using it.
+- **The shop discount** is applied server-side at checkout, combined with any coupon rather
+  than replacing it, and the two together are clamped to the basket so they can never take a
+  total negative.
+- **The ticket priority window** is checked where the claim is made, not where the button is
+  drawn. A benefit checked only in the app is one anybody can have by sending the request
+  themselves — and a member who paid for early access would be queueing next to them.
+
+`ticket_types` grew a `general_sale_at`, because a priority window needs something to be early
+relative to and "on sale" previously meant "exists". **Null means on sale now**: a fixture whose
+window nobody filled in must not stop selling by omission.
+
+**Season tickets are built on the Phase 4 ticketing domain rather than beside it.** On purchase
+an ordinary `Ticket` is issued for every remaining home fixture, so the gate, the scanner, the
+offline manifest and the duplicate detection all work on them with no special case. A season
+ticket that needed its own scanner path would be a second place for a turnstile to be wrong, on
+the one day of the week nobody can debug it. Issuing is idempotent per fixture rather than
+tracked by a high-water mark, because a fixture added to a season later would sit permanently
+below any watermark.
+
+A membership is bought through the same checkout as everything else — a third kind of order
+line — and granted by the **webhook**, never by the client's redirect. Renewing extends from the
+current end date rather than from today, so renewing a fortnight early does not throw the
+fortnight away. Card numbers are random rather than sequential: a counter tells the holder how
+many members the club has and lets them read out somebody else's.
+
+Two defects found by driving it:
+
+- **A ×1.25 tier displayed as "×1.3".** The multiplier was rendered at a fixed one decimal
+  place, which overstated a real benefit by four per cent — in the club's favour, which is the
+  worse of the two directions to be wrong in.
+- **A season ticket tried to attach its tickets to a membership id where an order id belongs.**
+  Caught by the foreign key rather than by a typecheck, because both are UUIDs.
+
+**Fantasy is deliberately not built.** The plan is explicit: "not started until match, player,
+and statistics data has been stable for a full season segment." That has not happened, and a
+game built on statistics that are still moving produces a league table supporters cannot trust
+and a support queue nobody planned for.
+
+26 unit tests for the benefit arithmetic, 17 integration tests driving the three modules that
+consume it. Verified live: joined Gold → the webhook granted it → card issued → a ₪130 basket
+quoted at ₪117 with the member discount shown as its own line → tickets six hours before
+general sale allowed for the member and refused for a non-member with the exact time they open.
+
 #### Added — Phase 6: the community, behind a flag that is off (2026-07-30)
 
 Supporter posts, comments, likes, reports, blocks — and, before any of it, the moderation

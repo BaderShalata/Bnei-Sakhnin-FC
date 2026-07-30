@@ -6,6 +6,8 @@ import { AuditService } from '@/shared/audit/audit.service';
 import { uuidv7 } from '@/shared/database/uuid';
 import { AppError } from '@/shared/errors/error-codes';
 import { MockPaymentProvider } from '../ticketing/payment-provider';
+import { MembershipService } from '../membership/membership.service';
+import { memberDiscount } from '../membership/benefits';
 import { CartService } from './cart.service';
 import { checkCoupon, discountFor, refusalMessage, type CouponTerms } from './pricing';
 
@@ -42,6 +44,7 @@ export class ShopCheckoutService {
     private readonly prisma: PrismaService,
     private readonly cart: CartService,
     private readonly audit: AuditService,
+    private readonly membership: MembershipService,
   ) {}
 
   /**
@@ -63,11 +66,20 @@ export class ShopCheckoutService {
     const coupon = couponCode
       ? await this.resolveCoupon(couponCode, userId, view.subtotalMinor, now)
       : null;
+    const benefits = await this.membership.benefitsFor(userId, now);
+    const member = memberDiscount(view.subtotalMinor, benefits);
+    const discountMinor = this.combineDiscounts(
+      view.subtotalMinor,
+      member,
+      coupon?.discountMinor ?? 0,
+    );
 
     return {
       subtotalMinor: view.subtotalMinor,
-      discountMinor: coupon?.discountMinor ?? 0,
-      totalMinor: view.subtotalMinor - (coupon?.discountMinor ?? 0),
+      discountMinor,
+      memberDiscountMinor: member,
+      couponDiscountMinor: Math.max(0, discountMinor - member),
+      totalMinor: view.subtotalMinor - discountMinor,
       currency: view.currency,
       couponCode: coupon?.code ?? null,
       lines: view.lines,
@@ -184,7 +196,15 @@ export class ShopCheckoutService {
       const coupon = couponCode
         ? await this.resolveCoupon(couponCode, userId, subtotalMinor, now, tx)
         : null;
-      const discountMinor = coupon?.discountMinor ?? 0;
+      // The member discount is server-side and unconditional — the client never sends it and
+      // cannot decline it. Combined with any coupon rather than replaced by it, and the
+      // combination is clamped so the two together can never exceed the basket.
+      const benefits = await this.membership.benefitsFor(userId, now);
+      const discountMinor = this.combineDiscounts(
+        subtotalMinor,
+        memberDiscount(subtotalMinor, benefits),
+        coupon?.discountMinor ?? 0,
+      );
       const totalMinor = subtotalMinor - discountMinor;
 
       const session = await this.provider.createSession(orderId, totalMinor);
@@ -284,6 +304,17 @@ export class ShopCheckoutService {
     this.logger.log({ orderId, totalMinor: priced.totalMinor }, 'Shop order created');
 
     return { orderId, status: 'pending', ...priced };
+  }
+
+  /**
+   * A member discount and a coupon, together.
+   *
+   * Added rather than "best of", because a member who was sent an apology code should get
+   * both — and clamped to the subtotal, because two generous discounts on a small basket
+   * would otherwise take the total negative and ask the provider to pay the supporter.
+   */
+  private combineDiscounts(subtotalMinor: number, member: number, coupon: number): number {
+    return Math.max(0, Math.min(member + coupon, subtotalMinor));
   }
 
   /**

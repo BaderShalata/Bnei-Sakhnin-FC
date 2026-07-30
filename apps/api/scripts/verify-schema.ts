@@ -47,6 +47,10 @@ const REQUIRED_INDEXES = [
   // Two overlapping suspensions mean lifting one leaves the other, which reads to the
   // supporter as a ban nobody will admit to.
   'uq_community_suspensions_active',
+  // Two overlapping memberships mean cancelling the first leaves the second, and the
+  // supporter is charged for something nobody can see.
+  'uq_memberships_active',
+  'uq_season_tickets_user_season',
 ];
 
 /**
@@ -113,6 +117,16 @@ const REQUIRED_CONSTRAINTS = [
   'ck_community_suspensions_reason',
   'ck_community_suspensions_window',
   'ck_blocked_words_severity',
+  // Membership. A multiplier below 1 would make membership cost points; 100% off is a free
+  // shop. Both are typos with a ledger on the other end of them.
+  'ck_membership_tiers_multiplier',
+  'ck_membership_tiers_discount',
+  'ck_membership_tiers_priority',
+  'ck_membership_tiers_price',
+  'ck_membership_tiers_duration',
+  'ck_memberships_window',
+  'ck_memberships_cancelled',
+  'ck_season_tickets_issued',
 ];
 
 /**

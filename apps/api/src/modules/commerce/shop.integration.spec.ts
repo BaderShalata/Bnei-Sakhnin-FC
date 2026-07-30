@@ -6,7 +6,18 @@ import { CartService } from './cart.service';
 import { ShopCheckoutService } from './shop-checkout.service';
 import { AdminShopService } from './admin-shop.service';
 import type { PrismaService } from '@/shared/database/prisma.service';
+import type { MembershipService } from '@/modules/membership/membership.service';
+import { NO_MEMBERSHIP } from '@/modules/membership/benefits';
 import type { AuditService } from '@/shared/audit/audit.service';
+
+/**
+ * A stub membership service. These suites are about the behaviour under test, not about
+ * membership — a real one would make every expectation depend on a tier configuration that
+ * has nothing to do with what is being asserted.
+ */
+const noMembership = {
+  benefitsFor: () => Promise.resolve(NO_MEMBERSHIP),
+} as unknown as MembershipService;
 
 /**
  * The shop, against a real database.
@@ -21,7 +32,7 @@ const audit = { record: () => Promise.resolve() } as unknown as AuditService;
 const db = prisma as unknown as PrismaService;
 
 const carts = () => new CartService(db);
-const checkout = () => new ShopCheckoutService(db, carts(), audit);
+const checkout = () => new ShopCheckoutService(db, carts(), audit, noMembership);
 const admin = () => new AdminShopService(db, audit);
 
 const users: string[] = [];

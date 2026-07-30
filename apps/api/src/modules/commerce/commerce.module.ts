@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 
+import { MembershipModule } from '../membership/membership.module';
+
 import { MediaModule } from '../media/media.module';
 import { AdminShopController } from './admin-shop.controller';
 import { AdminShopService } from './admin-shop.service';
@@ -21,7 +23,7 @@ import { ShopController } from './shop.controller';
  * stock. A parallel commerce checkout would be a second place for a double charge to live.
  */
 @Module({
-  imports: [MediaModule],
+  imports: [MembershipModule, MediaModule],
   controllers: [ShopController, AdminShopController],
   providers: [CatalogueService, CartService, ShopCheckoutService, AdminShopService],
   exports: [CatalogueService, CartService],

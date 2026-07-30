@@ -4,6 +4,8 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '@/shared/database/prisma.service';
 import { uuidv7 } from '@/shared/database/uuid';
 import { AppError } from '@/shared/errors/error-codes';
+import { MembershipService } from '../membership/membership.service';
+import { mayBuyYet } from '../membership/benefits';
 
 /** How long a supporter has to pay before their claim goes back on sale. */
 export const HOLD_TTL_MS = 10 * 60 * 1000;
@@ -27,7 +29,10 @@ export const HOLD_TTL_MS = 10 * 60 * 1000;
 export class InventoryService {
   private readonly logger = new Logger(InventoryService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly membership: MembershipService,
+  ) {}
 
   /**
    * What is genuinely available, with expired holds discounted.
@@ -104,14 +109,30 @@ export class InventoryService {
           price_minor: number;
           max_per_user: number;
           sales_close_at: Date;
+          general_sale_at: Date | null;
         }[]
-      >`SELECT id, capacity, held, sold, price_minor, max_per_user, sales_close_at
+      >`SELECT id, capacity, held, sold, price_minor, max_per_user, sales_close_at, general_sale_at
         FROM ticket_types WHERE id = ${ticketTypeId}::uuid FOR UPDATE`;
 
       if (!type) throw AppError.notFound('Ticket type');
 
       if (type.sales_close_at <= now) {
         throw AppError.validation('Sales have closed for this ticket.');
+      }
+
+      // The membership priority window, enforced where the claim is made rather than where
+      // the button is drawn. A benefit checked only in the app is one anybody can have by
+      // sending the request themselves — and a member who paid for early access would be
+      // queueing alongside them.
+      const benefits = await this.membership.benefitsFor(userId, now);
+      const window = mayBuyYet(type.general_sale_at, benefits, now);
+      if (!window.allowed) {
+        // Says when, not just no. "Not yet" with no time is indistinguishable from "never",
+        // and a member who paid for priority is exactly the person who will ask.
+        throw AppError.validation(
+          `These go on sale at ${window.opensAt.toISOString().slice(11, 16)} on ` +
+            `${window.opensAt.toISOString().slice(0, 10)}.`,
+        );
       }
 
       // Lapsed holds return to the pool here, inside the same transaction that is about to

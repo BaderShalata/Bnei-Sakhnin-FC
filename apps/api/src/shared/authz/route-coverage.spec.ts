@@ -56,6 +56,14 @@ const AUTHENTICATED_ONLY: Record<string, string> = {
   'TicketingController.order': 'Reads the caller’s own order',
   'TicketingController.myTickets': 'Lists the caller’s own tickets',
 
+  // Membership. Tiers are public — the price of joining is the first thing somebody deciding
+  // whether to join wants to see. The rest is the caller's own membership, and there is no
+  // permission a supporter could hold that would add anything.
+  'MembershipController.card': 'Reads the caller’s own membership card',
+  'MembershipController.join': 'Buys or renews the caller’s own membership',
+  'MembershipController.seasonTicket':
+    'Claims the season ticket the caller’s membership includes',
+
   // The community. Reading is public; everything that acts is the caller's own doing, and
   // the identity comes from the token — a userId in any of these bodies would be the bypass
   // to look for. There is no permission a supporter could hold that would add anything:

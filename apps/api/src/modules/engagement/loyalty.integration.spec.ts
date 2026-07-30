@@ -4,6 +4,17 @@ import { randomUUID } from 'node:crypto';
 import { closeDatabase, prisma } from '@/test/integration-setup';
 import { LoyaltyService } from './loyalty.service';
 import type { PrismaService } from '@/shared/database/prisma.service';
+import type { MembershipService } from '@/modules/membership/membership.service';
+import { NO_MEMBERSHIP } from '@/modules/membership/benefits';
+
+/**
+ * A stub membership service. These suites are about the behaviour under test, not about
+ * membership — a real one would make every expectation depend on a tier configuration that
+ * has nothing to do with what is being asserted.
+ */
+const noMembership = {
+  benefitsFor: () => Promise.resolve(NO_MEMBERSHIP),
+} as unknown as MembershipService;
 
 /**
  * The loyalty ledger, against a real database.
@@ -16,7 +27,7 @@ import type { PrismaService } from '@/shared/database/prisma.service';
  * is: a retry after a timeout is the ordinary case, and two deliveries arriving together
  * both pass a check-then-insert.
  */
-const service = () => new LoyaltyService(prisma as unknown as PrismaService);
+const service = () => new LoyaltyService(prisma as unknown as PrismaService, noMembership);
 const users: string[] = [];
 
 afterAll(async () => {

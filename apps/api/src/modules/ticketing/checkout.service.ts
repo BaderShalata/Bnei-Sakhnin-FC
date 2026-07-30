@@ -8,6 +8,7 @@ import { uuidv7 } from '@/shared/database/uuid';
 import { AppError } from '@/shared/errors/error-codes';
 import { InventoryService } from './inventory.service';
 import { MockPaymentProvider, type WebhookPayload } from './payment-provider';
+import { MembershipService } from '../membership/membership.service';
 
 /**
  * Checkout and payment.
@@ -34,6 +35,7 @@ export class CheckoutService {
     private readonly prisma: PrismaService,
     private readonly inventory: InventoryService,
     private readonly audit: AuditService,
+    private readonly memberships: MembershipService,
   ) {}
 
   /** Start a payment for an existing hold. */
@@ -250,6 +252,23 @@ export class CheckoutService {
               orderId: payment.orderId,
             },
           });
+          continue;
+        }
+
+        if (item.membershipTierId) {
+          // Granted by the webhook, never by checkout — a client's redirect proves nothing.
+          // The same rule that issues tickets and moves stock.
+          const granted = await this.memberships.grant(
+            payment.order.userId,
+            item.membershipTierId,
+            payment.orderId,
+            now,
+            tx,
+          );
+          this.logger.log(
+            { orderId: payment.orderId, cardNumber: granted.cardNumber },
+            'Membership granted',
+          );
           continue;
         }
 

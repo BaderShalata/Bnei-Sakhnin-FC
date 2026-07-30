@@ -7,6 +7,7 @@ import '../../../design_system/showcase_screen.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
 import '../../engagement/presentation/points_screen.dart';
+import '../../membership/presentation/membership_screen.dart';
 import '../../tickets/presentation/wallet_screen.dart';
 import '../../matches/presentation/matches_screen.dart';
 import '../../community/presentation/community_screen.dart';
@@ -149,6 +150,16 @@ class _AccountView extends ConsumerWidget {
           label: const Text('Points and leaderboard'),
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const PointsScreen()),
+          ),
+        ),
+        const SizedBox(height: SakhninTokens.space2),
+        // Above tickets, because a membership changes what a ticket costs and when it can be
+        // bought — somebody deciding about tickets should see it first.
+        OutlinedButton.icon(
+          icon: const Icon(Icons.card_membership_outlined),
+          label: const Text('Membership'),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const MembershipScreen()),
           ),
         ),
         const SizedBox(height: SakhninTokens.space2),

@@ -26,7 +26,8 @@
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "db:seed-polls": "tsx prisma/seed-polls.ts",
     "db:seed-tickets": "tsx prisma/seed-tickets.ts",
-    "db:seed-shop": "tsx prisma/seed-shop.ts"
+    "db:seed-shop": "tsx prisma/seed-shop.ts",
+    "db:seed-membership": "tsx prisma/seed-membership.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1097.0",

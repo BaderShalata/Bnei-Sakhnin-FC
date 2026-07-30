@@ -63,17 +63,17 @@ gantt
     P7 Advanced               :p7, after p5, 60d
 ```
 
-| Phase | Name                                             | Size | Depends on        | Status                      |
-| ----- | ------------------------------------------------ | ---- | ----------------- | --------------------------- |
-| 0     | Discovery & planning                             | M    | —                 | **Done**                    |
-| 0.5   | Containment (security remediation of legacy app) | S    | 0                 | **Done**                    |
-| 1     | Foundation                                       | XL   | 0.5, §3 decisions | **Done**                    |
-| 2     | Content MVP                                      | XL   | 1                 | **Done**                    |
-| 3     | Engagement                                       | L    | 2                 | **Done**                    |
-| 4     | Ticketing                                        | XL   | 2, external deps  | **Built** — gate not passed |
-| 5     | Commerce                                         | L    | 4                 | **Built** — pickup only     |
-| 6     | Community                                        | L    | 3                 | **Built** — flag off        |
-| 7     | Advanced (membership, season tickets, fantasy)   | XL   | 4, 5              | Not started                 |
+| Phase | Name                                             | Size | Depends on        | Status                          |
+| ----- | ------------------------------------------------ | ---- | ----------------- | ------------------------------- |
+| 0     | Discovery & planning                             | M    | —                 | **Done**                        |
+| 0.5   | Containment (security remediation of legacy app) | S    | 0                 | **Done**                        |
+| 1     | Foundation                                       | XL   | 0.5, §3 decisions | **Done**                        |
+| 2     | Content MVP                                      | XL   | 1                 | **Done**                        |
+| 3     | Engagement                                       | L    | 2                 | **Done**                        |
+| 4     | Ticketing                                        | XL   | 2, external deps  | **Built** — gate not passed     |
+| 5     | Commerce                                         | L    | 4                 | **Built** — pickup only         |
+| 6     | Community                                        | L    | 3                 | **Built** — flag off            |
+| 7     | Advanced (membership, season tickets)            | XL   | 4, 5              | **Built** — fantasy not started |
 
 Phases 3 and 4 may run in parallel once Phase 2 lands, given sufficient staffing. Phase 4 is the
 critical path to revenue and has the longest external lead times — **its non-engineering
@@ -97,6 +97,13 @@ gate**, because every one of those gates is about people and process rather than
   plan's own sentence: **"do not launch without named moderators and a rota."** The moderation
   queue, suspensions and blocked-word list exist so that turning the flag on is a decision
   somebody can defend. Chat and the appeal workflow are not built.
+
+- **Phase 7 (Advanced).** Memberships and season tickets are built, and every benefit is
+  enforced rather than printed. **Fantasy is deliberately not started** — this plan's own
+  condition is "not until match, player, and statistics data has been stable for a full season
+  segment", and that has not happened. Membership also carries the sharpest store-policy risk
+  in the programme (§12): `PAYMENT_AND_STORE_POLICY.md` must be re-verified against current
+  Apple and Google rules **immediately before submission**, not assumed from this document.
 
 The payments provider is still `MockPaymentProvider`. Nothing has taken a real payment.
 

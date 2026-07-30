@@ -5,7 +5,18 @@ import { closeDatabase, prisma } from '@/test/integration-setup';
 import { InventoryService } from './inventory.service';
 import { CheckoutService } from './checkout.service';
 import type { PrismaService } from '@/shared/database/prisma.service';
+import type { MembershipService } from '@/modules/membership/membership.service';
+import { NO_MEMBERSHIP } from '@/modules/membership/benefits';
 import type { AuditService } from '@/shared/audit/audit.service';
+
+/**
+ * A stub membership service. These suites are about the behaviour under test, not about
+ * membership — a real one would make every expectation depend on a tier configuration that
+ * has nothing to do with what is being asserted.
+ */
+const noMembership = {
+  benefitsFor: () => Promise.resolve(NO_MEMBERSHIP),
+} as unknown as MembershipService;
 
 /**
  * Ticketing, against a real database.
@@ -17,9 +28,9 @@ import type { AuditService } from '@/shared/audit/audit.service';
  * check-then-insert that a real match-day would break in the first minute.
  */
 const audit = { record: () => Promise.resolve() } as unknown as AuditService;
-const inventory = () => new InventoryService(prisma as unknown as PrismaService);
+const inventory = () => new InventoryService(prisma as unknown as PrismaService, noMembership);
 const checkout = () =>
-  new CheckoutService(prisma as unknown as PrismaService, inventory(), audit);
+  new CheckoutService(prisma as unknown as PrismaService, inventory(), audit, noMembership);
 
 const types: string[] = [];
 const users: string[] = [];

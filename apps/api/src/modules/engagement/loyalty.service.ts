@@ -4,6 +4,8 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '@/shared/database/prisma.service';
 import { uuidv7 } from '@/shared/database/uuid';
 import { AppError } from '@/shared/errors/error-codes';
+import { MembershipService } from '../membership/membership.service';
+import { multiplyPoints } from '../membership/benefits';
 
 export interface LoyaltyMovement {
   points: number;
@@ -49,7 +51,10 @@ const VISIBLE_ON_BOARD = {
 export class LoyaltyService {
   private readonly logger = new Logger(LoyaltyService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly membership: MembershipService,
+  ) {}
 
   async balance(userId: string): Promise<number> {
     const account = await this.prisma.loyaltyAccount.findUnique({
@@ -71,6 +76,18 @@ export class LoyaltyService {
       throw AppError.validation('A loyalty movement of zero points is not a movement.');
     }
 
+    // The membership multiplier is applied here, once, at the single place points enter the
+    // ledger — rather than at each of the callers that award them. A multiplier applied at
+    // the call site is one a new caller forgets, and the supporter who paid for it never
+    // finds out.
+    //
+    // Deductions are deliberately untouched by `multiplyPoints`: spending 100 points must
+    // cost 100, not 150, or membership punishes the member for using it. The stored `points`
+    // is the multiplied figure because that is what the balance actually moved by — a ledger
+    // that records the base and shows the multiple is a ledger that does not reconcile.
+    const benefits = await this.membership.benefitsFor(userId);
+    const points = multiplyPoints(movement.points, benefits);
+
     try {
       return await this.prisma.$transaction(async (tx) => {
         // Upsert first so the balance row exists to be locked and updated. A supporter's
@@ -82,7 +99,7 @@ export class LoyaltyService {
           select: { balance: true },
         });
 
-        const balanceAfter = account.balance + movement.points;
+        const balanceAfter = account.balance + points;
         if (balanceAfter < 0) {
           // The CHECK constraint would catch this too. Doing it here means the caller gets
           // a message about points rather than a database error about a constraint.
@@ -95,7 +112,7 @@ export class LoyaltyService {
           data: {
             id: uuidv7(),
             userId,
-            points: movement.points,
+            points,
             balanceAfter,
             reason: movement.reason,
             ...(movement.sourceEntityType
