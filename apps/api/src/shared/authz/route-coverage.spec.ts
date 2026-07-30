@@ -56,6 +56,20 @@ const AUTHENTICATED_ONLY: Record<string, string> = {
   'TicketingController.order': 'Reads the caller’s own order',
   'TicketingController.myTickets': 'Lists the caller’s own tickets',
 
+  // The community. Reading is public; everything that acts is the caller's own doing, and
+  // the identity comes from the token — a userId in any of these bodies would be the bypass
+  // to look for. There is no permission a supporter could hold that would add anything:
+  // posting is governed by the feature flag, by their verification status, by a suspension,
+  // and by the rate limit, none of which are permissions.
+  'CommunityController.create': 'Posts as the caller',
+  'CommunityController.remove': 'Deletes the caller’s own post',
+  'CommunityController.comment': 'Comments as the caller',
+  'CommunityController.like': 'Likes as the caller; one like per person needs a person',
+  'CommunityController.reportPost': 'Reports as the caller; one report per person per item',
+  'CommunityController.reportComment': 'Reports as the caller',
+  'CommunityController.block': 'Blocks on the caller’s own behalf',
+  'CommunityController.unblock': 'Unblocks on the caller’s own behalf',
+
   // The shop. Browsing and the basket are public so a supporter can shop before signing in;
   // these three cannot be, because each one is about a specific person's money or basket.
   'ShopController.merge': 'Folds the caller’s guest basket into their own account',

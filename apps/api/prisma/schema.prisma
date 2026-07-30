@@ -100,6 +100,18 @@ model User {
   cart                    Cart?
   couponRedemptions       CouponRedemption[]
   stockMovements          InventoryMovement[]     @relation("StockMovementActor")
+  posts                   Post[]                  @relation("PostAuthor")
+  postLikes               PostLike[]
+  comments                Comment[]               @relation("CommentAuthor")
+  commentLikes            CommentLike[]
+  reportsFiled            ContentReport[]         @relation("ReportReporter")
+  reportsResolved         ContentReport[]         @relation("ReportResolver")
+  blocksMade              UserBlock[]             @relation("Blocker")
+  blocksReceived          UserBlock[]             @relation("Blocked")
+  moderationPerformed     ModerationEvent[]       @relation("Moderator")
+  moderationReceived      ModerationEvent[]       @relation("ModerationTarget")
+  communitySuspensions    CommunitySuspension[]   @relation("SuspendedSupporter")
+  suspensionsIssued       CommunitySuspension[]   @relation("SuspensionAuthor")
 
   @@index([status])
   @@index([createdAt])
@@ -694,6 +706,7 @@ model Match {
   predictionQuestions PredictionQuestion[]
   ticketTypes         TicketType[]
   ticketScans         TicketScan[]
+  posts               Post[]
 
   // "Next match" and "recent results" are both ordered by kickoff, so the index is.
   @@index([kickoffAt])
@@ -1001,6 +1014,7 @@ model MediaAsset {
   confirmedAt      DateTime? @map("confirmed_at") @db.Timestamptz(3)
 
   products Product[] @relation("ProductImage")
+  posts    Post[]    @relation("PostImage")
 
   @@index([status, createdAt])
   @@map("media_assets")
@@ -1909,4 +1923,289 @@ model CouponRedemption {
   /// The `once_per_user` rule, enforced by an index rather than by a read-then-write.
   @@unique([couponId, userId])
   @@map("coupon_redemptions")
+}
+
+// ---------------------------------------------------------------------------
+// Community — Phase 6
+//
+// Behind a feature flag, off by default, and the plan is explicit about why: "do not launch
+// without named moderators and a rota. Flag stays off until staffed." The moderation capacity
+// is built here *before* the thing that needs moderating is switched on, which is the opposite
+// order to the one that usually happens.
+//
+// Chat is deliberately absent. The plan puts it "later and separately flagged — explicitly not
+// required for first production release".
+// ---------------------------------------------------------------------------
+
+enum CommunityStatus {
+  visible
+  /// Taken down but recoverable, and still visible to its author and to moderators. The
+  /// ordinary outcome of a report.
+  hidden
+  /// Gone. Kept as a row because the moderation record has to point at something.
+  removed
+}
+
+enum ReportReason {
+  spam
+  abuse
+  hate
+  harassment
+  violence
+  illegal
+  other
+}
+
+enum ReportStatus {
+  open
+  actioned
+  dismissed
+}
+
+enum ModerationAction {
+  hide
+  remove
+  restore
+  suspend
+  lift_suspension
+  dismiss_report
+}
+
+/// A supporter's post, or the club's.
+///
+/// Counters are stored rather than counted on every read: a feed that runs `count(*)` per post
+/// per request is a feed that stops working on the night it matters. They are moved only
+/// inside the transaction that causes the change.
+model Post {
+  id       String @id @db.Uuid
+  authorId String @map("author_id") @db.Uuid
+  author   User   @relation("PostAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+
+  body String @db.VarChar(2000)
+
+  status       CommunityStatus @default(visible)
+  hiddenReason String?         @map("hidden_reason") @db.VarChar(200)
+
+  /// Posted by the club rather than by a supporter. Drives the badge, and official posts are
+  /// exempt from the supporter rate limit.
+  isOfficial Boolean @default(false) @map("is_official")
+
+  /// Pinned to the top of the feed. A timestamp rather than a boolean so several pinned posts
+  /// have an order, and so "when was this pinned" is answerable.
+  pinnedAt DateTime? @map("pinned_at") @db.Timestamptz(3)
+
+  imageAssetId String?     @map("image_asset_id") @db.Uuid
+  imageAsset   MediaAsset? @relation("PostImage", fields: [imageAssetId], references: [id], onDelete: SetNull)
+
+  /// A match room. Null for the general feed.
+  matchId String? @map("match_id") @db.Uuid
+  match   Match?  @relation(fields: [matchId], references: [id], onDelete: SetNull)
+
+  likeCount    Int @default(0) @map("like_count")
+  commentCount Int @default(0) @map("comment_count")
+  reportCount  Int @default(0) @map("report_count")
+
+  /// A hash of the body, used to catch the same message posted repeatedly. Stored rather than
+  /// computed on read so the check is an index lookup rather than a scan.
+  bodyHash String @map("body_hash") @db.Char(64)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  editedAt  DateTime? @map("edited_at") @db.Timestamptz(3)
+
+  likes    PostLike[]
+  comments Comment[]
+  reports  ContentReport[]
+
+  @@index([status, pinnedAt, createdAt])
+  @@index([authorId, createdAt])
+  @@index([matchId, createdAt])
+  @@index([authorId, bodyHash, createdAt])
+  @@map("posts")
+}
+
+model PostLike {
+  postId String @map("post_id") @db.Uuid
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId String @map("user_id") @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  /// One like per supporter, enforced by the primary key rather than by a check.
+  @@id([postId, userId])
+  @@map("post_likes")
+}
+
+model Comment {
+  id     String @id @db.Uuid
+  postId String @map("post_id") @db.Uuid
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  authorId String @map("author_id") @db.Uuid
+  author   User   @relation("CommentAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+
+  /// One level of reply, not a tree. A thread that nests without limit is unreadable on a
+  /// phone and unmoderatable at any depth — a CHECK enforces that a reply has no replies.
+  parentId String?   @map("parent_id") @db.Uuid
+  parent   Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  Comment[] @relation("CommentReplies")
+
+  body String @db.VarChar(1000)
+
+  status       CommunityStatus @default(visible)
+  hiddenReason String?         @map("hidden_reason") @db.VarChar(200)
+
+  likeCount   Int @default(0) @map("like_count")
+  reportCount Int @default(0) @map("report_count")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  likes      CommentLike[]
+  reports ContentReport[]
+
+  @@index([postId, createdAt])
+  @@index([authorId, createdAt])
+  @@map("comments")
+}
+
+model CommentLike {
+  commentId String  @map("comment_id") @db.Uuid
+  comment   Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  userId    String  @map("user_id") @db.Uuid
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([commentId, userId])
+  @@map("comment_likes")
+}
+
+/// Somebody told us about something.
+///
+/// A report is not a moderation decision — it is a request for one, and the two are separate
+/// rows on purpose. Conflating them is how "reported" quietly becomes "removed".
+model ContentReport {
+  id String @id @db.Uuid
+
+  reporterId String @map("reporter_id") @db.Uuid
+  reporter   User   @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+
+  postId String? @map("post_id") @db.Uuid
+  post   Post?   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  commentId String?  @map("comment_id") @db.Uuid
+  comment   Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  reason ReportReason
+  detail String?      @db.VarChar(500)
+
+  status     ReportStatus @default(open)
+  resolvedAt DateTime?    @map("resolved_at") @db.Timestamptz(3)
+  resolvedBy String?      @map("resolved_by") @db.Uuid
+  resolver   User?        @relation("ReportResolver", fields: [resolvedBy], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@map("content_reports")
+}
+
+/// One supporter has decided not to see another.
+///
+/// Symmetric in effect and one-directional in fact: the blocker stops seeing the blocked, and
+/// the blocked stops seeing the blocker, because a block that only works one way is a block
+/// somebody can watch you through.
+model UserBlock {
+  blockerId String @map("blocker_id") @db.Uuid
+  blocker   User   @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blockedId String @map("blocked_id") @db.Uuid
+  blocked   User   @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+  @@map("user_blocks")
+}
+
+/// What a moderator did, and why.
+///
+/// Append-only, like the audit log and for the same reason: this is the record that answers
+/// "who took this down and on what grounds" weeks later, in front of somebody who disagrees.
+model ModerationEvent {
+  id String @id @db.Uuid
+
+  moderatorId String @map("moderator_id") @db.Uuid
+  moderator   User   @relation("Moderator", fields: [moderatorId], references: [id])
+
+  action ModerationAction
+
+  /// Deliberately **not** a foreign key.
+  ///
+  /// An append-only record must not hold a reference that forces it to change when the thing
+  /// it describes goes away. SET NULL is an UPDATE, which the append-only trigger refuses; and
+  /// RESTRICT would make the moderation record a reason a supporter cannot delete their own
+  /// words, which is precisely backwards. The record outlives the content, which is the point
+  /// of keeping it.
+  postId    String? @map("post_id") @db.Uuid
+  commentId String? @map("comment_id") @db.Uuid
+
+  targetUserId String? @map("target_user_id") @db.Uuid
+  targetUser   User?   @relation("ModerationTarget", fields: [targetUserId], references: [id], onDelete: SetNull)
+
+  /// Required. A takedown nobody wrote a reason for is one nobody can defend.
+  reason String @db.VarChar(300)
+
+  /// Free text for the moderation team, never shown to the supporter.
+  note String? @db.VarChar(1000)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@index([targetUserId, createdAt])
+  @@map("moderation_events")
+}
+
+/// A supporter barred from posting, without touching their account.
+///
+/// Separate from `users.status` deliberately. Suspending the account would also stop them
+/// buying a ticket, which is a different and much heavier decision than stopping them
+/// commenting.
+model CommunitySuspension {
+  id     String @id @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  user   User   @relation("SuspendedSupporter", fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Null means indefinite.
+  until  DateTime? @db.Timestamptz(3)
+  reason String    @db.VarChar(300)
+
+  createdById String @map("created_by_id") @db.Uuid
+  createdBy   User   @relation("SuspensionAuthor", fields: [createdById], references: [id])
+
+  liftedAt   DateTime? @map("lifted_at") @db.Timestamptz(3)
+  liftedById String?   @map("lifted_by_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([userId, liftedAt])
+  @@map("community_suspensions")
+}
+
+/// The blocked-word list.
+///
+/// Two severities, because one list cannot do both jobs: some words should stop a post
+/// outright, and some should let it through into a queue a person looks at. A single list
+/// forces a choice between over-blocking and under-moderating.
+model BlockedWord {
+  id   String @id @db.Uuid
+  word String @unique @db.Citext
+
+  /// `block` refuses the post. `flag` publishes it and reports it for review.
+  severity String @default("flag") @db.VarChar(10)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("blocked_words")
 }

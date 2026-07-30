@@ -24,6 +24,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: '/polls', labelKey: 'Polls', permission: 'match.manage' },
   { href: '/tickets', labelKey: 'Tickets', permission: 'ticket.read' },
   { href: '/store', labelKey: 'Shop', permission: 'product.manage' },
+  { href: '/community', labelKey: 'Moderation', permission: 'community.moderate' },
   { href: '/audit', labelKey: 'Audit log', permission: 'audit.read' },
 ];
 
@@ -35,7 +36,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
  * are listed here so the omission stays visible in code review rather than being forgotten,
  * and each one moves into NAV_ITEMS on the day its screen exists.
  *
- *   /community  community.moderate    Phase 6
  *   /users      user.read             Phase 3
  *   /flags      feature_flag.manage   Phase 3
  */

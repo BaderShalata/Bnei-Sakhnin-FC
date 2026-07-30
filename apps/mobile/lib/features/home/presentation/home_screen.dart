@@ -9,6 +9,7 @@ import '../../auth/data/auth_controller.dart';
 import '../../engagement/presentation/points_screen.dart';
 import '../../tickets/presentation/wallet_screen.dart';
 import '../../matches/presentation/matches_screen.dart';
+import '../../community/presentation/community_screen.dart';
 import '../../news/presentation/news_feed_screen.dart';
 import '../../shop/presentation/shop_screen.dart';
 import '../../search/presentation/search_screen.dart';
@@ -50,6 +51,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         icon: Icons.groups_outlined,
         label: l10n.squadTab,
         view: const SquadScreen(),
+      ),
+      (
+        icon: Icons.forum_outlined,
+        label: 'Community',
+        view: const CommunityScreen(),
       ),
       (
         icon: Icons.shopping_bag_outlined,

@@ -39,6 +39,14 @@ const REQUIRED_INDEXES = [
   // The webhook replay defence: a provider retrying a delivery is normal, issuing a second
   // set of tickets for it is not.
   'uq_webhook_events_provider_event',
+  // Partial, so Prisma cannot see them. Reporting the same post ten times is one supporter,
+  // not ten reports — counting it ten times lets a small group push anything to the top of
+  // the moderation queue.
+  'uq_content_reports_post',
+  'uq_content_reports_comment',
+  // Two overlapping suspensions mean lifting one leaves the other, which reads to the
+  // supporter as a ban nobody will admit to.
+  'uq_community_suspensions_active',
 ];
 
 /**
@@ -89,6 +97,22 @@ const REQUIRED_CONSTRAINTS = [
   // An order line with both a ticket type and a variant is a row nobody can price; one with
   // neither is a charge for nothing.
   'ck_order_items_subject',
+  // Community. A takedown with no reason is one nobody can defend weeks later.
+  'ck_posts_body',
+  'ck_posts_hidden_reason',
+  'ck_posts_counters',
+  'ck_comments_body',
+  'ck_comments_hidden_reason',
+  'ck_comments_counters',
+  // A report about both a post and a comment is a row nobody can act on.
+  'ck_content_reports_subject',
+  'ck_content_reports_resolution',
+  // Blocking yourself produces an empty feed nobody can explain.
+  'ck_user_blocks_not_self',
+  'ck_moderation_events_reason',
+  'ck_community_suspensions_reason',
+  'ck_community_suspensions_window',
+  'ck_blocked_words_severity',
 ];
 
 /**
@@ -104,6 +128,10 @@ const REQUIRED_TRIGGERS = [
   // Same rule for stock: when the ledger and the shelf disagree, the ledger is the only
   // thing that can say when they started to.
   'trg_inventory_movements_append_only',
+  // A thread that nests without limit is unreadable on a phone and unmoderatable at depth.
+  'trg_comments_single_level',
+  // Who took this down and on what grounds, weeks later, in front of somebody who disagrees.
+  'trg_moderation_events_append_only',
 ];
 
 const REQUIRED_EXTENSIONS = ['pg_trgm', 'citext'];

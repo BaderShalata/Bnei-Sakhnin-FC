@@ -111,6 +111,78 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Added — Phase 6: the community, behind a flag that is off (2026-07-30)
+
+Supporter posts, comments, likes, reports, blocks — and, before any of it, the moderation
+capacity. The plan makes that a launch gate rather than a follow-up: **"do not launch without
+named moderators and a rota. Flag stays off until staffed."** So the queue, the suspensions and
+the blocked-word list were built first, and the flag is what the club turns on when the rota is
+real. It ships **off**, and a switched-off community answers 404 rather than 403 — there is
+nothing to be refused access to, and 403 would tell somebody the club is building one.
+
+Two flags, not one. `community.enabled` opens reading; `community.posting` opens writing. That
+lets the club run a read-only feed on a weekend when one moderator is on the rota, which is
+what a careful launch actually looks like. Moderation is deliberately **not** behind either: a
+moderator has to reach the queue _after_ the feed has been pulled during an incident, which is
+exactly when there is most in it.
+
+Three checks run before a post is stored, and the **order** is the design:
+
+1. May this person post — suspended, unverified, or too fast.
+2. Is this the same thing they just said.
+3. Does it trip the blocked-word list.
+
+Putting the word list first would let somebody suspended for abuse learn which words the filter
+catches, one attempt at a time. A refusal never names the matched word, for the same reason.
+
+**Matching is against normalised text**, which for an Arabic-first club is most of the work:
+diacritics stripped, أ إ آ folded to ا, ة to ه, ى to ي, tatweel removed, punctuation and
+spacing dropped, and three-or-more repeated characters collapsed. `b.a.d w.o.r.d` and a word
+written with vowel marks both match; `football` keeps its double letter. It is not a defence
+against a determined person — nothing at this layer is — it is what stops the ordinary case
+reaching a supporter's screen while a moderator is asleep.
+
+The database carries the rules that a service cannot be trusted with alone:
+
+- **One report per supporter per item**, by two partial unique indexes. Reporting the same post
+  ten times is one supporter, not ten reports — otherwise a small group decides what a
+  moderator sees first. A repeat report answers success, because telling somebody it did not
+  count invites them to find another way.
+- **One live suspension per supporter.** Two moderators acting on the same report would
+  otherwise produce two overlapping ones, and lifting one leaves the other — which reads to the
+  supporter as a ban nobody will admit to.
+- **Comments nest one level**, by trigger. A thread that nests without limit is unreadable on a
+  phone and unmoderatable at depth: hiding a comment forty levels down leaves the forty above
+  it referring to something nobody can see.
+- **`moderation_events` is append-only**, like the audit log and the loyalty and stock ledgers.
+  It is the record that answers "who took this down and on what grounds" weeks later, in front
+  of somebody who disagrees with it.
+- **Anything not visible must carry a reason**, by CHECK. A takedown nobody wrote a reason for
+  is one nobody can defend.
+
+A defect found by driving it: **a supporter could not delete their own post once a moderator
+had looked at it.** `moderation_events.post_id` was a foreign key with `ON DELETE SET NULL`,
+and SET NULL is an UPDATE, which the append-only trigger refuses — so the delete failed with
+"moderation_events is append-only", a true sentence about the wrong subject. RESTRICT would
+have been worse: it makes the moderation record a reason somebody cannot remove their own
+words, which is precisely backwards. The columns are now plain, with no foreign key: the record
+outlives the content, which is the point of keeping it. (The sabotage check could not even be
+performed — re-adding the constraint fails, because rows already point at posts that are gone.)
+
+Other decisions worth stating: a block works in **both directions**, because a one-way block is
+one somebody can watch you through. A hidden post stays visible to its author, with the reason,
+because making it vanish teaches nobody anything and produces a support ticket instead of a
+lesson. A suspension does **not** touch the account — a suspended supporter can still buy a
+ticket and read the news — because barring somebody from the club is a much heavier decision
+than stopping them commenting, and not one a community moderator should make by accident.
+
+Chat is deliberately absent; the plan puts it "later and separately flagged". So is the appeal
+workflow, which needs a process decision before it needs code.
+
+29 API integration tests, 26 unit tests for the content rules, 12 for the mobile models.
+Verified live: flag off → 404 while the queue still answers → flag on → posted in Arabic →
+the same words refused → too fast refused → flag off again.
+
 #### Added — Phase 5: the club shop (2026-07-30)
 
 Supporters can buy merchandise. **Pickup only**, deliberately — the plan's own risk table says

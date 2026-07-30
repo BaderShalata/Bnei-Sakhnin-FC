@@ -19,6 +19,8 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { EngagementModule } from './modules/engagement/engagement.module';
 import { TicketingModule } from './modules/ticketing/ticketing.module';
 import { CommerceModule } from './modules/commerce/commerce.module';
+import { CommunityModule } from './modules/community/community.module';
+import { FlagsModule } from './shared/flags/flags.module';
 import { SearchModule } from './modules/search/search.module';
 
 const env = loadEnv();
@@ -99,6 +101,8 @@ const env = loadEnv();
     EngagementModule,
     TicketingModule,
     CommerceModule,
+    CommunityModule,
+    FlagsModule,
     HealthModule,
   ],
   providers: [
