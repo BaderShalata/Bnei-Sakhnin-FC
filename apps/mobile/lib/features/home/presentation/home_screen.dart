@@ -6,6 +6,7 @@ import '../../../design_system/brand.dart';
 import '../../../design_system/showcase_screen.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
+import '../../engagement/presentation/points_screen.dart';
 import '../../matches/presentation/matches_screen.dart';
 import '../../news/presentation/news_feed_screen.dart';
 import '../../search/presentation/search_screen.dart';
@@ -124,6 +125,16 @@ class _AccountView extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: SakhninTokens.space4),
+        // First of the account actions: points are the thing a supporter comes back to
+        // check, and burying them under settings is how a loyalty scheme goes unnoticed.
+        OutlinedButton.icon(
+          icon: const Icon(Icons.emoji_events_outlined),
+          label: const Text('Points and leaderboard'),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const PointsScreen()),
+          ),
+        ),
+        const SizedBox(height: SakhninTokens.space2),
         OutlinedButton.icon(
           icon: const Icon(Icons.star_outline),
           label: Text(l10n.followedPlayers),

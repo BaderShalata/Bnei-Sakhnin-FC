@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
 import '../../auth/data/auth_controller.dart';
+import 'loyalty.dart';
 import 'poll.dart';
 
 class PollsRepository {
@@ -32,4 +33,26 @@ class PollsRepository {
 
 final pollsRepositoryProvider = Provider<PollsRepository>(
   (ref) => PollsRepository(ref.watch(apiClientProvider)),
+);
+
+class LoyaltyRepository {
+  const LoyaltyRepository(this._api);
+
+  final ApiClient _api;
+
+  Future<LoyaltyBalance> me() async {
+    final data = await _api.get<Map<String, dynamic>>('/loyalty/me');
+    return LoyaltyBalance.fromJson(data);
+  }
+
+  Future<Leaderboard> leaderboard({int limit = 20}) async {
+    final data = await _api.get<Map<String, dynamic>>(
+      '/loyalty/leaderboard?limit=$limit',
+    );
+    return Leaderboard.fromJson(data);
+  }
+}
+
+final loyaltyRepositoryProvider = Provider<LoyaltyRepository>(
+  (ref) => LoyaltyRepository(ref.watch(apiClientProvider)),
 );

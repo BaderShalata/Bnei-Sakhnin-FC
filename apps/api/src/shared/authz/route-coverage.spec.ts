@@ -46,6 +46,8 @@ const AUTHENTICATED_ONLY: Record<string, string> = {
   // be public, because one vote per person is meaningless without knowing which person.
   // The identity comes from the token; an option id in the body is all the caller supplies.
   'PollsController.vote': 'Casts the caller’s own vote; identity comes from the token',
+  'PredictionsController.answer': 'Submits the caller’s own prediction',
+  'LoyaltyController.me': 'Reads the caller’s own balance and history',
 
   'FollowsController.list': 'Lists the players the caller follows',
   'FollowsController.status': 'Reports whether the caller follows a player',

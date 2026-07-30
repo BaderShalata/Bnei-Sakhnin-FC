@@ -47,6 +47,21 @@ const REQUIRED_CONSTRAINTS = [
   'ck_polls_window',
   'ck_polls_max_selections',
   'ck_poll_options_vote_count',
+  'ck_prediction_rounds_window',
+  'ck_loyalty_balance_after',
+  'ck_loyalty_accounts_balance',
+];
+
+/**
+ * Triggers. Invisible to Prisma and load-bearing: without them the guarantees they enforce
+ * live only in a service, and anything reaching the database another way walks past them.
+ */
+const REQUIRED_TRIGGERS = [
+  // Freezes a rules snapshot once it has scored a round, so a later edit cannot rewrite
+  // what a past round paid out.
+  'trg_prediction_rules_immutable',
+  // A balance somebody can quietly rewrite is not a balance a supporter can be shown.
+  'trg_loyalty_transactions_append_only',
 ];
 
 const REQUIRED_EXTENSIONS = ['pg_trgm', 'citext'];
@@ -82,6 +97,14 @@ async function main(): Promise<void> {
     if (Number(rows[0]?.count ?? 0) === 0) {
       problems.push(`missing constraint ${constraint}`);
     }
+  }
+
+  for (const trigger of REQUIRED_TRIGGERS) {
+    const rows = await prisma.$queryRawUnsafe<{ count: bigint }[]>(
+      `SELECT count(*)::bigint AS count FROM pg_trigger WHERE tgname = $1`,
+      trigger,
+    );
+    if (Number(rows[0]?.count ?? 0) === 0) problems.push(`missing trigger ${trigger}`);
   }
 
   for (const extension of REQUIRED_EXTENSIONS) {
@@ -120,6 +143,7 @@ async function main(): Promise<void> {
   console.log(
     `Schema verified: ${REQUIRED_COLUMNS.length} generated columns, ` +
       `${REQUIRED_INDEXES.length} indexes, ${REQUIRED_CONSTRAINTS.length} constraints, ` +
+      `${REQUIRED_TRIGGERS.length} triggers, ` +
       `${REQUIRED_EXTENSIONS.length} extensions.`,
   );
 }

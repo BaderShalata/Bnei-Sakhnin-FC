@@ -21,6 +21,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   // Same permission as the squad: whoever maintains the players maintains the
   // coaching staff, and the API guards both routes with player.manage.
   { href: '/staff', labelKey: 'Staff', permission: 'player.manage' },
+  { href: '/polls', labelKey: 'Polls', permission: 'match.manage' },
   { href: '/audit', labelKey: 'Audit log', permission: 'audit.read' },
 ];
 
