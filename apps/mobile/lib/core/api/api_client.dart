@@ -86,8 +86,21 @@ class ApiClient {
   Future<T> patch<T>(String path, {Object? body, bool authenticated = true}) =>
       _send<T>('PATCH', path, body: body, authenticated: authenticated);
 
-  Future<T> post<T>(String path, {Object? body, bool authenticated = true}) =>
-      _send<T>('POST', path, body: body, authenticated: authenticated);
+  /// `headers` exists for the one thing that genuinely needs it: checkout carries an
+  /// Idempotency-Key, and a replay of that request has to reach the server carrying the same
+  /// one or it becomes a second order.
+  Future<T> post<T>(
+    String path, {
+    Object? body,
+    bool authenticated = true,
+    Map<String, String>? headers,
+  }) => _send<T>(
+    'POST',
+    path,
+    body: body,
+    authenticated: authenticated,
+    headers: headers,
+  );
 
   Future<T> _send<T>(
     String method,
@@ -95,6 +108,7 @@ class ApiClient {
     Object? body,
     bool authenticated = true,
     bool isRetry = false,
+    Map<String, String>? headers,
   }) async {
     Response<dynamic> response;
 
@@ -104,7 +118,10 @@ class ApiClient {
         data: body,
         options: Options(
           method: method,
-          headers: authenticated ? await _authHeader() : null,
+          headers: {
+            if (authenticated) ...await _authHeader(),
+            ...?headers,
+          },
         ),
       );
     } on DioException catch (e) {
@@ -128,6 +145,9 @@ class ApiClient {
           body: body,
           authenticated: true,
           isRetry: true,
+          // Carried through the refresh replay. Dropping it here would turn one checkout
+          // into two orders the moment an access token happened to expire mid-purchase.
+          headers: headers,
         );
       }
       onSessionExpired?.call();

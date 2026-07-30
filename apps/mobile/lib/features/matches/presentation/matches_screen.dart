@@ -9,6 +9,7 @@ import '../../../design_system/state_views.dart';
 import '../../engagement/data/poll.dart';
 import '../../engagement/data/polls_repository.dart';
 import '../../engagement/presentation/poll_card.dart';
+import '../../tickets/presentation/buy_tickets_screen.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
 import '../data/match.dart';
@@ -106,7 +107,29 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
       child: ListView(
         padding: const EdgeInsets.all(SakhninTokens.space4),
         children: [
-          if (_next != null) _NextMatchCard(match: _next!),
+          if (_next != null) ...[
+            _NextMatchCard(match: _next!),
+            const SizedBox(height: SakhninTokens.space3),
+            // Under the next match, because that is the fixture a supporter is deciding
+            // about. Availability is checked on the screen itself rather than here — a
+            // greyed-out button with no explanation is worse than a screen that says why.
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                icon: const Icon(Icons.confirmation_number_outlined),
+                label: const Text('Buy tickets'),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => BuyTicketsScreen(
+                      matchId: _next!.id,
+                      matchLabel:
+                          '${_next!.homeTeam.shortName} v ${_next!.awayTeam.shortName}',
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
           // Above the fixtures: after a final whistle the thing a supporter came to do is
           // vote, and a poll below two lists is a poll nobody finds.
           for (final poll in _polls) ...[
