@@ -6,6 +6,9 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/state_views.dart';
+import '../../engagement/data/poll.dart';
+import '../../engagement/data/polls_repository.dart';
+import '../../engagement/presentation/poll_card.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
 import '../data/match.dart';
@@ -28,6 +31,7 @@ class MatchesScreen extends ConsumerStatefulWidget {
 class _MatchesScreenState extends ConsumerState<MatchesScreen> {
   MatchView? _next;
   List<MatchView> _fixtures = [];
+  List<Poll> _polls = [];
   List<MatchView> _results = [];
   bool _loading = true;
   ApiException? _error;
@@ -53,11 +57,19 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
         repo.fixtures(locale),
         repo.results(locale),
       ]);
+      // Polls are fetched separately and deliberately not awaited with the rest: a poll
+      // failing to load must not empty the fixtures list. The screen is about the football
+      // first, and the poll is the part that can be missing.
+      final polls = await ref
+          .read(pollsRepositoryProvider)
+          .list(locale)
+          .catchError((_) => <Poll>[]);
       if (!mounted) return;
       setState(() {
         _next = results[0] as MatchView?;
         _fixtures = results[1] as List<MatchView>;
         _results = results[2] as List<MatchView>;
+        _polls = polls;
         _loading = false;
       });
     } on ApiException catch (e) {
@@ -95,6 +107,15 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
         padding: const EdgeInsets.all(SakhninTokens.space4),
         children: [
           if (_next != null) _NextMatchCard(match: _next!),
+          // Above the fixtures: after a final whistle the thing a supporter came to do is
+          // vote, and a poll below two lists is a poll nobody finds.
+          for (final poll in _polls) ...[
+            const SizedBox(height: SakhninTokens.space4),
+            PollCard(
+              poll: poll,
+              locale: Localizations.localeOf(context).languageCode,
+            ),
+          ],
           const SizedBox(height: SakhninTokens.space4),
           OutlinedButton.icon(
             icon: const Icon(Icons.table_chart_outlined),
