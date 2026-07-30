@@ -63,21 +63,42 @@ gantt
     P7 Advanced               :p7, after p5, 60d
 ```
 
-| Phase | Name                                             | Size | Depends on        | Status          |
-| ----- | ------------------------------------------------ | ---- | ----------------- | --------------- |
-| 0     | Discovery & planning                             | M    | —                 | **In progress** |
-| 0.5   | Containment (security remediation of legacy app) | S    | 0                 | Not started     |
-| 1     | Foundation                                       | XL   | 0.5, §3 decisions | Blocked         |
-| 2     | Content MVP                                      | XL   | 1                 | Blocked         |
-| 3     | Engagement                                       | L    | 2                 | Blocked         |
-| 4     | Ticketing                                        | XL   | 2, external deps  | Blocked         |
-| 5     | Commerce                                         | L    | 4                 | Blocked         |
-| 6     | Community                                        | L    | 3                 | Blocked         |
-| 7     | Advanced (membership, season tickets, fantasy)   | XL   | 4, 5              | Blocked         |
+| Phase | Name                                             | Size | Depends on        | Status                      |
+| ----- | ------------------------------------------------ | ---- | ----------------- | --------------------------- |
+| 0     | Discovery & planning                             | M    | —                 | **Done**                    |
+| 0.5   | Containment (security remediation of legacy app) | S    | 0                 | **Done**                    |
+| 1     | Foundation                                       | XL   | 0.5, §3 decisions | **Done**                    |
+| 2     | Content MVP                                      | XL   | 1                 | **Done**                    |
+| 3     | Engagement                                       | L    | 2                 | **Done**                    |
+| 4     | Ticketing                                        | XL   | 2, external deps  | **Built** — gate not passed |
+| 5     | Commerce                                         | L    | 4                 | **Built** — pickup only     |
+| 6     | Community                                        | L    | 3                 | **Built** — flag off        |
+| 7     | Advanced (membership, season tickets, fantasy)   | XL   | 4, 5              | Not started                 |
 
 Phases 3 and 4 may run in parallel once Phase 2 lands, given sufficient staffing. Phase 4 is the
 critical path to revenue and has the longest external lead times — **its non-engineering
 dependencies (§3) should be started during Phase 1, not when Phase 4 begins.**
+
+### What "Built" means, and what it does not
+
+Three phases are built to their engineering deliverables and **none of them has passed its
+gate**, because every one of those gates is about people and process rather than code:
+
+- **Phase 4 (Ticketing).** Inventory, checkout, payments, Ed25519 tickets, the scanner app,
+  offline manifests and reconciliation, device revocation, and the admin screens all work and
+  are tested. Still missing: manual override with a mandatory reason, refunds, Apple and Google
+  Wallet passes, and — the gate itself — **a simulated match day with real scanners, real
+  staff, and a real crowd flow, before a single real ticket is sold.**
+- **Phase 5 (Commerce).** Scoped to **pickup only**, which this plan's own risk table endorses:
+  "no fulfilment process exists (Audit Q23) — pickup-only is a valid, simpler v1." Shipping,
+  delivery pricing and VAT arithmetic are deliberately not built. The accountant review named
+  in the risk table is still a gate, not a follow-up.
+- **Phase 6 (Community).** Behind `community.enabled`, which ships **off**. The gate is this
+  plan's own sentence: **"do not launch without named moderators and a rota."** The moderation
+  queue, suspensions and blocked-word list exist so that turning the flag on is a decision
+  somebody can defend. Chat and the appeal workflow are not built.
+
+The payments provider is still `MockPaymentProvider`. Nothing has taken a real payment.
 
 ---
 

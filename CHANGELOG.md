@@ -24,6 +24,19 @@ Next.js admin, and a shared design-token system. The legacy app is frozen under
    only — that does not close the rotation.
 3. **Firebase Messaging is not wired**, so devices register without a delivery token.
    Everything else about notifications works; nothing can actually be sent yet.
+4. **Name the community moderators and their rota.** `community.enabled` ships off, and the
+   implementation plan's own condition for turning it on is a staffed rota — not a screen. The
+   moderation queue, suspensions and blocked-word list exist so that switching it on is a
+   decision somebody can defend; they do not make the decision.
+5. **Decide how right-to-erasure works.** There are now four append-only tables — `audit_logs`,
+   `loyalty_transactions`, `inventory_movements` and `moderation_events` — and a paid order
+   that moved stock cannot be deleted at all. A supporter who has acted, earned a point, bought
+   a shirt or been moderated cannot simply be removed, and the alternative (anonymise in place)
+   is a decision about what the club must keep and for how long, not an implementation detail.
+6. **A simulated match day before a single real ticket is sold.** Real scanners, real staff,
+   real crowd flow. It is the Phase 4 gate and nothing in the codebase substitutes for it.
+7. **An accountant on the shop's VAT and invoicing** before it takes real money. The plan calls
+   this a gate, not a follow-up.
 
 #### Added — API
 
