@@ -375,32 +375,50 @@ export class ModerationService {
     const trimmed = word.trim();
     if (trimmed.length < 2) throw AppError.validation('That is too short to be a word.');
 
-    await this.prisma.blockedWord.upsert({
-      where: { word: trimmed },
-      create: { id: uuidv7(), word: trimmed, severity },
-      update: { severity },
-    });
-
-    // Audited, because a blocked-word list is a record of what the club will not publish and
-    // somebody will eventually ask who added an entry to it.
-    await this.audit.record({
-      action: 'community.blocked_word.add',
-      entityType: 'blocked_word',
-      entityId: trimmed,
-      actorUserId: moderatorId,
-      afterState: { severity },
+    // The word and its audit record commit together. Audited because a blocked-word list is
+    // a record of what the club will not publish, and somebody will eventually ask who added
+    // an entry — and the entityId is the row's UUID, never the word: `audit_logs.entity_id`
+    // is a UUID column, and passing the word here was the same P2023 the flags screen hit,
+    // committing the change while reporting failure.
+    await this.prisma.$transaction(async (tx) => {
+      const row = await tx.blockedWord.upsert({
+        where: { word: trimmed },
+        create: { id: uuidv7(), word: trimmed, severity },
+        update: { severity },
+      });
+      await this.audit.record(
+        {
+          action: 'community.blocked_word.add',
+          entityType: 'blocked_word',
+          entityId: row.id,
+          actorUserId: moderatorId,
+          afterState: { word: trimmed, severity },
+        },
+        tx,
+      );
     });
 
     return { ok: true };
   }
 
   async removeWord(moderatorId: string, word: string): Promise<{ ok: true }> {
-    await this.prisma.blockedWord.deleteMany({ where: { word } });
-    await this.audit.record({
-      action: 'community.blocked_word.remove',
-      entityType: 'blocked_word',
-      entityId: word,
-      actorUserId: moderatorId,
+    const row = await this.prisma.blockedWord.findUnique({ where: { word } });
+    // Removing a word that is not on the list is a success, not an error — the state the
+    // moderator wanted is the state that exists. Nothing to audit either: no change happened.
+    if (!row) return { ok: true };
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.blockedWord.delete({ where: { id: row.id } });
+      await this.audit.record(
+        {
+          action: 'community.blocked_word.remove',
+          entityType: 'blocked_word',
+          entityId: row.id,
+          actorUserId: moderatorId,
+          beforeState: { word: row.word, severity: row.severity },
+        },
+        tx,
+      );
     });
     return { ok: true };
   }

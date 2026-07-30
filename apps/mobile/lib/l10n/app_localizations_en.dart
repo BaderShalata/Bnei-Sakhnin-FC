@@ -413,4 +413,41 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorSessionEnded =>
       'Your session has ended. Please sign in again.';
+
+  @override
+  String get forgotPasswordLink => 'Forgotten your password?';
+
+  @override
+  String get forgotPasswordTitle => 'Reset your password';
+
+  @override
+  String get forgotPasswordBody =>
+      'We will email you a link. It works once and expires in an hour.';
+
+  @override
+  String get forgotPasswordAction => 'Send the link';
+
+  @override
+  String get forgotPasswordSent =>
+      'If that address has an account, a reset link is on its way. Check your email.';
+
+  @override
+  String get resetPasswordTitle => 'Choose a new password';
+
+  @override
+  String get resetPasswordBody =>
+      'Every device will be signed out, including this one.';
+
+  @override
+  String get resetPasswordAction => 'Change my password';
+
+  @override
+  String get resetPasswordDone =>
+      'Your password has been changed. Please sign in again.';
+
+  @override
+  String get resetPasswordTokenLabel => 'Code from the email';
+
+  @override
+  String get newPasswordLabel => 'New password';
 }

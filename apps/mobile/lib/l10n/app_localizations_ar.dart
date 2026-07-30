@@ -412,4 +412,41 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorSessionEnded => 'انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.';
+
+  @override
+  String get forgotPasswordLink => 'نسيت كلمة المرور؟';
+
+  @override
+  String get forgotPasswordTitle => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get forgotPasswordBody =>
+      'سنرسل لك رابطًا بالبريد. يُستخدم مرة واحدة وينتهي خلال ساعة.';
+
+  @override
+  String get forgotPasswordAction => 'أرسل الرابط';
+
+  @override
+  String get forgotPasswordSent =>
+      'إذا كان لهذا العنوان حساب، فالرابط في طريقه إليك. تفقّد بريدك.';
+
+  @override
+  String get resetPasswordTitle => 'اختر كلمة مرور جديدة';
+
+  @override
+  String get resetPasswordBody =>
+      'سيتم تسجيل الخروج من جميع الأجهزة، بما فيها هذا الجهاز.';
+
+  @override
+  String get resetPasswordAction => 'تغيير كلمة المرور';
+
+  @override
+  String get resetPasswordDone =>
+      'تم تغيير كلمة المرور. يُرجى تسجيل الدخول من جديد.';
+
+  @override
+  String get resetPasswordTokenLabel => 'الرمز من البريد';
+
+  @override
+  String get newPasswordLabel => 'كلمة المرور الجديدة';
 }

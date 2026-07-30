@@ -2,8 +2,11 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import Redis from 'ioredis';
 import { LoggerModule } from 'nestjs-pino';
 import { randomUUID } from 'node:crypto';
+
+import { RedisThrottlerStorage } from './shared/throttling/redis-throttler.storage';
 
 import { loadEnv, type Env } from './config/env';
 import { DatabaseModule } from './shared/database/database.module';
@@ -81,13 +84,30 @@ const env = loadEnv();
       },
     }),
 
-    ThrottlerModule.forRoot([
-      {
-        name: 'default',
-        ttl: env.RATE_LIMIT_WINDOW_SECONDS * 1000,
-        limit: env.RATE_LIMIT_MAX_REQUESTS,
-      },
-    ]),
+    // The counters live in Redis, shared by every instance. The in-process default kept a
+    // separate counter per instance, so running two silently doubled every limit — and a
+    // match-day scale-up to ten instances would have multiplied the search limit by ten at
+    // the moment it matters most. This closes the "partly built" item ARCHITECTURE §
+    // documented since Phase 2.
+    //
+    // Test keeps the in-process storage: the suite must not require Redis, and what the
+    // tests exercise is the limits, not the storage.
+    ThrottlerModule.forRoot({
+      throttlers: [
+        {
+          name: 'default',
+          ttl: env.RATE_LIMIT_WINDOW_SECONDS * 1000,
+          limit: env.RATE_LIMIT_MAX_REQUESTS,
+        },
+      ],
+      ...(env.NODE_ENV !== 'test'
+        ? {
+            storage: new RedisThrottlerStorage(
+              new Redis(env.REDIS_URL, { maxRetriesPerRequest: 1, lazyConnect: true }),
+            ),
+          }
+        : {}),
+    }),
 
     DatabaseModule,
     AuditModule,

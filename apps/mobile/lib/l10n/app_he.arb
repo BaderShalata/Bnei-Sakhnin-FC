@@ -129,5 +129,16 @@
   "errorNotFound": "התוכן לא נמצא.",
   "errorRateLimited": "יותר מדי ניסיונות. המתינו רגע ונסו שוב.",
   "errorForbidden": "אין לכם הרשאה לפעולה זו.",
-  "errorSessionEnded": "ההתחברות הסתיימה. יש להתחבר מחדש."
+  "errorSessionEnded": "ההתחברות הסתיימה. יש להתחבר מחדש.",
+  "forgotPasswordLink": "שכחת את הסיסמה?",
+  "forgotPasswordTitle": "איפוס הסיסמה",
+  "forgotPasswordBody": "נשלח לך קישור בדוא״ל. הוא תקף לשימוש אחד ולשעה אחת.",
+  "forgotPasswordAction": "שליחת קישור",
+  "forgotPasswordSent": "אם לכתובת הזו יש חשבון, הקישור בדרך. בדוק את הדוא״ל.",
+  "resetPasswordTitle": "בחר סיסמה חדשה",
+  "resetPasswordBody": "כל המכשירים ינותקו, כולל זה.",
+  "resetPasswordAction": "שינוי הסיסמה",
+  "resetPasswordDone": "הסיסמה שונתה. יש להתחבר מחדש.",
+  "resetPasswordTokenLabel": "הקוד מהדוא״ל",
+  "newPasswordLabel": "סיסמה חדשה"
 }

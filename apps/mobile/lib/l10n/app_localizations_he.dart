@@ -410,4 +410,39 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get errorSessionEnded => 'ההתחברות הסתיימה. יש להתחבר מחדש.';
+
+  @override
+  String get forgotPasswordLink => 'שכחת את הסיסמה?';
+
+  @override
+  String get forgotPasswordTitle => 'איפוס הסיסמה';
+
+  @override
+  String get forgotPasswordBody =>
+      'נשלח לך קישור בדוא״ל. הוא תקף לשימוש אחד ולשעה אחת.';
+
+  @override
+  String get forgotPasswordAction => 'שליחת קישור';
+
+  @override
+  String get forgotPasswordSent =>
+      'אם לכתובת הזו יש חשבון, הקישור בדרך. בדוק את הדוא״ל.';
+
+  @override
+  String get resetPasswordTitle => 'בחר סיסמה חדשה';
+
+  @override
+  String get resetPasswordBody => 'כל המכשירים ינותקו, כולל זה.';
+
+  @override
+  String get resetPasswordAction => 'שינוי הסיסמה';
+
+  @override
+  String get resetPasswordDone => 'הסיסמה שונתה. יש להתחבר מחדש.';
+
+  @override
+  String get resetPasswordTokenLabel => 'הקוד מהדוא״ל';
+
+  @override
+  String get newPasswordLabel => 'סיסמה חדשה';
 }

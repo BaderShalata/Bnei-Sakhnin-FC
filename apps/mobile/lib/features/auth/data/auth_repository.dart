@@ -44,6 +44,29 @@ class AuthRepository {
     );
   }
 
+  /// Ask for a reset link.
+  ///
+  /// Answers the same way whether or not the address has an account, so there is nothing to
+  /// branch on here and nothing worth returning. The screen says the same sentence either way
+  /// because the API does.
+  Future<void> requestPasswordReset(String email) async {
+    await _api.post<Map<String, dynamic>>(
+      '/auth/forgot-password',
+      body: {'email': email},
+      authenticated: false,
+    );
+  }
+
+  /// Use one. Every device is signed out, including this one, so the app must return to the
+  /// sign-in screen afterwards rather than assuming the session survived.
+  Future<void> resetPassword({required String token, required String password}) async {
+    await _api.post<Map<String, dynamic>>(
+      '/auth/reset-password',
+      body: {'token': token, 'password': password},
+      authenticated: false,
+    );
+  }
+
   Future<void> verifyEmail(String token) async {
     final data = await _api.post<Map<String, dynamic>>(
       '/auth/verify-email',

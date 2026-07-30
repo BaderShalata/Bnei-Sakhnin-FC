@@ -129,5 +129,16 @@
   "errorNotFound": "That content could not be found.",
   "errorRateLimited": "Too many attempts. Wait a moment and try again.",
   "errorForbidden": "You do not have permission to do that.",
-  "errorSessionEnded": "Your session has ended. Please sign in again."
+  "errorSessionEnded": "Your session has ended. Please sign in again.",
+  "forgotPasswordLink": "Forgotten your password?",
+  "forgotPasswordTitle": "Reset your password",
+  "forgotPasswordBody": "We will email you a link. It works once and expires in an hour.",
+  "forgotPasswordAction": "Send the link",
+  "forgotPasswordSent": "If that address has an account, a reset link is on its way. Check your email.",
+  "resetPasswordTitle": "Choose a new password",
+  "resetPasswordBody": "Every device will be signed out, including this one.",
+  "resetPasswordAction": "Change my password",
+  "resetPasswordDone": "Your password has been changed. Please sign in again.",
+  "resetPasswordTokenLabel": "Code from the email",
+  "newPasswordLabel": "New password"
 }

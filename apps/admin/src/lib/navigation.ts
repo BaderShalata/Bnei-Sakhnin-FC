@@ -26,6 +26,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: '/store', labelKey: 'Shop', permission: 'product.manage' },
   { href: '/community', labelKey: 'Moderation', permission: 'community.moderate' },
   { href: '/refunds', labelKey: 'Refunds', permission: 'order.read' },
+  { href: '/flags', labelKey: 'Feature flags', permission: 'feature_flag.manage' },
   { href: '/audit', labelKey: 'Audit log', permission: 'audit.read' },
 ];
 
@@ -38,7 +39,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
  * and each one moves into NAV_ITEMS on the day its screen exists.
  *
  *   /users      user.read             Phase 3
- *   /flags      feature_flag.manage   Phase 3
  */
 
 export function visibleNavItems(permissions: readonly string[]): NavItem[] {

@@ -265,12 +265,17 @@ Four distinct roles, on logically separate databases:
    scheduled-article publisher and the media sweeper are in-process polling loops.
 3. **Locks** _(not built yet)_ — advisory distributed locks. Note that Redis locks are **not** the correctness
    mechanism for seat inventory (see §7.1).
-4. **Rate limiting** _(partly built)_ — sliding-window counters per IP, per user, per endpoint
-   class. Today `@nestjs/throttler` keeps fixed-window counters **in process memory**, keyed by
-   IP, with per-route overrides on sign-in, registration and search. Two consequences worth
-   knowing before this is deployed: the limit is per instance rather than per cluster, and it
+4. **Rate limiting** _(built)_ — fixed-window counters in **Redis**, shared by every instance,
+   keyed by IP, with per-route overrides on sign-in, registration and search
+   (`apps/api/src/shared/throttling/redis-throttler.storage.ts`). The counting is one atomic
+   Lua script rather than INCR-then-EXPIRE, because a crash between the two steps leaves a
+   counter with no expiry — somebody rate limited for ever. Redis being unreachable **fails
+   open, loudly**: the limiter exists to protect the API and must not become its single point
+   of failure, so during a Redis blip there is effectively no limit and an error is logged.
+   That trade-off is deliberate and this sentence is its documentation. Still true: the limit
    is only per-IP if `TRUST_PROXY_HOPS` matches the number of proxies actually in front (see
-   `apps/api/src/config/env.ts`).
+   `apps/api/src/config/env.ts`). The earlier in-process storage remains only under
+   `NODE_ENV=test`, where the suite must not require Redis.
 
 ### 6.3 Object storage and CDN
 

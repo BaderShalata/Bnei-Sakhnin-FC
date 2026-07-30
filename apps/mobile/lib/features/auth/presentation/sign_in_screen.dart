@@ -5,6 +5,7 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/auth_controller.dart';
+import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
@@ -175,6 +176,26 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                               ),
                             ),
                       child: Text(l10n.actionCreateAccount),
+                    ),
+                    const SizedBox(height: SakhninTokens.space2),
+                    // A text button rather than a third outlined one: it is the path somebody
+                    // takes when the first two have failed them, and it should be findable
+                    // without competing with them. The address already typed is carried over,
+                    // because retyping it at the moment of being locked out is the last thing
+                    // anybody wants to do.
+                    TextButton(
+                      onPressed: _busy
+                          ? null
+                          : () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => ForgotPasswordScreen(
+                                  initialEmail: _email.text.trim().isEmpty
+                                      ? null
+                                      : _email.text.trim(),
+                                ),
+                              ),
+                            ),
+                      child: Text(l10n.forgotPasswordLink),
                     ),
                   ],
                 ),

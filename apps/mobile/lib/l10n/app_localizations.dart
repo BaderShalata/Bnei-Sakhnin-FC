@@ -879,6 +879,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.'**
   String get errorSessionEnded;
+
+  /// No description provided for @forgotPasswordLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة المرور؟'**
+  String get forgotPasswordLink;
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة تعيين كلمة المرور'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنرسل لك رابطًا بالبريد. يُستخدم مرة واحدة وينتهي خلال ساعة.'**
+  String get forgotPasswordBody;
+
+  /// No description provided for @forgotPasswordAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل الرابط'**
+  String get forgotPasswordAction;
+
+  /// No description provided for @forgotPasswordSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا كان لهذا العنوان حساب، فالرابط في طريقه إليك. تفقّد بريدك.'**
+  String get forgotPasswordSent;
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر كلمة مرور جديدة'**
+  String get resetPasswordTitle;
+
+  /// No description provided for @resetPasswordBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم تسجيل الخروج من جميع الأجهزة، بما فيها هذا الجهاز.'**
+  String get resetPasswordBody;
+
+  /// No description provided for @resetPasswordAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير كلمة المرور'**
+  String get resetPasswordAction;
+
+  /// No description provided for @resetPasswordDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تغيير كلمة المرور. يُرجى تسجيل الدخول من جديد.'**
+  String get resetPasswordDone;
+
+  /// No description provided for @resetPasswordTokenLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز من البريد'**
+  String get resetPasswordTokenLabel;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور الجديدة'**
+  String get newPasswordLabel;
 }
 
 class _AppLocalizationsDelegate

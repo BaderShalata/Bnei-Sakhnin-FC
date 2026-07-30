@@ -124,6 +124,47 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Added — the reset reaches a screen, flags reach a switch, limits reach Redis (2026-07-31)
+
+Three gaps between "built" and "usable", each found by following a feature to where a person
+actually meets it.
+
+**The mobile reset screens.** The reset email linked to `/reset-password` — a route the app did
+not have. "Forgotten your password?" now sits under the sign-in button as a text link, carrying
+the address already typed, and the confirmation is deliberately the same sentence whether or not
+the address has an account, because a screen that said "no such account" would hand back exactly
+the enumeration the endpoint withholds. The token field **accepts whatever somebody pastes**:
+the whole link, the link with a trailing full stop, wrapped in angle brackets, split by a mail
+client's line break, or the bare code — eleven tests of things real people paste, because a
+field that accepts only one shape sends a supporter back to their inbox to try a different
+selection. The done screen returns to sign-in, because the session this app was holding was
+revoked by the reset and there is nothing to go back to.
+
+**The feature-flags screen.** Switching the community on meant running SQL against production —
+the kind of thing that gets done at eleven at night by whoever still has database access, with
+no record of who or why. Every change now needs a reason and is audited; the community flag's
+precondition (the plan's own "named moderators and a rota") is shown **next to the switch**,
+not in a wiki; turning something _on_ confirms and turning it _off_ does not, because killing a
+feature during an incident should be one press; a typo'd key is refused rather than created;
+and a row nothing in the codebase reads is labelled as doing nothing.
+
+**Rate limiting moved to Redis**, closing the "partly built" item ARCHITECTURE has carried
+since Phase 2. The in-process counters meant two instances silently doubled every limit, and a
+match-day scale-up to ten would have multiplied the search limit by ten at the moment it
+matters. The counting is one atomic Lua script rather than INCR-then-EXPIRE — a crash between
+those two steps leaves a counter with no expiry, which rate limits somebody for ever. Redis
+being unreachable **fails open, loudly**: the limiter exists to protect the API and must not
+become its single point of failure. Verified live: the 429 arrived on schedule, and the counter
+sat in Redis with a ticking TTL.
+
+**And a bug the walkthrough caught before anybody else could:** the flag PATCH answered
+`400 "That identifier is not valid"` while the flag _actually changed_, and the audit trail
+showed nothing. The audit write used the flag key as `entity_id` — a UUID column — so Prisma
+refused it after the upsert had already committed. A launch switch that flips while reporting
+failure and leaves no record is three bugs in one response. The change and its audit now commit
+in one transaction with the row's UUID, and the same bug was found and fixed in the
+blocked-words audit, which passed the word itself.
+
 #### Added — the three launch blockers (2026-07-30)
 
 All seven phases were built and three things were still listed as blocking. None of them was a
