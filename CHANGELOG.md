@@ -111,6 +111,30 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Added — Phase 3 begins: polls and Man of the Match
+
+Supporters can vote on a poll attached to a fixture. Three rules carry it, all enforced
+server-side: **the clock decides, not the status** (a poll left `open` past its closing time
+takes no votes, the same ordering as scheduled articles); **results stay hidden** until
+voting closes or until this supporter has voted, because a running tally shown to someone who
+has not voted measures popularity rather than opinion; and **one vote per person**, enforced
+by a unique index rather than a check.
+
+Two defects found by driving the running API rather than by reading, both of which a
+typecheck passes:
+
+- The DTO validated option ids as **UUIDv4**. This project issues UUIDv7, so the vote
+  endpoint rejected every real option.
+- The unique index was `(poll, user, option)` — which stops the same option twice and
+  nothing else. One supporter could vote for every player in a Man of the Match poll, which
+  is the implementation plan's own acceptance criterion. Votes now claim a slot 0..N-1 per
+  `(poll, user)`, so two concurrent first votes both compute slot 0 and one loses on the
+  index. No check-then-insert window. Verified with ten simultaneous requests: one 201, nine
+  409s, one row stored.
+
+Sixteen integration tests. The three CHECK constraints and both unique indexes are raw SQL
+Prisma cannot see, so `verify-schema.ts` now asserts constraints as well as indexes.
+
 #### Fixed — the app kept the tokens it had just been told were stolen
 
 `forceSignOut()` — the path taken when a refresh fails, meaning a revoked session or reuse

@@ -42,6 +42,11 @@ const AUTHENTICATED_ONLY: Record<string, string> = {
   'NotificationsController.register': 'Registers a device to the caller',
   'NotificationsController.detach': 'Detaches the caller’s own device',
 
+  // Voting is every supporter's to do, so there is no permission to hold — but it must not
+  // be public, because one vote per person is meaningless without knowing which person.
+  // The identity comes from the token; an option id in the body is all the caller supplies.
+  'PollsController.vote': 'Casts the caller’s own vote; identity comes from the token',
+
   'FollowsController.list': 'Lists the players the caller follows',
   'FollowsController.status': 'Reports whether the caller follows a player',
   'FollowsController.follow': 'Adds a follow for the caller',

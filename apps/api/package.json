@@ -23,7 +23,8 @@
     "db:seed-squad": "tsx prisma/seed-squad.ts",
     "db:seed-match-detail": "tsx prisma/seed-match-detail.ts",
     "db:verify": "tsx scripts/verify-schema.ts",
-    "test:integration": "vitest run --config vitest.integration.config.ts"
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "db:seed-polls": "tsx prisma/seed-polls.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1097.0",

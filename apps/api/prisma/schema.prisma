@@ -82,12 +82,13 @@ model User {
   authIdentities          AuthIdentity[]
   sessions                UserSession[]
   devices                 Device[]
-  roles                   UserRole[]             @relation("UserRoleUser")
-  grantedRoles            UserRole[]             @relation("UserRoleGrantedBy")
+  roles                   UserRole[]              @relation("UserRoleUser")
+  grantedRoles            UserRole[]              @relation("UserRoleGrantedBy")
   notificationPreferences NotificationPreference?
   consentRecords          ConsentRecord[]
   auditLogs               AuditLog[]
   playerFollows           PlayerFollow[]
+  pollVotes               PollVote[]
 
   @@index([status])
   @@index([createdAt])
@@ -103,11 +104,11 @@ model UserProfile {
 
   // Data minimisation: only collected where publicly available and consented.
   // See docs/CURRENT_STATE_AUDIT.md §12 Q28.
-  dateOfBirth DateTime? @map("date_of_birth") @db.Date
+  dateOfBirth  DateTime? @map("date_of_birth") @db.Date
   /// Reuses the media pipeline, so a player photo is verified and alt-texted like any
   /// other image rather than being a URL somebody pasted.
-  photoAssetId String? @map("photo_asset_id") @db.Uuid
-  city        String?   @db.VarChar(80)
+  photoAssetId String?   @map("photo_asset_id") @db.Uuid
+  city         String?   @db.VarChar(80)
 
   contentInterests Json? @map("content_interests")
 
@@ -155,9 +156,9 @@ model UserSession {
   // revokes the entire family and raises a suspicious-login event (threat T-24).
   tokenFamilyId String @map("token_family_id") @db.Uuid
 
-  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
-  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(3)
-  revokedReason String?  @map("revoked_reason") @db.VarChar(120)
+  expiresAt     DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt     DateTime? @map("revoked_at") @db.Timestamptz(3)
+  revokedReason String?   @map("revoked_reason") @db.VarChar(120)
 
   ipAddress String? @map("ip_address") @db.Inet
   userAgent String? @map("user_agent")
@@ -250,8 +251,8 @@ model UserRole {
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  user      User  @relation("UserRoleUser", fields: [userId], references: [id], onDelete: Cascade)
-  role      Role  @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  user          User  @relation("UserRoleUser", fields: [userId], references: [id], onDelete: Cascade)
+  role          Role  @relation(fields: [roleId], references: [id], onDelete: Cascade)
   grantedByUser User? @relation("UserRoleGrantedBy", fields: [grantedBy], references: [id], onDelete: SetNull)
 
   @@id([userId, roleId])
@@ -395,9 +396,9 @@ model OutboxMessage {
 model IdempotencyKey {
   key String @id @db.VarChar(120)
 
-  userId      String?  @map("user_id") @db.Uuid
-  endpoint    String   @db.VarChar(120)
-  requestHash String   @map("request_hash") @db.VarChar(64)
+  userId      String? @map("user_id") @db.Uuid
+  endpoint    String  @db.VarChar(120)
+  requestHash String  @map("request_hash") @db.VarChar(64)
 
   responseStatus Int?  @map("response_status")
   responseBody   Json? @map("response_body")
@@ -505,8 +506,8 @@ model Article {
   /// moment storage moves, and cannot carry alternative text.
   coverImageId String? @map("cover_image_id") @db.Uuid
 
-  isFeatured    Boolean @default(false) @map("is_featured")
-  viewCount     Int     @default(0) @map("view_count")
+  isFeatured Boolean @default(false) @map("is_featured")
+  viewCount  Int     @default(0) @map("view_count")
 
   authorUserId String? @map("author_user_id") @db.Uuid
 
@@ -602,7 +603,7 @@ model Season {
   startsOn DateTime? @map("starts_on") @db.Date
   endsOn   DateTime? @map("ends_on") @db.Date
 
-  competition Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  competition Competition   @relation(fields: [competitionId], references: [id], onDelete: Cascade)
   matches     Match[]
   standings   StandingRow[]
 
@@ -671,11 +672,12 @@ model Match {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  season   Season @relation(fields: [seasonId], references: [id], onDelete: Cascade)
-  homeTeam Team   @relation("HomeTeam", fields: [homeTeamId], references: [id])
-  awayTeam Team   @relation("AwayTeam", fields: [awayTeamId], references: [id])
-  events   MatchEvent[]
-  lineup   MatchLineupEntry[]
+  season    Season             @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  homeTeam  Team               @relation("HomeTeam", fields: [homeTeamId], references: [id])
+  awayTeam  Team               @relation("AwayTeam", fields: [awayTeamId], references: [id])
+  events    MatchEvent[]
+  lineup    MatchLineupEntry[]
+  polls     Poll[]
   teamStats MatchTeamStats[]
 
   // "Next match" and "recent results" are both ordered by kickoff, so the index is.
@@ -715,14 +717,14 @@ model Player {
   position    PlayerPosition
   photoUrl    String?        @map("photo_url")
 
-  dateOfBirth DateTime? @map("date_of_birth") @db.Date
+  dateOfBirth  DateTime? @map("date_of_birth") @db.Date
   /// Reuses the media pipeline, so a player photo is verified and alt-texted like any
   /// other image rather than being a URL somebody pasted.
-  photoAssetId String? @map("photo_asset_id") @db.Uuid
+  photoAssetId String?   @map("photo_asset_id") @db.Uuid
   /// ISO 3166-1 alpha-2. Stored as a code rather than a name so the display name can be
   /// translated without a migration, and so flags can be resolved consistently.
-  nationality String?   @db.VarChar(2)
-  heightCm    Int?      @map("height_cm")
+  nationality  String?   @db.VarChar(2)
+  heightCm     Int?      @map("height_cm")
 
   /// Season aggregates. Denormalised on purpose: the squad list shows them for every
   /// player, and recomputing from match events on each request would make the most-viewed
@@ -731,19 +733,20 @@ model Player {
   goals       Int @default(0)
   assists     Int @default(0)
 
-  isActive  Boolean   @default(true) @map("is_active")
-  joinedOn  DateTime? @map("joined_on") @db.Date
+  isActive Boolean   @default(true) @map("is_active")
+  joinedOn DateTime? @map("joined_on") @db.Date
 
   /// Optimistic locking, same as articles: two staff editing the same player must not
   /// silently overwrite each other.
   version Int @default(1)
 
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   team         Team                @relation(fields: [teamId], references: [id], onDelete: Cascade)
   translations PlayerTranslation[]
   followers    PlayerFollow[]
+  pollOptions  PollOption[]
 
   // The squad screen groups by position and orders by shirt number within each group.
   @@index([teamId, isActive, position, squadNumber])
@@ -821,14 +824,14 @@ model StandingRow {
   seasonId String @map("season_id") @db.Uuid
   teamId   String @map("team_id") @db.Uuid
 
-  position Int
-  played   Int @default(0)
-  won      Int @default(0)
-  drawn    Int @default(0)
-  lost     Int @default(0)
-  goalsFor Int @default(0) @map("goals_for")
+  position     Int
+  played       Int @default(0)
+  won          Int @default(0)
+  drawn        Int @default(0)
+  lost         Int @default(0)
+  goalsFor     Int @default(0) @map("goals_for")
   goalsAgainst Int @default(0) @map("goals_against")
-  points   Int @default(0)
+  points       Int @default(0)
 
   /// Most recent results, newest first: "W", "D", "L". Capped in the importer.
   recentForm String[] @map("recent_form")
@@ -875,13 +878,13 @@ model MatchEvent {
   id      String @id @db.Uuid
   matchId String @map("match_id") @db.Uuid
 
-  type   MatchEventType
-  minute Int
+  type           MatchEventType
+  minute         Int
   /// Added time within the minute, e.g. 45+2 is minute 45, stoppage 2.
-  stoppageMinute Int? @map("stoppage_minute")
+  stoppageMinute Int?           @map("stoppage_minute")
 
-  teamId   String? @map("team_id") @db.Uuid
-  playerId String? @map("player_id") @db.Uuid
+  teamId          String? @map("team_id") @db.Uuid
+  playerId        String? @map("player_id") @db.Uuid
   /// Assist on a goal, or the player coming on for a substitution.
   relatedPlayerId String? @map("related_player_id") @db.Uuid
 
@@ -977,9 +980,9 @@ model MediaAsset {
   altTextHe String? @map("alt_text_he") @db.VarChar(300)
   altTextEn String? @map("alt_text_en") @db.VarChar(300)
 
-  uploadedByUserId String?  @map("uploaded_by_user_id") @db.Uuid
-  rejectedReason   String?  @map("rejected_reason") @db.VarChar(200)
-  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  uploadedByUserId String?   @map("uploaded_by_user_id") @db.Uuid
+  rejectedReason   String?   @map("rejected_reason") @db.VarChar(200)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   confirmedAt      DateTime? @map("confirmed_at") @db.Timestamptz(3)
 
   @@index([status, createdAt])
@@ -1005,4 +1008,137 @@ model PlayerFollow {
   // index rather than relying on the primary key's leading column.
   @@index([playerId])
   @@map("player_follows")
+}
+
+// ─── Engagement (Phase 3) ────────────────────────────────────────────────────
+
+enum PollType {
+  motm
+  goal_of_month
+  opinion
+  lineup
+  design
+}
+
+enum PollStatus {
+  draft
+  scheduled
+  open
+  closed
+}
+
+/// A question put to supporters.
+///
+/// `status` and the two timestamps are deliberately both present. Status is what an editor
+/// controls; the timestamps are what actually decides whether a vote is accepted. A poll
+/// that is `open` but past `closesAt` takes no votes — the same ordering as scheduled
+/// articles, where the clock wins over the flag so a stalled relay delays rather than leaks.
+model Poll {
+  id     String     @id @db.Uuid
+  type   PollType
+  status PollStatus @default(draft)
+
+  /// Man-of-the-match polls belong to a fixture; an opinion poll does not.
+  matchId String? @map("match_id") @db.Uuid
+  match   Match?  @relation(fields: [matchId], references: [id], onDelete: SetNull)
+
+  multiSelect   Boolean @default(false) @map("multi_select")
+  /// Only meaningful when multiSelect. One is the floor whether or not anyone sets it.
+  maxSelections Int     @default(1) @map("max_selections")
+
+  /// Voting requires a verified address. Not a permission — an unverified account is not a
+  /// person yet, and a poll is exactly what a bulk-registration bot would target.
+  verifiedOnly Boolean @default(true) @map("verified_only")
+
+  opensAt  DateTime @map("opens_at") @db.Timestamptz(3)
+  closesAt DateTime @map("closes_at") @db.Timestamptz(3)
+
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  translations PollTranslation[]
+  options      PollOption[]
+  votes        PollVote[]
+
+  @@index([status, opensAt, closesAt])
+  @@index([matchId])
+  @@map("polls")
+}
+
+model PollTranslation {
+  id     String @id @db.Uuid
+  pollId String @map("poll_id") @db.Uuid
+  poll   Poll   @relation(fields: [pollId], references: [id], onDelete: Cascade)
+
+  locale      String  @db.VarChar(5)
+  question    String  @db.VarChar(200)
+  description String?
+
+  @@unique([pollId, locale])
+  @@map("poll_translations")
+}
+
+model PollOption {
+  id     String @id @db.Uuid
+  pollId String @map("poll_id") @db.Uuid
+  poll   Poll   @relation(fields: [pollId], references: [id], onDelete: Cascade)
+
+  /// A man-of-the-match option is a player. An opinion poll's options are just labels.
+  playerId String? @map("player_id") @db.Uuid
+  player   Player? @relation(fields: [playerId], references: [id], onDelete: SetNull)
+
+  sortOrder Int @default(0) @map("sort_order")
+
+  /// Denormalised, and never the source of truth — `poll_votes` is. Kept because rendering
+  /// a result bar should not COUNT(*) over every vote on every request, and recomputed from
+  /// the rows whenever it is read for a result the club would publish.
+  voteCount Int @default(0) @map("vote_count")
+
+  translations PollOptionTranslation[]
+  votes        PollVote[]
+
+  @@index([pollId, sortOrder])
+  @@map("poll_options")
+}
+
+model PollOptionTranslation {
+  id       String     @id @db.Uuid
+  optionId String     @map("option_id") @db.Uuid
+  option   PollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  locale String @db.VarChar(5)
+  label  String @db.VarChar(120)
+
+  @@unique([optionId, locale])
+  @@map("poll_option_translations")
+}
+
+/// One row per supporter per option.
+///
+/// The uniqueness that matters is `(poll_id, user_id, option_id)` rather than
+/// `(poll_id, user_id)`, because a multi-select poll legitimately has several rows for one
+/// person. The single-select rule is enforced in the service, which is the only place that
+/// knows how many selections this poll allows.
+model PollVote {
+  id String @id @db.Uuid
+
+  pollId   String     @map("poll_id") @db.Uuid
+  poll     Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  optionId String     @map("option_id") @db.Uuid
+  option   PollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  userId   String     @map("user_id") @db.Uuid
+  user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Which of this supporter's allowed selections this row is: 0, then 1, and so on. The
+  /// unique index over it is what makes "at most N votes per person per poll" a database
+  /// rule rather than a service check two concurrent requests can both pass.
+  selectionSlot Int @map("selection_slot")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([pollId, userId, optionId])
+  @@unique([pollId, userId, selectionSlot])
+  @@index([pollId, userId])
+  @@map("poll_votes")
 }

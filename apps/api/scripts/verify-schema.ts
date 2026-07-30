@@ -32,6 +32,21 @@ const REQUIRED_INDEXES = [
   // Partial, so Prisma cannot express it and therefore cannot see it — the same blind spot
   // that let a generated migration DROP the four above.
   'idx_outbox_messages_pending_attempt',
+  // One vote per person per option, enforced by the database rather than by the service.
+  // A service check alone loses to two requests arriving together — which is exactly what a
+  // man-of-the-match poll gets on the final whistle.
+  'uq_poll_votes_poll_user_option',
+];
+
+/**
+ * CHECK constraints. Prisma cannot express any of them, so nothing else would notice their
+ * absence — and each one is guarding a state that fails quietly rather than loudly: a poll
+ * that closes before it opens looks like a poll nobody voted in.
+ */
+const REQUIRED_CONSTRAINTS = [
+  'ck_polls_window',
+  'ck_polls_max_selections',
+  'ck_poll_options_vote_count',
 ];
 
 const REQUIRED_EXTENSIONS = ['pg_trgm', 'citext'];
@@ -57,6 +72,16 @@ async function main(): Promise<void> {
       index,
     );
     if (Number(rows[0]?.count ?? 0) === 0) problems.push(`missing index ${index}`);
+  }
+
+  for (const constraint of REQUIRED_CONSTRAINTS) {
+    const rows = await prisma.$queryRawUnsafe<{ count: bigint }[]>(
+      `SELECT count(*)::bigint AS count FROM pg_constraint WHERE conname = $1`,
+      constraint,
+    );
+    if (Number(rows[0]?.count ?? 0) === 0) {
+      problems.push(`missing constraint ${constraint}`);
+    }
   }
 
   for (const extension of REQUIRED_EXTENSIONS) {
@@ -94,7 +119,8 @@ async function main(): Promise<void> {
 
   console.log(
     `Schema verified: ${REQUIRED_COLUMNS.length} generated columns, ` +
-      `${REQUIRED_INDEXES.length} indexes, ${REQUIRED_EXTENSIONS.length} extensions.`,
+      `${REQUIRED_INDEXES.length} indexes, ${REQUIRED_CONSTRAINTS.length} constraints, ` +
+      `${REQUIRED_EXTENSIONS.length} extensions.`,
   );
 }
 
