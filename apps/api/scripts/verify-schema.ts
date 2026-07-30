@@ -63,6 +63,13 @@ const REQUIRED_CONSTRAINTS = [
   'ck_orders_total',
   // A ticket marked used with no time is a scan nobody can investigate.
   'ck_tickets_used',
+  // A revocation nobody wrote a reason for cannot be acted on later.
+  'ck_scanner_devices_revocation',
+  // The gate opened and nobody can say for whom.
+  'ck_ticket_scans_admitted_has_ticket',
+  // A turnstile phone with a wrong clock would otherwise win every offline race, since the
+  // earliest scan is the one that admits.
+  'ck_ticket_scans_not_after_record',
 ];
 
 /**

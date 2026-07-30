@@ -85,14 +85,16 @@ dist/
 # the Phase 0 audit — build debris, not source. Ignored so it is not re-committed.
 legacy/ios-swiftui/BneiSakhninApp/text
 
-# Flutter
-apps/mobile/.dart_tool/
-apps/mobile/build/
-apps/mobile/.flutter-plugins-dependencies
-apps/mobile/ios/Flutter/ephemeral/
-apps/mobile/ios/Pods/
-apps/mobile/android/.gradle/
-apps/mobile/android/local.properties
+# Flutter — two apps, both with the same build debris. Globbed rather than listed twice, so
+# adding a third does not silently start committing a build directory.
+apps/*/.dart_tool/
+apps/*/build/
+apps/*/.flutter-plugins-dependencies
+apps/*/ios/Flutter/ephemeral/
+apps/*/ios/Pods/
+apps/*/android/.gradle/
+apps/*/android/local.properties
+apps/*/*.iml
 **/*.g.dart
 **/*.freezed.dart
 

@@ -111,6 +111,58 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Added — Phase 4 completed: the gate (2026-07-30)
+
+The scanner exists. `apps/ticket-scanner` was a README; it is now a Flutter app that reads a
+QR at a turnstile, decides in under a second, and keeps deciding when the stadium network
+gives out. Plus the admin screens that put tickets on sale at all — until now the only way was
+to run a seed script on the server, which is the same gap the polls page closed, with money
+attached.
+
+**A device is a second factor on top of the operator's session**, and it exists for one
+scenario the session cannot answer: a handset with a signed-in scanner account walks out of the
+ground. Turnstile staff share a small number of accounts — issuing one per steward per match is
+not something a club can operate — so the account is a useless revocation unit. Disabling it to
+deal with one lost phone closes every gate at once, mid-match. Revoking a device stops exactly
+one handset, immediately, and is one-way. The token is shown once at enrolment and stored as a
+SHA-256 hash.
+
+**Offline reconciliation applies scans oldest first, by the time on the turnstile** rather than
+the order they were uploaded. When the same ticket was admitted at two gates with no network,
+the gate that genuinely saw the person first is the one that reads as the admission — the
+alternative makes it depend on which steward found signal first, which is noise. The other
+comes back as a **conflict and is reported, not swallowed**: a duplicate that got through while
+the network was down is precisely what reconciling exists to find out about. Uploading is safe
+to retry, because each scan carries an id the device generated.
+
+Three things found while building it:
+
+- **The manifest promised hashes and shipped nonces.** The docstring said "hashes only… a lost
+  scanner reveals which tickets exist, never who holds them", the field was called `nonces`, and
+  it contained nonces — each one a working ticket, sitting on the handset most likely to be lost
+  at a stadium. The test that should have caught it was named "carries hashes" and asserted
+  `manifest.nonces` contained the nonce.
+- **A scan could be recorded against a fixture that does not exist.** Two tests invented a match
+  id to exercise the wrong-fixture path and passed, writing scans attributed to nothing. A gate
+  configured for a fixture that does not exist is a misconfigured device, not a scan outcome,
+  and it must be loud rather than reading as `wrong_match` for everyone in the queue.
+- **A token is now verified against the moment at the turnstile**, not the moment of the upload.
+  A two-hour outage must not retroactively invalidate a ticket that was good when it was
+  presented; the supporter is already inside either way.
+
+The scanner holds **public verification keys only** and cannot be made to hold anything else —
+which is the whole reason ticket tokens are Ed25519 rather than an HMAC. A shared secret on a
+turnstile handset means whoever picks it up can issue tickets for the season.
+
+Twenty-three Dart tests covering the offline decision with no camera and no network, eleven new
+API integration tests, and seven for device enrolment and revocation. Verified live: enrolment,
+a scan refused with no device header, two gates uploading the same ticket out of order (the
+earlier gate took the admission), a replayed batch landing once, revocation stopping the device
+on the next request, and a second revocation keeping the first reason. `docs/SCANNER.md` written.
+
+Still open before a real ticket is sold: manual override with a mandatory reason, refunds,
+wallet passes, and the simulated match day that is the phase gate.
+
 #### Added — Phase 3 begins: polls and Man of the Match
 
 Supporters can vote on a poll attached to a fixture. Three rules carry it, all enforced

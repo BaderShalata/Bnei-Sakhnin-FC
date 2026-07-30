@@ -67,6 +67,13 @@ run "mobile: generated localisations are current" bash -c '
 run "mobile: analyze" bash -c 'cd apps/mobile && flutter analyze'
 run "mobile: tests" bash -c 'cd apps/mobile && flutter test'
 
+# --- Ticket scanner ----------------------------------------------------------------
+# A second Flutter app, and the one whose failure mode is a gate that will not open. Its
+# tests are the offline decision logic, which runs with no camera and no network.
+run "scanner: pub get" bash -c 'cd apps/ticket-scanner && flutter pub get >/dev/null'
+run "scanner: analyze" bash -c 'cd apps/ticket-scanner && flutter analyze lib test'
+run "scanner: tests" bash -c 'cd apps/ticket-scanner && flutter test'
+
 # --- Firestore rules ---------------------------------------------------------------
 # Needs the Firebase emulator and a JDK. Skipped rather than failed when they are absent:
 # a check that cannot run is not a check that passed, and saying which is which matters.

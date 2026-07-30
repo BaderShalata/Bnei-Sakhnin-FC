@@ -6,20 +6,34 @@ import { ScanService } from './scan.service';
 import { TicketTokenService } from './ticket-token';
 import { CheckoutService } from './checkout.service';
 import { InventoryService } from './inventory.service';
+import { AdminTicketingController } from './admin-ticketing.controller';
+import { AdminTicketingService } from './admin-ticketing.service';
+import { AdminScannerController } from './admin-scanner.controller';
+import { ScannerDeviceService } from './scanner-device.service';
+import { ScannerDeviceGuard } from './scanner-device.guard';
 
 /**
  * Phase 4 — ticketing.
  *
- * The three hard problems from ARCHITECTURE §7 live here. Seat concurrency and payment
- * integrity are built; ticket authenticity has its storage (an opaque nonce per ticket,
- * never the row id) and needs the Ed25519 signing and the scanner to follow.
+ * The three hard problems from ARCHITECTURE §7 all live here and are all built: seat
+ * concurrency (a database CHECK plus row locking), payment integrity (server-side pricing,
+ * idempotent checkout, signature-verified webhooks), and ticket authenticity (Ed25519 tokens
+ * over an opaque nonce, verified at a gate that may have no network).
  */
 @Module({
-  controllers: [TicketingController, ScanController],
+  controllers: [
+    TicketingController,
+    ScanController,
+    AdminTicketingController,
+    AdminScannerController,
+  ],
   providers: [
     InventoryService,
     CheckoutService,
     ScanService,
+    AdminTicketingService,
+    ScannerDeviceService,
+    ScannerDeviceGuard,
     {
       // Generated at boot in development so the flow works out of the box. Production
       // supplies TICKET_SIGNING_KEY from the secret manager — a key that changes on every

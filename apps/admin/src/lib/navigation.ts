@@ -22,6 +22,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   // coaching staff, and the API guards both routes with player.manage.
   { href: '/staff', labelKey: 'Staff', permission: 'player.manage' },
   { href: '/polls', labelKey: 'Polls', permission: 'match.manage' },
+  { href: '/tickets', labelKey: 'Tickets', permission: 'ticket.read' },
   { href: '/audit', labelKey: 'Audit log', permission: 'audit.read' },
 ];
 
@@ -33,9 +34,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
  * are listed here so the omission stays visible in code review rather than being forgotten,
  * and each one moves into NAV_ITEMS on the day its screen exists.
  *
- *   /tickets    ticket.read           Phase 3
- *   /store      order.read            Phase 3
- *   /community  community.moderate    Phase 3
+ *   /store      order.read            Phase 5
+ *   /community  community.moderate    Phase 6
  *   /users      user.read             Phase 3
  *   /flags      feature_flag.manage   Phase 3
  */
