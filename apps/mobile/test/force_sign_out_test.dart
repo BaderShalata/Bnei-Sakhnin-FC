@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sakhnin_mobile/core/api/api_client.dart';
 import 'package:sakhnin_mobile/core/storage/token_storage.dart';
 import 'package:sakhnin_mobile/features/auth/data/auth_controller.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:sakhnin_mobile/features/auth/data/auth_repository.dart';
+import 'package:sakhnin_mobile/features/shop/data/shop_repository.dart';
 import 'package:sakhnin_mobile/features/settings/data/settings_repository.dart';
 
 /// Signing out when the server has revoked the session.
@@ -58,6 +60,9 @@ void main() {
       client,
       storage,
       SettingsRepository(client),
+      // The basket merge is a side effect of signing in; these tests never sign in, so a
+      // repository over the same stub client is enough to construct the controller.
+      ShopRepository(client, const BasketToken(FlutterSecureStorage())),
     );
   });
 

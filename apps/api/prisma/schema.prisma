@@ -97,6 +97,9 @@ model User {
   tickets                 Ticket[]
   scannerDevices          ScannerDevice[]         @relation("ScannerDeviceIssuedBy")
   ticketScans             TicketScan[]
+  cart                    Cart?
+  couponRedemptions       CouponRedemption[]
+  stockMovements          InventoryMovement[]     @relation("StockMovementActor")
 
   @@index([status])
   @@index([createdAt])
@@ -997,6 +1000,8 @@ model MediaAsset {
   createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   confirmedAt      DateTime? @map("confirmed_at") @db.Timestamptz(3)
 
+  products Product[] @relation("ProductImage")
+
   @@index([status, createdAt])
   @@map("media_assets")
 }
@@ -1413,27 +1418,53 @@ model Order {
   totalMinor Int    @map("total_minor")
   currency   String @default("ILS") @db.Char(3)
 
+  /// What the coupon took off, in agorot. Stored as its own number rather than folded into
+  /// the total, so a receipt can say what was charged *and* what was saved — and so a
+  /// reconciliation against the provider has both halves.
+  discountMinor Int     @default(0) @map("discount_minor")
+  couponId      String? @map("coupon_id") @db.Uuid
+  coupon        Coupon? @relation(fields: [couponId], references: [id], onDelete: SetNull)
+
+  /// Where the club's own process has got to, as distinct from whether it is paid.
+  fulfilmentStatus FulfilmentStatus @default(not_required) @map("fulfilment_status")
+  collectedAt      DateTime?        @map("collected_at") @db.Timestamptz(3)
+
   /// Replays return the original result rather than charging twice.
   idempotencyKey String @unique @map("idempotency_key") @db.VarChar(160)
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  items    OrderItem[]
-  payments Payment[]
-  tickets  Ticket[]
+  items             OrderItem[]
+  payments          Payment[]
+  tickets           Ticket[]
+  stockMovements    InventoryMovement[]
+  couponRedemption  CouponRedemption?
 
   @@index([userId, createdAt])
+  @@index([fulfilmentStatus])
   @@map("orders")
 }
 
+/// A line on an order: either tickets or something from the shop.
+///
+/// One table rather than two, because the whole of Phase 5 rests on reusing the payment path
+/// that Phase 4 already proved — server-side pricing, an idempotent checkout, and a webhook
+/// that is the thing which actually sells. A parallel commerce checkout would be a second
+/// place for a double charge to live.
+///
+/// Exactly one of the two references is set, enforced by a CHECK. A line with both would be
+/// a row nobody can price; a line with neither is a charge for nothing.
 model OrderItem {
   id      String @id @db.Uuid
   orderId String @map("order_id") @db.Uuid
   order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
-  ticketTypeId String     @map("ticket_type_id") @db.Uuid
-  ticketType   TicketType @relation(fields: [ticketTypeId], references: [id])
+  ticketTypeId String?     @map("ticket_type_id") @db.Uuid
+  ticketType   TicketType? @relation(fields: [ticketTypeId], references: [id])
+
+  productVariantId String?         @map("product_variant_id") @db.Uuid
+  productVariant   ProductVariant? @relation(fields: [productVariantId], references: [id])
 
   quantity       Int
   /// The price at the moment of sale, copied rather than referenced: a later price change
@@ -1598,4 +1629,284 @@ model TicketScan {
   @@index([ticketId])
   @@index([deviceId, scannedAt])
   @@map("ticket_scans")
+}
+
+// ---------------------------------------------------------------------------
+// Commerce — Phase 5
+//
+// Deliberately **pickup only** for v1. The plan's own risk table says so: "no fulfilment
+// process exists (Audit Q23) — resolve before starting; pickup-only is a valid, simpler v1".
+// Shipping, delivery pricing and VAT arithmetic are not built, because building them against
+// a process the club has not decided on would produce something an accountant has to unpick.
+// ---------------------------------------------------------------------------
+
+enum ProductStatus {
+  draft
+  active
+  archived
+}
+
+/// Where an order is in the club shop's own process, as distinct from whether it is paid.
+///
+/// Separate from OrderStatus on purpose. "Paid" and "collected" are different facts, and a
+/// single column would make a paid order awaiting collection indistinguishable from one that
+/// has already walked out of the shop.
+enum FulfilmentStatus {
+  /// Tickets. Nothing to hand over.
+  not_required
+  awaiting_pickup
+  collected
+  returned
+}
+
+/// Why stock moved. Every change to stock writes one of these — see InventoryMovement.
+enum StockMovementReason {
+  received
+  sold
+  returned
+  /// A count against the shelf. The one that reconciles the ledger with reality.
+  adjustment
+  release
+}
+
+enum CouponKind {
+  percentage
+  fixed_amount
+}
+
+model Product {
+  id     String        @id @db.Uuid
+  slug   String        @unique @db.VarChar(140)
+  status ProductStatus @default(draft)
+
+  categoryId String?          @map("category_id") @db.Uuid
+  category   ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  /// Displayed before a variant is chosen. Each variant carries its own real price — this is
+  /// a shop-window number, and the one a supporter is actually charged never comes from here.
+  fromPriceMinor Int    @map("from_price_minor")
+  currency       String @default("ILS") @db.Char(3)
+
+  imageAssetId String?     @map("image_asset_id") @db.Uuid
+  imageAsset   MediaAsset? @relation("ProductImage", fields: [imageAssetId], references: [id], onDelete: SetNull)
+
+  sortOrder Int @default(0) @map("sort_order")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  translations ProductTranslation[]
+  variants     ProductVariant[]
+
+  @@index([status, sortOrder])
+  @@map("products")
+}
+
+model ProductTranslation {
+  id        String  @id @db.Uuid
+  productId String  @map("product_id") @db.Uuid
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  locale      String  @db.VarChar(5)
+  name        String  @db.VarChar(120)
+  description String? @db.VarChar(2000)
+
+  @@unique([productId, locale])
+  @@map("product_translations")
+}
+
+model ProductCategory {
+  id   String @id @db.Uuid
+  slug String @unique @db.VarChar(60)
+
+  sortOrder Int     @default(0) @map("sort_order")
+  isActive  Boolean @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  translations ProductCategoryTranslation[]
+  products     Product[]
+
+  @@map("product_categories")
+}
+
+model ProductCategoryTranslation {
+  categoryId String          @map("category_id") @db.Uuid
+  category   ProductCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  locale String @db.VarChar(5)
+  name   String @db.VarChar(80)
+
+  @@id([categoryId, locale])
+  @@map("product_category_translations")
+}
+
+/// What is actually bought: a size, a colour, a shirt with a number on it.
+///
+/// The counters are the same shape as ticket inventory and for the same reason. `onHand` is
+/// what is on the shelf; `reserved` is what somebody is part-way through paying for. A CHECK
+/// enforces `reserved <= onHand` and both non-negative, because overselling the last shirt is
+/// a race no service-level check can close.
+model ProductVariant {
+  id        String  @id @db.Uuid
+  productId String  @map("product_id") @db.Uuid
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  /// The club's own stock code. Unique across the shop, because it is what a stock count and
+  /// an invoice are both keyed on.
+  sku String @unique @db.VarChar(40)
+
+  size   String? @db.VarChar(20)
+  colour String? @db.VarChar(30)
+
+  /// Absolute, not a delta from the product. A "+₪20 for XXL" that is applied twice is a
+  /// class of bug this shape cannot express.
+  priceMinor Int    @map("price_minor")
+  currency   String @default("ILS") @db.Char(3)
+
+  onHand   Int @default(0) @map("on_hand")
+  reserved Int @default(0)
+
+  isActive Boolean @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  movements  InventoryMovement[]
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@index([productId])
+  @@map("product_variants")
+}
+
+/// Every change to stock, ever.
+///
+/// Append-only, like the loyalty ledger and for the same reason: a stock figure somebody can
+/// quietly rewrite is not a figure anyone can reconcile against a shelf. When the ledger and
+/// the shelf disagree, the ledger is what says when they started to.
+model InventoryMovement {
+  id        String         @id @db.Uuid
+  variantId String         @map("variant_id") @db.Uuid
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  /// Signed. Negative is stock leaving.
+  delta  Int
+  reason StockMovementReason
+
+  /// What `onHand` became. Stored rather than derived so a drift is visible at the row that
+  /// caused it, exactly as `balance_after` does for loyalty.
+  onHandAfter Int @map("on_hand_after")
+
+  /// Restrict, not SetNull. A paid order that moved stock is a financial record and should
+  /// not be deletable — and SetNull would attempt an UPDATE here, which the append-only
+  /// trigger refuses with a true sentence about the wrong subject.
+  orderId String? @map("order_id") @db.Uuid
+  order   Order?  @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  actorUserId String? @map("actor_user_id") @db.Uuid
+  actor       User?   @relation("StockMovementActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  note String? @db.VarChar(200)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([variantId, createdAt])
+  @@index([orderId])
+  @@map("inventory_movements")
+}
+
+/// A basket.
+///
+/// Either a signed-in supporter's or a guest's, never both — a partial unique index enforces
+/// one open cart per user. The guest token is generated by the client and is the only thing
+/// identifying an anonymous basket, so it is treated as a credential: opaque, and never
+/// logged.
+model Cart {
+  id String @id @db.Uuid
+
+  userId String? @unique @map("user_id") @db.Uuid
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  guestToken String? @unique @map("guest_token") @db.VarChar(64)
+
+  currency String @default("ILS") @db.Char(3)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  items CartItem[]
+
+  @@map("carts")
+}
+
+model CartItem {
+  id     String @id @db.Uuid
+  cartId String @map("cart_id") @db.Uuid
+  cart   Cart   @relation(fields: [cartId], references: [id], onDelete: Cascade)
+
+  variantId String         @map("variant_id") @db.Uuid
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  quantity Int
+
+  /// One row per variant. Adding the same shirt twice increments rather than duplicating, so
+  /// a cart cannot show "Home shirt M ×1" twice and total them separately.
+  @@unique([cartId, variantId])
+  @@map("cart_items")
+}
+
+/// A discount code.
+///
+/// Validated server-side at checkout, every time. A coupon the client claims to hold is not a
+/// discount — the legacy app trusted a client-sent price once already (audit §9.8).
+model Coupon {
+  id   String @id @db.Uuid
+  code String @unique @db.Citext
+
+  kind CouponKind
+
+  /// Percentage points for `percentage`, agorot for `fixed_amount`. One column, because two
+  /// nullable ones let a row exist that means nothing.
+  value Int
+
+  minSpendMinor Int @default(0) @map("min_spend_minor")
+
+  startsAt DateTime  @map("starts_at") @db.Timestamptz(3)
+  endsAt   DateTime? @map("ends_at") @db.Timestamptz(3)
+
+  /// Null means unlimited. Enforced by a conditional update, not by reading this first.
+  maxRedemptions Int? @map("max_redemptions")
+  redeemedCount  Int  @default(0) @map("redeemed_count")
+
+  /// One per supporter, which is the common case for a welcome or apology code.
+  oncePerUser Boolean @default(true) @map("once_per_user")
+
+  isActive Boolean @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  redemptions CouponRedemption[]
+  orders      Order[]
+
+  @@map("coupons")
+}
+
+model CouponRedemption {
+  id       String @id @db.Uuid
+  couponId String @map("coupon_id") @db.Uuid
+  coupon   Coupon @relation(fields: [couponId], references: [id], onDelete: Cascade)
+
+  userId String @map("user_id") @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Unique: an order redeems at most one coupon, once.
+  orderId String @unique @map("order_id") @db.Uuid
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  /// The `once_per_user` rule, enforced by an index rather than by a read-then-write.
+  @@unique([couponId, userId])
+  @@map("coupon_redemptions")
 }

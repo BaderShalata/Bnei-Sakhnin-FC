@@ -18,6 +18,7 @@ import { MediaModule } from './modules/media/media.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { EngagementModule } from './modules/engagement/engagement.module';
 import { TicketingModule } from './modules/ticketing/ticketing.module';
+import { CommerceModule } from './modules/commerce/commerce.module';
 import { SearchModule } from './modules/search/search.module';
 
 const env = loadEnv();
@@ -97,6 +98,7 @@ const env = loadEnv();
     SearchModule,
     EngagementModule,
     TicketingModule,
+    CommerceModule,
     HealthModule,
   ],
   providers: [

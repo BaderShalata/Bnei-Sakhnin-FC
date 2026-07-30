@@ -56,6 +56,12 @@ const AUTHENTICATED_ONLY: Record<string, string> = {
   'TicketingController.order': 'Reads the caller’s own order',
   'TicketingController.myTickets': 'Lists the caller’s own tickets',
 
+  // The shop. Browsing and the basket are public so a supporter can shop before signing in;
+  // these three cannot be, because each one is about a specific person's money or basket.
+  'ShopController.merge': 'Folds the caller’s guest basket into their own account',
+  'ShopController.quote': 'Prices the caller’s own basket',
+  'ShopController.startCheckout': 'Pays for the caller’s own basket',
+
   'FollowsController.list': 'Lists the players the caller follows',
   'FollowsController.status': 'Reports whether the caller follows a player',
   'FollowsController.follow': 'Adds a follow for the caller',

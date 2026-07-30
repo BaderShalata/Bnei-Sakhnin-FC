@@ -111,6 +111,61 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Added — Phase 5: the club shop (2026-07-30)
+
+Supporters can buy merchandise. **Pickup only**, deliberately — the plan's own risk table says
+so: "no fulfilment process exists (Audit Q23) — pickup-only is a valid, simpler v1." Shipping,
+delivery pricing and VAT arithmetic are not built, because building them against a process the
+club has not decided on produces something an accountant has to unpick.
+
+**The payment path is Phase 4's, reused rather than reimplemented.** Orders carry both ticket
+and merchandise lines — `ck_order_items_subject` makes each line exactly one — and the same
+webhook that issues tickets decrements stock. A parallel commerce checkout would be a second
+place for a double charge to live.
+
+Three things are enforced by the database rather than by a service, because each is a race:
+
+- `ck_product_variants_stock` (`reserved <= on_hand`) makes overselling the last shirt
+  impossible. Verified with two concurrent checkouts of a single unit: one order, one refusal.
+- `inventory_movements` is **append-only**, like the loyalty ledger. There is no "set stock to
+  40" anywhere in the system — only "twelve arrived" and "I counted the shelf". A figure
+  nobody can explain is not reachable from any service, and the opening stock of every variant
+  goes through the ledger too.
+- A unique index on `(coupon, user)` is the once-per-supporter rule, and a conditional update
+  hands out the last redemption exactly once. Both tested concurrently.
+
+**A basket reserves nothing.** Somebody who left a shirt in a cart three weeks ago must not be
+holding the last one; the reservation happens at checkout and lasts as long as the payment
+does. A guest basket works on a token the app keeps and is folded into the account on sign-in —
+quantities summed, then clamped to stock, then the guest basket deleted.
+
+Two defects found by driving it rather than by reading:
+
+- **A signed-in supporter looked like a guest on every public route.** The global guard
+  returned early on `@Public()` without ever populating `request.user`, so a signed-in
+  supporter's shopping went to a guest token instead of their account — and checkout, which is
+  not public, then found an empty basket. Nothing errored anywhere; the basket simply belonged
+  to nobody. Public routes now identify the caller when they can, and treat every failure —
+  expired token, revoked session, Redis down — as "anonymous" rather than as a refusal.
+- **The concurrency test was not concurrent.** Two `Promise.all` checkouts do not reliably
+  overlap: the first finishes before the second reaches its `SELECT`, so the test passed with
+  the row lock deleted. What the lock actually buys is not the guarantee — the CHECK constraint
+  already refuses the second write — it is the _answer_: without it the loser dies on a raw
+  constraint violation, which reaches the app as "something went wrong" at the moment somebody
+  is trying to give the club money. The test now arranges the contention rather than hoping
+  for it, and fails when the lock is removed.
+
+Also: `inventory_movements.order_id` is `RESTRICT`, not `SET NULL`. A paid order that moved
+stock is a financial record and should not be deletable — and `SET NULL` would attempt an
+UPDATE on the ledger, which the append-only trigger refuses with a true sentence about the
+wrong subject. This lands in the same open question as `audit_logs`; see "Needs a human" on
+right-to-erasure.
+
+26 API integration tests, 16 unit tests for the pricing arithmetic, 6 for the guard, 10 for the
+mobile models. Verified live end to end: guest basket → sign in → merged → coupon quoted at 15%
+→ checkout → replay returned the same order → signed webhook → stock moved 60 → 58 with a
+`sold` ledger row naming the order → pickup queue → collected → a second collection refused.
+
 #### Added — Phase 4 completed: the gate (2026-07-30)
 
 The scanner exists. `apps/ticket-scanner` was a README; it is now a Flutter app that reads a

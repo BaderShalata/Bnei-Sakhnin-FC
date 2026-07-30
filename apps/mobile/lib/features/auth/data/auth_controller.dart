@@ -6,8 +6,9 @@ import '../../../core/api/api_base_url.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/storage/token_storage.dart';
-import 'auth_repository.dart';
 import '../../settings/data/settings_repository.dart';
+import '../../shop/data/shop_repository.dart';
+import 'auth_repository.dart';
 
 final tokenStorageProvider = Provider<TokenStorage>(
   (ref) => TokenStorage.standard(),
@@ -59,6 +60,7 @@ class AuthController extends StateNotifier<AuthState> {
     ApiClient client,
     this._storage,
     this._settings,
+    this._shop,
   ) : super(const AuthUnknown()) {
     // Refresh failed: reuse detected, or the session was revoked. Either way the only
     // correct response is to sign out and say so.
@@ -69,6 +71,7 @@ class AuthController extends StateNotifier<AuthState> {
   final AuthRepository _repository;
   final TokenStorage _storage;
   final SettingsRepository _settings;
+  final ShopRepository _shop;
 
   Future<void> _restore() async {
     if (!await _repository.hasStoredSession()) {
@@ -91,6 +94,23 @@ class AuthController extends StateNotifier<AuthState> {
     // here must not undo a successful sign-in — the supporter is in, they simply may not
     // receive notifications yet, and the next launch will try again.
     unawaited(_registerDevice());
+    // Same rule for the basket: a shirt put in the basket on the bus should be there after
+    // signing in at home. And the same failure handling — losing a basket is bad, but losing
+    // a sign-in over it would be worse.
+    unawaited(_mergeBasket());
+  }
+
+  /// Fold the signed-out basket into the account.
+  ///
+  /// Swallows every failure deliberately. Nothing to merge is the ordinary case, and a
+  /// supporter who has just signed in should not be shown an error about shopping they may
+  /// never have done.
+  Future<void> _mergeBasket() async {
+    try {
+      await _shop.mergeOnSignIn('ar');
+    } on Object {
+      // Left alone. The basket token is still on the device, so the next sign-in tries again.
+    }
   }
 
   Future<void> signOut() async {
@@ -152,5 +172,6 @@ final authControllerProvider = StateNotifierProvider<AuthController, AuthState>(
     ref.watch(apiClientProvider),
     ref.watch(tokenStorageProvider),
     SettingsRepository(ref.watch(apiClientProvider)),
+    ref.watch(shopRepositoryProvider),
   ),
 );

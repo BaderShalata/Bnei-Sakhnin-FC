@@ -70,6 +70,25 @@ const REQUIRED_CONSTRAINTS = [
   // A turnstile phone with a wrong clock would otherwise win every offline race, since the
   // earliest scan is the one that admits.
   'ck_ticket_scans_not_after_record',
+  // Overselling the last shirt is a race, and a race is not closed by a service check.
+  'ck_product_variants_stock',
+  'ck_product_variants_price',
+  // A movement of nothing makes a ledger longer without making it more true.
+  'ck_inventory_movements_delta',
+  'ck_inventory_movements_after',
+  // A cart belonging to a signed-in supporter *and* a guest token is one two people reach.
+  'ck_carts_owner',
+  'ck_cart_items_quantity',
+  // A percentage over 100 pays the supporter to shop.
+  'ck_coupons_value',
+  'ck_coupons_window',
+  'ck_coupons_redemptions',
+  'ck_orders_discount',
+  // Collected with no time is a handover nobody can investigate.
+  'ck_orders_collected',
+  // An order line with both a ticket type and a variant is a row nobody can price; one with
+  // neither is a charge for nothing.
+  'ck_order_items_subject',
 ];
 
 /**
@@ -82,6 +101,9 @@ const REQUIRED_TRIGGERS = [
   'trg_prediction_rules_immutable',
   // A balance somebody can quietly rewrite is not a balance a supporter can be shown.
   'trg_loyalty_transactions_append_only',
+  // Same rule for stock: when the ledger and the shelf disagree, the ledger is the only
+  // thing that can say when they started to.
+  'trg_inventory_movements_append_only',
 ];
 
 const REQUIRED_EXTENSIONS = ['pg_trgm', 'citext'];

@@ -175,6 +175,17 @@ export class CheckoutService {
           where: { id: payment.orderId },
           data: { status: 'cancelled' },
         });
+
+        // Merchandise goes back on the shelf in the same transaction that cancels the order.
+        // Doing it afterwards leaves a window where the stock is reserved against an order
+        // nobody is paying for, and the shirt is unsellable until somebody notices.
+        for (const item of payment.order.items) {
+          if (!item.productVariantId) continue;
+          await tx.productVariant.update({
+            where: { id: item.productVariantId },
+            data: { reserved: { decrement: item.quantity } },
+          });
+        }
       });
       // The hold goes back on sale immediately rather than waiting to lapse: a failed
       // payment is a decision, not a silence.
@@ -214,6 +225,35 @@ export class CheckoutService {
 
       const created: string[] = [];
       for (const item of payment.order.items) {
+        // A line is either tickets or merchandise — `ck_order_items_subject` guarantees it is
+        // exactly one — so the two paths are a branch here rather than two checkout services.
+        if (item.productVariantId) {
+          // Reserved becomes sold: both counters move in one statement, so there is no moment
+          // where the shirt is neither reserved nor gone.
+          const variant = await tx.productVariant.update({
+            where: { id: item.productVariantId },
+            data: {
+              reserved: { decrement: item.quantity },
+              onHand: { decrement: item.quantity },
+            },
+          });
+          await tx.inventoryMovement.create({
+            data: {
+              id: uuidv7(),
+              variantId: item.productVariantId,
+              delta: -item.quantity,
+              reason: 'sold',
+              // Stored rather than derived, exactly as `balance_after` is for loyalty: a
+              // drift between the ledger and the shelf is then visible at the row that
+              // caused it.
+              onHandAfter: variant.onHand,
+              orderId: payment.orderId,
+            },
+          });
+          continue;
+        }
+
+        if (!item.ticketTypeId) continue;
         for (let i = 0; i < item.quantity; i += 1) {
           const id = uuidv7();
           await tx.ticket.create({

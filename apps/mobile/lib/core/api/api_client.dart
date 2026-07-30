@@ -77,18 +77,41 @@ class ApiClient {
   /// Called when refresh fails — the session is unrecoverable and the app must sign out.
   void Function()? onSessionExpired;
 
-  Future<T> get<T>(String path, {bool authenticated = true}) =>
-      _send<T>('GET', path, authenticated: authenticated);
+  /// `headers` exists for the two things that genuinely need it, and both are cases where
+  /// dropping the header quietly changes what the request means:
+  ///
+  /// - **Idempotency-Key** on checkout. A replay has to reach the server carrying the same
+  ///   one, or it becomes a second order.
+  /// - **X-Basket-Token** on the shop. Without it a signed-out supporter's basket is not
+  ///   theirs, it is nobody's.
+  ///
+  /// Available on every verb rather than only POST, because the basket is *read* far more
+  /// often than it is written.
+  Future<T> get<T>(
+    String path, {
+    bool authenticated = true,
+    Map<String, String>? headers,
+  }) => _send<T>('GET', path, authenticated: authenticated, headers: headers);
 
-  Future<T> delete<T>(String path, {bool authenticated = true}) =>
-      _send<T>('DELETE', path, authenticated: authenticated);
+  Future<T> delete<T>(
+    String path, {
+    bool authenticated = true,
+    Map<String, String>? headers,
+  }) => _send<T>('DELETE', path, authenticated: authenticated, headers: headers);
 
-  Future<T> patch<T>(String path, {Object? body, bool authenticated = true}) =>
-      _send<T>('PATCH', path, body: body, authenticated: authenticated);
+  Future<T> patch<T>(
+    String path, {
+    Object? body,
+    bool authenticated = true,
+    Map<String, String>? headers,
+  }) => _send<T>(
+    'PATCH',
+    path,
+    body: body,
+    authenticated: authenticated,
+    headers: headers,
+  );
 
-  /// `headers` exists for the one thing that genuinely needs it: checkout carries an
-  /// Idempotency-Key, and a replay of that request has to reach the server carrying the same
-  /// one or it becomes a second order.
   Future<T> post<T>(
     String path, {
     Object? body,

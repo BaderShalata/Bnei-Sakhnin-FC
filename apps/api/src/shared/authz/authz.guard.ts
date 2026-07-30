@@ -43,9 +43,23 @@ export class AuthzGuard implements CanActivate {
       );
     }
 
-    if (isPublic) return true;
-
     const request = context.switchToHttp().getRequest<Request>();
+
+    if (isPublic) {
+      // A public route still identifies the caller when they happen to be signed in.
+      //
+      // Not doing so was a real defect, found by driving the shop: the basket is public so a
+      // supporter can shop before signing in, and with `request.user` left unset a signed-in
+      // supporter looked exactly like a guest. Their shopping went to a guest token instead
+      // of their account, and checkout — which is not public — then found an empty basket.
+      // Nothing errored anywhere; the basket simply belonged to nobody.
+      //
+      // Failures here are swallowed on purpose. The route is public: an expired token must
+      // mean "treat them as a guest", never "refuse the page".
+      await this.identifyIfPossible(request);
+      return true;
+    }
+
     const token = this.extractBearerToken(request);
     if (!token) throw AppError.unauthenticated();
 
@@ -74,6 +88,31 @@ export class AuthzGuard implements CanActivate {
     }
 
     return true;
+  }
+
+  /**
+   * Attach the caller to a public request, if they are signed in and their session is live.
+   *
+   * Every failure path here is a silent fall-through to "anonymous", which is the correct
+   * answer for a public route: no token, a malformed one, an expired one, a revoked session.
+   * None of those should stop somebody reading an article or browsing the shop.
+   */
+  private async identifyIfPossible(request: Request): Promise<void> {
+    const token = this.extractBearerToken(request);
+    if (!token) return;
+
+    try {
+      const claims = await this.tokens.verifyAccessToken(token);
+      if (!(await this.tokens.isSessionActive(claims.sid))) return;
+
+      (request as Request & { user: AuthenticatedUser }).user = {
+        id: claims.sub,
+        sessionId: claims.sid,
+        permissions: await this.permissions.resolve(claims.sub),
+      };
+    } catch {
+      // Anonymous. Deliberately indistinguishable from having sent no token at all.
+    }
   }
 
   private extractBearerToken(request: Request): string | null {
