@@ -4,6 +4,7 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/api_exception_l10n.dart';
+import '../../../design_system/brand.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
@@ -133,8 +134,95 @@ class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen> {
               child: Center(child: CircularProgressIndicator()),
             );
           }
-          return _ArticleCard(article: _items[index]);
+          final article = _items[index];
+          // The lead story gets the club's colours; everything else stays a quiet card.
+          // A feed where every item is a hero has no hero.
+          return article.isFeatured
+              ? _FeaturedHero(article: article)
+              : _ArticleCard(article: article);
         },
+      ),
+    );
+  }
+}
+
+
+/// The lead story, on the club's own colours.
+///
+/// The feed was a column of white cards with thin grey borders — accurate, and indis-
+/// tinguishable from a settings screen. `gradient.brand` was specified in the design system
+/// for "hero overlays" and had never been used for one.
+///
+/// Still not reordered: the featured article stays wherever the server put it, because the
+/// cursor is the id of the last row the server returned and a locally reordered list
+/// eventually asks for a page it has already shown.
+class _FeaturedHero extends StatelessWidget {
+  const _FeaturedHero({required this.article});
+
+  final ArticleSummary article;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
+
+    return BrandHero(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => ArticleScreen(slug: article.slug)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              // Kept as a worded badge even here. The gradient already says "this one is
+              // important" to anyone who can see it; the word says it to everyone else.
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SakhninTokens.space2,
+                  vertical: SakhninTokens.space1,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.22),
+                  borderRadius: BorderRadius.circular(SakhninTokens.radiusFull),
+                ),
+                child: Text(
+                  l10n.featured,
+                  style: theme.textTheme.labelSmall?.copyWith(color: Colors.white),
+                ),
+              ),
+              const Spacer(),
+              if (article.publishedAt != null)
+                Text(
+                  _relativeDate(context, article.publishedAt!),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    // Not full white: the date is context, and at full strength it competes
+                    // with the headline for the one thing the eye should land on first.
+                    color: Colors.white.withValues(alpha: 0.78),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: SakhninTokens.space3),
+          Text(
+            article.title,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              color: Colors.white,
+              height: 1.25,
+            ),
+          ),
+          if (article.summary != null) ...[
+            const SizedBox(height: SakhninTokens.space2),
+            Text(
+              article.summary!,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: Colors.white.withValues(alpha: 0.92),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -275,13 +363,16 @@ class _ArticleCard extends StatelessWidget {
     );
   }
 
-  String _relativeDate(BuildContext context, DateTime when) {
-    final l10n = AppLocalizations.of(context)!;
-    final days = DateTime.now().difference(when).inDays;
-    if (days <= 0) return l10n.today;
-    if (days == 1) return l10n.yesterday;
-    return l10n.daysAgo(days);
-  }
+}
+
+/// Shared by the hero and the ordinary card, rather than copied into both. Two copies of a
+/// date rule is how one of them starts saying "0 days ago".
+String _relativeDate(BuildContext context, DateTime when) {
+  final l10n = AppLocalizations.of(context)!;
+  final days = DateTime.now().difference(when).inDays;
+  if (days <= 0) return l10n.today;
+  if (days == 1) return l10n.yesterday;
+  return l10n.daysAgo(days);
 }
 
 /// A cover image with its alternative text attached.

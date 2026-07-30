@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
+import 'brand.dart';
+
 import '../l10n/app_localizations.dart';
 import 'app_theme.dart';
 
@@ -45,12 +47,39 @@ class EmptyView extends StatelessWidget {
     final colours = Theme.of(context).extension<SakhninColours>()!;
     return _Frame(
       child: Center(
-        child: Text(
-          message ?? l10n.stateEmpty,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: colours.onSurfaceMuted),
-          textAlign: TextAlign.center,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // The horse, as the design system specifies for this state and as nothing had
+            // ever done. An empty screen with one grey sentence reads as a fault; the same
+            // sentence under the club's own emblem reads as "nothing here yet", which is
+            // what it actually means.
+            //
+            // Muted rather than full strength: it is a mark, not an illustration, and at
+            // full contrast it would draw the eye away from the sentence that carries the
+            // information.
+            // Flexible, not a fixed 96. The frame is a fixed height and the message may
+            // wrap to two lines — or to four, for a supporter who has turned text size up,
+            // which is exactly who must not be shown a clipped screen. The mark yields the
+            // space; the words never do.
+            const Flexible(
+              child: HorseWatermark(
+                opacity: 0.22,
+                size: 96,
+                alignment: Alignment.center,
+              ),
+            ),
+            const SizedBox(height: SakhninTokens.space3),
+            Flexible(
+              child: Text(
+                message ?? l10n.stateEmpty,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: colours.onSurfaceMuted),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ],
         ),
       ),
     );

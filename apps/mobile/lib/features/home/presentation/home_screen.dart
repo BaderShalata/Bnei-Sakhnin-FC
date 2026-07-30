@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
+import '../../../design_system/brand.dart';
 import '../../../design_system/showcase_screen.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
@@ -56,7 +57,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.appTitle),
+        // The crest beside the name, not instead of it. A crest alone is recognisable to
+        // supporters who already know the club and meaningless to anyone else, and the
+        // wordmark is what tells a new user which app they have opened.
+        title: Row(
+          children: [
+            const Crest(size: 30),
+            const SizedBox(width: SakhninTokens.space2),
+            Text(l10n.appTitle),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: l10n.searchTitle,

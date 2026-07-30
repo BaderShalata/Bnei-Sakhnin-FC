@@ -34,6 +34,12 @@ flutter:
   uses-material-design: true
   generate: true
 
+  # The crest and the horse. The design system calls the horse "the strongest piece of
+  # visual equity available" and specifies it for empty states; neither had ever been
+  # bundled, which is why every screen was text on white.
+  assets:
+    - assets/brand/
+
   # Bundled, not fetched at runtime: a supporter at a stadium may have no usable
   # connection, and a font that arrives late causes a visible reflow. See
   # assets/fonts/LICENSE.md — all three families are SIL OFL 1.1.
