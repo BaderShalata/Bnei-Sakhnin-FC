@@ -115,6 +115,20 @@ export const envSchema = z
     /** Public origin of this API, used to build absolute URLs (wallet passes, emails). */
     API_PUBLIC_URL: z.string().url().default('http://localhost:3000'),
 
+    /**
+     * Where the supporter-facing app lives.
+     *
+     * Used for links a person is meant to *open*, not endpoints a client is meant to call —
+     * currently the password reset. Separate from API_PUBLIC_URL because a password form
+     * served by the API would be a second place that renders a password field, and a second
+     * thing to keep out of a phishing kit.
+     *
+     * Defaults to the API origin so local development works out of the box; production is
+     * checked below, because a reset link pointing at the API in production would land a
+     * supporter on a 404 at the worst possible moment.
+     */
+    APP_PUBLIC_URL: z.string().url().default('http://localhost:3000'),
+
     /** Comma-separated allowed origins for CORS. Never `*` in production. */
     CORS_ORIGINS: z
       .string()
@@ -205,6 +219,11 @@ export const envSchema = z
       !env.CORS_ORIGINS.includes('*'),
       'CORS_ORIGINS',
       'CORS_ORIGINS must not contain "*" in production',
+    );
+    requireProd(
+      env.APP_PUBLIC_URL.startsWith('https://'),
+      'APP_PUBLIC_URL',
+      'APP_PUBLIC_URL must use https in production — it is sent to supporters in reset emails',
     );
     requireProd(
       env.API_PUBLIC_URL.startsWith('https://'),

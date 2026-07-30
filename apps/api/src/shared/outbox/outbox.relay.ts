@@ -6,6 +6,8 @@ import { loadEnv } from '@/config/env';
 import {
   OUTBOX_TOPICS,
   type DuplicateRegistrationPayload,
+  type PasswordChangedPayload,
+  type PasswordResetPayload,
   type EmailVerificationPayload,
 } from './outbox.service';
 
@@ -179,6 +181,16 @@ export class OutboxRelay implements OnModuleInit, OnModuleDestroy {
       case OUTBOX_TOPICS.EMAIL_DUPLICATE_REGISTRATION: {
         const p = payload as DuplicateRegistrationPayload;
         await this.mail.sendDuplicateRegistrationNotice(p.to, p.locale);
+        return;
+      }
+      case OUTBOX_TOPICS.PASSWORD_RESET: {
+        const p = payload as PasswordResetPayload;
+        await this.mail.sendPasswordReset(p.to, p.locale, p.token);
+        return;
+      }
+      case OUTBOX_TOPICS.PASSWORD_CHANGED: {
+        const p = payload as PasswordChangedPayload;
+        await this.mail.sendPasswordChangedNotice(p.to, p.locale);
         return;
       }
       default:

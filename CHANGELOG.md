@@ -124,6 +124,80 @@ connections between letters.
   unauthenticated endpoint doing trigram scans, and the typo threshold that makes it useful
   is also what stops it being answered from an index.
 
+#### Added — the three launch blockers (2026-07-30)
+
+All seven phases were built and three things were still listed as blocking. None of them was a
+phase; all three were the kind of gap that only shows up when somebody asks "what happens when
+it goes wrong".
+
+**Password reset.** A supporter who forgot their password had no way back into their account,
+and the club's only answer was to change it by hand. Four decisions, each hard to change later:
+
+- **A reset revokes every session**, including the one making the request, in the same
+  transaction as the password change. Somebody resetting a password is usually somebody who
+  thinks their account has been taken; leaving the attacker's session alive is the one outcome
+  that makes the whole feature pointless, and it is the default if nobody writes the line.
+- **The request endpoint reveals nothing** — same body, same status, same 250 ms floor, whether
+  or not the address exists. The same rule registration already follows.
+- **A reset also verifies the address and clears a lockout.** Somebody who can read the inbox
+  has proved what the verification email asks them to prove, and a supporter who has just done
+  that should not still be locked out.
+- **The token is hashed, single use, and one-live-per-account.** Asking for a second link
+  invalidates the first, so a stack of working links cannot accumulate in an inbox somebody
+  else may later reach.
+
+The reset email says what to do if it was **not** you. "Ignore this email" is the standard
+wording and it is wrong: ignoring it is exactly what somebody taking the account is counting on.
+`APP_PUBLIC_URL` is a new setting, separate from `API_PUBLIC_URL`, because a password form
+served by the API would be a second place that renders a password field and a second thing to
+keep out of a phishing kit. It must be https in production, and a test says so.
+
+**Refunds — and "a refunded ticket is refused at the gate", which is a Phase 4 acceptance
+criterion nothing enforced.** A refunded supporter could walk straight in, after the club had
+already given the money back. One service for all three kinds of order, because a refund is the
+same decision every time: give the money back and undo what it bought. Tickets are **voided
+rather than deleted** — the ticket has to keep existing for the gate to recognise it, because
+deleting it would make a refund indistinguishable from a forgery and a steward would say the
+wrong thing. Merchandise returns to the shelf through the ledger as a `returned` movement, with
+the refund reason on the row. A membership is cancelled, which stops the benefits at once.
+
+The gate now answers **`refunded`**, not `already_used`. A voided ticket fails the claiming
+update and would otherwise land in the already-used branch — telling a steward "already used"
+about somebody who has never been through a turnstile. Two different problems with two
+different next actions: one is a conversation at the gate, the other is the ticket office.
+
+A used ticket's seat is deliberately **not** returned to capacity. That supporter went to the
+match; returning the seat would oversell the next sale.
+
+**The manual gate override.** A scanner that cannot be overridden does not stop overrides
+happening — it moves them to a propped-open door, which leaves no record at all. So it exists,
+it is recorded as its own outcome so it can be counted, it requires a reason (enforced by a
+CHECK), and it needs **its own permission**: `ticket.override` is deliberately not held by the
+shared steward account, because it is the one action at a turnstile that admits somebody the
+system said no to. On the scanner it is behind a long-press, and it renders amber rather than
+green — the steward should see, at a glance and afterwards, that this one was their decision
+and not the system's. It never attaches itself to a ticket: an override is a statement that a
+person was admitted, not a claim about which ticket they held.
+
+Two things the database caught:
+
+- **`ck_password_reset_window` refused a test that back-dated an expiry.** The constraint was
+  right and the test was wrong; it drives the clock instead now.
+- **Postgres refuses to use a new enum value in the transaction that adds it**, so the two new
+  scan outcomes and the CHECK that depends on them are separate migrations.
+
+And one the tests caught the hard way: the refund suite's cleanup wrapped its deletes in
+`.catch(() => undefined)`, which is why twenty-eight probe orders were still sitting in the
+refundable list hours later. Swallowing a cleanup failure does not clean anything up — it only
+removes the evidence that it did not. It now distinguishes orders it _can_ delete from orders
+that moved stock, which cannot be deleted at all.
+
+15 integration tests for the reset, 16 for refunds and the override, 21 for the environment.
+Verified live: identical answers for a known and an unknown address, a reset link that killed a
+live session at the moment it was used and refused its own replay, a refunded ticket answered
+`refunded` at the gate, and an override recorded with its reason — then refused when the new
+permission had not yet been seeded, which is the permission catalogue working as designed.
+
 #### Added — Phase 7: membership and season tickets (2026-07-30)
 
 Three tiers, a digital card, and — the part that makes it a membership rather than a badge —

@@ -6,13 +6,17 @@ import { AuditService } from '@/shared/audit/audit.service';
 import { AppError } from '@/shared/errors/error-codes';
 import { TicketTokenService } from './ticket-token';
 
-export type ScanResultCode = 'admitted' | 'already_used' | 'invalid' | 'wrong_match';
+export type ScanResultCode =
+  'admitted' | 'already_used' | 'invalid' | 'wrong_match' | 'refunded' | 'manual_override';
 
 export type ScanOutcome =
   | { result: 'admitted'; ticketId: string; typeKey: string }
   | { result: 'already_used'; usedAt: string; gate: string | null }
   | { result: 'invalid' }
-  | { result: 'wrong_match' };
+  | { result: 'wrong_match' }
+  /** The order was refunded. A different conversation from "already used". */
+  | { result: 'refunded' }
+  | { result: 'manual_override'; reason: string };
 
 export interface Operator {
   id: string;
@@ -204,6 +208,17 @@ export class ScanService {
       return { outcome: { result: 'invalid' }, code: 'invalid' };
     }
 
+    // A refunded ticket is refused, and refused *as refunded*.
+    //
+    // Checked before the already-used branch, because a voided ticket also fails the claiming
+    // update and would otherwise land there — telling a steward "already used" about somebody
+    // who has never been through a turnstile. Two different problems with two different next
+    // actions: one is a conversation at the gate, the other is the ticket office.
+    if (ticket.status === 'void') {
+      await this.record(ticket.id, 'refunded', matchId, operator, meta);
+      return { outcome: { result: 'refunded' }, code: 'refunded' };
+    }
+
     if (claimed.count === 0) {
       await this.record(ticket.id, 'already_used', matchId, operator, meta);
       return {
@@ -229,7 +244,7 @@ export class ScanService {
     result: ScanResultCode,
     matchId: string,
     operator: Operator,
-    meta: { clientScanId: string; offline: boolean; at: Date },
+    meta: { clientScanId: string; offline: boolean; at: Date; overrideReason?: string },
   ): Promise<void> {
     await this.prisma.ticketScan.create({
       data: {
@@ -243,6 +258,7 @@ export class ScanService {
         result,
         offline: meta.offline,
         scannedAt: meta.at,
+        ...(meta.overrideReason ? { overrideReason: meta.overrideReason } : {}),
       },
     });
 
@@ -254,6 +270,55 @@ export class ScanService {
       ...(operator.gate ? { reason: `gate ${operator.gate}` } : {}),
       afterState: { result, at: meta.at.toISOString(), offline: meta.offline },
     });
+  }
+
+  /**
+   * Let somebody in that the system refused.
+   *
+   * The escape hatch every gate needs and that every gate design forgets. A scanner that
+   * cannot be overridden does not stop overrides happening — it moves them to a propped-open
+   * door, which leaves no record at all. So the override exists, it is recorded as its own
+   * outcome so it can be counted, and it requires a reason (enforced by a CHECK) and a
+   * separate permission from ordinary scanning.
+   *
+   * It deliberately does **not** touch a ticket. An override is a statement that a person was
+   * admitted, not a claim about which ticket they held — pretending otherwise would put a
+   * fabricated admission on somebody's real ticket.
+   */
+  async manualOverride(
+    matchId: string,
+    reason: string,
+    operator: Operator,
+    now = new Date(),
+  ): Promise<ScanOutcome> {
+    const trimmed = reason.trim();
+    if (trimmed.length < 3) {
+      throw AppError.validation('Say why you are letting them in.');
+    }
+    await this.requireMatch(matchId);
+
+    await this.record(null, 'manual_override', matchId, operator, {
+      clientScanId: randomUUID(),
+      offline: false,
+      at: now,
+      overrideReason: trimmed,
+    });
+
+    await this.audit.record({
+      action: 'ticket.scan.manual_override',
+      entityType: 'match',
+      entityId: matchId,
+      actorUserId: operator.id,
+      reason: trimmed,
+      ...(operator.gate ? { afterState: { gate: operator.gate } } : {}),
+    });
+
+    this.logger.warn(
+      { matchId, gate: operator.gate, operator: operator.id },
+      'Manual gate override',
+    );
+
+    return { result: 'manual_override', reason: trimmed };
   }
 
   /**

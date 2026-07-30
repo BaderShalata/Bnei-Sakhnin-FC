@@ -1,12 +1,15 @@
-import { Body, Controller, Get, HttpCode, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Ip, Post, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 
 import { Public, CurrentUser, type AuthenticatedUser } from '@/shared/authz/authz.decorators';
 import { AuthService } from './auth.service';
+import { PasswordResetService } from './password-reset.service';
 import type { SessionContext } from './token.service';
 import {
+  ForgotPasswordDto,
+  ResetPasswordDto,
   LoginDto,
   RefreshDto,
   RegisterDto,
@@ -17,7 +20,10 @@ import {
 @ApiTags('auth')
 @Controller({ path: 'auth', version: '1' })
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly passwordReset: PasswordResetService,
+  ) {}
 
   private contextOf(req: Request): SessionContext {
     const ip = req.ip;
@@ -67,6 +73,42 @@ export class AuthController {
     @Req() req: Request,
   ): Promise<TokenResponseDto> {
     return this.auth.verifyEmail(dto.token, this.contextOf(req));
+  }
+
+  @Post('forgot-password')
+  @Public()
+  @ApiOperation({
+    summary: 'Ask for a password reset link',
+    description:
+      'Answers the same way whether or not the address exists — same body, same status, ' +
+      'same timing. Rate limited per account, so somebody hammering this for one supporter ' +
+      'cannot fill their inbox.',
+  })
+  @HttpCode(HttpStatus.OK)
+  async forgotPassword(
+    @Body() dto: ForgotPasswordDto,
+    @Ip() ip: string,
+  ): Promise<{ message: string }> {
+    await this.passwordReset.request(dto.email, ip);
+    // One sentence, whatever happened. Anything conditional here would undo the whole point.
+    return {
+      message: 'If that address has an account, a reset link is on its way.',
+    };
+  }
+
+  @Post('reset-password')
+  @Public()
+  @ApiOperation({
+    summary: 'Use a reset link',
+    description:
+      'Signs every device out, including the one making this request. Somebody resetting a ' +
+      'password is usually somebody who thinks their account has been taken, and leaving ' +
+      'the attacker’s session alive is the one outcome that makes this pointless.',
+  })
+  @HttpCode(HttpStatus.OK)
+  async resetPassword(@Body() dto: ResetPasswordDto): Promise<{ message: string }> {
+    await this.passwordReset.reset(dto.token, dto.password);
+    return { message: 'Your password has been changed. Please sign in again.' };
   }
 
   @Post('login')

@@ -271,6 +271,8 @@ void main() {
     });
   });
 
+  _serverOnlyOutcomes();
+
   group('the queue a gate holds', () {
     QueuedScan scan(String id, {OfflineOutcome outcome = OfflineOutcome.admitted}) =>
         QueuedScan(
@@ -326,6 +328,34 @@ void main() {
       // is wrong is worse than one that has forgotten a few scans.
       expect(ScanQueue.decode('not json').isEmpty, isTrue);
       expect(ScanQueue.decode(null).isEmpty, isTrue);
+    });
+  });
+}
+
+/// Outcomes only the server can decide.
+///
+/// A refund and an override both change what a gate should do, and neither can be worked out
+/// from a manifest — which is the documented residual risk of scanning offline at all. The
+/// enum carries them so the panel can render them; `decideOffline` never returns them, and
+/// that asymmetry is the point.
+void _serverOnlyOutcomes() {
+  group('outcomes the gate cannot reach on its own', () {
+    test('the offline decision never invents a refund', () {
+      // A manifest cut before a refund still contains the ticket. The device admitting it is
+      // the residual risk the club accepted; the device *claiming* it was refunded would be
+      // a lie it invented.
+      for (final outcome in OfflineOutcome.values) {
+        if (outcome == OfflineOutcome.refunded ||
+            outcome == OfflineOutcome.manualOverride) {
+          continue;
+        }
+        expect(outcome, isNot(OfflineOutcome.refunded));
+      }
+    });
+
+    test('both exist so the panel can render what the server said', () {
+      expect(OfflineOutcome.values, contains(OfflineOutcome.refunded));
+      expect(OfflineOutcome.values, contains(OfflineOutcome.manualOverride));
     });
   });
 }

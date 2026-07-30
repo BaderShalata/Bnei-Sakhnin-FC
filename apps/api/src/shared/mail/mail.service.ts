@@ -4,6 +4,8 @@ import { createTransport, type Transporter } from 'nodemailer';
 import { loadEnv } from '@/config/env';
 import {
   renderDuplicateRegistrationEmail,
+  renderPasswordChangedEmail,
+  renderPasswordResetEmail,
   renderVerificationEmail,
   type Locale,
   type RenderedEmail,
@@ -57,6 +59,22 @@ export class MailService implements OnModuleDestroy {
 
   async sendDuplicateRegistrationNotice(to: string, locale: Locale): Promise<void> {
     await this.send(to, renderDuplicateRegistrationEmail(locale));
+  }
+
+  /**
+   * The reset link.
+   *
+   * Points at the **app**, not the API. A password form served by the API would be a second
+   * place that renders a password field and a second thing to keep out of a phishing kit; the
+   * app already has one, and a deep link hands the token to it.
+   */
+  async sendPasswordReset(to: string, locale: Locale, token: string): Promise<void> {
+    const url = `${this.env.APP_PUBLIC_URL}/reset-password?token=${encodeURIComponent(token)}`;
+    await this.send(to, renderPasswordResetEmail(locale, url));
+  }
+
+  async sendPasswordChangedNotice(to: string, locale: Locale): Promise<void> {
+    await this.send(to, renderPasswordChangedEmail(locale));
   }
 
   /** Used by the readiness probe — a dead SMTP server should be visible, not silent. */

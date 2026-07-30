@@ -79,3 +79,38 @@ export class TokenResponseDto {
   @ApiProperty({ description: 'Access token lifetime in seconds' })
   expiresIn!: number;
 }
+
+/**
+ * Asking for a reset link.
+ *
+ * An address and nothing else. Deliberately no "are you sure" flag or captcha field: the
+ * endpoint reveals nothing and is rate limited per account, so there is nothing here worth
+ * making a supporter prove.
+ */
+export class ForgotPasswordDto {
+  @ApiProperty({ example: 'fan@example.com' })
+  @IsEmail({}, { message: 'A valid email address is required' })
+  @MaxLength(254)
+  email!: string;
+}
+
+/**
+ * Using one.
+ *
+ * The same length rules as registration. A reset is the one moment somebody chooses a
+ * password under pressure, which is exactly when a weak one gets chosen — so this is not the
+ * place to relax them.
+ */
+export class ResetPasswordDto {
+  @ApiProperty({ description: 'The token from the emailed link' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(200)
+  token!: string;
+
+  @ApiProperty({ minLength: 12, example: 'a passphrase you remember' })
+  @IsString()
+  @MinLength(12, { message: 'Password must be at least 12 characters' })
+  @MaxLength(200)
+  password!: string;
+}

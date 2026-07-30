@@ -123,6 +123,22 @@ class ScannerApi {
     );
   }
 
+  /// Let somebody in that the gate refused. Requires `ticket.override`, which the shared
+  /// steward account deliberately does not hold.
+  Future<void> override({
+    required String matchId,
+    required String reason,
+    String? gate,
+  }) async {
+    await _send(
+      () => _dio.post<dynamic>(
+        '/scan/override',
+        data: {'matchId': matchId, 'reason': reason, if (gate != null) 'gate': gate},
+        options: Options(headers: _headers),
+      ),
+    );
+  }
+
   /// Upload scans made with no network.
   ///
   /// Safe to call with the same batch twice: each scan carries the device's own id, and a

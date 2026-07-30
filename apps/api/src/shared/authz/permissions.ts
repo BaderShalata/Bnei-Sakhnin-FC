@@ -41,6 +41,10 @@ export const PERMISSIONS = {
   TICKET_READ: 'ticket.read',
   TICKET_MANAGE: 'ticket.manage',
   TICKET_SCAN: 'ticket.scan',
+  /// Letting somebody in that the system refused. Separate from TICKET_SCAN on purpose: it is
+  /// the one action at a turnstile that admits a person the system said no to, and the shared
+  /// handset every steward uses should not carry it by default.
+  TICKET_OVERRIDE: 'ticket.override',
   TICKET_REFUND: 'ticket.refund',
   INVENTORY_MANAGE: 'inventory.manage',
 
@@ -139,6 +143,10 @@ export const ROLE_DEFINITIONS: readonly RoleDefinition[] = [
       P.TICKET_READ,
       P.TICKET_MANAGE,
       P.TICKET_REFUND,
+      P.TICKET_SCAN,
+      // A ticket manager can override a gate; the shared steward handset cannot. Somebody
+      // has to be able to do it on the night, and it should be somebody identifiable.
+      P.TICKET_OVERRIDE,
       P.INVENTORY_MANAGE,
       P.MATCH_READ,
       P.FINANCE_READ,

@@ -25,6 +25,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: '/tickets', labelKey: 'Tickets', permission: 'ticket.read' },
   { href: '/store', labelKey: 'Shop', permission: 'product.manage' },
   { href: '/community', labelKey: 'Moderation', permission: 'community.moderate' },
+  { href: '/refunds', labelKey: 'Refunds', permission: 'order.read' },
   { href: '/audit', labelKey: 'Audit log', permission: 'audit.read' },
 ];
 

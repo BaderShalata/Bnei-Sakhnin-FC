@@ -52,6 +52,52 @@ class _GateScreenState extends State<GateScreen> {
     });
   }
 
+  /// Let somebody in that the gate refused.
+  ///
+  /// Behind a long-press rather than a button, deliberately. It is not a thing to be reached
+  /// for by accident with a queue behind you, and every use is recorded against the steward
+  /// who did it.
+  Future<void> _override() async {
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (context) {
+        final controller = TextEditingController();
+        return AlertDialog(
+          title: const Text('Let them in anyway?'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'This is recorded against you and reviewed afterwards. Say why.',
+              ),
+              const SizedBox(height: SakhninTokens.space3),
+              TextField(
+                controller: controller,
+                autofocus: true,
+                decoration: const InputDecoration(hintText: 'Reason'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(controller.text.trim()),
+              child: const Text('Let in'),
+            ),
+          ],
+        );
+      },
+    );
+    if (reason == null || reason.length < 3) return;
+
+    final decision = await widget.session.override(reason);
+    if (!mounted) return;
+    setState(() => _decision = decision);
+  }
+
   Future<void> _sync() async {
     final result = await widget.session.syncNow();
     if (!mounted) return;
@@ -93,6 +139,18 @@ class _GateScreenState extends State<GateScreen> {
             onPressed: () => _controller.toggleTorch(),
             icon: const Icon(Icons.flashlight_on_outlined),
             tooltip: 'Torch',
+          ),
+          IconButton(
+            // Long-press only: an override is not a thing to reach for by accident with a
+            // queue behind you.
+            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Hold this button to let somebody in manually'),
+              ),
+            ),
+            onLongPress: _override,
+            icon: const Icon(Icons.lock_open_outlined),
+            tooltip: 'Manual override (hold)',
           ),
         ],
       ),
@@ -190,17 +248,25 @@ class _ResultPanel extends StatelessWidget {
     }
 
     final admits = decision!.admits;
+    // An override *is* an admission — the person walks in — so it reads GO. It is amber
+    // rather than green because the steward should see, at a glance and afterwards on the
+    // screen, that this one was their decision and not the system's.
+    final overridden = decision!.outcome == OfflineOutcome.manualOverride;
+
     return GestureDetector(
       onTap: onClear,
       child: _Panel(
-        // Green and red, and nothing in between. Amber for "check this" reads as a third
-        // decision when there are only two: this person goes in, or they do not.
-        colour: admits
+        // Green and red, and nothing between them for an ordinary scan: amber for "check
+        // this" reads as a third decision when there are only two. The override is the one
+        // case that genuinely is a third thing.
+        colour: overridden
+            ? SakhninTokens.semanticWarningDark
+            : admits
             ? SakhninTokens.semanticSuccessDark
             : SakhninTokens.semanticDangerDark,
-        headline: admits ? 'GO' : 'STOP',
+        headline: admits || overridden ? 'GO' : 'STOP',
         detail: _detailFor(decision!),
-        textColour: Colors.white,
+        textColour: overridden ? Colors.black : Colors.white,
       ),
     );
   }

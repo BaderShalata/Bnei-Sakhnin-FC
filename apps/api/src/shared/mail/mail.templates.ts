@@ -192,3 +192,86 @@ export function renderDuplicateRegistrationEmail(locale: Locale): RenderedEmail 
     text: plainText(strings),
   };
 }
+
+/**
+ * The reset link.
+ *
+ * The body says what to do if it was *not* them, because a reset request somebody did not make
+ * is the first sign of an account being taken — and the only person who can act on it is the
+ * one reading this. "Ignore this email" is the standard wording and it is wrong: ignoring it is
+ * exactly what an attacker is counting on.
+ */
+const RESET: Record<Locale, Strings> = {
+  ar: {
+    subject: 'إعادة تعيين كلمة المرور — بني سخنين',
+    heading: 'إعادة تعيين كلمة المرور',
+    body: 'طلب أحدهم إعادة تعيين كلمة مرور حسابك. الرابط صالح لمدة ساعة واحدة ويُستخدم مرة واحدة فقط.',
+    action: 'إعادة تعيين كلمة المرور',
+    note: 'إذا لم تطلب ذلك، فلا تتجاهل هذه الرسالة — تواصل مع النادي، فقد يحاول شخص ما الوصول إلى حسابك.',
+    footer: 'لن تتغير كلمة مرورك ما لم تفتح الرابط أعلاه.',
+  },
+  he: {
+    subject: 'איפוס סיסמה — בני סכנין',
+    heading: 'איפוס הסיסמה שלך',
+    body: 'מישהו ביקש לאפס את סיסמת החשבון שלך. הקישור תקף לשעה אחת וניתן לשימוש פעם אחת בלבד.',
+    action: 'איפוס סיסמה',
+    note: 'אם לא ביקשת זאת — אל תתעלם מההודעה. פנה למועדון, ייתכן שמישהו מנסה להיכנס לחשבונך.',
+    footer: 'הסיסמה שלך לא תשתנה אלא אם תפתח את הקישור.',
+  },
+  en: {
+    subject: 'Reset your password — Bnei Sakhnin',
+    heading: 'Reset your password',
+    body: 'Someone asked to reset the password on your account. This link works once and expires in an hour.',
+    action: 'Reset password',
+    note: 'If this was not you, do not ignore this — contact the club. Somebody may be trying to get into your account.',
+    footer: 'Your password will not change unless you open the link above.',
+  },
+};
+
+/**
+ * Sent after the password has already changed.
+ *
+ * The point of this one is entirely the case where it was *not* them: by the time it arrives
+ * the change has happened, so the only useful content is how to reach somebody who can undo it.
+ */
+const CHANGED: Record<Locale, Strings> = {
+  ar: {
+    subject: 'تم تغيير كلمة المرور — بني سخنين',
+    heading: 'تم تغيير كلمة المرور',
+    body: 'تم تغيير كلمة مرور حسابك للتو، وتم تسجيل الخروج من جميع الأجهزة.',
+    note: 'إذا لم تقم بذلك، تواصل مع النادي فورًا.',
+    footer: 'تم تسجيل خروجك من كل الأجهزة لحمايتك.',
+  },
+  he: {
+    subject: 'הסיסמה שונתה — בני סכנין',
+    heading: 'הסיסמה שלך שונתה',
+    body: 'סיסמת החשבון שלך שונתה זה עתה, וכל המכשירים נותקו.',
+    note: 'אם לא אתה ביצעת זאת, פנה למועדון מיד.',
+    footer: 'ניתקנו את כל המכשירים לשם הגנתך.',
+  },
+  en: {
+    subject: 'Your password was changed — Bnei Sakhnin',
+    heading: 'Your password was changed',
+    body: 'The password on your account has just been changed, and every device has been signed out.',
+    note: 'If this was not you, contact the club immediately.',
+    footer: 'We signed every device out to protect you.',
+  },
+};
+
+export function renderPasswordResetEmail(locale: Locale, resetUrl: string): RenderedEmail {
+  const strings = RESET[locale];
+  return {
+    subject: strings.subject,
+    html: layout(locale, strings, resetUrl),
+    text: plainText(strings, resetUrl),
+  };
+}
+
+export function renderPasswordChangedEmail(locale: Locale): RenderedEmail {
+  const strings = CHANGED[locale];
+  return {
+    subject: strings.subject,
+    html: layout(locale, strings),
+    text: plainText(strings),
+  };
+}

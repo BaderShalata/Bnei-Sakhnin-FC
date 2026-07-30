@@ -149,12 +149,22 @@ describe('loadEnv', () => {
       DATABASE_URL: 'postgresql://u:p@db.internal:5432/db',
       REDIS_URL: 'redis://cache.internal:6379',
       API_PUBLIC_URL: 'https://api.sakhninfc.com',
+      APP_PUBLIC_URL: 'https://sakhninfc.com',
       CORS_ORIGINS: 'https://admin.sakhninfc.com',
       S3_ENDPOINT: 'https://s3.eu-west-1.amazonaws.com',
       S3_ACCESS_KEY: 'AKIAEXAMPLEKEY',
       S3_SECRET_KEY: 'anexamplesecretnotfromtherepository',
       SMTP_HOST: 'smtp.postmarkapp.com',
     };
+
+    it('refuses a plaintext app URL in production', () => {
+      // It is sent to supporters in reset emails. A plaintext link is one anybody on the
+      // network between them and the club can read the token out of — and the token is a
+      // password change.
+      expect(() => loadEnv({ ...prod, APP_PUBLIC_URL: 'http://sakhninfc.com' })).toThrow(
+        /APP_PUBLIC_URL/,
+      );
+    });
 
     it('accepts a well-formed production environment', () => {
       expect(() => loadEnv(prod as NodeJS.ProcessEnv)).not.toThrow();

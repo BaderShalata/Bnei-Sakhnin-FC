@@ -8,6 +8,10 @@ import { uuidv7 } from '@/shared/database/uuid';
 export const OUTBOX_TOPICS = {
   EMAIL_VERIFICATION: 'email.verification',
   EMAIL_DUPLICATE_REGISTRATION: 'email.duplicate_registration',
+  PASSWORD_RESET: 'email.password_reset',
+  /// Sent *after* a password changes, on the address that changed it. If it was not them,
+  /// this is the message that lets them ring the club.
+  PASSWORD_CHANGED: 'email.password_changed',
 } as const;
 
 export type OutboxTopic = (typeof OUTBOX_TOPICS)[keyof typeof OUTBOX_TOPICS];
@@ -19,6 +23,17 @@ export interface EmailVerificationPayload {
 }
 
 export interface DuplicateRegistrationPayload {
+  to: string;
+  locale: 'ar' | 'he' | 'en';
+}
+
+export interface PasswordResetPayload {
+  to: string;
+  locale: 'ar' | 'he' | 'en';
+  token: string;
+}
+
+export interface PasswordChangedPayload {
   to: string;
   locale: 'ar' | 'he' | 'en';
 }

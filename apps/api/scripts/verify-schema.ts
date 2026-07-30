@@ -51,6 +51,9 @@ const REQUIRED_INDEXES = [
   // supporter is charged for something nobody can see.
   'uq_memberships_active',
   'uq_season_tickets_user_season',
+  // Asking for a second reset link invalidates the first, so a stack of working links cannot
+  // accumulate in an inbox somebody else may later reach.
+  'uq_password_reset_live',
 ];
 
 /**
@@ -127,6 +130,9 @@ const REQUIRED_CONSTRAINTS = [
   'ck_memberships_window',
   'ck_memberships_cancelled',
   'ck_season_tickets_issued',
+  // An override nobody can review is the same as no gate.
+  'ck_ticket_scans_override_reason',
+  'ck_password_reset_window',
 ];
 
 /**

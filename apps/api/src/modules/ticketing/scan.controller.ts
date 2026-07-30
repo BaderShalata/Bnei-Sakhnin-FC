@@ -9,6 +9,7 @@ import {
   IsString,
   IsUUID,
   MaxLength,
+  MinLength,
   ValidateNested,
 } from 'class-validator';
 
@@ -54,6 +55,24 @@ class OfflineScanDto {
   scannedAt!: Date;
 
   @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  gate?: string;
+}
+
+class OverrideDto {
+  @ApiProperty()
+  @IsUUID('all')
+  matchId!: string;
+
+  @ApiProperty({ description: 'Required. This is the only record of the decision.' })
+  @IsString()
+  @MinLength(3)
+  @MaxLength(300)
+  reason!: string;
+
+  @ApiProperty({ required: false, example: 'North 3' })
   @IsOptional()
   @IsString()
   @MaxLength(40)
@@ -136,6 +155,28 @@ export class ScanController {
         ...(request.scannerDevice ? { deviceId: request.scannerDevice.id } : {}),
       },
     );
+  }
+
+  @Post('override')
+  @RequirePermissions(PERMISSIONS.TICKET_OVERRIDE)
+  @ApiOperation({
+    summary: 'Let somebody in that the system refused',
+    description:
+      'The escape hatch every gate needs and every gate design forgets. A scanner that ' +
+      'cannot be overridden does not stop overrides happening — it moves them to a ' +
+      'propped-open door, which leaves no record at all. Requires its own permission and a ' +
+      'reason, and is recorded as its own outcome so it can be counted.',
+  })
+  override(
+    @Body() dto: OverrideDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() request: ScannerRequest,
+  ) {
+    return this.scanner.manualOverride(dto.matchId, dto.reason, {
+      id: user.id,
+      ...(dto.gate ? { gate: dto.gate } : {}),
+      ...(request.scannerDevice ? { deviceId: request.scannerDevice.id } : {}),
+    });
   }
 
   @Get('manifest/:matchId')

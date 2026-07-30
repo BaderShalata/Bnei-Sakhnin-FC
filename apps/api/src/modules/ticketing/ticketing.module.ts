@@ -13,6 +13,8 @@ import { AdminTicketingService } from './admin-ticketing.service';
 import { AdminScannerController } from './admin-scanner.controller';
 import { ScannerDeviceService } from './scanner-device.service';
 import { ScannerDeviceGuard } from './scanner-device.guard';
+import { AdminRefundController } from './admin-refund.controller';
+import { RefundService } from './refund.service';
 
 /**
  * Phase 4 — ticketing.
@@ -29,6 +31,7 @@ import { ScannerDeviceGuard } from './scanner-device.guard';
     ScanController,
     AdminTicketingController,
     AdminScannerController,
+    AdminRefundController,
   ],
   providers: [
     InventoryService,
@@ -37,6 +40,7 @@ import { ScannerDeviceGuard } from './scanner-device.guard';
     AdminTicketingService,
     ScannerDeviceService,
     ScannerDeviceGuard,
+    RefundService,
     {
       // Generated at boot in development so the flow works out of the box. Production
       // supplies TICKET_SIGNING_KEY from the secret manager — a key that changes on every

@@ -32,6 +32,14 @@ enum OfflineOutcome {
 
   /// Not ours. A forgery, or a QR code from something else entirely.
   invalid,
+
+  /// The order was refunded. Only ever decided by the server: a manifest cut before the
+  /// refund still contains the ticket, which is the documented residual risk of scanning
+  /// offline at all — see docs/SCANNER.md.
+  refunded,
+
+  /// A steward let somebody in that the gate refused.
+  manualOverride,
 }
 
 /// A match's manifest, as it sits on the device.

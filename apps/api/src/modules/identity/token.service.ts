@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { createHash, randomBytes } from 'node:crypto';
@@ -194,9 +195,20 @@ export class TokenService {
     });
   }
 
-  /** Sign out everywhere — used on password change and by the user's own request. */
-  async revokeAllForUser(userId: string, reason: string): Promise<number> {
-    const result = await this.prisma.userSession.updateMany({
+  /**
+   * Sign out everywhere — used on password change and by the user's own request.
+   *
+   * Takes an optional transaction client so a password reset can revoke inside the same
+   * transaction that changes the password. Doing it afterwards leaves a window in which the
+   * password is new and the attacker's session is still live, which is the one window the
+   * whole feature exists to close.
+   */
+  async revokeAllForUser(
+    userId: string,
+    reason: string,
+    tx: Prisma.TransactionClient = this.prisma,
+  ): Promise<number> {
+    const result = await tx.userSession.updateMany({
       where: { userId, revokedAt: null },
       data: { revokedAt: new Date(), revokedReason: reason },
     });

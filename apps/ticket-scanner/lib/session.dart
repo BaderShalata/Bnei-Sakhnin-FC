@@ -234,6 +234,21 @@ class ScannerSession extends ChangeNotifier {
           detail: 'This ticket is for another fixture',
           offline: false,
         );
+      case 'refunded':
+        // Its own answer, not "already used". "Already used" starts an argument with somebody
+        // who has never been through a turnstile; this sends them to the ticket office, which
+        // is where the answer actually is.
+        return const GateDecision(
+          outcome: OfflineOutcome.refunded,
+          detail: 'Refunded — send them to the ticket office',
+          offline: false,
+        );
+      case 'manual_override':
+        return const GateDecision(
+          outcome: OfflineOutcome.manualOverride,
+          detail: 'Let in by override',
+          offline: false,
+        );
       default:
         return const GateDecision(
           outcome: OfflineOutcome.invalid,
@@ -292,6 +307,10 @@ class ScannerSession extends ChangeNotifier {
         OfflineOutcome.wrongMatch => 'This ticket is for another fixture',
         OfflineOutcome.expired => 'This ticket has expired',
         OfflineOutcome.invalid => 'Not a valid ticket',
+        // Neither of these can be decided without the server. A manifest cut before a refund
+        // still contains the ticket — the documented residual risk of scanning offline.
+        OfflineOutcome.refunded => 'Refunded — send them to the ticket office',
+        OfflineOutcome.manualOverride => 'Let in by override',
       },
       offline: true,
     );
@@ -318,6 +337,43 @@ class ScannerSession extends ChangeNotifier {
     } on ScannerApiException {
       // Left in the queue. The people are already inside; the record can wait for signal.
       return 0;
+    }
+  }
+
+  /// Let somebody in that the gate refused.
+  ///
+  /// Online only, deliberately. An override is the one decision a steward makes *against* the
+  /// system, and it needs to be recorded where a supervisor can see it — queueing it would
+  /// mean the record arrives after the person has already gone in and possibly after the
+  /// match. If there is no network, the club's manual entry procedure is the fallback, which
+  /// is a paper trail rather than none.
+  Future<GateDecision> override(String reason) async {
+    final api = _api;
+    final manifest = _manifest;
+    if (api == null || manifest == null) {
+      return const GateDecision(
+        outcome: OfflineOutcome.invalid,
+        detail: 'This scanner is not set up for a match.',
+        offline: false,
+      );
+    }
+
+    try {
+      await api.override(matchId: manifest.matchId, reason: reason, gate: gate);
+      lastAttemptOnline = true;
+      return GateDecision(
+        outcome: OfflineOutcome.manualOverride,
+        detail: 'Let in by override — $reason',
+        offline: false,
+      );
+    } on ScannerApiException catch (e) {
+      return GateDecision(
+        outcome: OfflineOutcome.invalid,
+        detail: e.offline
+            ? 'No connection. An override has to be recorded — use the manual entry procedure.'
+            : e.message,
+        offline: e.offline,
+      );
     }
   }
 

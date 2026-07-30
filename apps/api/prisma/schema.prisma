@@ -114,10 +114,40 @@ model User {
   suspensionsIssued       CommunitySuspension[]   @relation("SuspensionAuthor")
   memberships             Membership[]
   seasonTickets           SeasonTicket[]
+  passwordResetTokens     PasswordResetToken[]
 
   @@index([status])
   @@index([createdAt])
   @@map("users")
+}
+
+/// A password reset in flight.
+///
+/// A separate table rather than two more columns on `users`, because requesting a second link
+/// must invalidate the first *and* leave a record that a second was asked for — a stack of
+/// requests is the signal that somebody else is trying to take the account, and an overwritten
+/// column shows none of it.
+///
+/// Hashed like every other token here. A database leak must not yield a working reset link,
+/// which would be worse than a leaked password hash because it needs no cracking.
+model PasswordResetToken {
+  id     String @id @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  tokenHash String @unique @map("token_hash") @db.Char(64)
+
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  /// Single use. Set the moment the password changes, in the same transaction.
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+
+  /// For the notice that follows a reset. Not for rate limiting, which is per account.
+  requestedIp String? @map("requested_ip") @db.VarChar(45)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([userId, createdAt])
+  @@map("password_reset_tokens")
 }
 
 model UserProfile {
@@ -1609,6 +1639,12 @@ enum ScanResult {
   already_used
   invalid
   wrong_match
+  /// The order was refunded. A distinct answer from `already_used`, because "already used"
+  /// starts an argument with somebody who has never been through a turnstile.
+  refunded
+  /// A steward let somebody in that the system refused. Recorded so it can be counted and
+  /// reviewed — an override nobody can review is the same as no gate.
+  manual_override
 }
 
 /// Every scan, including the refused ones.
@@ -1640,6 +1676,9 @@ model TicketScan {
 
   gate   String?    @db.VarChar(40)
   result ScanResult
+
+  /// Why a steward overrode the gate. Required for `manual_override`, by a CHECK.
+  overrideReason String? @map("override_reason") @db.VarChar(300)
 
   /// True when the device decided this itself, against its manifest, with no network. The
   /// distinction matters at reconciliation: an offline `admitted` is the device's claim, and
