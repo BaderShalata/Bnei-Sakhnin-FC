@@ -230,12 +230,23 @@ abstract final class AppTheme {
       ),
       textTheme: textTheme,
       dividerTheme: DividerThemeData(color: border, thickness: 1, space: 1),
+      // A card should sit on the page, not be drawn on it.
+      //
+      // These were zero-elevation rectangles with a hairline border, which is a reasonable
+      // description of a form and a poor description of a football club. A shadow in light
+      // mode gives the feed depth; in dark mode a shadow is invisible, so the border stays and
+      // does the same job. Neither is decoration — without one of them, a list of cards reads
+      // as an undifferentiated wall of text.
       cardTheme: CardThemeData(
         color: surfaceRaised,
-        elevation: 0,
+        elevation: brightness == Brightness.light ? 2 : 0,
+        shadowColor: SakhninTokens.ink900.withValues(alpha: 0.10),
+        surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
-          side: BorderSide(color: border),
+          side: brightness == Brightness.light
+              ? BorderSide.none
+              : BorderSide(color: border),
         ),
         margin: EdgeInsets.zero,
       ),
@@ -269,12 +280,47 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      // The club's colour across the top, not the page's.
+      //
+      // A white bar with black text is what every app looks like. The single most recognisable
+      // thing this club owns is that red, and putting it where a supporter's eye lands first
+      // is the difference between "an app" and "our app". White on red700 clears AA at this
+      // size; the design system specifies the pairing (`brand.onPrimary`).
       appBarTheme: AppBarTheme(
-        backgroundColor: background,
-        foregroundColor: onSurface,
+        backgroundColor: brightness == Brightness.light
+            ? SakhninTokens.red700
+            : surfaceRaised,
+        foregroundColor: SakhninTokens.white,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: textTheme.headlineMedium,
+        titleTextStyle: textTheme.headlineMedium?.copyWith(color: SakhninTokens.white),
+        iconTheme: const IconThemeData(color: SakhninTokens.white),
+        actionsIconTheme: const IconThemeData(color: SakhninTokens.white),
+      ),
+      // Six destinations leaves about sixty points a label, and "Community" wrapped onto two
+      // lines — which pushed the whole row taller and read as a rendering fault. Showing the
+      // label only for the selected destination fixes it without dropping a section, and gives
+      // the icons room to breathe.
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: surfaceRaised,
+        indicatorColor: primary.withValues(alpha: 0.16),
+        elevation: 3,
+        surfaceTintColor: Colors.transparent,
+        labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
+        height: 68,
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => textTheme.labelSmall?.copyWith(
+            color: states.contains(WidgetState.selected) ? primary : onSurfaceMuted,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            size: SakhninTokens.iconMd,
+            color: states.contains(WidgetState.selected) ? primary : onSurfaceMuted,
+          ),
+        ),
       ),
       listTileTheme: ListTileThemeData(
         textColor: onSurface,

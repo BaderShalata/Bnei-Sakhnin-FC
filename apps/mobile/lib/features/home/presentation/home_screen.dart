@@ -54,7 +54,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       (
         icon: Icons.forum_outlined,
-        label: 'Community',
+        // "Fans", not "Community". Six destinations leaves roughly sixty points per label on
+        // a 6.1-inch phone, and "Community" wrapped onto two lines — which pushed the row
+        // taller than its neighbours and read as a rendering fault. It is also the shorter,
+        // warmer word for what these people are.
+        label: 'Fans',
         view: const CommunityScreen(),
       ),
       (
