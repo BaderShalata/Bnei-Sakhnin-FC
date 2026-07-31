@@ -140,5 +140,12 @@
   "resetPasswordAction": "Change my password",
   "resetPasswordDone": "Your password has been changed. Please sign in again.",
   "resetPasswordTokenLabel": "Code from the email",
-  "newPasswordLabel": "New password"
+  "newPasswordLabel": "New password",
+  "actionBuyTickets": "Buy tickets",
+  "matchVersus": "vs",
+  "pollMotm": "Man of the Match",
+  "pollGeneric": "Poll",
+  "actionVote": "Vote",
+  "pollThanks": "Thanks — your vote is counted.",
+  "pollClosed": "Voting has closed."
 }

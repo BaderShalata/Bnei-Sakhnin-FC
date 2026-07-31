@@ -445,4 +445,25 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get newPasswordLabel => 'סיסמה חדשה';
+
+  @override
+  String get actionBuyTickets => 'קניית כרטיסים';
+
+  @override
+  String get matchVersus => 'נגד';
+
+  @override
+  String get pollMotm => 'מצטיין המשחק';
+
+  @override
+  String get pollGeneric => 'סקר';
+
+  @override
+  String get actionVote => 'הצביעו';
+
+  @override
+  String get pollThanks => 'תודה — הקול שלכם נרשם.';
+
+  @override
+  String get pollClosed => 'ההצבעה נסגרה.';
 }

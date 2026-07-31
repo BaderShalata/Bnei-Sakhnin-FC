@@ -945,6 +945,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كلمة المرور الجديدة'**
   String get newPasswordLabel;
+
+  /// No description provided for @actionBuyTickets.
+  ///
+  /// In ar, this message translates to:
+  /// **'شراء التذاكر'**
+  String get actionBuyTickets;
+
+  /// No description provided for @matchVersus.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضد'**
+  String get matchVersus;
+
+  /// No description provided for @pollMotm.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجل المباراة'**
+  String get pollMotm;
+
+  /// No description provided for @pollGeneric.
+  ///
+  /// In ar, this message translates to:
+  /// **'استطلاع'**
+  String get pollGeneric;
+
+  /// No description provided for @actionVote.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّت'**
+  String get actionVote;
+
+  /// No description provided for @pollThanks.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكرًا — تم تسجيل صوتك.'**
+  String get pollThanks;
+
+  /// No description provided for @pollClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى التصويت.'**
+  String get pollClosed;
 }
 
 class _AppLocalizationsDelegate

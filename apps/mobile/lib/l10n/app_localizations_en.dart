@@ -450,4 +450,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newPasswordLabel => 'New password';
+
+  @override
+  String get actionBuyTickets => 'Buy tickets';
+
+  @override
+  String get matchVersus => 'vs';
+
+  @override
+  String get pollMotm => 'Man of the Match';
+
+  @override
+  String get pollGeneric => 'Poll';
+
+  @override
+  String get actionVote => 'Vote';
+
+  @override
+  String get pollThanks => 'Thanks — your vote is counted.';
+
+  @override
+  String get pollClosed => 'Voting has closed.';
 }

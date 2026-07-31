@@ -140,5 +140,12 @@
   "resetPasswordAction": "שינוי הסיסמה",
   "resetPasswordDone": "הסיסמה שונתה. יש להתחבר מחדש.",
   "resetPasswordTokenLabel": "הקוד מהדוא״ל",
-  "newPasswordLabel": "סיסמה חדשה"
+  "newPasswordLabel": "סיסמה חדשה",
+  "actionBuyTickets": "קניית כרטיסים",
+  "matchVersus": "נגד",
+  "pollMotm": "מצטיין המשחק",
+  "pollGeneric": "סקר",
+  "actionVote": "הצביעו",
+  "pollThanks": "תודה — הקול שלכם נרשם.",
+  "pollClosed": "ההצבעה נסגרה."
 }

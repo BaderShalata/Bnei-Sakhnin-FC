@@ -6,6 +6,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../design_system/action_feedback.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/brand.dart';
+import '../../../l10n/app_localizations.dart';
 import '../data/poll.dart';
 import '../data/polls_repository.dart';
 
@@ -51,13 +52,18 @@ class _PollCardState extends ConsumerState<PollCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final colours = theme.extension<SakhninColours>()!;
     final votable = _poll.open && !_poll.hasVoted;
 
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        // Stretch, not start. `BrandHero` has no width of its own, so under `start` it
+        // shrank to the width of its own text and sat against one edge of the card —
+        // which in Arabic put a ragged red block on the right of an otherwise full-width
+        // card. The banner is meant to span the card it heads.
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // The question sits on the club's colours. A poll is the one thing on the screen
           // asking the supporter for something, and it should not look like a list item.
@@ -66,7 +72,7 @@ class _PollCardState extends ConsumerState<PollCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _poll.type == 'motm' ? 'Man of the Match' : 'Poll',
+                  _poll.type == 'motm' ? l10n.pollMotm : l10n.pollGeneric,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: Colors.white.withValues(alpha: 0.82),
                   ),
@@ -74,7 +80,9 @@ class _PollCardState extends ConsumerState<PollCard> {
                 const SizedBox(height: SakhninTokens.space2),
                 Text(
                   _poll.question,
-                  style: theme.textTheme.titleLarge?.copyWith(color: Colors.white),
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: Colors.white,
+                  ),
                 ),
               ],
             ),
@@ -115,16 +123,14 @@ class _PollCardState extends ConsumerState<PollCard> {
                               width: 18,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Vote'),
+                          : Text(l10n.actionVote),
                     ),
                   ),
                 ] else
                   Padding(
                     padding: const EdgeInsets.only(top: SakhninTokens.space2),
                     child: Text(
-                      _poll.hasVoted
-                          ? 'Thanks — your vote is counted.'
-                          : 'Voting has closed.',
+                      _poll.hasVoted ? l10n.pollThanks : l10n.pollClosed,
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: colours.onSurfaceMuted,
                       ),
@@ -162,7 +168,9 @@ class _OptionRow extends StatelessWidget {
     final count = option.voteCount;
     // Guarded against a zero total: a closed poll nobody voted in would otherwise divide by
     // zero and render every bar full.
-    final share = (count != null && total != null && total! > 0) ? count / total! : 0.0;
+    final share = (count != null && total != null && total! > 0)
+        ? count / total!
+        : 0.0;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: SakhninTokens.space2),
@@ -189,7 +197,9 @@ class _OptionRow extends StatelessWidget {
                         color: option.votedByMe
                             ? colours.brandPrimary.withValues(alpha: 0.22)
                             : colours.onSurfaceMuted.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(SakhninTokens.radiusMd),
+                        borderRadius: BorderRadius.circular(
+                          SakhninTokens.radiusMd,
+                        ),
                       ),
                     ),
                   ),
@@ -214,12 +224,18 @@ class _OptionRow extends StatelessWidget {
                             ? Icons.radio_button_checked
                             : Icons.radio_button_unchecked,
                         size: 20,
-                        color: selected ? colours.brandPrimary : colours.onSurfaceMuted,
+                        color: selected
+                            ? colours.brandPrimary
+                            : colours.onSurfaceMuted,
                       )
                     else if (option.votedByMe)
                       // A tick as well as the tinted bar: colour alone says nothing to a
                       // supporter with a colour vision deficiency, or in direct sun.
-                      Icon(Icons.check_circle, size: 20, color: colours.brandPrimary),
+                      Icon(
+                        Icons.check_circle,
+                        size: 20,
+                        color: colours.brandPrimary,
+                      ),
                     if (votable || option.votedByMe)
                       const SizedBox(width: SakhninTokens.space2),
                     Expanded(

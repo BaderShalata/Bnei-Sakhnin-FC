@@ -195,9 +195,10 @@ class _PulsingDotState extends State<PulsingDot>
   void initState() {
     super.initState();
     _controller = AnimationController(vsync: this, duration: Motion.pulse);
-    _opacity = Tween<double>(begin: 0.35, end: 1).animate(
-      CurvedAnimation(parent: _controller, curve: Motion.standard),
-    );
+    _opacity = Tween<double>(
+      begin: 0.35,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _controller, curve: Motion.standard));
   }
 
   @override
@@ -274,8 +275,7 @@ class Shimmer extends StatefulWidget {
   State<Shimmer> createState() => _ShimmerState();
 }
 
-class _ShimmerState extends State<Shimmer>
-    with SingleTickerProviderStateMixin {
+class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
   @override
@@ -341,16 +341,62 @@ class _SlidingGradientTransform extends GradientTransform {
 /// A card-shaped loading placeholder: the frame of a real card with shimmering text bars.
 ///
 /// Use one where a single known card is loading (a hero, a next-match panel); it keeps the
-/// page's silhouette so content arriving does not reflow the screen. Heights below ~88
-/// clip the third bar — pass a taller [height] rather than shrinking the bars.
+/// page's silhouette so content arriving does not reflow the screen.
+///
+/// It drops bars to fit rather than overflowing: a short card standing in for a compact row
+/// is a reasonable thing to ask for, and the first version answered it with a 26-pixel
+/// yellow-striped overflow on a real screen. A placeholder that reports a layout error is
+/// worse than no placeholder — it is the one widget guaranteed to be on screen while a
+/// supporter waits.
 class SkeletonCard extends StatelessWidget {
   const SkeletonCard({super.key, this.height = 96});
 
   final double height;
 
+  /// Tallest bar first, so the ones dropped when space is tight are the least important.
+  static const _bars = <({double widthFactor, double height})>[
+    (widthFactor: 0.55, height: SakhninTokens.space4),
+    (widthFactor: 0.9, height: SakhninTokens.space3),
+    (widthFactor: 0.4, height: SakhninTokens.space3),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final colours = Theme.of(context).extension<SakhninColours>()!;
+
+    // How many bars fit inside the frame once padding *and border* are taken out. The
+    // border is the easy one to forget: it is one pixel on each side, and leaving it out
+    // of this sum is what produced a 2-pixel overflow rather than an obvious one.
+    const gap = SakhninTokens.space2;
+    const borderWidth = 1.0;
+    final available = height - SakhninTokens.space4 * 2 - borderWidth * 2;
+
+    var used = 0.0;
+    var fits = 0;
+    for (final bar in _bars) {
+      final next = used + (fits == 0 ? 0 : gap) + bar.height;
+      if (next > available) break;
+      used = next;
+      fits++;
+    }
+
+    // Nothing sensible to draw: the frame is shorter than its own padding. An empty frame
+    // beats a clipped bar, and this is already a degenerate request.
+    if (available <= 0) {
+      return Container(
+        height: height,
+        decoration: BoxDecoration(
+          color: colours.surfaceRaised,
+          border: Border.all(color: colours.border),
+          borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
+        ),
+      );
+    }
+
+    // Always draw something: below even one bar's worth of space, a single thin bar
+    // scaled to what is left still reads as "loading" where an empty frame does not.
+    final visible = _bars.take(fits == 0 ? 1 : fits).toList();
+
     return Container(
       height: height,
       padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
@@ -364,11 +410,16 @@ class SkeletonCard extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _bar(context, widthFactor: 0.55, height: SakhninTokens.space4),
-            const SizedBox(height: SakhninTokens.space2),
-            _bar(context, widthFactor: 0.9, height: SakhninTokens.space3),
-            const SizedBox(height: SakhninTokens.space2),
-            _bar(context, widthFactor: 0.4, height: SakhninTokens.space3),
+            for (final (i, bar) in visible.indexed) ...[
+              if (i > 0) const SizedBox(height: gap),
+              _bar(
+                context,
+                widthFactor: bar.widthFactor,
+                height: fits == 0
+                    ? available.clamp(1.0, bar.height)
+                    : bar.height,
+              ),
+            ],
           ],
         ),
       ),
@@ -398,8 +449,9 @@ class SkeletonCard extends StatelessWidget {
 
 /// A column of [SkeletonCard]s standing in for a list that has not arrived yet.
 ///
-/// Drop it exactly where the real list will render, matching [items] and [padding] to the
-/// expected layout so the swap to content is a fade, not a jump. It announces the existing
+/// Drop it exactly where the real list will render, matching [items], [itemHeight] and
+/// [padding] to the expected layout so the swap to content is a fade, not a jump. Short
+/// [itemHeight]s are fine — [SkeletonCard] drops bars to fit. It announces the existing
 /// "loading" string to screen readers; the shapes themselves stay silent.
 class SkeletonList extends StatelessWidget {
   const SkeletonList({

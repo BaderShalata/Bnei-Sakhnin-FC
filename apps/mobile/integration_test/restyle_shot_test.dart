@@ -41,6 +41,7 @@ void main() {
       await binding.takeScreenshot(shot);
     }
 
+    await visit(Icons.sports_soccer_outlined, '29-matches');
     await visit(Icons.groups_outlined, '30-squad');
     await visit(Icons.shopping_bag_outlined, '31-shop');
     await visit(Icons.forum_outlined, '32-community');

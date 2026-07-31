@@ -193,5 +193,12 @@
   "resetPasswordAction": "تغيير كلمة المرور",
   "resetPasswordDone": "تم تغيير كلمة المرور. يُرجى تسجيل الدخول من جديد.",
   "resetPasswordTokenLabel": "الرمز من البريد",
-  "newPasswordLabel": "كلمة المرور الجديدة"
+  "newPasswordLabel": "كلمة المرور الجديدة",
+  "actionBuyTickets": "شراء التذاكر",
+  "matchVersus": "ضد",
+  "pollMotm": "رجل المباراة",
+  "pollGeneric": "استطلاع",
+  "actionVote": "صوّت",
+  "pollThanks": "شكرًا — تم تسجيل صوتك.",
+  "pollClosed": "انتهى التصويت."
 }

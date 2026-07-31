@@ -449,4 +449,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get newPasswordLabel => 'كلمة المرور الجديدة';
+
+  @override
+  String get actionBuyTickets => 'شراء التذاكر';
+
+  @override
+  String get matchVersus => 'ضد';
+
+  @override
+  String get pollMotm => 'رجل المباراة';
+
+  @override
+  String get pollGeneric => 'استطلاع';
+
+  @override
+  String get actionVote => 'صوّت';
+
+  @override
+  String get pollThanks => 'شكرًا — تم تسجيل صوتك.';
+
+  @override
+  String get pollClosed => 'انتهى التصويت.';
 }
