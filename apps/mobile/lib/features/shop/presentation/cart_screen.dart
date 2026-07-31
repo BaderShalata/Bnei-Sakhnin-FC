@@ -46,7 +46,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
   Future<void> _setQuantity(String variantId, int quantity) async {
     setState(() => _error = null);
     try {
-      await ref.read(shopRepositoryProvider).setQuantity(variantId, quantity, 'ar');
+      await ref
+          .read(shopRepositoryProvider)
+          .setQuantity(variantId, quantity, 'ar');
       ref.invalidate(cartProvider);
       // The quote is now wrong. Dropping it is honest; recomputing it silently would show a
       // total that belongs to a basket the supporter no longer has.
@@ -84,7 +86,11 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     try {
       final order = await ref
           .read(shopRepositoryProvider)
-          .checkout(key, _coupon.text.trim().isEmpty ? null : _coupon.text.trim(), 'ar');
+          .checkout(
+            key,
+            _coupon.text.trim().isEmpty ? null : _coupon.text.trim(),
+            'ar',
+          );
       ref.invalidate(cartProvider);
       if (mounted) setState(() => _placed = order);
     } on ApiException catch (e) {
@@ -115,7 +121,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
           child: Padding(
             padding: const EdgeInsets.all(SakhninTokens.space6),
             child: Text(
-              error is ApiException ? error.message : 'Your basket could not be loaded.',
+              error is ApiException
+                  ? error.message
+                  : 'Your basket could not be loaded.',
               textAlign: TextAlign.center,
             ),
           ),
@@ -148,7 +156,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                         IconButton(
                           icon: const Icon(Icons.remove_circle_outline),
                           tooltip: 'One fewer',
-                          onPressed: () => _setQuantity(line.variantId, line.quantity - 1),
+                          onPressed: () =>
+                              _setQuantity(line.variantId, line.quantity - 1),
                         ),
                         Text('${line.quantity}'),
                         IconButton(
@@ -156,7 +165,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                           tooltip: 'One more',
                           onPressed: line.quantity >= line.available
                               ? null
-                              : () => _setQuantity(line.variantId, line.quantity + 1),
+                              : () => _setQuantity(
+                                  line.variantId,
+                                  line.quantity + 1,
+                                ),
                         ),
                       ],
                     ),
@@ -262,9 +274,17 @@ class _Totals extends StatelessWidget {
     );
   }
 
-  Widget _row(BuildContext context, String label, String value, {TextStyle? style}) => Row(
+  Widget _row(
+    BuildContext context,
+    String label,
+    String value, {
+    TextStyle? style,
+  }) => Row(
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    children: [Text(label, style: style), Text(value, style: style)],
+    children: [
+      Text(label, style: style),
+      Text(value, style: style),
+    ],
   );
 }
 
@@ -274,13 +294,20 @@ class _EmptyBasket extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: Padding(
-      padding: const EdgeInsets.all(SakhninTokens.space6),
+      padding: const EdgeInsetsDirectional.all(SakhninTokens.space6),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Flexible(child: HorseWatermark(opacity: 0.25, size: 140)),
+          const HorseWatermark(
+            opacity: 0.25,
+            size: 140,
+            alignment: Alignment.center,
+          ),
           const SizedBox(height: SakhninTokens.space4),
-          Text('Your basket is empty', style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            'Your basket is empty',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
         ],
       ),
     ),
@@ -302,7 +329,11 @@ class _OrderPlaced extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.check_circle_outline, size: 56, color: Colors.green),
+            const Icon(
+              Icons.check_circle_outline,
+              size: 56,
+              color: Colors.green,
+            ),
             const SizedBox(height: SakhninTokens.space4),
             Text('Order placed', style: theme.textTheme.headlineSmall),
             const SizedBox(height: SakhninTokens.space2),

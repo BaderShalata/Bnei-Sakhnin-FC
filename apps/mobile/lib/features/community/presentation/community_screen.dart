@@ -3,14 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
 import '../../../core/api/api_exception.dart';
+import '../../../design_system/app_theme.dart';
+import '../../../design_system/avatar.dart';
 import '../../../design_system/brand.dart';
+import '../../../design_system/motion.dart';
 import '../../auth/data/auth_controller.dart';
 import '../data/community_models.dart';
 import '../data/community_repository.dart';
 import 'compose_screen.dart';
 import 'post_screen.dart';
 
-final communityFeedProvider = FutureProvider.autoDispose<CommunityFeed>((ref) async {
+final communityFeedProvider = FutureProvider.autoDispose<CommunityFeed>((
+  ref,
+) async {
   return ref.watch(communityRepositoryProvider).feed();
 });
 
@@ -33,18 +38,22 @@ class CommunityScreen extends ConsumerWidget {
           ? FloatingActionButton.extended(
               onPressed: () async {
                 final posted = await Navigator.of(context).push<bool>(
-                  MaterialPageRoute<bool>(builder: (_) => const ComposeScreen()),
+                  MaterialPageRoute<bool>(
+                    builder: (_) => const ComposeScreen(),
+                  ),
                 );
                 if (posted ?? false) ref.invalidate(communityFeedProvider);
               },
               icon: const Icon(Icons.edit_outlined),
               label: const Text('Post'),
-              backgroundColor: SakhninTokens.red700,
-              foregroundColor: Colors.white,
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              foregroundColor: Theme.of(context).colorScheme.onPrimary,
             )
           : null,
       body: feed.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(
+          padding: EdgeInsetsDirectional.all(SakhninTokens.space3),
+        ),
         error: (error, _) => _FeedUnavailable(error: error),
         data: (data) {
           if (data.posts.isEmpty) return const _EmptyFeed();
@@ -52,9 +61,13 @@ class CommunityScreen extends ConsumerWidget {
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(communityFeedProvider),
             child: ListView.builder(
-              padding: const EdgeInsets.all(SakhninTokens.space3),
+              padding: const EdgeInsetsDirectional.all(SakhninTokens.space3),
               itemCount: data.posts.length,
-              itemBuilder: (context, i) => _PostCard(post: data.posts[i]),
+              itemBuilder: (context, i) => Entrance(
+                key: ValueKey(data.posts[i].id),
+                index: i,
+                child: _PostCard(post: data.posts[i]),
+              ),
             ),
           );
         },
@@ -92,10 +105,15 @@ class _PostCardState extends ConsumerState<_PostCard> {
     });
 
     try {
-      final result = await ref.read(communityRepositoryProvider).toggleLike(_post.id);
+      final result = await ref
+          .read(communityRepositoryProvider)
+          .toggleLike(_post.id);
       if (mounted) {
         setState(() {
-          _post = _post.copyWith(likedByMe: result.liked, likeCount: result.count);
+          _post = _post.copyWith(
+            likedByMe: result.liked,
+            likeCount: result.count,
+          );
         });
       }
     } on ApiException catch (e) {
@@ -103,7 +121,9 @@ class _PostCardState extends ConsumerState<_PostCard> {
       // out loud, because the supporter thinks it worked.
       if (mounted) {
         setState(() => _post = before);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
       }
     } finally {
       if (mounted) setState(() => _liking = false);
@@ -113,78 +133,124 @@ class _PostCardState extends ConsumerState<_PostCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colours = theme.extension<SakhninColours>()!;
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: SakhninTokens.space3),
-      child: InkWell(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => PostScreen(postId: _post.id)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(SakhninTokens.space4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  if (_post.pinned) ...[
-                    const Icon(Icons.push_pin, size: 14),
+    return Pressable(
+      child: Card(
+        margin: const EdgeInsetsDirectional.only(bottom: SakhninTokens.space3),
+        child: InkWell(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => PostScreen(postId: _post.id),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    PersonAvatar(
+                      name: _post.authorName,
+                      size: SakhninTokens.space10,
+                    ),
+                    const SizedBox(width: SakhninTokens.space3),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              if (_post.pinned) ...[
+                                const Icon(
+                                  Icons.push_pin,
+                                  size: SakhninTokens.iconXs,
+                                ),
+                                const SizedBox(width: SakhninTokens.space1),
+                              ],
+                              Flexible(
+                                child: Text(
+                                  _post.authorName,
+                                  style: theme.textTheme.titleSmall,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              if (_post.isOfficial) ...[
+                                const SizedBox(width: SakhninTokens.space2),
+                                // A badge with a word in it, not a coloured tick. A supporter
+                                // needs to be able to tell an announcement from an opinion,
+                                // including one who cannot distinguish the colour.
+                                Container(
+                                  padding:
+                                      const EdgeInsetsDirectional.symmetric(
+                                        horizontal: SakhninTokens.space2,
+                                        vertical: SakhninTokens.space1 / 2,
+                                      ),
+                                  decoration: BoxDecoration(
+                                    color: colours.brandPrimary,
+                                    borderRadius: BorderRadius.circular(
+                                      SakhninTokens.radiusSm,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'Club',
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: colours.brandOnPrimary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          Text(
+                            _relative(_post.createdAt),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colours.onSurfaceMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: SakhninTokens.space2),
+                Text(_post.body, style: theme.textTheme.bodyMedium),
+                const SizedBox(height: SakhninTokens.space2),
+                Row(
+                  children: [
+                    IconButton(
+                      onPressed: _toggleLike,
+                      icon: Icon(
+                        _post.likedByMe
+                            ? Icons.favorite
+                            : Icons.favorite_border,
+                        color: _post.likedByMe
+                            ? theme.colorScheme.primary
+                            : null,
+                        size: SakhninTokens.iconSm,
+                      ),
+                      tooltip: _post.likedByMe ? 'Remove your like' : 'Like',
+                    ),
+                    Text(
+                      '${_post.likeCount}',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    const SizedBox(width: SakhninTokens.space4),
+                    const Icon(
+                      Icons.mode_comment_outlined,
+                      size: SakhninTokens.iconXs,
+                    ),
                     const SizedBox(width: SakhninTokens.space1),
-                  ],
-                  Flexible(
-                    child: Text(
-                      _post.authorName,
-                      style: theme.textTheme.titleSmall,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (_post.isOfficial) ...[
-                    const SizedBox(width: SakhninTokens.space2),
-                    // A badge with a word in it, not a coloured tick. A supporter needs to be
-                    // able to tell an announcement from an opinion, including one who cannot
-                    // distinguish the colour.
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                      decoration: BoxDecoration(
-                        color: SakhninTokens.red700,
-                        borderRadius: BorderRadius.circular(SakhninTokens.radiusSm),
-                      ),
-                      child: const Text(
-                        'Club',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
+                    Text(
+                      '${_post.commentCount}',
+                      style: theme.textTheme.bodySmall,
                     ),
                   ],
-                  const Spacer(),
-                  Text(_relative(_post.createdAt), style: theme.textTheme.bodySmall),
-                ],
-              ),
-              const SizedBox(height: SakhninTokens.space2),
-              Text(_post.body, style: theme.textTheme.bodyMedium),
-              const SizedBox(height: SakhninTokens.space2),
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: _toggleLike,
-                    icon: Icon(
-                      _post.likedByMe ? Icons.favorite : Icons.favorite_border,
-                      color: _post.likedByMe ? SakhninTokens.red700 : null,
-                      size: 20,
-                    ),
-                    tooltip: _post.likedByMe ? 'Remove your like' : 'Like',
-                  ),
-                  Text('${_post.likeCount}', style: theme.textTheme.bodySmall),
-                  const SizedBox(width: SakhninTokens.space4),
-                  const Icon(Icons.mode_comment_outlined, size: 18),
-                  const SizedBox(width: SakhninTokens.space1),
-                  Text('${_post.commentCount}', style: theme.textTheme.bodySmall),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -218,30 +284,40 @@ class _FeedUnavailable extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(SakhninTokens.space6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Flexible(child: HorseWatermark(opacity: 0.22, size: 130)),
-            const SizedBox(height: SakhninTokens.space4),
-            Text(
-              notLaunched
-                  ? 'The supporters’ feed is not open yet'
-                  : offline
-                  ? 'No connection'
-                  : 'The feed could not be loaded',
-              style: Theme.of(context).textTheme.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            if (notLaunched) ...[
-              const SizedBox(height: SakhninTokens.space2),
+        padding: const EdgeInsetsDirectional.all(SakhninTokens.space6),
+        child: Entrance(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Centred and unflexed. `Flexible` here let the mark's `Align` expand to the
+              // whole screen, which pushed the sentence to the very bottom and left the
+              // horse floating off to one side — the state that is supposed to reassure
+              // looked like a rendering fault instead.
+              const HorseWatermark(
+                opacity: 0.22,
+                size: 130,
+                alignment: Alignment.center,
+              ),
+              const SizedBox(height: SakhninTokens.space4),
               Text(
-                'It will open when the club is ready.',
-                style: Theme.of(context).textTheme.bodySmall,
+                notLaunched
+                    ? 'The supporters’ feed is not open yet'
+                    : offline
+                    ? 'No connection'
+                    : 'The feed could not be loaded',
+                style: Theme.of(context).textTheme.titleMedium,
                 textAlign: TextAlign.center,
               ),
+              if (notLaunched) ...[
+                const SizedBox(height: SakhninTokens.space2),
+                Text(
+                  'It will open when the club is ready.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -254,18 +330,24 @@ class _EmptyFeed extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: Padding(
-      padding: const EdgeInsets.all(SakhninTokens.space6),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Flexible(child: HorseWatermark(opacity: 0.22, size: 130)),
-          const SizedBox(height: SakhninTokens.space4),
-          Text(
-            'Nothing here yet — say the first thing',
-            style: Theme.of(context).textTheme.titleMedium,
-            textAlign: TextAlign.center,
-          ),
-        ],
+      padding: const EdgeInsetsDirectional.all(SakhninTokens.space6),
+      child: Entrance(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const HorseWatermark(
+              opacity: 0.22,
+              size: 130,
+              alignment: Alignment.center,
+            ),
+            const SizedBox(height: SakhninTokens.space4),
+            Text(
+              'Nothing here yet — say the first thing',
+              style: Theme.of(context).textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
       ),
     ),
   );

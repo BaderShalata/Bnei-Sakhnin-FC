@@ -6,12 +6,14 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/avatar.dart';
+import '../../../design_system/motion.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
 import '../data/player.dart';
 import '../data/squad_repository.dart';
 import 'player_screen.dart';
+import 'player_visuals.dart';
 
 final squadRepositoryProvider = Provider<SquadRepository>(
   (ref) => SquadRepository(ref.watch(apiClientProvider)),
@@ -88,10 +90,10 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    if (_loading) return const LoadingView(height: 240);
+    if (_loading) return const SkeletonList(items: 6);
     if (_error != null) {
       return Padding(
-        padding: const EdgeInsets.all(SakhninTokens.space4),
+        padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
         child: _error!.code == ApiErrorCode.offline
             ? OfflineView(onRetry: _load)
             : ErrorView(
@@ -102,38 +104,82 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
     }
     if (_groups.isEmpty) return EmptyView(message: l10n.squadEmpty);
 
+    // One running index across headers and rows, so the whole page cascades in reading
+    // order rather than each section restarting its own stagger.
+    final children = <Widget>[];
+    var index = 0;
+    for (final group in _groups) {
+      children.add(
+        Entrance(
+          index: index++,
+          child: _SectionHeader(label: _positionLabel(context, group.position)),
+        ),
+      );
+      for (final player in group.players) {
+        children.add(
+          Entrance(index: index++, child: _PlayerRow(player: player)),
+        );
+      }
+    }
+    if (_staff.isNotEmpty) {
+      children.add(
+        Entrance(
+          index: index++,
+          child: _SectionHeader(
+            label: l10n.coachingStaff,
+            topPadding: SakhninTokens.space5,
+          ),
+        ),
+      );
+      for (final member in _staff) {
+        children.add(
+          Entrance(index: index++, child: _StaffRow(member: member)),
+        );
+      }
+    }
+    children.add(const SizedBox(height: SakhninTokens.space10));
+
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(
-        padding: const EdgeInsets.all(SakhninTokens.space4),
+        padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+        children: children,
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({
+    required this.label,
+    this.topPadding = SakhninTokens.space4,
+  });
+
+  final String label;
+  final double topPadding;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: EdgeInsetsDirectional.only(
+        top: topPadding,
+        bottom: SakhninTokens.space2,
+      ),
+      child: Row(
         children: [
-          for (final group in _groups) ...[
-            Padding(
-              padding: const EdgeInsets.only(
-                top: SakhninTokens.space4,
-                bottom: SakhninTokens.space2,
-              ),
-              child: Text(
-                _positionLabel(context, group.position),
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
+          // A tick of the club red beside every section title — the one brand accent
+          // this list allows itself.
+          Container(
+            width: SakhninTokens.space1,
+            height: SakhninTokens.space4,
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primary,
+              borderRadius: BorderRadius.circular(SakhninTokens.radiusFull),
             ),
-            for (final player in group.players) _PlayerRow(player: player),
-          ],
-          if (_staff.isNotEmpty) ...[
-            Padding(
-              padding: const EdgeInsets.only(
-                top: SakhninTokens.space5,
-                bottom: SakhninTokens.space2,
-              ),
-              child: Text(
-                l10n.coachingStaff,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            for (final member in _staff) _StaffRow(member: member),
-          ],
-          const SizedBox(height: SakhninTokens.space10),
+          ),
+          const SizedBox(width: SakhninTokens.space2),
+          Text(label, style: theme.textTheme.titleLarge),
         ],
       ),
     );
@@ -151,71 +197,63 @@ class _PlayerRow extends StatelessWidget {
     final colours = theme.extension<SakhninColours>()!;
     final l10n = AppLocalizations.of(context)!;
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: SakhninTokens.space2),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => PlayerScreen(slug: player.slug),
+    return Pressable(
+      child: Card(
+        margin: const EdgeInsetsDirectional.only(bottom: SakhninTokens.space2),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => PlayerScreen(slug: player.slug),
+            ),
           ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(SakhninTokens.space3),
-          child: Row(
-            children: [
-              // The shirt number is the identifier supporters actually use.
-              SizedBox(
-                width: SakhninTokens.touchTargetMinimum,
-                child: Text(
-                  player.squadNumber?.toString() ?? '—',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ),
-              const SizedBox(width: SakhninTokens.space2),
-              PersonAvatar(name: player.fullName, photo: player.photo),
-              const SizedBox(width: SakhninTokens.space3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(player.fullName, style: theme.textTheme.titleMedium),
-                    Text(
-                      l10n.playerStatLine(
-                        player.appearances,
-                        player.goals,
-                        player.assists,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(SakhninTokens.space3),
+            child: Row(
+              children: [
+                ShirtNumber(number: player.squadNumber),
+                const SizedBox(width: SakhninTokens.space3),
+                PlayerAvatarHero(player: player),
+                const SizedBox(width: SakhninTokens.space3),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(player.fullName, style: theme.textTheme.titleMedium),
+                      Text(
+                        l10n.playerStatLine(
+                          player.appearances,
+                          player.goals,
+                          player.assists,
+                        ),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colours.onSurfaceMuted,
+                        ),
                       ),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colours.onSurfaceMuted,
-                      ),
-                    ),
-                    if (player.isFallbackLocale)
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.translate,
-                            size: SakhninTokens.iconXs,
-                            color: colours.onSurfaceMuted,
-                          ),
-                          const SizedBox(width: SakhninTokens.space1),
-                          Text(
-                            l10n.notAvailableInYourLanguage,
-                            style: theme.textTheme.labelSmall?.copyWith(
+                      if (player.isFallbackLocale)
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.translate,
+                              size: SakhninTokens.iconXs,
                               color: colours.onSurfaceMuted,
                             ),
-                          ),
-                        ],
-                      ),
-                  ],
+                            const SizedBox(width: SakhninTokens.space1),
+                            Text(
+                              l10n.notAvailableInYourLanguage,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: colours.onSurfaceMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              Icon(Icons.chevron_right, color: colours.onSurfaceMuted),
-            ],
+                // Mirrors under RTL: the glyph carries matchTextDirection.
+                Icon(Icons.chevron_right, color: colours.onSurfaceMuted),
+              ],
+            ),
           ),
         ),
       ),
@@ -239,7 +277,7 @@ class _StaffRow extends StatelessWidget {
     final colours = theme.extension<SakhninColours>()!;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(
+      padding: const EdgeInsetsDirectional.symmetric(
         vertical: SakhninTokens.space3,
         horizontal: SakhninTokens.space3,
       ),

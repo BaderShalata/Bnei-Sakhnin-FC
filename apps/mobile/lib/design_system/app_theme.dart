@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
@@ -179,6 +180,7 @@ abstract final class AppTheme {
     onSurfaceMuted: SakhninTokens.ink500,
     // red.600 rather than red.500 on white, where AAA contrast is needed.
     primary: SakhninTokens.red600,
+    onPrimary: SakhninTokens.brandOnPrimaryLight,
     danger: SakhninTokens.semanticDangerLight,
   );
 
@@ -194,6 +196,10 @@ abstract final class AppTheme {
     // The crest red is too dark to read on a dark background; the scale provides
     // lighter steps precisely for this.
     primary: SakhninTokens.red400,
+    // White on the lighter dark-mode red measures about 3.1:1, under the 4.5:1 floor.
+    // The tokens ship a matched pair for exactly this; the scheme must carry it, or
+    // every filled control inherits the failure.
+    onPrimary: SakhninTokens.brandOnPrimaryDark,
     danger: SakhninTokens.semanticDangerDark,
   );
 
@@ -207,6 +213,7 @@ abstract final class AppTheme {
     required Color onSurface,
     required Color onSurfaceMuted,
     required Color primary,
+    required Color onPrimary,
     required Color danger,
   }) {
     final textTheme = _textTheme(locale, onSurface);
@@ -218,9 +225,9 @@ abstract final class AppTheme {
       colorScheme: ColorScheme(
         brightness: brightness,
         primary: primary,
-        onPrimary: SakhninTokens.white,
+        onPrimary: onPrimary,
         secondary: primary,
-        onSecondary: SakhninTokens.white,
+        onSecondary: onPrimary,
         surface: surface,
         onSurface: onSurface,
         error: danger,
@@ -229,6 +236,16 @@ abstract final class AppTheme {
         surfaceContainerHighest: surfaceRaised,
       ),
       textTheme: textTheme,
+      // Android gets the fade-forwards pair, which is the same fade + small slide this
+      // app uses for in-page entrances. iOS keeps the Cupertino transition because that
+      // is what carries the edge back-swipe — replacing it silently removes a gesture.
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+        },
+      ),
       dividerTheme: DividerThemeData(color: border, thickness: 1, space: 1),
       // A card should sit on the page, not be drawn on it.
       //
@@ -253,7 +270,7 @@ abstract final class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: primary,
-          foregroundColor: SakhninTokens.white,
+          foregroundColor: onPrimary,
           textStyle: textTheme.labelLarge,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(SakhninTokens.radiusMd),
@@ -326,6 +343,29 @@ abstract final class AppTheme {
         textColor: onSurface,
         iconColor: onSurfaceMuted,
         minTileHeight: SakhninTokens.touchTargetMinimum,
+      ),
+      // Floating by default so no call site has to remember it — the fixed variant sits
+      // under the navigation bar on the phones this app targets.
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(SakhninTokens.radiusMd),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: surfaceRaised,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(SakhninTokens.radiusXl),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: surfaceRaised,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(SakhninTokens.radiusXl),
+          ),
+        ),
       ),
       extensions: <ThemeExtension<dynamic>>[
         SakhninColours(
@@ -409,10 +449,10 @@ class SakhninColours extends ThemeExtension<SakhninColours> {
 
   /// The crest red, and the colour that is legible on top of it.
   ///
-  /// `ColorScheme.onPrimary` is white in both themes, which is right on the light-mode
-  /// red (#B00000) and wrong on the lighter dark-mode red (#FF4D4D) — white there measures
-  /// about 3.1:1, under the 4.5:1 small-text floor. The token file ships a matched pair
-  /// for each theme; this exposes it so a filled brand chip does not have to guess.
+  /// The same matched pair `ColorScheme.primary`/`onPrimary` now carries — white on the
+  /// light red, deep red on the lighter dark-mode red, where white measures about 3.1:1,
+  /// under the 4.5:1 small-text floor. Kept as an explicit pair so a filled brand chip
+  /// names its intent rather than leaning on whatever the scheme happens to hold.
   final Color brandPrimary;
   final Color brandOnPrimary;
 

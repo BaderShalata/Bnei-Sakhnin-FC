@@ -34,6 +34,16 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   String? _error;
 
   @override
+  void initState() {
+    super.initState();
+    // The button below is gated on this field being non-empty. Without the listener the
+    // gate is only evaluated when something *else* rebuilds — so somebody who arrived
+    // without a carried-over address could type their email and sit in front of a button
+    // that never enables.
+    _email.addListener(() => setState(() {}));
+  }
+
+  @override
   void dispose() {
     _email.dispose();
     super.dispose();

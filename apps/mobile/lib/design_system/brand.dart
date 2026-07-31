@@ -61,13 +61,18 @@ class HorseWatermark extends StatelessWidget {
     super.key,
     this.opacity = 0.10,
     this.size = 180,
-    this.alignment = Alignment.centerRight,
+    this.alignment = AlignmentDirectional.centerEnd,
     this.tint,
   });
 
   final double opacity;
   final double size;
-  final Alignment alignment;
+
+  /// Directional by default, and that matters: the mark sits behind a headline, and Arabic
+  /// headlines flow from the other side. Pinned to the right in every language it landed
+  /// underneath the Arabic text it was meant to sit beside. `centerEnd` mirrors with the
+  /// text; pass `Alignment.center` where the mark is the subject rather than the backdrop.
+  final AlignmentGeometry alignment;
 
   /// Recolours the silhouette. The asset is the crest's **red** horse, which at watermark
   /// opacity is invisible on a red surface — the hero looked like faint smudges until this
@@ -89,8 +94,8 @@ class HorseWatermark extends StatelessWidget {
             width: size,
             height: size,
             color: tint,
-          // Excluded from semantics: announcing "horse" to a screen reader user in the
-          // middle of a headline is noise, and it carries no information they need.
+            // Excluded from semantics: announcing "horse" to a screen reader user in the
+            // middle of a headline is noise, and it carries no information they need.
             excludeFromSemantics: true,
             fit: BoxFit.contain,
           ),
@@ -106,12 +111,7 @@ class HorseWatermark extends StatelessWidget {
 /// every card is a hero has no hero, and the brand gradient stops meaning "this one" the
 /// moment it is applied to everything.
 class BrandHero extends StatelessWidget {
-  const BrandHero({
-    super.key,
-    required this.child,
-    this.height,
-    this.onTap,
-  });
+  const BrandHero({super.key, required this.child, this.height, this.onTap});
 
   final Widget child;
   final double? height;

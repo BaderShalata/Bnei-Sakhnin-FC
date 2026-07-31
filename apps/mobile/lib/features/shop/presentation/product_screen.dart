@@ -9,7 +9,10 @@ import '../data/shop_repository.dart';
 import 'cart_screen.dart';
 import 'shop_screen.dart' show cartProvider;
 
-final _productProvider = FutureProvider.autoDispose.family<Product, String>((ref, slug) {
+final _productProvider = FutureProvider.autoDispose.family<Product, String>((
+  ref,
+  slug,
+) {
   return ref.watch(shopRepositoryProvider).product(slug, 'ar');
 });
 
@@ -50,9 +53,9 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
           content: Text('${variant.label} added to your basket'),
           action: SnackBarAction(
             label: 'Basket',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const CartScreen()),
-            ),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute<void>(builder: (_) => const CartScreen())),
           ),
         ),
       );
@@ -86,7 +89,9 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
           ),
         ),
         data: (p) {
-          final selected = p.variants.where((v) => v.id == _variantId).firstOrNull;
+          final selected = p.variants
+              .where((v) => v.id == _variantId)
+              .firstOrNull;
 
           return ListView(
             padding: const EdgeInsets.all(SakhninTokens.space4),
@@ -107,13 +112,21 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                         // the name, the price and the sizes are what somebody came for.
                         errorBuilder: (context, error, stack) => Container(
                           color: theme.colorScheme.surfaceContainerHighest,
-                          child: const HorseWatermark(opacity: 0.18, size: 200),
+                          child: const HorseWatermark(
+                            opacity: 0.18,
+                            size: 200,
+                            alignment: Alignment.center,
+                          ),
                         ),
                       ),
                     ),
                     null => Container(
                       color: theme.colorScheme.surfaceContainerHighest,
-                      child: const HorseWatermark(opacity: 0.18, size: 200),
+                      child: const HorseWatermark(
+                        opacity: 0.18,
+                        size: 200,
+                        alignment: Alignment.center,
+                      ),
                     ),
                   },
                 ),
@@ -123,7 +136,9 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
               const SizedBox(height: SakhninTokens.space2),
               Text(
                 selected?.price ?? p.fromPrice,
-                style: theme.textTheme.titleLarge?.copyWith(color: SakhninTokens.red700),
+                style: theme.textTheme.titleLarge?.copyWith(
+                  color: SakhninTokens.red700,
+                ),
               ),
               if (p.description != null) ...[
                 const SizedBox(height: SakhninTokens.space3),
@@ -138,12 +153,16 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                 children: [
                   for (final v in p.variants)
                     ChoiceChip(
-                      label: Text(v.inStock ? v.label : '${v.label} — sold out'),
+                      label: Text(
+                        v.inStock ? v.label : '${v.label} — sold out',
+                      ),
                       selected: v.id == _variantId,
                       // Visible but unselectable. A supporter who wears large and cannot find
                       // large assumes the app is broken; one who sees "L — sold out" learns
                       // something true.
-                      onSelected: v.inStock ? (_) => setState(() => _variantId = v.id) : null,
+                      onSelected: v.inStock
+                          ? (_) => setState(() => _variantId = v.id)
+                          : null,
                     ),
                 ],
               ),
@@ -151,7 +170,9 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                 const SizedBox(height: SakhninTokens.space2),
                 Text(
                   'Only ${selected.available} left',
-                  style: theme.textTheme.bodySmall?.copyWith(color: SakhninTokens.red700),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: SakhninTokens.red700,
+                  ),
                 ),
               ],
               if (_error != null) ...[
@@ -170,7 +191,9 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                       ? 'Adding…'
                       : 'Add to basket',
                 ),
-                onPressed: selected == null || _adding ? null : () => _add(selected),
+                onPressed: selected == null || _adding
+                    ? null
+                    : () => _add(selected),
               ),
               const SizedBox(height: SakhninTokens.space4),
               Text(
