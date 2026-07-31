@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/motion.dart';
 import '../data/article.dart';
+import 'generated_cover.dart';
 
 /// The two things that travel when a story is opened: its picture and its headline.
 ///
@@ -20,19 +21,43 @@ String articleImageHeroTag(String id) => 'article-image-$id';
 
 String articleTitleHeroTag(String id) => 'article-title-$id';
 
-/// The cover image, in the feed card and at the top of the article.
+/// The cover, in the feed card and at the top of the article.
 ///
 /// A 16:9 box is reserved before the bytes arrive so nothing jumps once they land, which
 /// on a scrolling feed moves whatever the reader was about to tap. The image is decorative
 /// only when there is no alt text to give it; otherwise the text is announced.
+///
+/// [image] is nullable because most stories have no photograph, and that is the ordinary
+/// case rather than a failure. Handled here rather than at each call site so both ends of a
+/// hero flight cannot disagree about what they are flying.
 class ArticleCover extends StatelessWidget {
-  const ArticleCover({super.key, required this.id, required this.image});
+  const ArticleCover({
+    super.key,
+    required this.id,
+    required this.image,
+    this.dimmed = false,
+  });
 
   final String id;
-  final ArticleImage image;
+  final ArticleImage? image;
+
+  /// Passed through to the generated cover on the article screen, where text sits over it.
+  final bool dimmed;
 
   @override
   Widget build(BuildContext context) {
+    final image = this.image;
+    if (image == null) {
+      return Hero(
+        tag: articleImageHeroTag(id),
+        // Excluded from semantics entirely: it carries no information, and announcing
+        // "image" for a generated panel would be a screen reader describing decoration.
+        child: ExcludeSemantics(
+          child: GeneratedCover(seed: id, dimmed: dimmed),
+        ),
+      );
+    }
+
     final colours = Theme.of(context).extension<SakhninColours>()!;
     // The shared placeholder wash rather than `surfaceRaised`: in the light theme the card
     // behind this is already pure white, so a white box while the picture loads is a hole

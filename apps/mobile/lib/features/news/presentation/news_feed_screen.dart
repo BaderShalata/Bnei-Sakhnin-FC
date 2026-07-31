@@ -327,8 +327,6 @@ class _ArticleCard extends StatelessWidget {
     final colours = theme.extension<SakhninColours>()!;
     final l10n = AppLocalizations.of(context)!;
 
-    final hasCover = article.coverImage != null;
-
     return Pressable(
       child: Card(
         clipBehavior: Clip.antiAlias,
@@ -336,31 +334,13 @@ class _ArticleCard extends StatelessWidget {
           onTap: () => _openArticle(context, article),
           child: Stack(
             children: [
-              // Where the photograph would be. Not one of these articles carries a cover
-              // image, so the card that was designed around one renders as a plain white
-              // rectangle — and a feed of them reads as a page that failed to load rather
-              // than as a page with no photographs. The mark is the same answer the shop
-              // gives an unphotographed shirt, at a fraction of the strength, because here
-              // it sits behind a headline rather than beside one.
-              if (!hasCover)
-                PositionedDirectional(
-                  bottom: -SakhninTokens.space5,
-                  end: -SakhninTokens.space5,
-                  child: HorseWatermark(
-                    // Weak enough to be texture rather than an illustration. The first
-                    // attempt at 0.06 across the full card height put a pink shape behind
-                    // the summary and cost that text contrast it could not spare — the
-                    // mark is meant to stop the card looking unfinished, not to be seen.
-                    opacity: theme.brightness == Brightness.dark ? 0.05 : 0.035,
-                    size: 104,
-                    alignment: Alignment.center,
-                  ),
-                ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (hasCover)
-                    ArticleCover(id: article.id, image: article.coverImage!),
+                  // Every card gets a cover now. Where there is no photograph — which is
+                  // almost everywhere — ArticleCover paints the club's own marks instead
+                  // of leaving the card blank.
+                  ArticleCover(id: article.id, image: article.coverImage),
                   Padding(
                     padding: const EdgeInsetsDirectional.all(
                       SakhninTokens.space4,
