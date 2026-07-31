@@ -33,7 +33,8 @@ class CommunityRepository {
     return data['id'] as String;
   }
 
-  Future<void> deletePost(String id) => _api.delete<void>('/community/posts/$id');
+  Future<void> deletePost(String id) =>
+      _api.delete<void>('/community/posts/$id');
 
   Future<void> comment(String postId, String body, {String? parentId}) =>
       _api.post<Map<String, dynamic>>(
@@ -47,15 +48,23 @@ class CommunityRepository {
   /// liking at once means the optimistic number is wrong by one, and a count that stays wrong
   /// until a refresh is the kind of small lie that makes a whole feed feel unreliable.
   Future<({bool liked, int count})> toggleLike(String postId) async {
-    final data = await _api.post<Map<String, dynamic>>('/community/posts/$postId/like');
+    final data = await _api.post<Map<String, dynamic>>(
+      '/community/posts/$postId/like',
+    );
     return (liked: data['liked'] as bool, count: data['count'] as int);
   }
 
-  Future<void> reportPost(String postId, ReportReason reason, {String? detail}) =>
-      _api.post<Map<String, dynamic>>(
-        '/community/posts/$postId/report',
-        body: {'reason': reason.wire, if (detail != null && detail.isNotEmpty) 'detail': detail},
-      );
+  Future<void> reportPost(
+    String postId,
+    ReportReason reason, {
+    String? detail,
+  }) => _api.post<Map<String, dynamic>>(
+    '/community/posts/$postId/report',
+    body: {
+      'reason': reason.wire,
+      if (detail != null && detail.isNotEmpty) 'detail': detail,
+    },
+  );
 
   Future<void> reportComment(String commentId, ReportReason reason) =>
       _api.post<Map<String, dynamic>>(

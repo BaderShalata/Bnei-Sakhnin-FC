@@ -28,10 +28,8 @@ Widget _host(Locale locale, void Function(BuildContext) onTap) => MaterialApp(
   ],
   home: Scaffold(
     body: Builder(
-      builder: (context) => TextButton(
-        onPressed: () => onTap(context),
-        child: const Text('go'),
-      ),
+      builder: (context) =>
+          TextButton(onPressed: () => onTap(context), child: const Text('go')),
     ),
   ),
 );
@@ -56,7 +54,10 @@ void main() {
     await tester.tap(find.text('go'));
     await tester.pump();
 
-    expect(find.text('لا يوجد اتصال. تحقق من الشبكة وحاول مرة أخرى.'), findsOneWidget);
+    expect(
+      find.text('لا يوجد اتصال. تحقق من الشبكة وحاول مرة أخرى.'),
+      findsOneWidget,
+    );
     expect(find.textContaining('No connection'), findsNothing);
   });
 
@@ -79,10 +80,15 @@ void main() {
     // English is absent alone would pass against an empty snack bar.
     final snack = tester.widget<SnackBar>(find.byType(SnackBar));
     expect(snack, isNotNull);
-    expect(find.descendant(of: find.byType(SnackBar), matching: find.byType(Text)), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(SnackBar), matching: find.byType(Text)),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('a validation message from the API is shown as sent', (tester) async {
+  testWidgets('a validation message from the API is shown as sent', (
+    tester,
+  ) async {
     // The one case where the server's own text carries detail no generic string could.
     await tester.pumpWidget(
       _host(
@@ -132,13 +138,18 @@ void main() {
     // not announced removes this widget entirely.
     final liveRegions = tester
         .widgetList<Semantics>(
-          find.descendant(of: find.byType(SnackBar), matching: find.byType(Semantics)),
+          find.descendant(
+            of: find.byType(SnackBar),
+            matching: find.byType(Semantics),
+          ),
         )
         .where((s) => s.properties.liveRegion ?? false);
     expect(liveRegions, isNotEmpty);
   });
 
-  testWidgets('nothing crashes when there is no Scaffold to show it in', (tester) async {
+  testWidgets('nothing crashes when there is no Scaffold to show it in', (
+    tester,
+  ) async {
     // The rollback has already happened; failing to find a messenger must not take the app
     // down on top of it.
     late BuildContext ctx;
@@ -155,7 +166,8 @@ void main() {
     );
 
     expect(
-      () => showActionFailed(ctx, const ApiException(ApiErrorCode.offline, 'x')),
+      () =>
+          showActionFailed(ctx, const ApiException(ApiErrorCode.offline, 'x')),
       returnsNormally,
     );
   });

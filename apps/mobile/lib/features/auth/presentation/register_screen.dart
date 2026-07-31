@@ -3,8 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
 import '../../../core/api/api_exception.dart';
+import '../../../design_system/app_theme.dart';
+import '../../../design_system/form_error.dart';
+import '../../../design_system/motion.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/auth_controller.dart';
+import 'auth_layout.dart';
 
 /// Registration.
 ///
@@ -65,90 +69,77 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.actionCreateAccount)),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(SakhninTokens.space6),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: _sent
-                  ? _CheckYourEmail(email: _email.text.trim())
-                  : _form(l10n, theme),
-            ),
-          ),
-        ),
+      body: AuthBody(
+        children: [
+          _sent ? _CheckYourEmail(email: _email.text.trim()) : _form(l10n),
+        ],
       ),
     );
   }
 
-  Widget _form(AppLocalizations l10n, ThemeData theme) => Form(
+  Widget _form(AppLocalizations l10n) => Form(
     key: _formKey,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextFormField(
-          controller: _name,
-          textInputAction: TextInputAction.next,
-          decoration: InputDecoration(
-            labelText: l10n.fieldDisplayName,
-            border: const OutlineInputBorder(),
-          ),
-        ),
-        const SizedBox(height: SakhninTokens.space3),
-        TextFormField(
-          controller: _email,
-          keyboardType: TextInputType.emailAddress,
-          autofillHints: const [AutofillHints.newUsername],
-          textInputAction: TextInputAction.next,
-          decoration: InputDecoration(
-            labelText: l10n.fieldEmail,
-            border: const OutlineInputBorder(),
-          ),
-          validator: (v) =>
-              (v == null || !v.contains('@')) ? l10n.errorEmailInvalid : null,
-        ),
-        const SizedBox(height: SakhninTokens.space3),
-        TextFormField(
-          controller: _password,
-          obscureText: true,
-          autofillHints: const [AutofillHints.newPassword],
-          decoration: InputDecoration(
-            labelText: l10n.fieldPassword,
-            // Length over composition rules: mandatory symbols push people towards
-            // Password1! and towards reuse, while length is what resists cracking.
-            helperText: l10n.passwordHint,
-            helperMaxLines: 2,
-            border: const OutlineInputBorder(),
-          ),
-          validator: (v) =>
-              (v == null || v.length < 12) ? l10n.errorPasswordTooShort : null,
-        ),
-        if (_error != null) ...[
-          const SizedBox(height: SakhninTokens.space3),
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              _error!,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.error,
-              ),
+        Entrance(
+          child: TextFormField(
+            controller: _name,
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(
+              labelText: l10n.fieldDisplayName,
+              border: const OutlineInputBorder(),
             ),
           ),
-        ],
-        const SizedBox(height: SakhninTokens.space5),
-        FilledButton(
-          onPressed: _busy ? null : _submit,
-          child: _busy
-              ? const SizedBox(
-                  width: SakhninTokens.iconSm,
-                  height: SakhninTokens.iconSm,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : Text(l10n.actionCreateAccount),
+        ),
+        const FieldGap(),
+        Entrance(
+          index: 1,
+          child: TextFormField(
+            controller: _email,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.newUsername],
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(
+              labelText: l10n.fieldEmail,
+              border: const OutlineInputBorder(),
+            ),
+            validator: (v) =>
+                (v == null || !v.contains('@')) ? l10n.errorEmailInvalid : null,
+          ),
+        ),
+        const FieldGap(),
+        Entrance(
+          index: 2,
+          child: TextFormField(
+            controller: _password,
+            obscureText: true,
+            autofillHints: const [AutofillHints.newPassword],
+            decoration: InputDecoration(
+              labelText: l10n.fieldPassword,
+              // Length over composition rules: mandatory symbols push people towards
+              // Password1! and towards reuse, while length is what resists cracking.
+              helperText: l10n.passwordHint,
+              helperMaxLines: 2,
+              border: const OutlineInputBorder(),
+            ),
+            validator: (v) => (v == null || v.length < 12)
+                ? l10n.errorPasswordTooShort
+                : null,
+          ),
+        ),
+        FormErrorText(message: _error),
+        const SizedBox(height: SakhninTokens.space6),
+        Entrance(
+          index: 3,
+          child: AuthSubmitButton(
+            label: l10n.actionCreateAccount,
+            busy: _busy,
+            onPressed: _submit,
+          ),
         ),
       ],
     ),
@@ -164,23 +155,44 @@ class _CheckYourEmail extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final colours = theme.extension<SakhninColours>()!;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Icon(
-          Icons.mark_email_unread_outlined,
-          size: SakhninTokens.iconXl,
-          color: theme.colorScheme.primary,
+        Entrance(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.mark_email_unread_outlined,
+                size: SakhninTokens.iconXl,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(height: SakhninTokens.space4),
+              Text(
+                l10n.checkYourEmailTitle,
+                style: theme.textTheme.headlineMedium,
+              ),
+              const SizedBox(height: SakhninTokens.space2),
+              Text(
+                l10n.checkYourEmailBody(email),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colours.onSurfaceMuted,
+                ),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: SakhninTokens.space4),
-        Text(l10n.checkYourEmailTitle, style: theme.textTheme.headlineMedium),
-        const SizedBox(height: SakhninTokens.space2),
-        Text(l10n.checkYourEmailBody(email), style: theme.textTheme.bodyMedium),
         const SizedBox(height: SakhninTokens.space6),
-        OutlinedButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.actionBackToSignIn),
+        // Not a FilledButton: there is nothing left to do here, and dressing "go back" as
+        // the primary action would suggest otherwise. The work is in the inbox now.
+        Entrance(
+          index: 1,
+          child: OutlinedButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.actionBackToSignIn),
+          ),
         ),
       ],
     );

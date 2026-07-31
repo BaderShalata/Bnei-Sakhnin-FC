@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sakhnin_mobile/design_system/app_theme.dart';
+import 'package:sakhnin_mobile/design_system/brand.dart';
 import 'package:sakhnin_mobile/l10n/app_localizations.dart';
 import 'package:sakhnin_mobile/main.dart';
 
@@ -58,7 +59,14 @@ void main() {
     for (final locale in const [Locale('ar'), Locale('he'), Locale('en')]) {
       testWidgets('is labelled in ${locale.languageCode}', (tester) async {
         await tester.pumpWidget(
-          _wrap(const _FeaturedBadgeProbe(), locale, Brightness.light),
+          _wrap(
+            Builder(
+              builder: (context) =>
+                  FeaturedBadge(label: AppLocalizations.of(context)!.featured),
+            ),
+            locale,
+            Brightness.light,
+          ),
         );
         await tester.pumpAndSettle();
 
@@ -72,8 +80,26 @@ void main() {
       });
     }
 
+    // The badge paints its own colours rather than the theme's, so one check covers both
+    // themes — and it measures FeaturedBadge's own constants, which is the whole point:
+    // the previous version of this test measured a private copy of the badge that had
+    // stopped resembling the shipped one, and passed while the real badge sat at 4.35:1.
+    test('label is legible on its own pill', () {
+      final ratio = _contrastRatio(
+        FeaturedBadge.foreground,
+        FeaturedBadge.background,
+      );
+      expect(
+        ratio,
+        greaterThanOrEqualTo(4.5),
+        reason:
+            'FeaturedBadge.foreground on background is only '
+            '${ratio.toStringAsFixed(2)}:1',
+      );
+    });
+
     for (final brightness in Brightness.values) {
-      test('label is legible on the brand red in ${brightness.name}', () {
+      test('the brand pair stays legible in ${brightness.name}', () {
         final theme = brightness == Brightness.light
             ? AppTheme.light(const Locale('ar'))
             : AppTheme.dark(const Locale('ar'));
@@ -97,30 +123,4 @@ void main() {
       });
     }
   });
-}
-
-/// The badge exactly as the news card builds it, without needing a network-backed feed.
-class _FeaturedBadgeProbe extends StatelessWidget {
-  const _FeaturedBadgeProbe();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colours = theme.extension<SakhninColours>()!;
-    final l10n = AppLocalizations.of(context)!;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: colours.brandPrimary,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        l10n.featured,
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: colours.brandOnPrimary,
-        ),
-      ),
-    );
-  }
 }

@@ -117,7 +117,10 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
       );
       for (final player in group.players) {
         children.add(
-          Entrance(index: index++, child: _PlayerRow(player: player)),
+          Entrance(
+            index: index++,
+            child: _PlayerRow(player: player),
+          ),
         );
       }
     }
@@ -133,7 +136,10 @@ class _SquadScreenState extends ConsumerState<SquadScreen> {
       );
       for (final member in _staff) {
         children.add(
-          Entrance(index: index++, child: _StaffRow(member: member)),
+          Entrance(
+            index: index++,
+            child: _StaffRow(member: member),
+          ),
         );
       }
     }

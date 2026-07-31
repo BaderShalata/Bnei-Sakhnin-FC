@@ -22,15 +22,16 @@ class TicketAvailability {
   final int maxPerUser;
   final bool onSale;
 
-  factory TicketAvailability.fromJson(Map<String, dynamic> json) => TicketAvailability(
-    id: json['id'] as String,
-    name: json['name'] as String,
-    priceMinor: json['priceMinor'] as int,
-    currency: json['currency'] as String? ?? 'ILS',
-    available: json['available'] as int? ?? 0,
-    maxPerUser: json['maxPerUser'] as int? ?? 6,
-    onSale: json['onSale'] as bool? ?? false,
-  );
+  factory TicketAvailability.fromJson(Map<String, dynamic> json) =>
+      TicketAvailability(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        priceMinor: json['priceMinor'] as int,
+        currency: json['currency'] as String? ?? 'ILS',
+        available: json['available'] as int? ?? 0,
+        maxPerUser: json['maxPerUser'] as int? ?? 6,
+        onSale: json['onSale'] as bool? ?? false,
+      );
 }
 
 class TicketHold {

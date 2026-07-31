@@ -25,20 +25,35 @@ Widget _frame(Widget child, TextDirection direction) => Directionality(
 );
 
 void main() {
-  testWidgets('the default mark mirrors with the text direction', (tester) async {
-    await tester.pumpWidget(_frame(const HorseWatermark(size: 80), TextDirection.ltr));
+  testWidgets('the default mark mirrors with the text direction', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _frame(const HorseWatermark(size: 80), TextDirection.ltr),
+    );
     final ltr = _measure(tester);
 
-    await tester.pumpWidget(_frame(const HorseWatermark(size: 80), TextDirection.rtl));
+    await tester.pumpWidget(
+      _frame(const HorseWatermark(size: 80), TextDirection.rtl),
+    );
     final rtl = _measure(tester);
 
-    expect(ltr.markX, greaterThan(ltr.frameCentreX),
-        reason: 'left-to-right: sits on the right, away from the headline');
-    expect(rtl.markX, lessThan(rtl.frameCentreX),
-        reason: 'right-to-left: must mirror, or it lands under the Arabic headline');
+    expect(
+      ltr.markX,
+      greaterThan(ltr.frameCentreX),
+      reason: 'left-to-right: sits on the right, away from the headline',
+    );
+    expect(
+      rtl.markX,
+      lessThan(rtl.frameCentreX),
+      reason:
+          'right-to-left: must mirror, or it lands under the Arabic headline',
+    );
   });
 
-  testWidgets('an explicitly centred mark stays centred in both directions', (tester) async {
+  testWidgets('an explicitly centred mark stays centred in both directions', (
+    tester,
+  ) async {
     for (final direction in TextDirection.values) {
       await tester.pumpWidget(
         _frame(
@@ -47,8 +62,11 @@ void main() {
         ),
       );
       final m = _measure(tester);
-      expect(m.markX, closeTo(m.frameCentreX, 1),
-          reason: 'empty states centre the mark; $direction must not shift it');
+      expect(
+        m.markX,
+        closeTo(m.frameCentreX, 1),
+        reason: 'empty states centre the mark; $direction must not shift it',
+      );
     }
   });
 }

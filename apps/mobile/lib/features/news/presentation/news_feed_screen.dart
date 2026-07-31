@@ -4,18 +4,32 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/api_exception_l10n.dart';
-import '../../../design_system/brand.dart';
 import '../../../design_system/app_theme.dart';
+import '../../../design_system/brand.dart';
+import '../../../design_system/motion.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
 import '../data/article.dart';
 import '../data/news_repository.dart';
+import 'article_hero.dart';
 import 'article_screen.dart';
 
 final newsRepositoryProvider = Provider<NewsRepository>(
   (ref) => NewsRepository(ref.watch(apiClientProvider)),
 );
+
+/// The height a feed card stands at while it is still a placeholder: a cover image plus
+/// two lines of headline, which is the commonest card in the list. It only has to be close
+/// — the point is that content arriving is a fade rather than a jump.
+const _cardSkeletonHeight = 184.0;
+
+/// How many rows get an entrance.
+///
+/// Roughly the first screenful. Staggering every row instead fades items in as the
+/// supporter scrolls past them, which reads as the list struggling to keep up rather than
+/// as content arriving.
+const _staggeredRows = 6;
 
 /// The news feed.
 ///
@@ -91,7 +105,11 @@ class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen> {
           .fetch(locale: _locale, cursor: _cursor);
       if (!mounted) return;
       setState(() {
-        _items = [..._items, ...page.items];
+        // Dropped rather than appended if the server hands back a row the list already
+        // holds. Two cards for one article now means two heroes sharing one flight tag,
+        // which is an assertion and a red screen — not a cosmetic duplicate.
+        final seen = _items.map((a) => a.id).toSet();
+        _items = [..._items, ...page.items.where((a) => seen.add(a.id))];
         _cursor = page.nextCursor;
         _loadingMore = false;
       });
@@ -106,8 +124,11 @@ class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    if (_loading) return const LoadingView(height: 240);
+    if (_loading) return const _FeedSkeleton();
 
+    // These three keep the full width of the page. They sit in a frame of fixed height, and
+    // insetting them narrows the message enough to wrap one more line than the frame holds
+    // — on a 320-point phone that is a striped overflow where an error state should be.
     if (_error != null) {
       return _error!.code == ApiErrorCode.offline
           ? OfflineView(onRetry: _load)
@@ -123,29 +144,57 @@ class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen> {
       onRefresh: _load,
       child: ListView.separated(
         controller: _scroll,
-        padding: const EdgeInsets.all(SakhninTokens.space4),
+        padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
         itemCount: _items.length + (_cursor != null ? 1 : 0),
         separatorBuilder: (_, __) =>
             const SizedBox(height: SakhninTokens.space3),
         itemBuilder: (context, index) {
           if (index >= _items.length) {
-            return const Padding(
-              padding: EdgeInsets.all(SakhninTokens.space4),
-              child: Center(child: CircularProgressIndicator()),
-            );
+            // The next page has a known shape, so it is drawn rather than spun for.
+            return const SkeletonCard(height: _cardSkeletonHeight);
           }
           final article = _items[index];
           // The lead story gets the club's colours; everything else stays a quiet card.
           // A feed where every item is a hero has no hero.
-          return article.isFeatured
+          final card = article.isFeatured
               ? _FeaturedHero(article: article)
               : _ArticleCard(article: article);
+          return index < _staggeredRows
+              ? Entrance(index: index, child: card)
+              : card;
         },
       ),
     );
   }
 }
 
+/// The feed's own silhouette while the first page is in flight.
+///
+/// Card-shaped placeholders rather than a spinner in the middle of an empty page: the
+/// layout is known before the data is, so showing it means the arrival of real stories
+/// changes the words on screen and nothing else.
+class _FeedSkeleton extends StatelessWidget {
+  const _FeedSkeleton();
+
+  @override
+  Widget build(BuildContext context) => const SingleChildScrollView(
+    // Scrollable so a short phone clips the last placeholder instead of reporting an
+    // overflow, and inert because there is nothing yet to scroll to.
+    physics: NeverScrollableScrollPhysics(),
+    child: SkeletonList(items: 3, itemHeight: _cardSkeletonHeight),
+  );
+}
+
+void _openArticle(BuildContext context, ArticleSummary article) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      // The card comes with it: the article screen can then draw the picture and the
+      // headline on its first frame, which is what the hero needs to land on, and only
+      // the body is actually being waited for.
+      builder: (_) => ArticleScreen(slug: article.slug, preview: article),
+    ),
+  );
+}
 
 /// The lead story, on the club's own colours.
 ///
@@ -161,68 +210,107 @@ class _FeaturedHero extends StatelessWidget {
 
   final ArticleSummary article;
 
+  /// `gradient.brand`, cut deeper. The stock pair ends at red.700, which on a tall card
+  /// leaves the bottom third barely darker than the top — and the bottom third is where
+  /// the summary text sits. Ending on red.800 keeps the contrast climbing all the way down
+  /// to the words.
+  ///
+  /// Directional stops, not `topLeft`/`bottomRight`: an Arabic headline starts at the
+  /// other edge, and a gradient that does not mirror puts its palest corner under the text.
+  static const _gradient = LinearGradient(
+    begin: AlignmentDirectional.topStart,
+    end: AlignmentDirectional.bottomEnd,
+    colors: [SakhninTokens.red500, SakhninTokens.red800],
+  );
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
 
-    return BrandHero(
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => ArticleScreen(slug: article.slug)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              // Kept as a worded badge even here. The gradient already says "this one is
-              // important" to anyone who can see it; the word says it to everyone else.
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: SakhninTokens.space2,
-                  vertical: SakhninTokens.space1,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.22),
-                  borderRadius: BorderRadius.circular(SakhninTokens.radiusFull),
-                ),
-                child: Text(
-                  l10n.featured,
-                  style: theme.textTheme.labelSmall?.copyWith(color: Colors.white),
-                ),
-              ),
-              const Spacer(),
-              if (article.publishedAt != null)
-                Text(
-                  _relativeDate(context, article.publishedAt!),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    // Not full white: the date is context, and at full strength it competes
-                    // with the headline for the one thing the eye should land on first.
-                    color: Colors.white.withValues(alpha: 0.78),
+    return Pressable(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => _openArticle(context, article),
+            child: Ink(
+              decoration: const BoxDecoration(gradient: _gradient),
+              child: Stack(
+                children: [
+                  // The horse anchored into the trailing bottom corner and cropped by the
+                  // card, the way it sits on a shirt. Now that the mark mirrors it can be
+                  // placed on purpose instead of hovering in the middle of the card, where
+                  // it was equally in the way of an Arabic headline and an English one.
+                  const PositionedDirectional(
+                    end: -SakhninTokens.space8,
+                    bottom: -SakhninTokens.space6,
+                    child: HorseWatermark(
+                      opacity: 0.18,
+                      size: 168,
+                      tint: Colors.white,
+                      alignment: Alignment.center,
+                    ),
                   ),
-                ),
-            ],
-          ),
-          const SizedBox(height: SakhninTokens.space3),
-          Text(
-            article.title,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              color: Colors.white,
-              height: 1.25,
-            ),
-          ),
-          if (article.summary != null) ...[
-            const SizedBox(height: SakhninTokens.space2),
-            Text(
-              article.summary!,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: Colors.white.withValues(alpha: 0.92),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.all(
+                      SakhninTokens.space5,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            // Kept as a worded badge even here. The gradient already says
+                            // "this one is important" to anyone who can see it; the word
+                            // says it to everyone else.
+                            FeaturedBadge(label: l10n.featured),
+                            const Spacer(),
+                            if (article.publishedAt != null)
+                              Text(
+                                _relativeDate(context, article.publishedAt!),
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  // Not full white: the date is context, and at full
+                                  // strength it competes with the headline for the one
+                                  // thing the eye should land on first.
+                                  color: Colors.white.withValues(alpha: 0.78),
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: SakhninTokens.space3),
+                        ArticleTitleHero(
+                          id: article.id,
+                          title: article.title,
+                          // `headlineMedium`, not `headlineSmall`: the theme defines this
+                          // scale for four slots only, and the undefined ones fall back to
+                          // Material's Roboto — which for an Arabic headline means losing
+                          // Tajawal and the script's line-height correction with it.
+                          style: theme.textTheme.headlineMedium!.copyWith(
+                            color: Colors.white,
+                          ),
+                          maxLines: 3,
+                        ),
+                        if (article.summary != null) ...[
+                          const SizedBox(height: SakhninTokens.space2),
+                          Text(
+                            article.summary!,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.92),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ],
+          ),
+        ),
       ),
     );
   }
@@ -239,130 +327,104 @@ class _ArticleCard extends StatelessWidget {
     final colours = theme.extension<SakhninColours>()!;
     final l10n = AppLocalizations.of(context)!;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      // A featured article is outlined in the brand colour rather than moved to the top of
-      // the list. Reordering client-side would break cursor pagination — the cursor is the
-      // id of the last row the *server* returned, so a locally reordered list eventually
-      // asks for a page it has already shown.
-      shape: article.isFeatured
-          ? RoundedRectangleBorder(
-              side: BorderSide(color: colours.brandPrimary, width: 2),
-              borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
-            )
-          : null,
-      child: InkWell(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => ArticleScreen(slug: article.slug),
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (article.coverImage != null)
-              _CoverImage(image: article.coverImage!),
-            Padding(
-              padding: const EdgeInsets.all(SakhninTokens.space4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      // The badge carries a word, not just the outline colour. A supporter
-                      // with a colour vision deficiency, or reading in bright sunlight at
-                      // the Doha Stadium, gets nothing from the border alone.
-                      if (article.isFeatured) ...[
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: SakhninTokens.space2,
-                            vertical: SakhninTokens.space1,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colours.brandPrimary,
-                            borderRadius: BorderRadius.circular(
-                              SakhninTokens.radiusFull,
-                            ),
-                          ),
-                          child: Text(
-                            l10n.featured,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: colours.brandOnPrimary,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: SakhninTokens.space2),
-                      ],
-                      if (article.categoryName != null)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: SakhninTokens.space2,
-                            vertical: SakhninTokens.space1,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colours.surfaceRaised,
-                            border: Border.all(color: colours.border),
-                            borderRadius: BorderRadius.circular(
-                              SakhninTokens.radiusFull,
-                            ),
-                          ),
-                          child: Text(
-                            article.categoryName!,
-                            style: theme.textTheme.labelSmall,
-                          ),
-                        ),
-                      const Spacer(),
-                      if (article.publishedAt != null)
-                        Text(
-                          _relativeDate(context, article.publishedAt!),
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: colours.onSurfaceMuted,
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: SakhninTokens.space2),
-                  Text(article.title, style: theme.textTheme.titleLarge),
-                  if (article.summary != null) ...[
-                    const SizedBox(height: SakhninTokens.space1),
-                    Text(
-                      article.summary!,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colours.onSurfaceMuted,
-                      ),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                  if (article.isFallbackLocale) ...[
-                    const SizedBox(height: SakhninTokens.space2),
-                    // Said out loud rather than left to look like a bug.
+    return Pressable(
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => _openArticle(context, article),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (article.coverImage != null)
+                ArticleCover(id: article.id, image: article.coverImage!),
+              Padding(
+                padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Row(
                       children: [
-                        Icon(
-                          Icons.translate,
-                          size: SakhninTokens.iconXs,
-                          color: colours.onSurfaceMuted,
-                        ),
-                        const SizedBox(width: SakhninTokens.space1),
-                        Text(
-                          l10n.notAvailableInYourLanguage,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: colours.onSurfaceMuted,
+                        if (article.categoryName != null)
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsetsDirectional.symmetric(
+                                horizontal: SakhninTokens.space2,
+                                vertical: SakhninTokens.space1,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colours.surfaceRaised,
+                                border: Border.all(color: colours.border),
+                                borderRadius: BorderRadius.circular(
+                                  SakhninTokens.radiusFull,
+                                ),
+                              ),
+                              child: Text(
+                                article.categoryName!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelSmall,
+                              ),
+                            ),
                           ),
-                        ),
+                        const Spacer(),
+                        if (article.publishedAt != null)
+                          Text(
+                            _relativeDate(context, article.publishedAt!),
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colours.onSurfaceMuted,
+                            ),
+                          ),
                       ],
                     ),
+                    const SizedBox(height: SakhninTokens.space2),
+                    ArticleTitleHero(
+                      id: article.id,
+                      title: article.title,
+                      style: theme.textTheme.titleLarge!,
+                      maxLines: 3,
+                    ),
+                    if (article.summary != null) ...[
+                      const SizedBox(height: SakhninTokens.space1),
+                      Text(
+                        article.summary!,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colours.onSurfaceMuted,
+                        ),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                    if (article.isFallbackLocale) ...[
+                      const SizedBox(height: SakhninTokens.space2),
+                      // Said out loud rather than left to look like a bug.
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.translate,
+                            size: SakhninTokens.iconXs,
+                            color: colours.onSurfaceMuted,
+                          ),
+                          const SizedBox(width: SakhninTokens.space1),
+                          Flexible(
+                            child: Text(
+                              l10n.notAvailableInYourLanguage,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: colours.onSurfaceMuted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
-
 }
 
 /// Shared by the hero and the ordinary card, rather than copied into both. Two copies of a
@@ -373,46 +435,4 @@ String _relativeDate(BuildContext context, DateTime when) {
   if (days <= 0) return l10n.today;
   if (days == 1) return l10n.yesterday;
   return l10n.daysAgo(days);
-}
-
-/// A cover image with its alternative text attached.
-///
-/// The image is decorative only when there is no alt text to give it; otherwise the text
-/// is announced. A 16:9 box is reserved before the bytes arrive so the card does not jump
-/// once it loads, which on a scrolling feed moves whatever the reader was about to tap.
-class _CoverImage extends StatelessWidget {
-  const _CoverImage({required this.image});
-
-  final ArticleImage image;
-
-  @override
-  Widget build(BuildContext context) {
-    final colours = Theme.of(context).extension<SakhninColours>()!;
-
-    return AspectRatio(
-      aspectRatio: 16 / 9,
-      child: Semantics(
-        label: image.altText,
-        image: true,
-        excludeSemantics: image.altText == null,
-        child: Image.network(
-          image.url,
-          fit: BoxFit.cover,
-          loadingBuilder: (context, child, progress) => progress == null
-              ? child
-              : Container(color: colours.surfaceRaised),
-          // A broken image must not take the article down with it. The card still renders
-          // with its headline and remains tappable.
-          errorBuilder: (context, error, stack) => Container(
-            color: colours.surfaceRaised,
-            alignment: Alignment.center,
-            child: Icon(
-              Icons.image_not_supported_outlined,
-              color: colours.onSurfaceMuted,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

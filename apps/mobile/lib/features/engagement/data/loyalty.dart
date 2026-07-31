@@ -25,12 +25,13 @@ class LoyaltyMovement {
   final String reason;
   final DateTime createdAt;
 
-  factory LoyaltyMovement.fromJson(Map<String, dynamic> json) => LoyaltyMovement(
-    points: json['points'] as int,
-    balanceAfter: json['balanceAfter'] as int,
-    reason: json['reason'] as String,
-    createdAt: DateTime.parse(json['createdAt'] as String),
-  );
+  factory LoyaltyMovement.fromJson(Map<String, dynamic> json) =>
+      LoyaltyMovement(
+        points: json['points'] as int,
+        balanceAfter: json['balanceAfter'] as int,
+        reason: json['reason'] as String,
+        createdAt: DateTime.parse(json['createdAt'] as String),
+      );
 }
 
 class LeaderboardEntry {
@@ -46,16 +47,22 @@ class LeaderboardEntry {
   final int balance;
   final bool isMe;
 
-  factory LeaderboardEntry.fromJson(Map<String, dynamic> json) => LeaderboardEntry(
-    rank: json['rank'] as int,
-    name: json['name'] as String,
-    balance: json['balance'] as int,
-    isMe: json['isMe'] as bool? ?? false,
-  );
+  factory LeaderboardEntry.fromJson(Map<String, dynamic> json) =>
+      LeaderboardEntry(
+        rank: json['rank'] as int,
+        name: json['name'] as String,
+        balance: json['balance'] as int,
+        isMe: json['isMe'] as bool? ?? false,
+      );
 }
 
 class Leaderboard {
-  const Leaderboard({required this.entries, required this.total, this.myRank, this.myBalance});
+  const Leaderboard({
+    required this.entries,
+    required this.total,
+    this.myRank,
+    this.myBalance,
+  });
 
   final List<LeaderboardEntry> entries;
   final int total;

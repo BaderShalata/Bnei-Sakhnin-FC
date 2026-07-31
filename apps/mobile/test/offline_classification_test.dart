@@ -77,8 +77,14 @@ void main() {
     });
 
     test('a connection that never opens is offline', () {
-      expect(isTransportOffline(_dio(DioExceptionType.connectionTimeout)), isTrue);
-      expect(isTransportOffline(_dio(DioExceptionType.connectionError)), isTrue);
+      expect(
+        isTransportOffline(_dio(DioExceptionType.connectionTimeout)),
+        isTrue,
+      );
+      expect(
+        isTransportOffline(_dio(DioExceptionType.connectionError)),
+        isTrue,
+      );
     });
 
     test('a captive portal is offline', () {
@@ -88,7 +94,10 @@ void main() {
       expect(isTransportOffline(_dio(DioExceptionType.badCertificate)), isTrue);
       expect(
         isTransportOffline(
-          _dio(DioExceptionType.unknown, error: const HandshakeException('bad cert')),
+          _dio(
+            DioExceptionType.unknown,
+            error: const HandshakeException('bad cert'),
+          ),
         ),
         isTrue,
       );
@@ -97,7 +106,10 @@ void main() {
     test('a socket failure wrapped in unknown is offline', () {
       expect(
         isTransportOffline(
-          _dio(DioExceptionType.unknown, error: const SocketException('no route to host')),
+          _dio(
+            DioExceptionType.unknown,
+            error: const SocketException('no route to host'),
+          ),
         ),
         isTrue,
       );
@@ -115,13 +127,18 @@ void main() {
       expect(isTransportOffline(_dio(DioExceptionType.cancel)), isFalse);
     });
 
-    test('an unknown failure with nothing network-shaped in it is not offline', () {
-      expect(
-        isTransportOffline(_dio(DioExceptionType.unknown, error: FormatException('bad json'))),
-        isFalse,
-      );
-      expect(isTransportOffline(_dio(DioExceptionType.unknown)), isFalse);
-    });
+    test(
+      'an unknown failure with nothing network-shaped in it is not offline',
+      () {
+        expect(
+          isTransportOffline(
+            _dio(DioExceptionType.unknown, error: FormatException('bad json')),
+          ),
+          isFalse,
+        );
+        expect(isTransportOffline(_dio(DioExceptionType.unknown)), isFalse);
+      },
+    );
   });
 
   group('the client acts on it', () {
@@ -148,11 +165,14 @@ void main() {
       );
     });
 
-    test('a bad response still reaches the screen as a server problem', () async {
-      expect(
-        await codeFor(_dio(DioExceptionType.badResponse)),
-        ApiErrorCode.internal,
-      );
-    });
+    test(
+      'a bad response still reaches the screen as a server problem',
+      () async {
+        expect(
+          await codeFor(_dio(DioExceptionType.badResponse)),
+          ApiErrorCode.internal,
+        );
+      },
+    );
   });
 }

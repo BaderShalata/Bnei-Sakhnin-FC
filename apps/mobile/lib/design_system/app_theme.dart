@@ -311,7 +311,9 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: textTheme.headlineMedium?.copyWith(color: SakhninTokens.white),
+        titleTextStyle: textTheme.headlineMedium?.copyWith(
+          color: SakhninTokens.white,
+        ),
         iconTheme: const IconThemeData(color: SakhninTokens.white),
         actionsIconTheme: const IconThemeData(color: SakhninTokens.white),
       ),
@@ -328,14 +330,18 @@ abstract final class AppTheme {
         height: 68,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => textTheme.labelSmall?.copyWith(
-            color: states.contains(WidgetState.selected) ? primary : onSurfaceMuted,
+            color: states.contains(WidgetState.selected)
+                ? primary
+                : onSurfaceMuted,
             fontWeight: FontWeight.w600,
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
             size: SakhninTokens.iconMd,
-            color: states.contains(WidgetState.selected) ? primary : onSurfaceMuted,
+            color: states.contains(WidgetState.selected)
+                ? primary
+                : onSurfaceMuted,
           ),
         ),
       ),

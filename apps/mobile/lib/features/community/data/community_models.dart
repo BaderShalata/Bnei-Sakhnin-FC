@@ -1,3 +1,5 @@
+import '../../../l10n/app_localizations.dart';
+
 /// A post in the supporter feed.
 class CommunityPost {
   const CommunityPost({
@@ -35,6 +37,12 @@ class CommunityPost {
   /// Written by the caller, so the app can offer delete without asking the server again.
   final bool mine;
 
+  /// The name to show. Empty when the API sent no author name — a nameless post reads as
+  /// broken software, so it falls back to "Supporter". The sentence lives in the .arb files
+  /// rather than here: a string baked into the model reaches an Arabic screen in English.
+  String displayAuthorName(AppLocalizations l10n) =>
+      authorName.isEmpty ? l10n.postAuthorSupporter : authorName;
+
   CommunityPost copyWith({int? likeCount, bool? likedByMe}) => CommunityPost(
     id: id,
     body: body,
@@ -55,8 +63,9 @@ class CommunityPost {
       id: json['id'] as String,
       body: json['body'] as String,
       authorId: author['id'] as String? ?? '',
-      // "Supporter" rather than an empty string: a nameless post reads as broken software.
-      authorName: author['name'] as String? ?? 'Supporter',
+      // Left empty when the API sends no name; `displayAuthorName` supplies the translated
+      // "Supporter" at the point where there is a locale to translate it into.
+      authorName: author['name'] as String? ?? '',
       createdAt: DateTime.parse(json['createdAt'] as String),
       likeCount: json['likeCount'] as int? ?? 0,
       commentCount: json['commentCount'] as int? ?? 0,
@@ -92,13 +101,17 @@ class CommunityComment {
 
   bool get isReply => parentId != null;
 
+  /// The name to show, with the translated "Supporter" standing in for a missing one.
+  String displayAuthorName(AppLocalizations l10n) =>
+      authorName.isEmpty ? l10n.postAuthorSupporter : authorName;
+
   factory CommunityComment.fromJson(Map<String, dynamic> json) {
     final author = json['author'] as Map<String, dynamic>? ?? const {};
     return CommunityComment(
       id: json['id'] as String,
       body: json['body'] as String,
       authorId: author['id'] as String? ?? '',
-      authorName: author['name'] as String? ?? 'Supporter',
+      authorName: author['name'] as String? ?? '',
       parentId: json['parentId'] as String?,
       createdAt: DateTime.parse(json['createdAt'] as String),
       mine: json['mine'] as bool? ?? false,
@@ -125,10 +138,9 @@ class PostDetail {
 
   factory PostDetail.fromJson(Map<String, dynamic> json) => PostDetail(
     post: CommunityPost.fromJson(json['post'] as Map<String, dynamic>),
-    comments:
-        (json['comments'] as List<dynamic>? ?? const [])
-            .map((c) => CommunityComment.fromJson(c as Map<String, dynamic>))
-            .toList(),
+    comments: (json['comments'] as List<dynamic>? ?? const [])
+        .map((c) => CommunityComment.fromJson(c as Map<String, dynamic>))
+        .toList(),
     hidden: json['hidden'] as bool? ?? false,
     hiddenReason: json['hiddenReason'] as String?,
   );
@@ -145,26 +157,40 @@ class CommunityFeed {
   bool get hasMore => nextCursor != null;
 
   factory CommunityFeed.fromJson(Map<String, dynamic> json) => CommunityFeed(
-    posts:
-        (json['posts'] as List<dynamic>? ?? const [])
-            .map((p) => CommunityPost.fromJson(p as Map<String, dynamic>))
-            .toList(),
+    posts: (json['posts'] as List<dynamic>? ?? const [])
+        .map((p) => CommunityPost.fromJson(p as Map<String, dynamic>))
+        .toList(),
     nextCursor: json['nextCursor'] as String?,
   );
 }
 
 /// Why somebody is reporting something. Matches the API's enum exactly.
+///
+/// `wire` is the value the API validates against and is never shown to anybody. The words a
+/// supporter reads live in the .arb files, because a reporting sheet is exactly where an
+/// untranslated English list would stop somebody reporting at all.
 enum ReportReason {
-  spam('spam', 'Spam'),
-  abuse('abuse', 'Abuse'),
-  hate('hate', 'Hate speech'),
-  harassment('harassment', 'Harassment'),
-  violence('violence', 'Violence'),
-  illegal('illegal', 'Something illegal'),
-  other('other', 'Something else');
+  spam('spam'),
+  abuse('abuse'),
+  hate('hate'),
+  harassment('harassment'),
+  violence('violence'),
+  illegal('illegal'),
+  other('other');
 
-  const ReportReason(this.wire, this.label);
+  const ReportReason(this.wire);
 
   final String wire;
-  final String label;
+}
+
+extension ReportReasonLabel on ReportReason {
+  String label(AppLocalizations l10n) => switch (this) {
+    ReportReason.spam => l10n.postReportSpam,
+    ReportReason.abuse => l10n.postReportAbuse,
+    ReportReason.hate => l10n.postReportHate,
+    ReportReason.harassment => l10n.postReportHarassment,
+    ReportReason.violence => l10n.postReportViolence,
+    ReportReason.illegal => l10n.postReportIllegal,
+    ReportReason.other => l10n.postReportOther,
+  };
 }

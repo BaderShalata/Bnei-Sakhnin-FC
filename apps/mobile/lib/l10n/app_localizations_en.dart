@@ -471,4 +471,426 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pollClosed => 'Voting has closed.';
+
+  @override
+  String get actionApply => 'Apply';
+
+  @override
+  String get actionDone => 'Done';
+
+  @override
+  String get actionOk => 'OK';
+
+  @override
+  String get actionPay => 'Pay';
+
+  @override
+  String get actionOneFewer => 'One fewer';
+
+  @override
+  String get actionOneMore => 'One more';
+
+  @override
+  String get statePleaseWait => 'Please wait…';
+
+  @override
+  String get shopTitle => 'Shop';
+
+  @override
+  String get shopEmpty => 'Nothing in the shop yet';
+
+  @override
+  String get shopErrorLoad => 'The shop could not be loaded.';
+
+  @override
+  String get shopErrorProduct => 'This product could not be loaded.';
+
+  @override
+  String get shopSoldOut => 'Sold out';
+
+  @override
+  String get shopSizeLabel => 'Size';
+
+  @override
+  String get shopChooseSize => 'Choose a size';
+
+  @override
+  String get shopAdding => 'Adding…';
+
+  @override
+  String get shopAddToBasket => 'Add to basket';
+
+  @override
+  String shopAddedToBasket(String size) {
+    return '$size added to your basket';
+  }
+
+  @override
+  String shopVariantSoldOut(String size) {
+    return '$size — sold out';
+  }
+
+  @override
+  String shopOnlyLeft(int count) {
+    return 'Only $count left';
+  }
+
+  @override
+  String get shopCollectionNotice =>
+      'Orders are collected at the ground. There is no delivery.';
+
+  @override
+  String get cartTitle => 'Basket';
+
+  @override
+  String cartWithCount(int count) {
+    return 'Basket ($count)';
+  }
+
+  @override
+  String get cartEmpty => 'Your basket is empty';
+
+  @override
+  String get cartEmptyHint => 'Anything you add is kept for you.';
+
+  @override
+  String get cartErrorLoad => 'Your basket could not be loaded.';
+
+  @override
+  String get cartSubtotal => 'Subtotal';
+
+  @override
+  String get cartDiscount => 'Discount';
+
+  @override
+  String cartDiscountWithCode(String code) {
+    return 'Discount ($code)';
+  }
+
+  @override
+  String get cartTotal => 'Total';
+
+  @override
+  String get fieldDiscountCode => 'Discount code';
+
+  @override
+  String get cartSignInToPay => 'Sign in to pay. Your basket will be waiting.';
+
+  @override
+  String get cartFixBasket => 'Fix your basket to continue';
+
+  @override
+  String cartPayAmount(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get cartCollectionNotice =>
+      'Orders are collected at the ground. You will be told when yours is ready.';
+
+  @override
+  String get cartOrderPlaced => 'Order placed';
+
+  @override
+  String cartQuoteReference(String reference) {
+    return 'Quote …$reference when you collect.';
+  }
+
+  @override
+  String get ticketsTitle => 'Tickets';
+
+  @override
+  String get ticketsMatchTickets => 'Match tickets';
+
+  @override
+  String get ticketsNotOnSaleYet =>
+      'Tickets are not on sale for this match yet.';
+
+  @override
+  String ticketAvailableCount(int count) {
+    return '$count available';
+  }
+
+  @override
+  String get ticketNotOnSale => 'Not on sale';
+
+  @override
+  String get ticketHowMany => 'How many?';
+
+  @override
+  String get ticketReserving => 'Reserving…';
+
+  @override
+  String ticketReserveAmount(String amount) {
+    return 'Reserve $amount';
+  }
+
+  @override
+  String get ticketReservedForYou => 'Reserved for you';
+
+  @override
+  String ticketHeldFor(String time) {
+    return 'Held for $time';
+  }
+
+  @override
+  String get ticketHoldExpired => 'This reservation has expired.';
+
+  @override
+  String get ticketStartingPayment => 'Starting payment…';
+
+  @override
+  String get ticketPaymentStartedTitle => 'Payment started';
+
+  @override
+  String get ticketPaymentStartedBody =>
+      'Your tickets appear in your wallet as soon as the payment is confirmed.';
+
+  @override
+  String get ticketsMyTickets => 'My tickets';
+
+  @override
+  String get ticketsWalletEmpty => 'You have no tickets yet.';
+
+  @override
+  String get ticketShowAtGate => 'Show this at the gate';
+
+  @override
+  String get ticketCodeRefreshes =>
+      'This code refreshes — open the app at the ground.';
+
+  @override
+  String get membershipTitle => 'Membership';
+
+  @override
+  String get membershipChangeOrRenew => 'Change or renew';
+
+  @override
+  String get membershipErrorLoad => 'Membership could not be loaded.';
+
+  @override
+  String get membershipSignInToJoin => 'Sign in to join.';
+
+  @override
+  String get membershipJoinForYear => 'Join for a year';
+
+  @override
+  String get membershipPaymentStarted =>
+      'Payment started. Your card appears once it clears.';
+
+  @override
+  String membershipValidUntil(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String membershipExpiryNotice(int days) {
+    return 'Your membership ends in $days days. Renewing now adds a year to the end date, so you lose nothing by doing it early.';
+  }
+
+  @override
+  String membershipBenefitPoints(String multiplier) {
+    return '$multiplier points on everything';
+  }
+
+  @override
+  String membershipBenefitShopDiscount(int percent) {
+    return '$percent% off the club shop';
+  }
+
+  @override
+  String membershipBenefitTicketPriority(int hours) {
+    return 'Tickets ${hours}h before general sale';
+  }
+
+  @override
+  String get membershipBenefitSeasonTicket =>
+      'A season ticket for every home match';
+
+  @override
+  String get actionCancel => 'Cancel';
+
+  @override
+  String get actionSend => 'Send';
+
+  @override
+  String get actionMore => 'More';
+
+  @override
+  String get fansTab => 'Fans';
+
+  @override
+  String get postTitle => 'Post';
+
+  @override
+  String get postActionPost => 'Post';
+
+  @override
+  String get postComposeTitle => 'Say something';
+
+  @override
+  String get postComposeHint => 'What do you want to say?';
+
+  @override
+  String get postPosting => 'Posting…';
+
+  @override
+  String get postModerationNotice =>
+      'Posts are moderated. Anything abusive is taken down and can cost you the right to post.';
+
+  @override
+  String get postClubBadge => 'Club';
+
+  @override
+  String get postAuthorSupporter => 'Supporter';
+
+  @override
+  String get postActionLike => 'Like';
+
+  @override
+  String get postActionUnlike => 'Remove your like';
+
+  @override
+  String get postActionReply => 'Reply';
+
+  @override
+  String get postActionStopReplying => 'Stop replying';
+
+  @override
+  String postReplyingTo(String name) {
+    return 'Replying to $name';
+  }
+
+  @override
+  String get postCommentHint => 'Add a comment';
+
+  @override
+  String get postNoComments => 'No comments yet';
+
+  @override
+  String get postHiddenNotice => 'A moderator has hidden this post.';
+
+  @override
+  String get postGone => 'This post is no longer here.';
+
+  @override
+  String get postErrorLoad => 'This post could not be loaded.';
+
+  @override
+  String get postFeedEmpty => 'Nothing here yet — say the first thing';
+
+  @override
+  String get postFeedNotOpenYet => 'The supporters’ feed is not open yet';
+
+  @override
+  String get postFeedOpensLater => 'It will open when the club is ready.';
+
+  @override
+  String get postFeedErrorLoad => 'The feed could not be loaded';
+
+  @override
+  String get postActionReport => 'Report';
+
+  @override
+  String get postActionBlock => 'Block';
+
+  @override
+  String get postActionBlockSupporter => 'Block this supporter';
+
+  @override
+  String postBlockConfirmTitle(String name) {
+    return 'Block $name?';
+  }
+
+  @override
+  String get postBlockConfirmBody =>
+      'You will not see their posts, and they will not see yours.';
+
+  @override
+  String get postReportWhy => 'Why are you reporting this?';
+
+  @override
+  String get postReportThanks => 'Reported. A moderator will look at it.';
+
+  @override
+  String get postReportSpam => 'Spam';
+
+  @override
+  String get postReportAbuse => 'Abuse';
+
+  @override
+  String get postReportHate => 'Hate speech';
+
+  @override
+  String get postReportHarassment => 'Harassment';
+
+  @override
+  String get postReportViolence => 'Violence';
+
+  @override
+  String get postReportIllegal => 'Something illegal';
+
+  @override
+  String get postReportOther => 'Something else';
+
+  @override
+  String get postTimeNow => 'now';
+
+  @override
+  String postTimeMinutes(int count) {
+    return '${count}m';
+  }
+
+  @override
+  String postTimeHours(int count) {
+    return '${count}h';
+  }
+
+  @override
+  String postTimeDays(int count) {
+    return '${count}d';
+  }
+
+  @override
+  String get pointsTitle => 'Points';
+
+  @override
+  String get pointsAndLeaderboard => 'Points and leaderboard';
+
+  @override
+  String get pointsYourPoints => 'Your points';
+
+  @override
+  String pointsRankOf(int rank, int total) {
+    return 'Ranked $rank of $total';
+  }
+
+  @override
+  String get pointsLeaderboard => 'Leaderboard';
+
+  @override
+  String get pointsLeaderboardEmpty => 'Nobody has scored yet.';
+
+  @override
+  String get pointsHowEarned => 'How you earned them';
+
+  @override
+  String pointsBalanceAfter(int balance) {
+    return 'Balance after: $balance';
+  }
+
+  @override
+  String get pointsReasonPrediction => 'Match prediction';
+
+  @override
+  String get pointsReasonPoll => 'Voting in a poll';
+
+  @override
+  String get pointsReasonCorrection => 'Adjustment';
+
+  @override
+  String get lineupCaptainShort => 'C';
+
+  @override
+  String get resetPasswordPasteHint => 'Paste the whole link if that is easier';
 }

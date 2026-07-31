@@ -21,9 +21,13 @@ abstract final class BrandAsset {
 /// Specified for "primary buttons, hero overlays" and used, until now, for neither. The
 /// angle is not decoration: on a hero the darker stop lands bottom-right, which is where
 /// the text sits, so the contrast is highest exactly where it is needed.
+/// Directional, so the dark end lands under the text in every language. Pinned to
+/// top-left it put the palest stop beneath an Arabic headline — which starts at the
+/// opposite edge — on every screen that uses this: the points balance, the membership
+/// card, the ticket hero and the poll banner.
 const brandGradient = LinearGradient(
-  begin: Alignment.topLeft,
-  end: Alignment.bottomRight,
+  begin: AlignmentDirectional.topStart,
+  end: AlignmentDirectional.bottomEnd,
   colors: [Color(0xFFD80000), Color(0xFF8F0000)],
 );
 
@@ -101,6 +105,45 @@ class HorseWatermark extends StatelessWidget {
           ),
         ),
       ),
+    ),
+  );
+}
+
+/// The "featured" pill, worn by the lead article.
+///
+/// A word, not just a colour: the red treatment says "this one" to anyone who can see it,
+/// and the word says it to everyone else — a supporter with a colour vision deficiency, or
+/// holding a phone in direct sun at the Doha Stadium.
+///
+/// It lives here rather than inside the news card because a test asserts its contrast, and
+/// the version that test measured drifted apart from the version actually shipping: the card
+/// was rebuilt to paint white-on-translucent-white over the gradient, about 4.35:1, while the
+/// test went on measuring a private copy that still passed. One widget, so that cannot happen
+/// twice. Solid white with the brand red on top clears AA comfortably against the gradient.
+class FeaturedBadge extends StatelessWidget {
+  const FeaturedBadge({super.key, required this.label});
+
+  final String label;
+
+  /// The pair the contrast test measures.
+  static const background = SakhninTokens.white;
+  static const foreground = Color(0xFFB00000);
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsetsDirectional.symmetric(
+      horizontal: SakhninTokens.space2,
+      vertical: SakhninTokens.space1,
+    ),
+    decoration: BoxDecoration(
+      color: background,
+      borderRadius: BorderRadius.circular(SakhninTokens.radiusFull),
+    ),
+    child: Text(
+      label,
+      style: Theme.of(
+        context,
+      ).textTheme.labelSmall?.copyWith(color: foreground),
     ),
   );
 }

@@ -466,4 +466,422 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get pollClosed => 'ההצבעה נסגרה.';
+
+  @override
+  String get actionApply => 'החלה';
+
+  @override
+  String get actionDone => 'סיום';
+
+  @override
+  String get actionOk => 'אישור';
+
+  @override
+  String get actionPay => 'לתשלום';
+
+  @override
+  String get actionOneFewer => 'אחד פחות';
+
+  @override
+  String get actionOneMore => 'אחד יותר';
+
+  @override
+  String get statePleaseWait => 'נא להמתין…';
+
+  @override
+  String get shopTitle => 'החנות';
+
+  @override
+  String get shopEmpty => 'אין עדיין מוצרים בחנות';
+
+  @override
+  String get shopErrorLoad => 'לא ניתן לטעון את החנות.';
+
+  @override
+  String get shopErrorProduct => 'לא ניתן לטעון את המוצר.';
+
+  @override
+  String get shopSoldOut => 'אזל המלאי';
+
+  @override
+  String get shopSizeLabel => 'מידה';
+
+  @override
+  String get shopChooseSize => 'בחרו מידה';
+
+  @override
+  String get shopAdding => 'מוסיף…';
+
+  @override
+  String get shopAddToBasket => 'הוספה לסל';
+
+  @override
+  String shopAddedToBasket(String size) {
+    return '$size נוסף לסל';
+  }
+
+  @override
+  String shopVariantSoldOut(String size) {
+    return '$size — אזל המלאי';
+  }
+
+  @override
+  String shopOnlyLeft(int count) {
+    return 'נותרו $count בלבד';
+  }
+
+  @override
+  String get shopCollectionNotice => 'ההזמנות נאספות באצטדיון. אין משלוחים.';
+
+  @override
+  String get cartTitle => 'הסל';
+
+  @override
+  String cartWithCount(int count) {
+    return 'הסל ($count)';
+  }
+
+  @override
+  String get cartEmpty => 'הסל שלך ריק';
+
+  @override
+  String get cartEmptyHint => 'כל מה שתוסיפו יישמר עבורכם.';
+
+  @override
+  String get cartErrorLoad => 'לא ניתן לטעון את הסל.';
+
+  @override
+  String get cartSubtotal => 'סכום ביניים';
+
+  @override
+  String get cartDiscount => 'הנחה';
+
+  @override
+  String cartDiscountWithCode(String code) {
+    return 'הנחה ($code)';
+  }
+
+  @override
+  String get cartTotal => 'סה״כ';
+
+  @override
+  String get fieldDiscountCode => 'קוד הנחה';
+
+  @override
+  String get cartSignInToPay => 'התחברו כדי לשלם. הסל שלכם יחכה לכם.';
+
+  @override
+  String get cartFixBasket => 'עדכנו את הסל כדי להמשיך';
+
+  @override
+  String cartPayAmount(String amount) {
+    return 'לתשלום $amount';
+  }
+
+  @override
+  String get cartCollectionNotice =>
+      'ההזמנות נאספות באצטדיון. נעדכן אתכם כשההזמנה תהיה מוכנה.';
+
+  @override
+  String get cartOrderPlaced => 'ההזמנה בוצעה';
+
+  @override
+  String cartQuoteReference(String reference) {
+    return 'ציינו …$reference באיסוף.';
+  }
+
+  @override
+  String get ticketsTitle => 'כרטיסים';
+
+  @override
+  String get ticketsMatchTickets => 'כרטיסים למשחק';
+
+  @override
+  String get ticketsNotOnSaleYet => 'הכרטיסים למשחק זה טרם נמכרים.';
+
+  @override
+  String ticketAvailableCount(int count) {
+    return '$count זמינים';
+  }
+
+  @override
+  String get ticketNotOnSale => 'לא במכירה';
+
+  @override
+  String get ticketHowMany => 'כמה כרטיסים?';
+
+  @override
+  String get ticketReserving => 'מבצע הזמנה…';
+
+  @override
+  String ticketReserveAmount(String amount) {
+    return 'הזמנה ב־$amount';
+  }
+
+  @override
+  String get ticketReservedForYou => 'שמור עבורך';
+
+  @override
+  String ticketHeldFor(String time) {
+    return 'ההזמנה נשמרת $time';
+  }
+
+  @override
+  String get ticketHoldExpired => 'ההזמנה פגה.';
+
+  @override
+  String get ticketStartingPayment => 'מתחיל תשלום…';
+
+  @override
+  String get ticketPaymentStartedTitle => 'התשלום החל';
+
+  @override
+  String get ticketPaymentStartedBody =>
+      'הכרטיסים יופיעו בארנק שלך מיד עם אישור התשלום.';
+
+  @override
+  String get ticketsMyTickets => 'הכרטיסים שלי';
+
+  @override
+  String get ticketsWalletEmpty => 'אין לך כרטיסים עדיין.';
+
+  @override
+  String get ticketShowAtGate => 'הציגו את הקוד בכניסה';
+
+  @override
+  String get ticketCodeRefreshes => 'הקוד מתחדש — פתחו את האפליקציה באצטדיון.';
+
+  @override
+  String get membershipTitle => 'מנוי';
+
+  @override
+  String get membershipChangeOrRenew => 'שינוי או חידוש';
+
+  @override
+  String get membershipErrorLoad => 'לא ניתן לטעון את המנוי.';
+
+  @override
+  String get membershipSignInToJoin => 'התחברו כדי להצטרף.';
+
+  @override
+  String get membershipJoinForYear => 'הצטרפות לשנה';
+
+  @override
+  String get membershipPaymentStarted => 'התשלום החל. הכרטיס יופיע עם אישורו.';
+
+  @override
+  String membershipValidUntil(String date) {
+    return 'בתוקף עד $date';
+  }
+
+  @override
+  String membershipExpiryNotice(int days) {
+    return 'המנוי שלך מסתיים בעוד $days ימים. חידוש עכשיו מוסיף שנה לתאריך הסיום, כך שלא תפסידו דבר בחידוש מוקדם.';
+  }
+
+  @override
+  String membershipBenefitPoints(String multiplier) {
+    return '$multiplier נקודות על הכול';
+  }
+
+  @override
+  String membershipBenefitShopDiscount(int percent) {
+    return '$percent% הנחה בחנות המועדון';
+  }
+
+  @override
+  String membershipBenefitTicketPriority(int hours) {
+    return 'כרטיסים $hours שעות לפני המכירה הכללית';
+  }
+
+  @override
+  String get membershipBenefitSeasonTicket => 'מנוי לכל משחקי הבית';
+
+  @override
+  String get actionCancel => 'ביטול';
+
+  @override
+  String get actionSend => 'שליחה';
+
+  @override
+  String get actionMore => 'עוד';
+
+  @override
+  String get fansTab => 'אוהדים';
+
+  @override
+  String get postTitle => 'פוסט';
+
+  @override
+  String get postActionPost => 'פרסום';
+
+  @override
+  String get postComposeTitle => 'מה יש לכם להגיד';
+
+  @override
+  String get postComposeHint => 'מה תרצו לכתוב?';
+
+  @override
+  String get postPosting => 'מפרסם…';
+
+  @override
+  String get postModerationNotice =>
+      'הפוסטים עוברים בקרה. תוכן פוגעני יוסר ועלול לשלול מכם את הזכות לפרסם.';
+
+  @override
+  String get postClubBadge => 'המועדון';
+
+  @override
+  String get postAuthorSupporter => 'אוהד';
+
+  @override
+  String get postActionLike => 'אהבתי';
+
+  @override
+  String get postActionUnlike => 'ביטול הלייק';
+
+  @override
+  String get postActionReply => 'תגובה';
+
+  @override
+  String get postActionStopReplying => 'ביטול התגובה';
+
+  @override
+  String postReplyingTo(String name) {
+    return 'בתגובה ל־$name';
+  }
+
+  @override
+  String get postCommentHint => 'הוסיפו תגובה';
+
+  @override
+  String get postNoComments => 'אין עדיין תגובות';
+
+  @override
+  String get postHiddenNotice => 'מנהל קהילה הסתיר את הפוסט הזה.';
+
+  @override
+  String get postGone => 'הפוסט הזה כבר לא כאן.';
+
+  @override
+  String get postErrorLoad => 'לא ניתן לטעון את הפוסט.';
+
+  @override
+  String get postFeedEmpty => 'עדיין אין כאן כלום — תהיו הראשונים לכתוב';
+
+  @override
+  String get postFeedNotOpenYet => 'פיד האוהדים עדיין לא נפתח';
+
+  @override
+  String get postFeedOpensLater => 'הוא ייפתח כשהמועדון יהיה מוכן.';
+
+  @override
+  String get postFeedErrorLoad => 'לא ניתן לטעון את פיד האוהדים';
+
+  @override
+  String get postActionReport => 'דיווח';
+
+  @override
+  String get postActionBlock => 'חסימה';
+
+  @override
+  String get postActionBlockSupporter => 'חסימת האוהד הזה';
+
+  @override
+  String postBlockConfirmTitle(String name) {
+    return 'לחסום את $name?';
+  }
+
+  @override
+  String get postBlockConfirmBody =>
+      'לא תראו את הפוסטים שלו, והוא לא יראה את שלכם.';
+
+  @override
+  String get postReportWhy => 'למה אתם מדווחים על זה?';
+
+  @override
+  String get postReportThanks => 'הדיווח נשלח. מנהל קהילה יבדוק אותו.';
+
+  @override
+  String get postReportSpam => 'ספאם';
+
+  @override
+  String get postReportAbuse => 'התנהגות פוגענית';
+
+  @override
+  String get postReportHate => 'הסתה ושנאה';
+
+  @override
+  String get postReportHarassment => 'הטרדה';
+
+  @override
+  String get postReportViolence => 'אלימות';
+
+  @override
+  String get postReportIllegal => 'משהו לא חוקי';
+
+  @override
+  String get postReportOther => 'משהו אחר';
+
+  @override
+  String get postTimeNow => 'עכשיו';
+
+  @override
+  String postTimeMinutes(int count) {
+    return '$count ד';
+  }
+
+  @override
+  String postTimeHours(int count) {
+    return '$count ש';
+  }
+
+  @override
+  String postTimeDays(int count) {
+    return '$count י';
+  }
+
+  @override
+  String get pointsTitle => 'נקודות';
+
+  @override
+  String get pointsAndLeaderboard => 'נקודות ולוח המובילים';
+
+  @override
+  String get pointsYourPoints => 'הנקודות שלך';
+
+  @override
+  String pointsRankOf(int rank, int total) {
+    return 'מקום $rank מתוך $total';
+  }
+
+  @override
+  String get pointsLeaderboard => 'לוח המובילים';
+
+  @override
+  String get pointsLeaderboardEmpty => 'אף אחד עדיין לא צבר נקודות.';
+
+  @override
+  String get pointsHowEarned => 'איך צברתם אותן';
+
+  @override
+  String pointsBalanceAfter(int balance) {
+    return 'יתרה אחרי: $balance';
+  }
+
+  @override
+  String get pointsReasonPrediction => 'ניחוש תוצאה';
+
+  @override
+  String get pointsReasonPoll => 'הצבעה בסקר';
+
+  @override
+  String get pointsReasonCorrection => 'תיקון';
+
+  @override
+  String get lineupCaptainShort => 'ק';
+
+  @override
+  String get resetPasswordPasteHint =>
+      'אפשר להדביק את הקישור המלא, אם זה נוח יותר';
 }

@@ -4,7 +4,9 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../design_system/app_theme.dart';
+import '../../../design_system/form_error.dart';
 import '../../../design_system/motion.dart';
+import '../../../l10n/app_localizations.dart';
 import '../data/community_repository.dart';
 
 const _maxLength = 2000;
@@ -60,6 +62,7 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colours = theme.extension<SakhninColours>()!;
     final length = _controller.text.characters.length;
@@ -67,13 +70,13 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Say something'),
+        title: Text(l10n.postComposeTitle),
         actions: [
           TextButton(
             onPressed: _posting || _controller.text.trim().isEmpty || tooLong
                 ? null
                 : _submit,
-            child: Text(_posting ? 'Posting…' : 'Post'),
+            child: Text(_posting ? l10n.postPosting : l10n.postActionPost),
           ),
         ],
       ),
@@ -88,9 +91,9 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
               minLines: 5,
               // No maxLength on the field: a hard cut-off deletes what somebody has already
               // typed. The counter tells them, and the button is what stops them.
-              decoration: const InputDecoration(
-                hintText: 'What do you want to say?',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                hintText: l10n.postComposeHint,
+                border: const OutlineInputBorder(),
               ),
             ),
           ),
@@ -104,25 +107,28 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
                     ? Duration.zero
                     : Motion.fast,
                 curve: Motion.standard,
-                style: (theme.textTheme.bodySmall ?? const TextStyle()).copyWith(
-                  color: tooLong ? theme.colorScheme.error : colours.onSurfaceMuted,
-                ),
+                style: (theme.textTheme.bodySmall ?? const TextStyle())
+                    .copyWith(
+                      color: tooLong
+                          ? theme.colorScheme.error
+                          : colours.onSurfaceMuted,
+                    ),
                 child: Text('$length / $_maxLength'),
               ),
             ),
           ),
-          if (_error != null) ...[
-            const SizedBox(height: SakhninTokens.space3),
-            Entrance(
-              child: Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
-            ),
-          ],
+          // The same fixed-slot error line the auth screens use, rather than a second
+          // hand-rolled one. Flutter's bottom-up child matching turns out to handle the
+          // conditional-spread shape better than feared, so this is consistency rather
+          // than a bug fix — but one error widget beats two, and a fixed slot cannot
+          // develop the problem later.
+          const SizedBox(height: SakhninTokens.space3),
+          FormErrorText(message: _error),
           const SizedBox(height: SakhninTokens.space5),
           Entrance(
             index: 2,
             child: Text(
-              'Posts are moderated. Anything abusive is taken down and can cost you the right '
-              'to post.',
+              l10n.postModerationNotice,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colours.onSurfaceMuted,
               ),

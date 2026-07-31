@@ -44,6 +44,7 @@ class ShopScreen extends ConsumerWidget {
     final products = ref.watch(_productsProvider);
     final cart = ref.watch(cartProvider);
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     final count = cart.valueOrNull?.itemCount ?? 0;
 
@@ -60,7 +61,7 @@ class ShopScreen extends ConsumerWidget {
               icon: const Icon(Icons.shopping_bag_outlined),
               // A count rather than a dot: "3" tells a supporter whether they already added
               // the shirt, and a dot does not.
-              label: Text('Basket ($count)'),
+              label: Text(l10n.cartWithCount(count)),
               backgroundColor: theme.colorScheme.primary,
               foregroundColor: theme.colorScheme.onPrimary,
             ),
@@ -100,6 +101,7 @@ class _ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Pressable(
       child: Card(
@@ -161,7 +163,7 @@ class _ProductCard extends StatelessWidget {
                             vertical: SakhninTokens.space1,
                           ),
                           child: Text(
-                            'Sold out',
+                            l10n.shopSoldOut,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.labelMedium?.copyWith(
                               color: SakhninTokens.white,
@@ -295,7 +297,7 @@ class _ShopEmpty extends StatelessWidget {
           ),
           const SizedBox(height: SakhninTokens.space4),
           Text(
-            'Nothing in the shop yet',
+            AppLocalizations.of(context)!.shopEmpty,
             style: Theme.of(context).textTheme.titleMedium,
             textAlign: TextAlign.center,
           ),
@@ -313,6 +315,7 @@ class _ShopError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final offline =
         error is ApiException &&
         (error as ApiException).code == ApiErrorCode.offline;
@@ -328,13 +331,11 @@ class _ShopError extends StatelessWidget {
             ),
             const SizedBox(height: SakhninTokens.space3),
             Text(
-              offline
-                  ? 'No connection. Check your network and try again.'
-                  : 'The shop could not be loaded.',
+              offline ? l10n.errorOffline : l10n.shopErrorLoad,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: SakhninTokens.space4),
-            FilledButton(onPressed: onRetry, child: const Text('Try again')),
+            FilledButton(onPressed: onRetry, child: Text(l10n.actionRetry)),
           ],
         ),
       ),

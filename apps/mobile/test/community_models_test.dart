@@ -1,5 +1,7 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sakhnin_mobile/features/community/data/community_models.dart';
+import 'package:sakhnin_mobile/l10n/app_localizations.dart';
 
 /// What the app believes about a post.
 ///
@@ -29,11 +31,18 @@ void main() {
       expect(post.authorId, 'u1');
     });
 
-    test('falls back to "Supporter" rather than rendering nothing', () {
-      // A nameless post reads as broken software.
-      final post = CommunityPost.fromJson(postJson(overrides: {'author': <String, dynamic>{}}));
+    test('falls back to "Supporter" rather than rendering nothing', () async {
+      // A nameless post reads as broken software. The fallback is a translated string, so
+      // the model leaves the name empty and the display getter supplies it — checked here
+      // in Arabic, the primary locale.
+      final post = CommunityPost.fromJson(
+        postJson(overrides: {'author': <String, dynamic>{}}),
+      );
+      final l10n = await AppLocalizations.delegate.load(const Locale('ar'));
 
-      expect(post.authorName, 'Supporter');
+      expect(post.authorName, isEmpty);
+      expect(post.displayAuthorName(l10n), l10n.postAuthorSupporter);
+      expect(post.displayAuthorName(l10n), isNotEmpty);
     });
 
     test('defaults every flag to false rather than to true', () {
@@ -108,7 +117,10 @@ void main() {
     });
 
     test('is not hidden when the API says nothing', () {
-      final detail = PostDetail.fromJson({'post': postJson(), 'comments': <dynamic>[]});
+      final detail = PostDetail.fromJson({
+        'post': postJson(),
+        'comments': <dynamic>[],
+      });
 
       expect(detail.hidden, isFalse);
     });
@@ -134,7 +146,7 @@ void main() {
   });
 
   group('report reasons', () {
-    test('every one sends a value the API accepts', () {
+    test('every one sends a value the API accepts', () async {
       // The API validates against exactly this list. A mismatch would make reporting fail
       // with a validation error the supporter cannot act on.
       const accepted = {
@@ -146,10 +158,13 @@ void main() {
         'illegal',
         'other',
       };
+      // Every reason also has to read as something in the primary locale: an English list
+      // in an Arabic reporting sheet is one nobody works their way through.
+      final l10n = await AppLocalizations.delegate.load(const Locale('ar'));
 
       for (final reason in ReportReason.values) {
         expect(accepted, contains(reason.wire));
-        expect(reason.label, isNotEmpty);
+        expect(reason.label(l10n), isNotEmpty);
       }
     });
   });

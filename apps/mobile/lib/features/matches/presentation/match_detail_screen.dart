@@ -126,6 +126,7 @@ class _Scoreline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colours = theme.extension<SakhninColours>()!;
     final match = detail.match;
@@ -167,7 +168,7 @@ class _Scoreline extends StatelessWidget {
                   ),
                 ),
               ] else
-                Text('vs', style: theme.textTheme.displayMedium),
+                Text(l10n.matchVersus, style: theme.textTheme.displayMedium),
               Expanded(
                 child: Text(
                   match.awayTeam.shortName,
@@ -349,6 +350,7 @@ class _TeamLineup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colours = theme.extension<SakhninColours>()!;
     final starting = entries.where((e) => e.isStarting).toList();
@@ -380,7 +382,10 @@ class _TeamLineup extends StatelessWidget {
                 border: Border.all(color: colours.border),
                 borderRadius: BorderRadius.circular(SakhninTokens.radiusSm),
               ),
-              child: Text('C', style: theme.textTheme.labelSmall),
+              child: Text(
+                l10n.lineupCaptainShort,
+                style: theme.textTheme.labelSmall,
+              ),
             ),
         ],
       ),

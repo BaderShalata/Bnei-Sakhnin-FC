@@ -76,13 +76,16 @@ void main() {
     expect(await storage.readRefreshToken(), isNull);
   });
 
-  test('and says so, rather than dropping the supporter on a blank sign-in screen', () async {
-    await controller.forceSignOut();
+  test(
+    'and says so, rather than dropping the supporter on a blank sign-in screen',
+    () async {
+      await controller.forceSignOut();
 
-    final state = controller.state;
-    expect(state, isA<AuthSignedOut>());
-    expect((state as AuthSignedOut).message, isNotNull);
-  });
+      final state = controller.state;
+      expect(state, isA<AuthSignedOut>());
+      expect((state as AuthSignedOut).message, isNotNull);
+    },
+  );
 
   test('the state changes before the storage write, not after', () async {
     // A slow or failing secure-storage write must not delay the screen the supporter needs

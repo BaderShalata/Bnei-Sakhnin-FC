@@ -200,5 +200,285 @@
   "pollGeneric": "استطلاع",
   "actionVote": "صوّت",
   "pollThanks": "شكرًا — تم تسجيل صوتك.",
-  "pollClosed": "انتهى التصويت."
+  "pollClosed": "انتهى التصويت.",
+  "actionApply": "تطبيق",
+  "actionDone": "تم",
+  "actionOk": "حسنًا",
+  "actionPay": "ادفع",
+  "actionOneFewer": "واحد أقل",
+  "actionOneMore": "واحد أكثر",
+  "statePleaseWait": "يُرجى الانتظار…",
+  "shopTitle": "المتجر",
+  "shopEmpty": "لا توجد منتجات في المتجر بعد",
+  "shopErrorLoad": "تعذّر تحميل المتجر.",
+  "shopErrorProduct": "تعذّر تحميل هذا المنتج.",
+  "shopSoldOut": "نفدت الكمية",
+  "shopSizeLabel": "المقاس",
+  "shopChooseSize": "اختر المقاس",
+  "shopAdding": "جارٍ الإضافة…",
+  "shopAddToBasket": "أضف إلى السلة",
+  "shopAddedToBasket": "تمت إضافة {size} إلى سلتك",
+  "@shopAddedToBasket": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "shopVariantSoldOut": "{size} — نفدت الكمية",
+  "@shopVariantSoldOut": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "shopOnlyLeft": "لم يتبقَّ سوى {count}",
+  "@shopOnlyLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shopCollectionNotice": "تُستلم الطلبات من الملعب. لا يوجد توصيل.",
+  "cartTitle": "السلة",
+  "cartWithCount": "السلة ({count})",
+  "@cartWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartEmpty": "سلتك فارغة",
+  "cartEmptyHint": "كل ما تضيفه يُحفظ لك.",
+  "cartErrorLoad": "تعذّر تحميل سلتك.",
+  "cartSubtotal": "المجموع الفرعي",
+  "cartDiscount": "الخصم",
+  "cartDiscountWithCode": "الخصم ({code})",
+  "@cartDiscountWithCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "cartTotal": "الإجمالي",
+  "fieldDiscountCode": "رمز الخصم",
+  "cartSignInToPay": "سجّل الدخول لإتمام الدفع. ستبقى سلتك في انتظارك.",
+  "cartFixBasket": "عدّل سلتك للمتابعة",
+  "cartPayAmount": "ادفع {amount}",
+  "@cartPayAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cartCollectionNotice": "تُستلم الطلبات من الملعب. سنُعلمك عندما يصبح طلبك جاهزًا.",
+  "cartOrderPlaced": "تم تأكيد الطلب",
+  "cartQuoteReference": "اذكر …{reference} عند الاستلام.",
+  "@cartQuoteReference": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketsTitle": "التذاكر",
+  "ticketsMatchTickets": "تذاكر المباراة",
+  "ticketsNotOnSaleYet": "لم تُطرح تذاكر هذه المباراة للبيع بعد.",
+  "ticketAvailableCount": "متوفّر {count}",
+  "@ticketAvailableCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ticketNotOnSale": "غير متاحة للبيع",
+  "ticketHowMany": "كم تذكرة؟",
+  "ticketReserving": "جارٍ الحجز…",
+  "ticketReserveAmount": "احجز بـ {amount}",
+  "@ticketReserveAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketReservedForYou": "محجوزة باسمك",
+  "ticketHeldFor": "الحجز ساري لمدة {time}",
+  "@ticketHeldFor": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketHoldExpired": "انتهت مدة الحجز.",
+  "ticketStartingPayment": "جارٍ بدء الدفع…",
+  "ticketPaymentStartedTitle": "بدأت عملية الدفع",
+  "ticketPaymentStartedBody": "ستظهر تذاكرك في محفظتك فور تأكيد الدفع.",
+  "ticketsMyTickets": "تذاكري",
+  "ticketsWalletEmpty": "لا توجد لديك تذاكر بعد.",
+  "ticketShowAtGate": "اعرض هذا الرمز عند البوابة",
+  "ticketCodeRefreshes": "يتجدّد هذا الرمز باستمرار — افتح التطبيق عند وصولك إلى الملعب.",
+  "membershipTitle": "العضوية",
+  "membershipChangeOrRenew": "تغيير العضوية أو تجديدها",
+  "membershipErrorLoad": "تعذّر تحميل العضوية.",
+  "membershipSignInToJoin": "سجّل الدخول للانضمام.",
+  "membershipJoinForYear": "اشترك لمدة سنة",
+  "membershipPaymentStarted": "بدأت عملية الدفع. ستظهر بطاقتك فور اكتمالها.",
+  "membershipValidUntil": "سارية حتى {date}",
+  "@membershipValidUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "membershipExpiryNotice": "تنتهي عضويتك خلال {days} يومًا. التجديد الآن يضيف سنة إلى تاريخ الانتهاء، فلا تخسر شيئًا بالتجديد المبكر.",
+  "@membershipExpiryNotice": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "membershipBenefitPoints": "{multiplier} نقاط على كل عملية",
+  "@membershipBenefitPoints": {
+    "placeholders": {
+      "multiplier": {
+        "type": "String"
+      }
+    }
+  },
+  "membershipBenefitShopDiscount": "خصم {percent}% في متجر النادي",
+  "@membershipBenefitShopDiscount": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "membershipBenefitTicketPriority": "التذاكر قبل {hours} ساعة من البيع العام",
+  "@membershipBenefitTicketPriority": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "membershipBenefitSeasonTicket": "اشتراك موسمي لكل مباراة على أرضنا",
+  "actionCancel": "إلغاء",
+  "actionSend": "إرسال",
+  "actionMore": "المزيد",
+  "fansTab": "الجمهور",
+  "postTitle": "المنشور",
+  "postActionPost": "انشر",
+  "postComposeTitle": "قل رأيك",
+  "postComposeHint": "ما الذي تريد قوله؟",
+  "postPosting": "جارٍ النشر…",
+  "postModerationNotice": "المنشورات تخضع للمراجعة. أي إساءة تُحذف وقد تُفقدك حقّ النشر.",
+  "postClubBadge": "النادي",
+  "postAuthorSupporter": "مشجّع",
+  "postActionLike": "أعجبني",
+  "postActionUnlike": "إلغاء الإعجاب",
+  "postActionReply": "ردّ",
+  "postActionStopReplying": "إلغاء الردّ",
+  "postReplyingTo": "ردًّا على {name}",
+  "@postReplyingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "postCommentHint": "أضف تعليقًا",
+  "postNoComments": "لا توجد تعليقات بعد",
+  "postHiddenNotice": "أخفى أحد المشرفين هذا المنشور.",
+  "postGone": "لم يعد هذا المنشور موجودًا.",
+  "postErrorLoad": "تعذّر تحميل هذا المنشور.",
+  "postFeedEmpty": "لا شيء هنا بعد — كن أول من يقول شيئًا",
+  "postFeedNotOpenYet": "ساحة المشجعين لم تُفتح بعد",
+  "postFeedOpensLater": "ستُفتح عندما يصبح النادي جاهزًا.",
+  "postFeedErrorLoad": "تعذّر تحميل ساحة المشجعين",
+  "postActionReport": "إبلاغ",
+  "postActionBlock": "حظر",
+  "postActionBlockSupporter": "حظر هذا المشجّع",
+  "postBlockConfirmTitle": "حظر {name}؟",
+  "@postBlockConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "postBlockConfirmBody": "لن ترى منشوراته، ولن يرى منشوراتك.",
+  "postReportWhy": "ما سبب الإبلاغ؟",
+  "postReportThanks": "تم الإبلاغ. سيطّلع عليه أحد المشرفين.",
+  "postReportSpam": "رسائل مزعجة",
+  "postReportAbuse": "إساءة",
+  "postReportHate": "خطاب كراهية",
+  "postReportHarassment": "مضايقة",
+  "postReportViolence": "عنف",
+  "postReportIllegal": "أمر مخالف للقانون",
+  "postReportOther": "سبب آخر",
+  "postTimeNow": "الآن",
+  "postTimeMinutes": "{count} د",
+  "@postTimeMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postTimeHours": "{count} س",
+  "@postTimeHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postTimeDays": "{count} ي",
+  "@postTimeDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pointsTitle": "النقاط",
+  "pointsAndLeaderboard": "النقاط ولوحة المتصدّرين",
+  "pointsYourPoints": "نقاطك",
+  "pointsRankOf": "ترتيبك {rank} من {total}",
+  "@pointsRankOf": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pointsLeaderboard": "لوحة المتصدّرين",
+  "pointsLeaderboardEmpty": "لم يسجّل أحد نقاطًا بعد.",
+  "pointsHowEarned": "كيف جمعت نقاطك",
+  "pointsBalanceAfter": "الرصيد بعدها: {balance}",
+  "@pointsBalanceAfter": {
+    "placeholders": {
+      "balance": {
+        "type": "int"
+      }
+    }
+  },
+  "pointsReasonPrediction": "توقّع نتيجة مباراة",
+  "pointsReasonPoll": "التصويت في استطلاع",
+  "pointsReasonCorrection": "تعديل",
+  "lineupCaptainShort": "ك",
+  "resetPasswordPasteHint": "يمكنك لصق الرابط كاملًا إن كان أسهل"
 }

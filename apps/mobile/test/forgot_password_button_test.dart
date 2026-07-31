@@ -35,21 +35,32 @@ void main() {
     await tester.pumpWidget(_wrap(const ForgotPasswordScreen()));
 
     final button = find.byType(FilledButton);
-    expect(tester.widget<FilledButton>(button).onPressed, isNull,
-        reason: 'empty field: nothing to send yet');
+    expect(
+      tester.widget<FilledButton>(button).onPressed,
+      isNull,
+      reason: 'empty field: nothing to send yet',
+    );
 
     await tester.enterText(find.byType(TextField), 'fan@example.com');
     await tester.pump();
 
-    expect(tester.widget<FilledButton>(button).onPressed, isNotNull,
-        reason: 'an address has been typed; the button must follow');
+    expect(
+      tester.widget<FilledButton>(button).onPressed,
+      isNotNull,
+      reason: 'an address has been typed; the button must follow',
+    );
   });
 
-  testWidgets('a carried-over address enables the button immediately', (tester) async {
+  testWidgets('a carried-over address enables the button immediately', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _wrap(const ForgotPasswordScreen(initialEmail: 'fan@example.com')),
     );
 
-    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNotNull);
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      isNotNull,
+    );
   });
 }

@@ -5,6 +5,7 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
+import '../../../design_system/motion.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
@@ -120,10 +121,14 @@ class _NotificationSettingsScreenState
       appBar: AppBar(title: Text(l10n.notificationSettings)),
       body: Builder(
         builder: (context) {
-          if (_loading) return const LoadingView(height: 240);
+          if (_loading) {
+            // Three panels the height of the groups that are coming, so the page does not
+            // jump when the preferences land.
+            return const SkeletonList(items: 3, itemHeight: 140);
+          }
           if (_error != null) {
             return Padding(
-              padding: const EdgeInsets.all(SakhninTokens.space4),
+              padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
               child: _error!.code == ApiErrorCode.offline
                   ? OfflineView(onRetry: _load)
                   : ErrorView(
@@ -136,89 +141,224 @@ class _NotificationSettingsScreenState
           if (p == null) return EmptyView(message: l10n.stateEmpty);
 
           return ListView(
-            padding: const EdgeInsets.all(SakhninTokens.space4),
+            padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
             children: [
-              if (_saveError != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: SakhninTokens.space3),
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      _saveError!,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.error,
-                      ),
+              _SaveError(message: _saveError),
+
+              _Section(
+                title: l10n.notifyAboutSection,
+                children: [
+                  _Toggle(
+                    label: l10n.notifyNews,
+                    value: p.news,
+                    onChanged: (v) => _set('news', v),
+                  ),
+                  _Toggle(
+                    label: l10n.notifyMatches,
+                    value: p.matches,
+                    onChanged: (v) => _set('matches', v),
+                  ),
+                  _Toggle(
+                    label: l10n.notifyGoals,
+                    value: p.goals,
+                    onChanged: (v) => _set('goals', v),
+                  ),
+                  _Toggle(
+                    label: l10n.notifyTickets,
+                    value: p.tickets,
+                    onChanged: (v) => _set('tickets', v),
+                  ),
+                  _Toggle(
+                    label: l10n.notifyStore,
+                    value: p.store,
+                    onChanged: (v) => _set('store', v),
+                  ),
+                  _Toggle(
+                    label: l10n.notifyCommunity,
+                    value: p.community,
+                    onChanged: (v) => _set('community', v),
+                  ),
+                  _Toggle(
+                    label: l10n.notifyFavouritePlayers,
+                    value: p.favouritePlayers,
+                    onChanged: (v) => _set('favouritePlayers', v),
+                  ),
+                ],
+              ),
+
+              _Section(
+                index: 1,
+                title: l10n.marketingSection,
+                description: l10n.marketingExplanation,
+                children: [
+                  _Toggle(
+                    label: l10n.notifyMarketing,
+                    value: p.marketing,
+                    onChanged: (v) => _set('marketing', v),
+                  ),
+                ],
+              ),
+
+              _Section(
+                index: 2,
+                title: l10n.quietHoursSection,
+                children: [
+                  ListTile(
+                    contentPadding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: SakhninTokens.space4,
+                    ),
+                    leading: Icon(
+                      Icons.bedtime_outlined,
+                      color: colours.onSurfaceMuted,
+                    ),
+                    title: Text(
+                      p.hasQuietHours
+                          ? l10n.quietHoursSet(
+                              p.quietHoursStart!,
+                              p.quietHoursEnd!,
+                            )
+                          : l10n.quietHoursNone,
+                      style: theme.textTheme.bodyLarge,
                     ),
                   ),
-                ),
-
-              Text(l10n.notifyAboutSection, style: theme.textTheme.titleLarge),
-              const SizedBox(height: SakhninTokens.space2),
-              _Toggle(
-                label: l10n.notifyNews,
-                value: p.news,
-                onChanged: (v) => _set('news', v),
-              ),
-              _Toggle(
-                label: l10n.notifyMatches,
-                value: p.matches,
-                onChanged: (v) => _set('matches', v),
-              ),
-              _Toggle(
-                label: l10n.notifyGoals,
-                value: p.goals,
-                onChanged: (v) => _set('goals', v),
-              ),
-              _Toggle(
-                label: l10n.notifyTickets,
-                value: p.tickets,
-                onChanged: (v) => _set('tickets', v),
-              ),
-              _Toggle(
-                label: l10n.notifyStore,
-                value: p.store,
-                onChanged: (v) => _set('store', v),
-              ),
-              _Toggle(
-                label: l10n.notifyCommunity,
-                value: p.community,
-                onChanged: (v) => _set('community', v),
-              ),
-              _Toggle(
-                label: l10n.notifyFavouritePlayers,
-                value: p.favouritePlayers,
-                onChanged: (v) => _set('favouritePlayers', v),
+                ],
               ),
 
-              const SizedBox(height: SakhninTokens.space6),
-              Text(l10n.marketingSection, style: theme.textTheme.titleLarge),
-              const SizedBox(height: SakhninTokens.space1),
-              Text(
-                l10n.marketingExplanation,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colours.onSurfaceMuted,
-                ),
-              ),
-              const SizedBox(height: SakhninTokens.space2),
-              _Toggle(
-                label: l10n.notifyMarketing,
-                value: p.marketing,
-                onChanged: (v) => _set('marketing', v),
-              ),
-
-              const SizedBox(height: SakhninTokens.space6),
-              Text(l10n.quietHoursSection, style: theme.textTheme.titleLarge),
-              const SizedBox(height: SakhninTokens.space1),
-              Text(
-                p.hasQuietHours
-                    ? l10n.quietHoursSet(p.quietHoursStart!, p.quietHoursEnd!)
-                    : l10n.quietHoursNone,
-                style: theme.textTheme.bodyMedium,
-              ),
               const SizedBox(height: SakhninTokens.space10),
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// A titled group of rows on one raised panel.
+///
+/// The rows used to run down the page as one undifferentiated column with headings floating
+/// between them, so "Offers and promotions" sat visually inside the same block as the match
+/// alerts. Grouping is the whole information design of a settings screen: which switches
+/// belong together, and which one is the marketing consent.
+class _Section extends StatelessWidget {
+  const _Section({
+    required this.title,
+    required this.children,
+    this.description,
+    this.index = 0,
+  });
+
+  final String title;
+  final String? description;
+  final List<Widget> children;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colours = theme.extension<SakhninColours>()!;
+    final description = this.description;
+
+    return Entrance(
+      index: index,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(bottom: SakhninTokens.space6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              // Indented to the panel's own text, so the heading sits over its column.
+              padding: const EdgeInsetsDirectional.only(
+                start: SakhninTokens.space4,
+                end: SakhninTokens.space4,
+                bottom: SakhninTokens.space2,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: theme.textTheme.titleMedium),
+                  if (description != null) ...[
+                    const SizedBox(height: SakhninTokens.space1),
+                    Text(
+                      description,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colours.onSurfaceMuted,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            Container(
+              decoration: BoxDecoration(
+                color: colours.surfaceRaised,
+                border: Border.all(color: colours.border),
+                borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
+              ),
+              // Clipped so the first and last rows' splashes stay inside the rounded
+              // corners rather than painting over them.
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  for (final (i, row) in children.indexed) ...[
+                    if (i > 0)
+                      // Indented past the label so the rows read as one group rather than
+                      // as separate boxes. `Divider` resolves its indents directionally.
+                      const Divider(
+                        height: 1,
+                        indent: SakhninTokens.space4,
+                        endIndent: SakhninTokens.space4,
+                      ),
+                    row,
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The write-failure line, kept in a fixed slot so its arrival does not shift the sections
+/// below it and replay their entrances.
+class _SaveError extends StatelessWidget {
+  const _SaveError({required this.message});
+
+  final String? message;
+
+  @override
+  Widget build(BuildContext context) {
+    final message = this.message;
+    if (message == null) return const SizedBox.shrink();
+
+    final theme = Theme.of(context);
+    return Entrance(
+      key: ValueKey(message),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(bottom: SakhninTokens.space4),
+        child: Semantics(
+          liveRegion: true,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.error_outline,
+                color: theme.colorScheme.error,
+                size: SakhninTokens.iconSm,
+              ),
+              const SizedBox(width: SakhninTokens.space2),
+              Expanded(
+                child: Text(
+                  message,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -241,7 +381,9 @@ class _Toggle extends StatelessWidget {
       title: Text(label, style: Theme.of(context).textTheme.bodyLarge),
       value: value,
       onChanged: onChanged,
-      contentPadding: EdgeInsets.zero,
+      contentPadding: const EdgeInsetsDirectional.symmetric(
+        horizontal: SakhninTokens.space4,
+      ),
       // The whole row is the target, not just the switch.
       dense: false,
     );

@@ -74,7 +74,10 @@ void main() {
         'slug': 'shirt',
         'name': 'Shirt',
         'fromPriceMinor': 24900,
-        'image': {'url': 'https://example.test/a.png', 'altText': 'The 2026 home shirt'},
+        'image': {
+          'url': 'https://example.test/a.png',
+          'altText': 'The 2026 home shirt',
+        },
       });
 
       expect(product.image?.altText, 'The 2026 home shirt');

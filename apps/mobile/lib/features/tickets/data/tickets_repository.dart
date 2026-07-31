@@ -9,7 +9,10 @@ class TicketsRepository {
 
   final ApiClient _api;
 
-  Future<List<TicketAvailability>> availability(String matchId, String locale) async {
+  Future<List<TicketAvailability>> availability(
+    String matchId,
+    String locale,
+  ) async {
     final data = await _api.get<List<dynamic>>(
       '/tickets/availability/$matchId?locale=$locale',
     );
@@ -40,7 +43,9 @@ class TicketsRepository {
 
   Future<List<MyTicket>> myTickets() async {
     final data = await _api.get<List<dynamic>>('/tickets/mine');
-    return data.map((t) => MyTicket.fromJson(t as Map<String, dynamic>)).toList();
+    return data
+        .map((t) => MyTicket.fromJson(t as Map<String, dynamic>))
+        .toList();
   }
 }
 

@@ -7,6 +7,7 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
+import '../../../design_system/motion.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
@@ -87,8 +88,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final colours = theme.extension<SakhninColours>()!;
 
     return Scaffold(
       appBar: AppBar(
@@ -104,23 +103,29 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ),
         ),
         actions: [
-          if (_controller.text.isNotEmpty)
-            IconButton(
-              tooltip: l10n.searchClear,
-              icon: const Icon(Icons.clear),
-              onPressed: () {
-                _controller.clear();
-                _onChanged('');
-                setState(() {});
-              },
-            ),
+          // Listening to the controller rather than to `setState`: typing two or more
+          // characters does not rebuild this screen until the results land, so the clear
+          // button used to stay hidden for the whole time a query was in flight — exactly
+          // when somebody wants to abandon it.
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: _controller,
+            builder: (context, value, _) => value.text.isEmpty
+                ? const SizedBox.shrink()
+                : IconButton(
+                    tooltip: l10n.searchClear,
+                    icon: const Icon(Icons.clear),
+                    onPressed: () {
+                      _controller.clear();
+                      _onChanged('');
+                    },
+                  ),
+          ),
         ],
       ),
       body: Builder(
         builder: (context) {
           if (_error != null) {
-            return Padding(
-              padding: const EdgeInsets.all(SakhninTokens.space4),
+            return _Centred(
               child: _error!.code == ApiErrorCode.offline
                   ? OfflineView(onRetry: () => _run(_controller.text))
                   : ErrorView(
@@ -130,74 +135,107 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             );
           }
           if (_searching && _hits.isEmpty) {
-            return const LoadingView(height: 200);
+            // The shape of what is coming: a column of rows the size of a result. The
+            // centred spinner that stood here threw the list away and then rebuilt it, so
+            // every search ended in a jump.
+            return const SkeletonList(items: 6, itemHeight: 64);
           }
           if (!_searched) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(SakhninTokens.space6),
-                child: Text(
-                  l10n.searchPrompt,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colours.onSurfaceMuted,
-                  ),
-                ),
-              ),
-            );
+            return _Centred(child: EmptyView(message: l10n.searchPrompt));
           }
           if (_hits.isEmpty) {
-            return EmptyView(
-              message: l10n.searchNoResults(_controller.text.trim()),
+            return _Centred(
+              child: EmptyView(
+                message: l10n.searchNoResults(_controller.text.trim()),
+              ),
             );
           }
 
           return ListView.separated(
-            padding: const EdgeInsets.all(SakhninTokens.space4),
+            padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
             itemCount: _hits.length,
-            separatorBuilder: (_, __) => const Divider(height: 1),
-            itemBuilder: (context, index) {
-              final hit = _hits[index];
-              return ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(
-                  hit.isArticle ? Icons.article_outlined : Icons.person_outline,
-                  color: colours.onSurfaceMuted,
-                ),
-                // Direction from the hit's own language, not the UI's: an Arabic result
-                // inside an English UI would otherwise render left to right.
-                title: Directionality(
-                  textDirection: (hit.locale == 'ar' || hit.locale == 'he')
-                      ? TextDirection.rtl
-                      : TextDirection.ltr,
-                  child: Text(hit.title),
-                ),
-                subtitle: hit.isFallbackLocale
-                    ? Text(
-                        l10n.notAvailableInYourLanguage,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: colours.onSurfaceMuted,
-                        ),
-                      )
-                    : hit.subtitle != null
-                    ? Text(
-                        hit.subtitle!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      )
-                    : null,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => hit.isArticle
-                        ? ArticleScreen(slug: hit.slug)
-                        : PlayerScreen(slug: hit.slug),
-                  ),
-                ),
-              );
-            },
+            separatorBuilder: (_, _) => const Divider(height: 1),
+            itemBuilder: (context, index) => Entrance(
+              index: index,
+              child: _HitRow(hit: _hits[index]),
+            ),
           );
         },
       ),
     );
+  }
+}
+
+/// Holds a state panel at its own size in the middle of the page, rather than letting it
+/// stretch to the full height of an empty screen.
+class _Centred extends StatelessWidget {
+  const _Centred({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+      child: child,
+    ),
+  );
+}
+
+class _HitRow extends StatelessWidget {
+  const _HitRow({required this.hit});
+
+  final SearchHit hit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colours = theme.extension<SakhninColours>()!;
+
+    return Pressable(
+      child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(
+          hit.isArticle ? Icons.article_outlined : Icons.person_outline,
+          color: colours.onSurfaceMuted,
+        ),
+        // Direction from the hit's own language, not the UI's: an Arabic result inside an
+        // English UI would otherwise render left to right.
+        title: Directionality(
+          textDirection: (hit.locale == 'ar' || hit.locale == 'he')
+              ? TextDirection.rtl
+              : TextDirection.ltr,
+          child: Text(hit.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+        ),
+        subtitle: _subtitle(context, l10n, theme, colours),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => hit.isArticle
+                ? ArticleScreen(slug: hit.slug)
+                : PlayerScreen(slug: hit.slug),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget? _subtitle(
+    BuildContext context,
+    AppLocalizations l10n,
+    ThemeData theme,
+    SakhninColours colours,
+  ) {
+    if (hit.isFallbackLocale) {
+      return Text(
+        l10n.notAvailableInYourLanguage,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: colours.onSurfaceMuted,
+        ),
+      );
+    }
+    final subtitle = hit.subtitle;
+    if (subtitle == null) return null;
+    return Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis);
   }
 }

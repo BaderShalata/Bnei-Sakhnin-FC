@@ -66,6 +66,7 @@ class Product {
   final String? description;
   final int fromPriceMinor;
   final String currency;
+
   /// The picture and its alternative text together. An image without alt text is one a
   /// supporter using a screen reader cannot perceive at all.
   final RemoteImage? image;
@@ -83,10 +84,9 @@ class Product {
     currency: json['currency'] as String? ?? 'ILS',
     image: RemoteImage.fromJson(json['image'] as Map<String, dynamic>?),
     inStock: json['inStock'] as bool? ?? false,
-    variants:
-        (json['variants'] as List<dynamic>? ?? const [])
-            .map((v) => ProductVariant.fromJson(v as Map<String, dynamic>))
-            .toList(),
+    variants: (json['variants'] as List<dynamic>? ?? const [])
+        .map((v) => ProductVariant.fromJson(v as Map<String, dynamic>))
+        .toList(),
   );
 }
 
@@ -150,10 +150,9 @@ class Cart {
 
   factory Cart.fromJson(Map<String, dynamic> json) => Cart(
     currency: json['currency'] as String? ?? 'ILS',
-    lines:
-        (json['lines'] as List<dynamic>? ?? const [])
-            .map((l) => CartLine.fromJson(l as Map<String, dynamic>))
-            .toList(),
+    lines: (json['lines'] as List<dynamic>? ?? const [])
+        .map((l) => CartLine.fromJson(l as Map<String, dynamic>))
+        .toList(),
     subtotalMinor: json['subtotalMinor'] as int? ?? 0,
     needsAttention: json['needsAttention'] as bool? ?? false,
   );
@@ -190,7 +189,11 @@ class Quote {
 }
 
 class ShopOrder {
-  const ShopOrder({required this.orderId, required this.totalMinor, required this.currency});
+  const ShopOrder({
+    required this.orderId,
+    required this.totalMinor,
+    required this.currency,
+  });
 
   final String orderId;
   final int totalMinor;

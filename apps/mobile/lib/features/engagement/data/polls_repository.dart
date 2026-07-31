@@ -22,7 +22,11 @@ class PollsRepository {
   ///
   /// Every chosen option goes in one request: a multi-select poll is one decision, and
   /// sending them separately would leave half a vote cast if the second call failed.
-  Future<Poll> vote(String pollId, List<String> optionIds, String locale) async {
+  Future<Poll> vote(
+    String pollId,
+    List<String> optionIds,
+    String locale,
+  ) async {
     final data = await _api.post<Map<String, dynamic>>(
       '/polls/$pollId/vote?locale=$locale',
       body: {'optionIds': optionIds},

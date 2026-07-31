@@ -28,21 +28,27 @@ void main() {
     test('survives angle brackets', () {
       // Plain-text mail clients wrap URLs in them.
       expect(
-        extractResetToken('<https://sakhninfc.com/reset-password?token=$token>'),
+        extractResetToken(
+          '<https://sakhninfc.com/reset-password?token=$token>',
+        ),
         token,
       );
     });
 
     test('survives surrounding whitespace and newlines', () {
       expect(
-        extractResetToken('\n  https://sakhninfc.com/reset-password?token=$token  \n'),
+        extractResetToken(
+          '\n  https://sakhninfc.com/reset-password?token=$token  \n',
+        ),
         token,
       );
     });
 
     test('reads a token that is not the only query parameter', () {
       expect(
-        extractResetToken('https://sakhninfc.com/reset-password?lang=ar&token=$token'),
+        extractResetToken(
+          'https://sakhninfc.com/reset-password?lang=ar&token=$token',
+        ),
         token,
       );
     });
@@ -83,8 +89,11 @@ void main() {
       expect(extractResetToken('SFTyfZo4ZWSOXGORab1'), isNull);
     });
 
-    test('refuses an email address, which is the other thing people paste here', () {
-      expect(extractResetToken('supporter@example.com'), isNull);
-    });
+    test(
+      'refuses an email address, which is the other thing people paste here',
+      () {
+        expect(extractResetToken('supporter@example.com'), isNull);
+      },
+    );
   });
 }

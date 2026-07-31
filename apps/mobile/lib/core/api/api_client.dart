@@ -97,7 +97,8 @@ class ApiClient {
     String path, {
     bool authenticated = true,
     Map<String, String>? headers,
-  }) => _send<T>('DELETE', path, authenticated: authenticated, headers: headers);
+  }) =>
+      _send<T>('DELETE', path, authenticated: authenticated, headers: headers);
 
   Future<T> patch<T>(
     String path, {
@@ -141,10 +142,7 @@ class ApiClient {
         data: body,
         options: Options(
           method: method,
-          headers: {
-            if (authenticated) ...await _authHeader(),
-            ...?headers,
-          },
+          headers: {if (authenticated) ...await _authHeader(), ...?headers},
         ),
       );
     } on DioException catch (e) {

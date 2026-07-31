@@ -987,6 +987,744 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'انتهى التصويت.'**
   String get pollClosed;
+
+  /// No description provided for @actionApply.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق'**
+  String get actionApply;
+
+  /// No description provided for @actionDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get actionDone;
+
+  /// No description provided for @actionOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسنًا'**
+  String get actionOk;
+
+  /// No description provided for @actionPay.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع'**
+  String get actionPay;
+
+  /// No description provided for @actionOneFewer.
+  ///
+  /// In ar, this message translates to:
+  /// **'واحد أقل'**
+  String get actionOneFewer;
+
+  /// No description provided for @actionOneMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'واحد أكثر'**
+  String get actionOneMore;
+
+  /// No description provided for @statePleaseWait.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُرجى الانتظار…'**
+  String get statePleaseWait;
+
+  /// No description provided for @shopTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتجر'**
+  String get shopTitle;
+
+  /// No description provided for @shopEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد منتجات في المتجر بعد'**
+  String get shopEmpty;
+
+  /// No description provided for @shopErrorLoad.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل المتجر.'**
+  String get shopErrorLoad;
+
+  /// No description provided for @shopErrorProduct.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل هذا المنتج.'**
+  String get shopErrorProduct;
+
+  /// No description provided for @shopSoldOut.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفدت الكمية'**
+  String get shopSoldOut;
+
+  /// No description provided for @shopSizeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقاس'**
+  String get shopSizeLabel;
+
+  /// No description provided for @shopChooseSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر المقاس'**
+  String get shopChooseSize;
+
+  /// No description provided for @shopAdding.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ الإضافة…'**
+  String get shopAdding;
+
+  /// No description provided for @shopAddToBasket.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف إلى السلة'**
+  String get shopAddToBasket;
+
+  /// No description provided for @shopAddedToBasket.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إضافة {size} إلى سلتك'**
+  String shopAddedToBasket(String size);
+
+  /// No description provided for @shopVariantSoldOut.
+  ///
+  /// In ar, this message translates to:
+  /// **'{size} — نفدت الكمية'**
+  String shopVariantSoldOut(String size);
+
+  /// No description provided for @shopOnlyLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتبقَّ سوى {count}'**
+  String shopOnlyLeft(int count);
+
+  /// No description provided for @shopCollectionNotice.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُستلم الطلبات من الملعب. لا يوجد توصيل.'**
+  String get shopCollectionNotice;
+
+  /// No description provided for @cartTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلة'**
+  String get cartTitle;
+
+  /// No description provided for @cartWithCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلة ({count})'**
+  String cartWithCount(int count);
+
+  /// No description provided for @cartEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلتك فارغة'**
+  String get cartEmpty;
+
+  /// No description provided for @cartEmptyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل ما تضيفه يُحفظ لك.'**
+  String get cartEmptyHint;
+
+  /// No description provided for @cartErrorLoad.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل سلتك.'**
+  String get cartErrorLoad;
+
+  /// No description provided for @cartSubtotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموع الفرعي'**
+  String get cartSubtotal;
+
+  /// No description provided for @cartDiscount.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصم'**
+  String get cartDiscount;
+
+  /// No description provided for @cartDiscountWithCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصم ({code})'**
+  String cartDiscountWithCode(String code);
+
+  /// No description provided for @cartTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get cartTotal;
+
+  /// No description provided for @fieldDiscountCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز الخصم'**
+  String get fieldDiscountCode;
+
+  /// No description provided for @cartSignInToPay.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول لإتمام الدفع. ستبقى سلتك في انتظارك.'**
+  String get cartSignInToPay;
+
+  /// No description provided for @cartFixBasket.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّل سلتك للمتابعة'**
+  String get cartFixBasket;
+
+  /// No description provided for @cartPayAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع {amount}'**
+  String cartPayAmount(String amount);
+
+  /// No description provided for @cartCollectionNotice.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُستلم الطلبات من الملعب. سنُعلمك عندما يصبح طلبك جاهزًا.'**
+  String get cartCollectionNotice;
+
+  /// No description provided for @cartOrderPlaced.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تأكيد الطلب'**
+  String get cartOrderPlaced;
+
+  /// No description provided for @cartQuoteReference.
+  ///
+  /// In ar, this message translates to:
+  /// **'اذكر …{reference} عند الاستلام.'**
+  String cartQuoteReference(String reference);
+
+  /// No description provided for @ticketsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التذاكر'**
+  String get ticketsTitle;
+
+  /// No description provided for @ticketsMatchTickets.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذاكر المباراة'**
+  String get ticketsMatchTickets;
+
+  /// No description provided for @ticketsNotOnSaleYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُطرح تذاكر هذه المباراة للبيع بعد.'**
+  String get ticketsNotOnSaleYet;
+
+  /// No description provided for @ticketAvailableCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوفّر {count}'**
+  String ticketAvailableCount(int count);
+
+  /// No description provided for @ticketNotOnSale.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متاحة للبيع'**
+  String get ticketNotOnSale;
+
+  /// No description provided for @ticketHowMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم تذكرة؟'**
+  String get ticketHowMany;
+
+  /// No description provided for @ticketReserving.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ الحجز…'**
+  String get ticketReserving;
+
+  /// No description provided for @ticketReserveAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'احجز بـ {amount}'**
+  String ticketReserveAmount(String amount);
+
+  /// No description provided for @ticketReservedForYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'محجوزة باسمك'**
+  String get ticketReservedForYou;
+
+  /// No description provided for @ticketHeldFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجز ساري لمدة {time}'**
+  String ticketHeldFor(String time);
+
+  /// No description provided for @ticketHoldExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت مدة الحجز.'**
+  String get ticketHoldExpired;
+
+  /// No description provided for @ticketStartingPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ بدء الدفع…'**
+  String get ticketStartingPayment;
+
+  /// No description provided for @ticketPaymentStartedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدأت عملية الدفع'**
+  String get ticketPaymentStartedTitle;
+
+  /// No description provided for @ticketPaymentStartedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر تذاكرك في محفظتك فور تأكيد الدفع.'**
+  String get ticketPaymentStartedBody;
+
+  /// No description provided for @ticketsMyTickets.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذاكري'**
+  String get ticketsMyTickets;
+
+  /// No description provided for @ticketsWalletEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد لديك تذاكر بعد.'**
+  String get ticketsWalletEmpty;
+
+  /// No description provided for @ticketShowAtGate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرض هذا الرمز عند البوابة'**
+  String get ticketShowAtGate;
+
+  /// No description provided for @ticketCodeRefreshes.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتجدّد هذا الرمز باستمرار — افتح التطبيق عند وصولك إلى الملعب.'**
+  String get ticketCodeRefreshes;
+
+  /// No description provided for @membershipTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العضوية'**
+  String get membershipTitle;
+
+  /// No description provided for @membershipChangeOrRenew.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير العضوية أو تجديدها'**
+  String get membershipChangeOrRenew;
+
+  /// No description provided for @membershipErrorLoad.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل العضوية.'**
+  String get membershipErrorLoad;
+
+  /// No description provided for @membershipSignInToJoin.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول للانضمام.'**
+  String get membershipSignInToJoin;
+
+  /// No description provided for @membershipJoinForYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشترك لمدة سنة'**
+  String get membershipJoinForYear;
+
+  /// No description provided for @membershipPaymentStarted.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدأت عملية الدفع. ستظهر بطاقتك فور اكتمالها.'**
+  String get membershipPaymentStarted;
+
+  /// No description provided for @membershipValidUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'سارية حتى {date}'**
+  String membershipValidUntil(String date);
+
+  /// No description provided for @membershipExpiryNotice.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنتهي عضويتك خلال {days} يومًا. التجديد الآن يضيف سنة إلى تاريخ الانتهاء، فلا تخسر شيئًا بالتجديد المبكر.'**
+  String membershipExpiryNotice(int days);
+
+  /// No description provided for @membershipBenefitPoints.
+  ///
+  /// In ar, this message translates to:
+  /// **'{multiplier} نقاط على كل عملية'**
+  String membershipBenefitPoints(String multiplier);
+
+  /// No description provided for @membershipBenefitShopDiscount.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم {percent}% في متجر النادي'**
+  String membershipBenefitShopDiscount(int percent);
+
+  /// No description provided for @membershipBenefitTicketPriority.
+  ///
+  /// In ar, this message translates to:
+  /// **'التذاكر قبل {hours} ساعة من البيع العام'**
+  String membershipBenefitTicketPriority(int hours);
+
+  /// No description provided for @membershipBenefitSeasonTicket.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشتراك موسمي لكل مباراة على أرضنا'**
+  String get membershipBenefitSeasonTicket;
+
+  /// No description provided for @actionCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get actionCancel;
+
+  /// No description provided for @actionSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال'**
+  String get actionSend;
+
+  /// No description provided for @actionMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get actionMore;
+
+  /// No description provided for @fansTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمهور'**
+  String get fansTab;
+
+  /// No description provided for @postTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنشور'**
+  String get postTitle;
+
+  /// No description provided for @postActionPost.
+  ///
+  /// In ar, this message translates to:
+  /// **'انشر'**
+  String get postActionPost;
+
+  /// No description provided for @postComposeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قل رأيك'**
+  String get postComposeTitle;
+
+  /// No description provided for @postComposeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما الذي تريد قوله؟'**
+  String get postComposeHint;
+
+  /// No description provided for @postPosting.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ النشر…'**
+  String get postPosting;
+
+  /// No description provided for @postModerationNotice.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنشورات تخضع للمراجعة. أي إساءة تُحذف وقد تُفقدك حقّ النشر.'**
+  String get postModerationNotice;
+
+  /// No description provided for @postClubBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'النادي'**
+  String get postClubBadge;
+
+  /// No description provided for @postAuthorSupporter.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشجّع'**
+  String get postAuthorSupporter;
+
+  /// No description provided for @postActionLike.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعجبني'**
+  String get postActionLike;
+
+  /// No description provided for @postActionUnlike.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الإعجاب'**
+  String get postActionUnlike;
+
+  /// No description provided for @postActionReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'ردّ'**
+  String get postActionReply;
+
+  /// No description provided for @postActionStopReplying.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الردّ'**
+  String get postActionStopReplying;
+
+  /// No description provided for @postReplyingTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'ردًّا على {name}'**
+  String postReplyingTo(String name);
+
+  /// No description provided for @postCommentHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف تعليقًا'**
+  String get postCommentHint;
+
+  /// No description provided for @postNoComments.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تعليقات بعد'**
+  String get postNoComments;
+
+  /// No description provided for @postHiddenNotice.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخفى أحد المشرفين هذا المنشور.'**
+  String get postHiddenNotice;
+
+  /// No description provided for @postGone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد هذا المنشور موجودًا.'**
+  String get postGone;
+
+  /// No description provided for @postErrorLoad.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل هذا المنشور.'**
+  String get postErrorLoad;
+
+  /// No description provided for @postFeedEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شيء هنا بعد — كن أول من يقول شيئًا'**
+  String get postFeedEmpty;
+
+  /// No description provided for @postFeedNotOpenYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساحة المشجعين لم تُفتح بعد'**
+  String get postFeedNotOpenYet;
+
+  /// No description provided for @postFeedOpensLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُفتح عندما يصبح النادي جاهزًا.'**
+  String get postFeedOpensLater;
+
+  /// No description provided for @postFeedErrorLoad.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل ساحة المشجعين'**
+  String get postFeedErrorLoad;
+
+  /// No description provided for @postActionReport.
+  ///
+  /// In ar, this message translates to:
+  /// **'إبلاغ'**
+  String get postActionReport;
+
+  /// No description provided for @postActionBlock.
+  ///
+  /// In ar, this message translates to:
+  /// **'حظر'**
+  String get postActionBlock;
+
+  /// No description provided for @postActionBlockSupporter.
+  ///
+  /// In ar, this message translates to:
+  /// **'حظر هذا المشجّع'**
+  String get postActionBlockSupporter;
+
+  /// No description provided for @postBlockConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حظر {name}؟'**
+  String postBlockConfirmTitle(String name);
+
+  /// No description provided for @postBlockConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن ترى منشوراته، ولن يرى منشوراتك.'**
+  String get postBlockConfirmBody;
+
+  /// No description provided for @postReportWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما سبب الإبلاغ؟'**
+  String get postReportWhy;
+
+  /// No description provided for @postReportThanks.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الإبلاغ. سيطّلع عليه أحد المشرفين.'**
+  String get postReportThanks;
+
+  /// No description provided for @postReportSpam.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسائل مزعجة'**
+  String get postReportSpam;
+
+  /// No description provided for @postReportAbuse.
+  ///
+  /// In ar, this message translates to:
+  /// **'إساءة'**
+  String get postReportAbuse;
+
+  /// No description provided for @postReportHate.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطاب كراهية'**
+  String get postReportHate;
+
+  /// No description provided for @postReportHarassment.
+  ///
+  /// In ar, this message translates to:
+  /// **'مضايقة'**
+  String get postReportHarassment;
+
+  /// No description provided for @postReportViolence.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنف'**
+  String get postReportViolence;
+
+  /// No description provided for @postReportIllegal.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمر مخالف للقانون'**
+  String get postReportIllegal;
+
+  /// No description provided for @postReportOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب آخر'**
+  String get postReportOther;
+
+  /// No description provided for @postTimeNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآن'**
+  String get postTimeNow;
+
+  /// No description provided for @postTimeMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} د'**
+  String postTimeMinutes(int count);
+
+  /// No description provided for @postTimeHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} س'**
+  String postTimeHours(int count);
+
+  /// No description provided for @postTimeDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} ي'**
+  String postTimeDays(int count);
+
+  /// No description provided for @pointsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقاط'**
+  String get pointsTitle;
+
+  /// No description provided for @pointsAndLeaderboard.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقاط ولوحة المتصدّرين'**
+  String get pointsAndLeaderboard;
+
+  /// No description provided for @pointsYourPoints.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاطك'**
+  String get pointsYourPoints;
+
+  /// No description provided for @pointsRankOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترتيبك {rank} من {total}'**
+  String pointsRankOf(int rank, int total);
+
+  /// No description provided for @pointsLeaderboard.
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحة المتصدّرين'**
+  String get pointsLeaderboard;
+
+  /// No description provided for @pointsLeaderboardEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يسجّل أحد نقاطًا بعد.'**
+  String get pointsLeaderboardEmpty;
+
+  /// No description provided for @pointsHowEarned.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف جمعت نقاطك'**
+  String get pointsHowEarned;
+
+  /// No description provided for @pointsBalanceAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد بعدها: {balance}'**
+  String pointsBalanceAfter(int balance);
+
+  /// No description provided for @pointsReasonPrediction.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقّع نتيجة مباراة'**
+  String get pointsReasonPrediction;
+
+  /// No description provided for @pointsReasonPoll.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصويت في استطلاع'**
+  String get pointsReasonPoll;
+
+  /// No description provided for @pointsReasonCorrection.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get pointsReasonCorrection;
+
+  /// No description provided for @lineupCaptainShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'ك'**
+  String get lineupCaptainShort;
+
+  /// No description provided for @resetPasswordPasteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك لصق الرابط كاملًا إن كان أسهل'**
+  String get resetPasswordPasteHint;
 }
 
 class _AppLocalizationsDelegate

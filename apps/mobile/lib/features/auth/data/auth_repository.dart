@@ -59,7 +59,10 @@ class AuthRepository {
 
   /// Use one. Every device is signed out, including this one, so the app must return to the
   /// sign-in screen afterwards rather than assuming the session survived.
-  Future<void> resetPassword({required String token, required String password}) async {
+  Future<void> resetPassword({
+    required String token,
+    required String password,
+  }) async {
     await _api.post<Map<String, dynamic>>(
       '/auth/reset-password',
       body: {'token': token, 'password': password},

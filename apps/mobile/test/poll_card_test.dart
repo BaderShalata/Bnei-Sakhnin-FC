@@ -14,7 +14,11 @@ import 'package:sakhnin_mobile/main.dart';
 /// shown to someone who has not voted. If the card rendered a bar from a null count it
 /// would draw every option at zero, which reads as "nobody voted for this" — a statement
 /// the poll is not making.
-Poll _poll({required bool voted, int? total, List<int?> counts = const [null, null]}) => Poll(
+Poll _poll({
+  required bool voted,
+  int? total,
+  List<int?> counts = const [null, null],
+}) => Poll(
   id: 'p1',
   type: 'motm',
   question: 'من هو رجل المباراة؟',
@@ -25,8 +29,18 @@ Poll _poll({required bool voted, int? total, List<int?> counts = const [null, nu
   hasVoted: voted,
   totalVotes: total,
   options: [
-    PollOption(id: 'o1', label: 'لاعب 1', voteCount: counts[0], votedByMe: voted),
-    PollOption(id: 'o2', label: 'لاعب 2', voteCount: counts[1], votedByMe: false),
+    PollOption(
+      id: 'o1',
+      label: 'لاعب 1',
+      voteCount: counts[0],
+      votedByMe: voted,
+    ),
+    PollOption(
+      id: 'o2',
+      label: 'لاعب 2',
+      voteCount: counts[1],
+      votedByMe: false,
+    ),
   ],
 );
 
@@ -41,7 +55,9 @@ Widget _host(Poll poll) => ProviderScope(
       GlobalWidgetsLocalizations.delegate,
       GlobalCupertinoLocalizations.delegate,
     ],
-    home: Scaffold(body: PollCard(poll: poll, locale: 'ar')),
+    home: Scaffold(
+      body: PollCard(poll: poll, locale: 'ar'),
+    ),
   ),
 );
 
@@ -56,7 +72,9 @@ void main() {
     expect(find.textContaining('%'), findsNothing);
   });
 
-  testWidgets('the vote button is disabled until something is chosen', (tester) async {
+  testWidgets('the vote button is disabled until something is chosen', (
+    tester,
+  ) async {
     await tester.pumpWidget(_host(_poll(voted: false)));
     await tester.pumpAndSettle();
 
@@ -66,41 +84,50 @@ void main() {
     await tester.tap(find.text('لاعب 1'));
     await tester.pumpAndSettle();
 
-    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNotNull);
-  });
-
-  testWidgets('choosing a second option replaces the first in a single-select poll', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_host(_poll(voted: false)));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('لاعب 1'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('لاعب 2'));
-    await tester.pumpAndSettle();
-
-    // Exactly one selected, or the server would reject the vote the card just offered.
-    expect(find.byIcon(Icons.radio_button_checked), findsOneWidget);
-  });
-
-  testWidgets('after voting it shows the result and marks the supporter’s own choice', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _host(_poll(voted: true, total: 4, counts: [3, 1])),
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      isNotNull,
     );
-    await tester.pumpAndSettle();
-
-    expect(find.text('75%'), findsOneWidget);
-    expect(find.text('25%'), findsOneWidget);
-    // A tick as well as the tinted bar — colour alone says nothing in direct sun.
-    expect(find.byIcon(Icons.check_circle), findsOneWidget);
   });
 
-  testWidgets('a closed poll with no votes does not draw every bar full', (tester) async {
+  testWidgets(
+    'choosing a second option replaces the first in a single-select poll',
+    (tester) async {
+      await tester.pumpWidget(_host(_poll(voted: false)));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('لاعب 1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('لاعب 2'));
+      await tester.pumpAndSettle();
+
+      // Exactly one selected, or the server would reject the vote the card just offered.
+      expect(find.byIcon(Icons.radio_button_checked), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'after voting it shows the result and marks the supporter’s own choice',
+    (tester) async {
+      await tester.pumpWidget(
+        _host(_poll(voted: true, total: 4, counts: [3, 1])),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('75%'), findsOneWidget);
+      expect(find.text('25%'), findsOneWidget);
+      // A tick as well as the tinted bar — colour alone says nothing in direct sun.
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    },
+  );
+
+  testWidgets('a closed poll with no votes does not draw every bar full', (
+    tester,
+  ) async {
     // Dividing by a zero total is the obvious way to render 100% for everything.
-    await tester.pumpWidget(_host(_poll(voted: true, total: 0, counts: [0, 0])));
+    await tester.pumpWidget(
+      _host(_poll(voted: true, total: 0, counts: [0, 0])),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('0%'), findsNWidgets(2));

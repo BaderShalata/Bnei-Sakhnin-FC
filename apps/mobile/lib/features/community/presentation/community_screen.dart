@@ -7,6 +7,7 @@ import '../../../design_system/app_theme.dart';
 import '../../../design_system/avatar.dart';
 import '../../../design_system/brand.dart';
 import '../../../design_system/motion.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
 import '../data/community_models.dart';
 import '../data/community_repository.dart';
@@ -30,6 +31,7 @@ class CommunityScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
     final feed = ref.watch(communityFeedProvider);
     final signedIn = ref.watch(authControllerProvider) is AuthSignedIn;
 
@@ -45,7 +47,7 @@ class CommunityScreen extends ConsumerWidget {
                 if (posted ?? false) ref.invalidate(communityFeedProvider);
               },
               icon: const Icon(Icons.edit_outlined),
-              label: const Text('Post'),
+              label: Text(l10n.postActionPost),
               backgroundColor: Theme.of(context).colorScheme.primary,
               foregroundColor: Theme.of(context).colorScheme.onPrimary,
             )
@@ -132,6 +134,7 @@ class _PostCardState extends ConsumerState<_PostCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colours = theme.extension<SakhninColours>()!;
 
@@ -152,7 +155,7 @@ class _PostCardState extends ConsumerState<_PostCard> {
                 Row(
                   children: [
                     PersonAvatar(
-                      name: _post.authorName,
+                      name: _post.displayAuthorName(l10n),
                       size: SakhninTokens.space10,
                     ),
                     const SizedBox(width: SakhninTokens.space3),
@@ -171,7 +174,7 @@ class _PostCardState extends ConsumerState<_PostCard> {
                               ],
                               Flexible(
                                 child: Text(
-                                  _post.authorName,
+                                  _post.displayAuthorName(l10n),
                                   style: theme.textTheme.titleSmall,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -194,7 +197,7 @@ class _PostCardState extends ConsumerState<_PostCard> {
                                     ),
                                   ),
                                   child: Text(
-                                    'Club',
+                                    l10n.postClubBadge,
                                     style: theme.textTheme.labelSmall?.copyWith(
                                       color: colours.brandOnPrimary,
                                       fontWeight: FontWeight.w700,
@@ -205,7 +208,7 @@ class _PostCardState extends ConsumerState<_PostCard> {
                             ],
                           ),
                           Text(
-                            _relative(_post.createdAt),
+                            _relative(l10n, _post.createdAt),
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: colours.onSurfaceMuted,
                             ),
@@ -231,7 +234,9 @@ class _PostCardState extends ConsumerState<_PostCard> {
                             : null,
                         size: SakhninTokens.iconSm,
                       ),
-                      tooltip: _post.likedByMe ? 'Remove your like' : 'Like',
+                      tooltip: _post.likedByMe
+                          ? l10n.postActionUnlike
+                          : l10n.postActionLike,
                     ),
                     Text(
                       '${_post.likeCount}',
@@ -258,12 +263,12 @@ class _PostCardState extends ConsumerState<_PostCard> {
   }
 }
 
-String _relative(DateTime when) {
+String _relative(AppLocalizations l10n, DateTime when) {
   final difference = DateTime.now().difference(when);
-  if (difference.inMinutes < 1) return 'now';
-  if (difference.inHours < 1) return '${difference.inMinutes}m';
-  if (difference.inDays < 1) return '${difference.inHours}h';
-  if (difference.inDays < 7) return '${difference.inDays}d';
+  if (difference.inMinutes < 1) return l10n.postTimeNow;
+  if (difference.inHours < 1) return l10n.postTimeMinutes(difference.inMinutes);
+  if (difference.inDays < 1) return l10n.postTimeHours(difference.inHours);
+  if (difference.inDays < 7) return l10n.postTimeDays(difference.inDays);
   return '${when.day}/${when.month}';
 }
 
@@ -275,6 +280,7 @@ class _FeedUnavailable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final code = error is ApiException ? (error as ApiException).code : null;
 
     // A 404 here means the club has not switched the community on. Treating it as an error
@@ -301,17 +307,17 @@ class _FeedUnavailable extends StatelessWidget {
               const SizedBox(height: SakhninTokens.space4),
               Text(
                 notLaunched
-                    ? 'The supporters’ feed is not open yet'
+                    ? l10n.postFeedNotOpenYet
                     : offline
-                    ? 'No connection'
-                    : 'The feed could not be loaded',
+                    ? l10n.stateOffline
+                    : l10n.postFeedErrorLoad,
                 style: Theme.of(context).textTheme.titleMedium,
                 textAlign: TextAlign.center,
               ),
               if (notLaunched) ...[
                 const SizedBox(height: SakhninTokens.space2),
                 Text(
-                  'It will open when the club is ready.',
+                  l10n.postFeedOpensLater,
                   style: Theme.of(context).textTheme.bodySmall,
                   textAlign: TextAlign.center,
                 ),
@@ -342,7 +348,7 @@ class _EmptyFeed extends StatelessWidget {
             ),
             const SizedBox(height: SakhninTokens.space4),
             Text(
-              'Nothing here yet — say the first thing',
+              AppLocalizations.of(context)!.postFeedEmpty,
               style: Theme.of(context).textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),

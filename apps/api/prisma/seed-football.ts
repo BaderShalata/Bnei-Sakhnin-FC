@@ -1,9 +1,15 @@
 /**
- * Development fixtures.
+ * Development fixtures — REAL Bnei Sakhnin data, not placeholders.
  *
- * Placeholder opponents and a plausible fixture list (DATABASE_ERD.md §14). Real data
- * arrives from the fixtures provider; this exists so the app has something to render and
- * so the next-match countdown can be seen working.
+ * This file used to hold invented opponents and a made-up fixture list. It was replaced
+ * with the club's actual matches, because a demo that shows a supporter a scoreline that
+ * never happened is worse than a demo with no scoreline at all.
+ *
+ * Every match below is sourced. Where a detail could not be sourced it is marked, and
+ * nothing is filled in by guesswork. See the notes on each block.
+ *
+ * Real data still arrives from the fixtures provider in production; this exists so the app
+ * has something truthful to render before that feed is wired up.
  *
  *   npm run db:seed-football -w @sakhnin/api
  */
@@ -12,6 +18,14 @@ import { randomUUID } from 'node:crypto';
 
 const prisma = new PrismaClient();
 
+/**
+ * Ligat ha'Al clubs referenced below. All eleven are real 2026/27 top-flight clubs; the
+ * league has fourteen, and the three not listed simply do not appear in the matches seeded
+ * here. Slugs are stable, so `upsert` updates the existing row rather than adding a second
+ * copy of a club that is already in the database.
+ *
+ * 2026/27 club list: https://www.transfermarkt.us/ligat-haal/startseite/wettbewerb/ISR1
+ */
 const TEAMS = [
   {
     slug: 'bnei-sakhnin',
@@ -55,67 +69,192 @@ const TEAMS = [
     he: ['הפועל חיפה', 'ה. חיפה'],
     en: ['Hapoel Haifa', 'H. Haifa'],
   },
+  {
+    slug: 'maccabi-netanya',
+    isClub: false,
+    ar: ['مكابي نتانيا', 'نتانيا'],
+    he: ['מכבי נתניה', 'נתניה'],
+    en: ['Maccabi Netanya', 'Netanya'],
+  },
+  {
+    slug: 'maccabi-petah-tikva',
+    isClub: false,
+    ar: ['مكابي بيتح تكفا', 'م. بيتح تكفا'],
+    he: ['מכבי פתח תקווה', 'מכבי פ"ת'],
+    en: ['Maccabi Petah Tikva', 'M. Petah Tikva'],
+  },
+  {
+    slug: 'hapoel-jerusalem',
+    isClub: false,
+    ar: ['هبوعيل القدس', 'هـ. القدس'],
+    he: ['הפועל ירושלים', 'ה. ירושלים'],
+    en: ['Hapoel Jerusalem', 'H. Jerusalem'],
+  },
+  {
+    slug: 'ironi-kiryat-shmona',
+    isClub: false,
+    ar: ['عيروني كريات شمونه', 'كريات شمونه'],
+    he: ['עירוני קרית שמונה', 'ק"ש'],
+    en: ['Ironi Kiryat Shmona', 'Kiryat Shmona'],
+  },
+  {
+    slug: 'hapoel-ramat-gan',
+    isClub: false,
+    ar: ['هبوعيل رمات غان جفعاتايم', 'رمات غان'],
+    he: ['הפועל רמת גן גבעתיים', 'הפועל ר"ג'],
+    en: ['Hapoel Ramat Gan Givatayim', 'Ramat Gan'],
+  },
 ];
 
-const hours = (h: number) => new Date(Date.now() + h * 60 * 60 * 1000);
-const days = (d: number) => hours(d * 24);
+/**
+ * The seed spans two seasons, because reality does. It is currently the summer break:
+ * 2025/26 finished on 18 May 2026 and 2026/27 does not kick off until 22 August 2026.
+ * Putting last season's results under a "2026/27" label would be precisely the kind of
+ * quietly-wrong data this rewrite exists to remove.
+ */
+const SEASONS = {
+  '2025/26': { isCurrent: false },
+  '2026/27': { isCurrent: true },
+} as const;
 
-/** Kick-off times are stored UTC; these are simply offsets from now so the fixture list
- *  always straddles the present moment however long after seeding it is viewed. */
-const MATCHES = [
+type SeasonLabel = keyof typeof SEASONS;
+
+/**
+ * Kick-off *times* are the one thing here that is not sourced.
+ *
+ * The IFA fixture list publishes dates; exact kick-off times are confirmed a few weeks
+ * before each round and were not available for any of the 2026/27 fixtures below. Rather
+ * than invent a different plausible time for each match, every match uses the league's
+ * standard evening slot, so the placeholder is obvious and uniform rather than disguised
+ * as knowledge. The dates, opponents, venues and scores are all real.
+ */
+const KICKOFF_UTC = 'T17:00:00.000Z'; // 20:00 in Sakhnin (IDT, UTC+3).
+const at = (isoDate: string) => new Date(`${isoDate}${KICKOFF_UTC}`);
+
+const MATCHES: {
+  season: SeasonLabel;
+  home: string;
+  away: string;
+  at: Date;
+  status: 'finished' | 'scheduled';
+  hs?: number;
+  as?: number;
+  venue: string;
+  round: string;
+}[] = [
+  // ---------------------------------------------------------------------------------
+  // 2025/26 — real results. Sakhnin finished 11th overall (P33 W8 D10 L15, 34 pts) and
+  // stayed up; Ashdod and Bnei Reineh went down. These are the season's closing matches,
+  // all played in the relegation round. Each score is cross-checked against two sources.
+  //
+  //   https://en.wikipedia.org/wiki/2025%E2%80%9326_Israeli_Premier_League
+  //   https://www.besoccer.com/team/matches/ihoud-bnei-sakhnin-fc
+  // ---------------------------------------------------------------------------------
   {
-    home: 'maccabi-haifa',
+    // Hapoel Jerusalem 1–0 Sakhnin, Matan Hozez 29'.
+    //   https://sportsrabbi.com/en/hapoel-jerusalem-blanks-sakhnin-tiberias-downs-netanya-in-thriller-hapoel-haifa-wins-reineh-relegated/
+    season: '2025/26',
+    home: 'hapoel-jerusalem',
     away: 'bnei-sakhnin',
-    at: days(-12),
+    at: at('2026-05-10'),
     status: 'finished' as const,
     hs: 1,
-    as: 2,
+    as: 0,
+    venue: 'Teddy Stadium',
+    round: 'Relegation Round',
+  },
+  {
+    // Sakhnin 0–4 Kiryat Shmona: Halabi 25', Ugarriza 45+6' pen, Mordechai 49', Shnaper 70'.
+    //   https://www.futbol24.com/match/2026/05/13/national/Israel/Premier-League/2025-2026/Bnei-Sakhnin/vs/Ironi-KShmona
+    season: '2025/26',
+    home: 'bnei-sakhnin',
+    away: 'ironi-kiryat-shmona',
+    at: at('2026-05-13'),
+    status: 'finished' as const,
+    hs: 0,
+    as: 4,
+    venue: 'Doha Stadium',
+    round: 'Relegation Round',
+  },
+  {
+    // Final matchday of 2025/26. Hapoel Haifa 3–0 Sakhnin.
+    //   https://www.sportytrader.com/en/results-live/hapoel-haifa-bnei-sakhnin-8448135/
+    season: '2025/26',
+    home: 'hapoel-haifa',
+    away: 'bnei-sakhnin',
+    at: at('2026-05-18'),
+    status: 'finished' as const,
+    hs: 3,
+    as: 0,
     venue: 'Sammy Ofer Stadium',
+    round: 'Relegation Round',
+  },
+
+  // ---------------------------------------------------------------------------------
+  // 2026/27 — real fixtures. The IFA fixture list was published in July 2026; rounds 1–6
+  // are reproduced here. Every pairing below appears identically in at least three of:
+  //
+  //   Sport5   https://www.sport5.co.il/articles.aspx?FolderID=64&docID=547932
+  //   Sport1   https://sport1.maariv.co.il/israeli-soccer/ligat-haal/article/1875649/
+  //   365scores https://www.365scores.com/he/football/league/premier-league-42/matches
+  //   BeSoccer https://www.besoccer.com/team/matches/ihoud-bnei-sakhnin-fc
+  //
+  // Home games are at Doha Stadium, Sakhnin's own ground.
+  //   https://en.wikipedia.org/wiki/Doha_Stadium
+  // ---------------------------------------------------------------------------------
+  {
+    season: '2026/27',
+    home: 'maccabi-netanya',
+    away: 'bnei-sakhnin',
+    at: at('2026-08-22'),
+    status: 'scheduled' as const,
+    venue: 'Netanya Stadium',
     round: 'Round 1',
   },
   {
+    season: '2026/27',
     home: 'bnei-sakhnin',
-    away: 'beitar-jerusalem',
-    at: days(-6),
-    status: 'finished' as const,
-    hs: 3,
-    as: 1,
+    away: 'maccabi-petah-tikva',
+    at: at('2026-08-29'),
+    status: 'scheduled' as const,
     venue: 'Doha Stadium',
     round: 'Round 2',
   },
   {
-    home: 'hapoel-haifa',
-    away: 'bnei-sakhnin',
-    at: days(-2),
-    status: 'finished' as const,
-    hs: 0,
-    as: 0,
-    venue: 'Sammy Ofer Stadium',
-    round: 'Round 3',
-  },
-  // Deliberately close, so the countdown shows hours rather than a flat number of days.
-  {
+    season: '2026/27',
     home: 'bnei-sakhnin',
-    away: 'maccabi-tel-aviv',
-    at: hours(30),
+    away: 'beitar-jerusalem',
+    at: at('2026-09-05'),
     status: 'scheduled' as const,
     venue: 'Doha Stadium',
+    round: 'Round 3',
+  },
+  {
+    // A Monday, unlike the rest — the round straddles Rosh Hashanah.
+    season: '2026/27',
+    home: 'hapoel-haifa',
+    away: 'bnei-sakhnin',
+    at: at('2026-09-14'),
+    status: 'scheduled' as const,
+    venue: 'Sammy Ofer Stadium',
     round: 'Round 4',
   },
   {
-    home: 'hapoel-beer-sheva',
-    away: 'bnei-sakhnin',
-    at: days(8),
+    season: '2026/27',
+    home: 'bnei-sakhnin',
+    away: 'hapoel-ramat-gan',
+    at: at('2026-09-19'),
     status: 'scheduled' as const,
-    venue: 'Turner Stadium',
+    venue: 'Doha Stadium',
     round: 'Round 5',
   },
   {
-    home: 'bnei-sakhnin',
-    away: 'hapoel-haifa',
-    at: days(15),
+    season: '2026/27',
+    home: 'maccabi-tel-aviv',
+    away: 'bnei-sakhnin',
+    at: at('2026-10-10'),
     status: 'scheduled' as const,
-    venue: 'Doha Stadium',
+    venue: 'Bloomfield Stadium',
     round: 'Round 6',
   },
 ];
@@ -140,16 +279,20 @@ async function main(): Promise<void> {
     });
   }
 
-  const season = await prisma.season.upsert({
-    where: { competitionId_label: { competitionId: competition.id, label: '2026/27' } },
-    update: { isCurrent: true },
-    create: {
-      id: randomUUID(),
-      competitionId: competition.id,
-      label: '2026/27',
-      isCurrent: true,
-    },
-  });
+  const seasonIds = new Map<string, string>();
+  for (const [label, { isCurrent }] of Object.entries(SEASONS)) {
+    const row = await prisma.season.upsert({
+      where: { competitionId_label: { competitionId: competition.id, label } },
+      update: { isCurrent },
+      create: {
+        id: randomUUID(),
+        competitionId: competition.id,
+        label,
+        isCurrent,
+      },
+    });
+    seasonIds.set(label, row.id);
+  }
 
   const teamIds = new Map<string, string>();
   for (const team of TEAMS) {
@@ -183,7 +326,7 @@ async function main(): Promise<void> {
       create: {
         id: randomUUID(),
         externalRef,
-        seasonId: season.id,
+        seasonId: seasonIds.get(match.season)!,
         homeTeamId: teamIds.get(match.home)!,
         awayTeamId: teamIds.get(match.away)!,
         kickoffAt: match.at,
@@ -218,35 +361,19 @@ main()
  * entry, while the results page one tap away showed them losing 1–2 to Sakhnin. A supporter
  * who reads both is being told two different things by the same app.
  *
- * So the known results come from the match rows, and only the older part of the season —
- * which this database does not hold — is invented. That older part is padding, and it is
- * labelled as such, but it can never contradict anything visible because there is nothing
- * visible to contradict.
+ * The padding that used to sit here — an invented run of older results per team, so the
+ * table looked lived-in — has been deleted along with the invented fixtures. The current
+ * season is 2026/27 and it has not kicked off, so the honest table on 31 July 2026 is
+ * every club on nil. An empty table is a smaller lie than a full one.
  *
  * The same reasoning fixed the match timeline earlier: goals are generated FROM the
  * recorded score rather than typed alongside it, so the two cannot disagree.
+ *
+ * NOTE: the table is now scoped to the current season's own matches. It previously counted
+ * every finished match in the database, which was harmless while only one season existed
+ * and would have quietly folded last season's results into this season's table now that
+ * two do.
  */
-
-/** Older results this database does not hold, per team, oldest first. Padding only. */
-const INVENTED_HISTORY: Record<string, ('W' | 'D' | 'L')[]> = {
-  'maccabi-haifa': ['W', 'W', 'D', 'W', 'W'],
-  'bnei-sakhnin': ['W', 'L', 'W', 'W'],
-  'maccabi-tel-aviv': ['L', 'D', 'W', 'D', 'W', 'W'],
-  'hapoel-beer-sheva': ['W', 'D', 'W', 'W', 'L', 'L'],
-  'beitar-jerusalem': ['D', 'W', 'L', 'D', 'L', 'W'],
-  'hapoel-haifa': ['L', 'D', 'L', 'L', 'L'],
-};
-
-/** Goals for the invented part, chosen so the totals stay plausible. */
-const INVENTED_GOALS: Record<string, { gf: number; ga: number }> = {
-  'maccabi-haifa': { gf: 12, ga: 3 },
-  'bnei-sakhnin': { gf: 6, ga: 4 },
-  'maccabi-tel-aviv': { gf: 10, ga: 7 },
-  'hapoel-beer-sheva': { gf: 9, ga: 8 },
-  'beitar-jerusalem': { gf: 6, ga: 10 },
-  'hapoel-haifa': { gf: 3, ga: 17 },
-};
-
 export async function seedStandings(): Promise<void> {
   const prisma2 = new PrismaClient();
   try {
@@ -255,7 +382,7 @@ export async function seedStandings(): Promise<void> {
 
     const teams = await prisma2.team.findMany({ select: { id: true, slug: true } });
     const finished = await prisma2.match.findMany({
-      where: { status: 'finished' },
+      where: { status: 'finished', seasonId: season.id },
       orderBy: { kickoffAt: 'asc' },
       select: {
         homeTeamId: true,
@@ -266,7 +393,7 @@ export async function seedStandings(): Promise<void> {
     });
 
     const rows = teams.map((team) => {
-      // Real results, oldest first, so the invented history can simply precede them.
+      // Real results only, oldest first.
       const real = finished
         .filter((m) => m.homeTeamId === team.id || m.awayTeamId === team.id)
         .map((m) => {
@@ -285,17 +412,15 @@ export async function seedStandings(): Promise<void> {
           };
         });
 
-      const invented = INVENTED_HISTORY[team.slug] ?? [];
-      const inventedGoals = INVENTED_GOALS[team.slug] ?? { gf: 0, ga: 0 };
-      const outcomes = [...invented, ...real.map((r) => r.outcome)];
+      const outcomes = real.map((r) => r.outcome);
 
       return {
         team,
         won: outcomes.filter((o) => o === 'W').length,
         drawn: outcomes.filter((o) => o === 'D').length,
         lost: outcomes.filter((o) => o === 'L').length,
-        goalsFor: inventedGoals.gf + real.reduce((n, r) => n + r.gf, 0),
-        goalsAgainst: inventedGoals.ga + real.reduce((n, r) => n + r.ga, 0),
+        goalsFor: real.reduce((n, r) => n + r.gf, 0),
+        goalsAgainst: real.reduce((n, r) => n + r.ga, 0),
         // Newest first, capped at five, as the column expects.
         recentForm: outcomes.slice(-5).reverse(),
       };
@@ -304,12 +429,15 @@ export async function seedStandings(): Promise<void> {
     const table = rows
       .map((r) => ({ ...r, points: r.won * 3 + r.drawn, played: r.won + r.drawn + r.lost }))
       // Points, then goal difference, then goals scored — the league's own order, so the
-      // positions are not simply the order the teams were seeded in.
+      // positions are not simply the order the teams were seeded in. Slug last, so a
+      // not-yet-started season (every club on nil) still orders the same way every run
+      // instead of drifting with whatever order the rows came back in.
       .sort(
         (a, b) =>
           b.points - a.points ||
           b.goalsFor - b.goalsAgainst - (a.goalsFor - a.goalsAgainst) ||
-          b.goalsFor - a.goalsFor,
+          b.goalsFor - a.goalsFor ||
+          a.team.slug.localeCompare(b.team.slug),
       );
 
     let position = 1;
