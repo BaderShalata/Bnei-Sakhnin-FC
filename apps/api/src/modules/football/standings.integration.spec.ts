@@ -63,6 +63,12 @@ describe('league table against the results (integration)', () => {
       const matches = await prisma.match.findMany({
         where: {
           status: 'finished',
+          // The row's own season, not every match in the database. A standings row
+          // summarises one season, so comparing it against another season's results
+          // compares two different tables. This was correct only by accident while the
+          // seed held a single season; it broke the moment last season's real results
+          // were seeded alongside this season's fixtures.
+          seasonId: row.seasonId,
           OR: [{ homeTeamId: row.team.id }, { awayTeamId: row.team.id }],
         },
         orderBy: { kickoffAt: 'desc' },
@@ -109,6 +115,8 @@ describe('league table against the results (integration)', () => {
       const played = await prisma.match.count({
         where: {
           status: 'finished',
+          // Same season as the row, for the same reason as above.
+          seasonId: row.seasonId,
           OR: [{ homeTeamId: row.team.id }, { awayTeamId: row.team.id }],
         },
       });

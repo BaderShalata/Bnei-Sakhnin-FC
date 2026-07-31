@@ -327,100 +327,150 @@ class _ArticleCard extends StatelessWidget {
     final colours = theme.extension<SakhninColours>()!;
     final l10n = AppLocalizations.of(context)!;
 
+    final hasCover = article.coverImage != null;
+
     return Pressable(
       child: Card(
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => _openArticle(context, article),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Stack(
             children: [
-              if (article.coverImage != null)
-                ArticleCover(id: article.id, image: article.coverImage!),
-              Padding(
-                padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+              // Where the photograph would be. Not one of these articles carries a cover
+              // image, so the card that was designed around one renders as a plain white
+              // rectangle — and a feed of them reads as a page that failed to load rather
+              // than as a page with no photographs. The mark is the same answer the shop
+              // gives an unphotographed shirt, at a fraction of the strength, because here
+              // it sits behind a headline rather than beside one.
+              if (!hasCover)
+                PositionedDirectional(
+                  bottom: -SakhninTokens.space5,
+                  end: -SakhninTokens.space5,
+                  child: HorseWatermark(
+                    // Weak enough to be texture rather than an illustration. The first
+                    // attempt at 0.06 across the full card height put a pink shape behind
+                    // the summary and cost that text contrast it could not spare — the
+                    // mark is meant to stop the card looking unfinished, not to be seen.
+                    opacity: theme.brightness == Brightness.dark ? 0.05 : 0.035,
+                    size: 104,
+                    alignment: Alignment.center,
+                  ),
+                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (hasCover)
+                    ArticleCover(id: article.id, image: article.coverImage!),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.all(
+                      SakhninTokens.space4,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (article.categoryName != null)
-                          Flexible(
-                            child: Container(
-                              padding: const EdgeInsetsDirectional.symmetric(
-                                horizontal: SakhninTokens.space2,
-                                vertical: SakhninTokens.space1,
+                        Row(
+                          children: [
+                            if (article.categoryName != null)
+                              Flexible(
+                                child: _CategoryChip(article.categoryName!),
                               ),
-                              decoration: BoxDecoration(
-                                color: colours.surfaceRaised,
-                                border: Border.all(color: colours.border),
-                                borderRadius: BorderRadius.circular(
-                                  SakhninTokens.radiusFull,
+                            const Spacer(),
+                            if (article.publishedAt != null)
+                              Text(
+                                _relativeDate(context, article.publishedAt!),
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: colours.onSurfaceMuted,
                                 ),
                               ),
-                              child: Text(
-                                article.categoryName!,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.labelSmall,
-                              ),
-                            ),
-                          ),
-                        const Spacer(),
-                        if (article.publishedAt != null)
+                          ],
+                        ),
+                        const SizedBox(height: SakhninTokens.space2),
+                        ArticleTitleHero(
+                          id: article.id,
+                          title: article.title,
+                          style: theme.textTheme.titleLarge!,
+                          maxLines: 3,
+                        ),
+                        if (article.summary != null) ...[
+                          const SizedBox(height: SakhninTokens.space1),
                           Text(
-                            _relativeDate(context, article.publishedAt!),
-                            style: theme.textTheme.labelSmall?.copyWith(
+                            article.summary!,
+                            style: theme.textTheme.bodyMedium?.copyWith(
                               color: colours.onSurfaceMuted,
                             ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: SakhninTokens.space2),
-                    ArticleTitleHero(
-                      id: article.id,
-                      title: article.title,
-                      style: theme.textTheme.titleLarge!,
-                      maxLines: 3,
-                    ),
-                    if (article.summary != null) ...[
-                      const SizedBox(height: SakhninTokens.space1),
-                      Text(
-                        article.summary!,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colours.onSurfaceMuted,
-                        ),
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                    if (article.isFallbackLocale) ...[
-                      const SizedBox(height: SakhninTokens.space2),
-                      // Said out loud rather than left to look like a bug.
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.translate,
-                            size: SakhninTokens.iconXs,
-                            color: colours.onSurfaceMuted,
-                          ),
-                          const SizedBox(width: SakhninTokens.space1),
-                          Flexible(
-                            child: Text(
-                              l10n.notAvailableInYourLanguage,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: colours.onSurfaceMuted,
-                              ),
-                            ),
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
-                      ),
-                    ],
-                  ],
-                ),
+                        if (article.isFallbackLocale) ...[
+                          const SizedBox(height: SakhninTokens.space2),
+                          // Said out loud rather than left to look like a bug.
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.translate,
+                                size: SakhninTokens.iconXs,
+                                color: colours.onSurfaceMuted,
+                              ),
+                              const SizedBox(width: SakhninTokens.space1),
+                              Flexible(
+                                child: Text(
+                                  l10n.notAvailableInYourLanguage,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: colours.onSurfaceMuted,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The category, as a filled brand tint rather than a grey outline.
+///
+/// On a feed with no photographs the chip is the only colour on the card, and a grey pill
+/// on a white rectangle spends that budget on nothing. Tinted, it also does the job the
+/// outline was pretending to do: telling club announcements from match news while scrolling.
+class _CategoryChip extends StatelessWidget {
+  const _CategoryChip(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+
+    return Container(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: SakhninTokens.space3,
+        vertical: SakhninTokens.space1,
+      ),
+      decoration: BoxDecoration(
+        // Both pairs are checked against the WCAG AA floor in
+        // test/category_chip_contrast_test.dart — a tint light enough to look calm is
+        // exactly the kind that stops being readable.
+        color: dark ? SakhninTokens.red900 : SakhninTokens.red50,
+        borderRadius: BorderRadius.circular(SakhninTokens.radiusFull),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: dark ? SakhninTokens.red200 : SakhninTokens.red600,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
