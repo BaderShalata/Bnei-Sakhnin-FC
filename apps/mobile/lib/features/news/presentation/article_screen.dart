@@ -147,7 +147,12 @@ class _ArticleView extends StatelessWidget {
       children: [
         // Full-bleed, and the first thing under the bar: it is the same widget the card
         // drew, so the flight has nothing to reconcile when it arrives.
-        if (cover != null) ArticleCover(id: summary.id, image: cover),
+        //
+        // Unconditional, because the card is unconditional. Guarding on a null image here
+        // meant a story with no photograph showed a generated cover on the card and then
+        // nothing at all at the top of the article — and the hero had no landing place, so
+        // the flight silently did not happen.
+        ArticleCover(id: summary.id, image: cover, dimmed: true),
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(
             SakhninTokens.space4,

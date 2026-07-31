@@ -227,6 +227,7 @@ class _FeaturedHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final photo = article.coverImage;
 
     return Pressable(
       child: ClipRRect(
@@ -239,20 +240,54 @@ class _FeaturedHero extends StatelessWidget {
               decoration: const BoxDecoration(gradient: _gradient),
               child: Stack(
                 children: [
+                  // A photograph, where the club has supplied one. The lead card is the
+                  // most prominent thing in the app and it was ignoring the cover entirely
+                  // — a picture uploaded for the top story appeared only after a supporter
+                  // had already tapped through to read it.
+                  if (photo != null)
+                    Positioned.fill(
+                      child: Image.network(
+                        photo.url,
+                        fit: BoxFit.cover,
+                        // A photograph that fails to load must leave the gradient behind
+                        // it, not a grey hole: the card underneath is already the club's.
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        loadingBuilder: (context, child, progress) =>
+                            progress == null ? child : const SizedBox.shrink(),
+                      ),
+                    ),
+                  // A scrim, only over a photograph. Without it the headline's legibility
+                  // depends on whatever happens to be in the picture behind it, which is
+                  // not something a feed can promise.
+                  if (photo != null)
+                    const Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0x40000000), Color(0xCC4A0000)],
+                          ),
+                        ),
+                      ),
+                    ),
                   // The horse anchored into the trailing bottom corner and cropped by the
                   // card, the way it sits on a shirt. Now that the mark mirrors it can be
                   // placed on purpose instead of hovering in the middle of the card, where
                   // it was equally in the way of an Arabic headline and an English one.
-                  const PositionedDirectional(
-                    end: -SakhninTokens.space8,
-                    bottom: -SakhninTokens.space6,
-                    child: HorseWatermark(
-                      opacity: 0.18,
-                      size: 168,
-                      tint: Colors.white,
-                      alignment: Alignment.center,
+                  // Dropped when there is a photograph — two textures fighting is worse
+                  // than either alone.
+                  if (photo == null)
+                    const PositionedDirectional(
+                      end: -SakhninTokens.space8,
+                      bottom: -SakhninTokens.space6,
+                      child: HorseWatermark(
+                        opacity: 0.18,
+                        size: 168,
+                        tint: Colors.white,
+                        alignment: Alignment.center,
+                      ),
                     ),
-                  ),
                   Padding(
                     padding: const EdgeInsetsDirectional.all(
                       SakhninTokens.space5,
