@@ -150,20 +150,18 @@ ADMIN_PASSWORD="$(openssl rand -base64 24)" \
   npm run create-admin -w @sakhnin/api -- --email you@club.test --role super_admin
 ```
 
-### 6. There is no password reset, and that blocks launch
+### 6. ~~There is no password reset, and that blocks launch~~ — resolved 2026-07-30/31
 
-Not a defect — a feature that does not exist. `/auth` offers register, verify-email, login,
-refresh, logout, logout-all and me. Nothing else. A supporter who forgets their password has
-no route back into their account, and neither does anyone helping them: the admin has no user
-management screen either.
+Built in `161f191` (API) and `f4054d9` (the screens), with the security decisions this
+section said needed making, made and written down in those commit messages: a reset
+revokes every session in the same transaction as the password change; the request
+endpoint is enumeration-safe with a 250ms floor; tokens are hashed, single-use, one live
+per account; and a reset also verifies the address, because reading the inbox proves what
+the verification email asks for. Re-verified 2026-08-04: `/auth` now offers
+`forgot-password` and `reset-password`, and the app has the screens, including a token
+field tested against the things people actually paste.
 
-Entry 47 fixed the neighbouring dead end (a verification link that went astray), because
-that one had a safe answer inside registration. This one does not, and I have not invented
-it: a reset flow needs its own token lifecycle, its own rate limiting, its own enumeration
-surface, and a decision about whether a reset revokes existing sessions. Those are choices
-with security weight, not implementation details.
-
-It should exist before a real supporter registers.
+The admin still has no user management screen — that part of this item stands.
 
 ### 7. Decisions I made that you may want to revisit
 

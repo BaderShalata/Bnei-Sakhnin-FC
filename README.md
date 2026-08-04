@@ -3,22 +3,25 @@
 The official mobile platform for **Bnei Sakhnin Football Club** — mobile apps, backend API,
 administration dashboard, and stadium ticket scanner.
 
-> **Status, corrected 2026-07-29: phases 1 and 2 are built.**
-> This said "the directory skeleton exists; most applications are not yet implemented", which
-> was true when it was written and stopped being true some time ago. The API, the Flutter
-> supporter app and the Next.js admin all run against a real database — news, matches, league
-> table, squad, staff, search, favourites and notification settings. Ticketing, commerce and
-> community are **not started**, and push notifications are blocked on Firebase credentials.
+> **Status, corrected 2026-08-04: every phase is built; none of the gated ones has passed
+> its gate.** The 2026-07-29 version of this note said ticketing, commerce and community
+> were not started, which stopped being true within the day. The API, Flutter supporter
+> app, Next.js admin and the stadium scanner all run against a real database — content,
+> football, ticketing with offline scanning, the shop (pickup only), community (flag off),
+> memberships and season tickets, password reset, refunds, and a gate override. What
+> "built" does **not** mean is launchable: the payment provider is still a mock, the gates
+> in `docs/IMPLEMENTATION_PLAN.md` §"What Built means" are about people and process
+> (a simulated match day, an accountant, a moderator rota), and push notifications are
+> blocked on Firebase credentials.
 >
 > `CHANGELOG.md` is the current record. `docs/OVERNIGHT_LOG.md` § Needs you lists what only
-> the club can do. `docs/IMPLEMENTATION_PLAN.md` is the original plan and its own status table
-> has not kept up.
+> the club can do.
 
 ---
 
 ## Repository layout
 
-Seven of these hold a README and nothing else, and they are marked as such — a directory
+Six of these hold a README and nothing else, and they are marked as such — a directory
 that exists reads as a thing that exists.
 
 ```
@@ -26,7 +29,7 @@ apps/
   mobile/          Flutter — iOS + Android supporter app            built
   api/             NestJS — backend API and workers                 built
   admin/           Next.js — staff administration dashboard         built
-  ticket-scanner/  Flutter — stadium entry scanner, staff only      empty (Phase 4)
+  ticket-scanner/  Flutter — stadium entry scanner, staff only      built
 
 packages/
   design-tokens/   Single source of truth for colour, type, spacing built
@@ -72,7 +75,8 @@ It needs a git-ignored `legacy/ios-swiftui/Config/Local.user.xcconfig` — copy
 
 ## Getting started
 
-Prerequisites: Docker, Node 20+, Flutter (stable), Xcode (iOS), Android Studio (Android).
+Prerequisites: Docker, Node 22 (`.nvmrc`; `engines` enforces `>=22 <23`), Flutter (stable),
+Xcode (iOS), Android Studio (Android).
 
 This said the Firestore rules were "the only test suite that runs today" and that the local
 stack "arrives with the Phase 1 backend foundation". Both arrived; here is the real thing.
