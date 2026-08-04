@@ -288,14 +288,17 @@ class _Section extends StatelessWidget {
                 ],
               ),
             ),
-            Container(
-              decoration: BoxDecoration(
-                color: colours.surfaceRaised,
-                border: Border.all(color: colours.border),
+            // A Material, not a decorated Container: a ListTile paints its tap splash on
+            // the nearest Material ancestor, and an opaque Container in between leaves
+            // the rows with working switches and no visible press at all. The shape
+            // carries the border, and the clip keeps the first and last rows' splashes
+            // inside the rounded corners rather than painting over them.
+            Material(
+              color: colours.surfaceRaised,
+              shape: RoundedRectangleBorder(
+                side: BorderSide(color: colours.border),
                 borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
               ),
-              // Clipped so the first and last rows' splashes stay inside the rounded
-              // corners rather than painting over them.
               clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [

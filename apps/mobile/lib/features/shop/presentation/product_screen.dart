@@ -52,15 +52,21 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
       ref.invalidate(_productProvider(widget.slug));
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
+      // Captured now, not looked up in the action: a floating snackbar outlives this
+      // screen, and a supporter who adds a shirt, taps back, and then taps the action
+      // was reaching through an unmounted State's context — a crash, found by driving
+      // exactly that sequence. The navigator itself survives the pop, and opening the
+      // cart from wherever they are now is precisely what the action promises.
+      final navigator = Navigator.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.shopAddedToBasket(variant.label)),
           behavior: SnackBarBehavior.floating,
           action: SnackBarAction(
             label: l10n.cartTitle,
-            onPressed: () => Navigator.of(
-              context,
-            ).push(MaterialPageRoute<void>(builder: (_) => const CartScreen())),
+            onPressed: () => navigator.push(
+              MaterialPageRoute<void>(builder: (_) => const CartScreen()),
+            ),
           ),
         ),
       );

@@ -28,6 +28,10 @@ void main() {
   Future<void> settle(WidgetTester tester, [int seconds = 4]) async {
     await tester.pump();
     await tester.pump(Duration(seconds: seconds));
+    // Wall-clock time as well as pumped time: in the live binding a pump's duration does
+    // not reliably elapse on the real clock, so an Entrance can still be at opacity 0
+    // when the surface is captured — a healthy screen photographed as blank white.
+    await Future<void>.delayed(const Duration(seconds: 1));
     await tester.pump(const Duration(milliseconds: 400));
   }
 
@@ -79,6 +83,16 @@ void main() {
     await settle(tester, 5);
     await binding.takeScreenshot('$locale-04-matches');
 
+    // Scrolled to, not assumed visible. The screen's ListView builds lazily, and the
+    // man-of-the-match poll above the standings button is tall enough on a seeded match
+    // day to push it off screen — which is exactly what a supporter's thumb solves and a
+    // bare finder does not. This step failed for six days before anyone re-ran the sweep.
+    await tester.scrollUntilVisible(
+      find.byIcon(Icons.table_chart_outlined),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await settle(tester, 1);
     await tester.tap(find.byIcon(Icons.table_chart_outlined));
     await settle(tester, 5);
     await binding.takeScreenshot('$locale-05-standings');
@@ -107,6 +121,14 @@ void main() {
     await tester.tap(find.byIcon(Icons.person_outline));
     await settle(tester, 2);
     await binding.takeScreenshot('$locale-09-account');
+    // Same lazy-list rule as the standings button: the account list has grown rows
+    // (points, membership, wallet) above this one since the step was written.
+    await tester.scrollUntilVisible(
+      find.byIcon(Icons.notifications_outlined),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await settle(tester, 1);
     await tester.tap(find.byIcon(Icons.notifications_outlined));
     await settle(tester, 5);
     await binding.takeScreenshot('$locale-10-notifications');

@@ -136,8 +136,11 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
                   MaterialPageRoute<void>(
                     builder: (_) => BuyTicketsScreen(
                       matchId: _next!.id,
+                      // matchVersus, not a literal ' v ': the countdown card already
+                      // says «ضد», and a Latin letter inside an Arabic title was how
+                      // this screen's heading read until somebody noticed.
                       matchLabel:
-                          '${_next!.homeTeam.shortName} v ${_next!.awayTeam.shortName}',
+                          '${_next!.homeTeam.shortName} ${l10n.matchVersus} ${_next!.awayTeam.shortName}',
                     ),
                   ),
                 ),
@@ -390,78 +393,94 @@ class _MatchRow extends StatelessWidget {
           margin: const EdgeInsetsDirectional.only(
             bottom: SakhninTokens.space2,
           ),
-          padding: const EdgeInsetsDirectional.all(SakhninTokens.space3),
+          // The red edge is a strip inside the card, not a border side. A borderRadius is
+          // only legal on a border whose four sides match — a differently-coloured start
+          // side threw on every paint of a club row, an exception the drive run missed for
+          // as long as the poll happened to keep these rows below the fold.
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: colours.surfaceRaised,
-            // The club's own fixtures carry a red edge on the leading side. Bold text alone
-            // was doing this job, and bold text is not what the eye finds while scrolling
-            // past a season of rows.
-            border: BorderDirectional(
-              top: BorderSide(color: colours.border),
-              bottom: BorderSide(color: colours.border),
-              end: BorderSide(color: colours.border),
-              start: BorderSide(
-                color: ours ? theme.colorScheme.primary : colours.border,
-                width: ours ? SakhninTokens.space1 / 2 : 1,
-              ),
-            ),
+            border: Border.all(color: colours.border),
             borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
           ),
-          child: Row(
+          child: Stack(
             children: [
-              SizedBox(
-                width: 56,
-                child: Text(
-                  '${local.day}/${local.month}',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: colours.onSurfaceMuted,
-                  ),
+              // The club's own fixtures carry a red edge on the leading side. Bold text
+              // alone was doing this job, and bold text is not what the eye finds while
+              // scrolling past a season of rows.
+              if (ours)
+                PositionedDirectional(
+                  start: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: SakhninTokens.space1 / 2,
+                  child: ColoredBox(color: theme.colorScheme.primary),
                 ),
-              ),
-              Expanded(
-                child: Text(
-                  '${match.homeTeam.shortName} — ${match.awayTeam.shortName}',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    // Bold the club's own fixtures so a supporter finds theirs at a glance.
-                    fontWeight: (match.homeTeam.isClub || match.awayTeam.isClub)
-                        ? FontWeight.w600
-                        : FontWeight.w400,
-                  ),
-                ),
-              ),
-              if (match.hasScore)
-                // Same reasoning as the scoreline above: separate widgets, so the digits
-                // mirror with the team names instead of staying where they are.
-                Row(
-                  mainAxisSize: MainAxisSize.min,
+              Padding(
+                padding: const EdgeInsetsDirectional.all(SakhninTokens.space3),
+                child: Row(
                   children: [
-                    Text(
-                      '${match.homeScore}',
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                    SizedBox(
+                      width: 56,
+                      child: Text(
+                        '${local.day}/${local.month}',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colours.onSurfaceMuted,
+                        ),
                       ),
                     ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: SakhninTokens.space1,
+                    Expanded(
+                      child: Text(
+                        '${match.homeTeam.shortName} — ${match.awayTeam.shortName}',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          // Bold the club's own fixtures so a supporter finds theirs at a glance.
+                          fontWeight:
+                              (match.homeTeam.isClub || match.awayTeam.isClub)
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                        ),
                       ),
-                      child: Text('-'),
                     ),
-                    Text(
-                      '${match.awayScore}',
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                    if (match.hasScore)
+                      // Same reasoning as the scoreline above: separate widgets, so the digits
+                      // mirror with the team names instead of staying where they are.
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${match.homeScore}',
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: SakhninTokens.space1,
+                            ),
+                            child: Text('-'),
+                          ),
+                          Text(
+                            '${match.awayScore}',
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
+                      )
+                    else
+                      Text(
+                        '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
-                    ),
                   ],
-                )
-              else
-                Text(
-                  '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}',
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
                 ),
+              ),
             ],
           ),
         ),

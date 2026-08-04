@@ -3,8 +3,10 @@ import { randomUUID } from 'node:crypto';
 
 import { closeDatabase, prisma } from '@/test/integration-setup';
 import { CartService } from './cart.service';
+import { CatalogueService } from './catalogue.service';
 import { ShopCheckoutService } from './shop-checkout.service';
 import { AdminShopService } from './admin-shop.service';
+import type { MediaService } from '@/modules/media/media.service';
 import type { PrismaService } from '@/shared/database/prisma.service';
 import type { MembershipService } from '@/modules/membership/membership.service';
 import { NO_MEMBERSHIP } from '@/modules/membership/benefits';
@@ -593,5 +595,37 @@ describe('stock movements', () => {
     await expect(
       admin().moveStock(variantId, -2, 'adjustment', 'Counted the shelf', user),
     ).resolves.toEqual({ onHand: 3 });
+  });
+});
+
+describe('the shop window', () => {
+  it('offers sizes in wear order, not insertion order', async () => {
+    // Deliberately scrambled, all at one price — the exact case where the database's
+    // price ordering has nothing to say and the app used to show M, S, XL, L.
+    const productId = randomUUID();
+    await prisma.product.create({
+      data: {
+        id: productId,
+        slug: `probe-sizes-${productId.slice(0, 8)}`,
+        status: 'active',
+        fromPriceMinor: 24_900,
+        translations: { create: [{ id: randomUUID(), locale: 'ar', name: 'قميص' }] },
+        variants: {
+          create: ['M', 'S', 'XL', 'L'].map((size) => ({
+            id: randomUUID(),
+            sku: `PROBE-${size}-${productId.slice(0, 8)}`,
+            size,
+            priceMinor: 24_900,
+            onHand: 5,
+          })),
+        },
+      },
+    });
+    products.push(productId);
+
+    // Media is only consulted for products with an image, and this probe has none.
+    const catalogue = new CatalogueService(db, undefined as unknown as MediaService);
+    const view = await catalogue.bySlug(`probe-sizes-${productId.slice(0, 8)}`, 'ar');
+    expect(view.variants.map((v) => v.size)).toEqual(['S', 'M', 'L', 'XL']);
   });
 });

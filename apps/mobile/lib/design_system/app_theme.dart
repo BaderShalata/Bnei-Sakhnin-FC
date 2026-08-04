@@ -317,6 +317,16 @@ abstract final class AppTheme {
         iconTheme: const IconThemeData(color: SakhninTokens.white),
         actionsIconTheme: const IconThemeData(color: SakhninTokens.white),
       ),
+      // The only TabBar in the app sits inside the AppBar, whose foreground is white in
+      // both modes — and Material's default tab label is onSurface, which on the club-red
+      // bar rendered the match-detail tabs as dark red on red. Nobody had seen it: the
+      // ten-shot sweep never opened a match.
+      tabBarTheme: TabBarThemeData(
+        labelColor: SakhninTokens.white,
+        unselectedLabelColor: SakhninTokens.white.withValues(alpha: 0.72),
+        indicatorColor: SakhninTokens.white,
+        dividerColor: Colors.transparent,
+      ),
       // Six destinations leaves about sixty points a label, and "Community" wrapped onto two
       // lines — which pushed the whole row taller and read as a rendering fault. Showing the
       // label only for the selected destination fixes it without dropping a section, and gives

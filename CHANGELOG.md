@@ -9,6 +9,47 @@ This project will adopt [Semantic Versioning](https://semver.org/) from the firs
 
 ## [Unreleased]
 
+### The screens nobody had photographed (2026-08-04)
+
+The Arabic drive sweep had been failing silently since 2026-07-29 — the man-of-the-match
+poll pushed its tap targets below the fold, where a lazy ListView builds nothing and a
+bare finder finds nothing — and no harness had ever opened the screens phases 4–7 added.
+Fixing the sweep and writing a deeper one (points, membership, wallet, buy-tickets, match
+detail, product, a cart with something in it, the fans tab) surfaced five real defects,
+each fixed where it lived:
+
+#### Fixed
+
+- **Every club-marked fixture row threw on paint.** The restyle's red leading edge was a
+  border side, and a `borderRadius` is only legal on a border whose four sides match. The
+  drive run that signed it off never saw it — the poll happened to keep every row below
+  the fold. The edge is now a clipped strip inside the card, and a sabotage-verified
+  widget test (`club_row_paint_test.dart`) puts a club row on screen so it can never again
+  pass unpainted.
+- **All eight notification-settings rows had invisible tap feedback.** The section panel
+  was an opaque decorated Container with no Material between it and the tiles, so ink
+  splashes painted behind the fill. The panel is now a shaped Material — same border,
+  same corners, working ink.
+- **Adding a shirt, tapping back, then tapping the snackbar's basket action crashed** —
+  the action closed over the popped screen's context. It now captures the navigator,
+  which survives the pop and is what the action meant anyway.
+- **The buy-tickets title said "نتانيا v سخنين".** The `matchVersus` key («ضد») existed
+  and the countdown card already used it; the call site building this label did not.
+- **The match-detail tabs were dark red on club red.** No TabBarTheme existed, so
+  Material's `onSurface` default applied on the one TabBar in the app — which sits in the
+  AppBar, whose foreground is white in both modes. Labels and indicator are now white.
+- **Shirt sizes came back M, S, XL, L.** The catalogue ordered variants by price alone,
+  and every size costs the same, so insertion order shipped. Sizes now sort in wear order
+  within a price, with an integration test that fails if the sort is removed.
+
+#### Harness
+
+- `rtl_sweep_test` scrolls to lazily-built targets instead of assuming them on screen;
+  `deep_sweep_test` covers the deeper screens; both settle on the wall clock before
+  capturing, because a pump's duration does not reliably elapse in the live binding and
+  two healthy screens had photographed as blank white. Both sweeps now pass in Arabic
+  with zero rendering exceptions.
+
 ### Dependency remediation — NestJS 11, and a production audit that reads zero (2026-08-04)
 
 The overnight log's standing item 4 — seventeen vulnerabilities in shipped dependencies,

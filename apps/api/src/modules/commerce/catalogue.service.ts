@@ -49,6 +49,18 @@ type ProductRow = {
   }[];
 };
 
+/**
+ * Wear order for garment sizes. Unknown sizes sort after known ones (by SKU, so the order
+ * is at least stable), and a null size — a scarf, a mug — is a one-variant product where
+ * order cannot matter.
+ */
+const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'];
+function sizeRank(size: string | null): number {
+  if (size === null) return -1;
+  const i = SIZE_ORDER.indexOf(size.toUpperCase());
+  return i === -1 ? SIZE_ORDER.length : i;
+}
+
 const withDetail = {
   translations: true,
   category: { select: { slug: true } },
@@ -108,15 +120,25 @@ export class CatalogueService {
 
   private async toView(product: ProductRow, locale: string): Promise<ProductView> {
     const resolved = resolveTranslation(product.translations, locale);
-    const variants = product.variants.map((v) => ({
-      id: v.id,
-      sku: v.sku,
-      size: v.size,
-      colour: v.colour,
-      priceMinor: v.priceMinor,
-      currency: v.currency,
-      available: Math.max(0, v.onHand - v.reserved),
-    }));
+    const variants = product.variants
+      .map((v) => ({
+        id: v.id,
+        sku: v.sku,
+        size: v.size,
+        colour: v.colour,
+        priceMinor: v.priceMinor,
+        currency: v.currency,
+        available: Math.max(0, v.onHand - v.reserved),
+      }))
+      // Price first (the database's order), then wear order within a price. Every shirt
+      // size costs the same, so the price sort alone collapsed to insertion order and the
+      // app offered M, S, XL, L — a row a shopper reads twice to find their size.
+      .sort(
+        (a, b) =>
+          a.priceMinor - b.priceMinor ||
+          sizeRank(a.size) - sizeRank(b.size) ||
+          a.sku.localeCompare(b.sku),
+      );
 
     return {
       id: product.id,
