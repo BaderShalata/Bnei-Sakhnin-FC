@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { ImageField } from '../content/image-field';
 import { useFormFields, useFormFlag } from '@/lib/use-form-fields';
+import type { ApiOk } from '@/lib/contract';
 import { savePlayer, type SaveState } from './actions';
 import styles from '../content/content.module.css';
 
@@ -16,27 +17,11 @@ const LOCALES = [
 
 const POSITIONS = ['goalkeeper', 'defender', 'midfielder', 'forward'];
 
-interface Translation {
-  locale: string;
-  fullName: string;
-  shortName: string;
-  biography: string | null;
-}
-
 interface Props {
-  player?: {
-    id: string;
-    slug: string;
-    version: number;
-    position: string;
-    squadNumber: number | null;
-    nationality: string | null;
-    heightCm: number | null;
-    dateOfBirth: string | null;
-    isActive: boolean;
-    photo?: { id: string; url: string } | null;
-    translations: Translation[];
-  };
+  // The contract's shape, not a local redeclaration of it. The hand-written version this
+  // replaces claimed `photo.url` was required; the API has always been allowed to omit it
+  // for an asset that is not ready, and only the contract knew.
+  player?: ApiOk<'/admin/squad/players/{id}'>;
 }
 
 const initial: SaveState = {};

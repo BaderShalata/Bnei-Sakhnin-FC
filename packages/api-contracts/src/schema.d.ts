@@ -2188,8 +2188,66 @@ export interface components {
         SetMinuteDto: Record<string, never>;
         AddEventDto: Record<string, never>;
         RetractDto: Record<string, never>;
+        AdminPlayerRowDto: {
+            id: string;
+            slug: string;
+            squadNumber: number | null;
+            position: string;
+            isActive: boolean;
+            version: number;
+            locales: string[];
+            name: string;
+        };
+        AdminMediaRefDto: {
+            id: string;
+            url?: string;
+            altText?: string | null;
+        };
+        AdminPlayerTranslationDto: {
+            locale: string;
+            fullName: string;
+            shortName: string;
+            biography: string | null;
+        };
+        AdminPlayerDetailDto: {
+            id: string;
+            slug: string;
+            position: string;
+            squadNumber: number | null;
+            nationality: string | null;
+            heightCm: number | null;
+            /** @description ISO date, yyyy-mm-dd */
+            dateOfBirth: string | null;
+            isActive: boolean;
+            version: number;
+            photo: components["schemas"]["AdminMediaRefDto"] | null;
+            translations: components["schemas"]["AdminPlayerTranslationDto"][];
+        };
         UpsertPlayerDto: Record<string, never>;
         UpdatePlayerDto: Record<string, never>;
+        AdminStaffRowDto: {
+            id: string;
+            slug: string;
+            role: string;
+            sortOrder: number;
+            isActive: boolean;
+            locales: string[];
+            name: string;
+        };
+        AdminStaffTranslationDto: {
+            locale: string;
+            fullName: string;
+            roleName: string;
+        };
+        AdminStaffDetailDto: {
+            id: string;
+            slug: string;
+            role: string;
+            sortOrder: number;
+            isActive: boolean;
+            photo: components["schemas"]["AdminMediaRefDto"] | null;
+            translations: components["schemas"]["AdminStaffTranslationDto"][];
+        };
         UpsertStaffDto: Record<string, never>;
         CreateUploadUrlDto: Record<string, never>;
         ConfirmUploadDto: Record<string, never>;
@@ -3106,7 +3164,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminPlayerRowDto"][];
+                };
             };
         };
     };
@@ -3127,7 +3187,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminPlayerDetailDto"];
+                };
             };
         };
     };
@@ -3146,7 +3208,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminPlayerDetailDto"];
+                };
             };
         };
     };
@@ -3169,7 +3233,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminPlayerDetailDto"];
+                };
             };
         };
     };
@@ -3186,7 +3252,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminStaffRowDto"][];
+                };
             };
         };
     };
@@ -3207,7 +3275,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminStaffDetailDto"];
+                };
             };
         };
     };
@@ -3226,7 +3296,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminStaffDetailDto"];
+                };
             };
         };
     };
@@ -3249,7 +3321,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminStaffDetailDto"];
+                };
             };
         };
     };

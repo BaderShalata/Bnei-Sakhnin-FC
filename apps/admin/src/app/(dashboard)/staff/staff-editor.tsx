@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import { ImageField } from '../content/image-field';
 import { useFormFields, useFormFlag } from '@/lib/use-form-fields';
+import type { ApiOk } from '@/lib/contract';
 import { saveStaff, type SaveState } from './actions';
 import styles from '../content/content.module.css';
 
@@ -25,22 +26,9 @@ const ROLES = [
   'manager',
 ];
 
-interface Translation {
-  locale: string;
-  fullName: string;
-  roleName: string;
-}
-
 interface Props {
-  staff?: {
-    id: string;
-    slug: string;
-    role: string;
-    sortOrder: number;
-    isActive: boolean;
-    photo?: { id: string; url: string } | null;
-    translations: Translation[];
-  };
+  // The contract's shape, not a local redeclaration — see the player editor.
+  staff?: ApiOk<'/admin/squad/staff/{id}'>;
 }
 
 const initial: SaveState = {};

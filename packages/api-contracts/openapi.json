@@ -978,7 +978,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminPlayerRowDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "All players, active and inactive",
@@ -1001,7 +1011,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPlayerDetailDto"
+                }
+              }
+            }
           }
         },
         "summary": "Add a player",
@@ -1025,7 +1042,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPlayerDetailDto"
+                }
+              }
+            }
           }
         },
         "summary": "One player with every translation",
@@ -1058,7 +1082,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPlayerDetailDto"
+                }
+              }
+            }
           }
         },
         "summary": "Update a player",
@@ -1073,7 +1104,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminStaffRowDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "All staff, active and inactive",
@@ -1096,7 +1137,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminStaffDetailDto"
+                }
+              }
+            }
           }
         },
         "summary": "Add a staff member",
@@ -1120,7 +1168,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminStaffDetailDto"
+                }
+              }
+            }
           }
         },
         "summary": "One staff member with every translation",
@@ -1153,7 +1208,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminStaffDetailDto"
+                }
+              }
+            }
           }
         },
         "summary": "Update a staff member",
@@ -3823,6 +3885,156 @@
         "type": "object",
         "properties": {}
       },
+      "AdminPlayerRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "squadNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "position": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "number"
+          },
+          "locales": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "squadNumber",
+          "position",
+          "isActive",
+          "version",
+          "locales",
+          "name"
+        ]
+      },
+      "AdminMediaRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "altText": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "AdminPlayerTranslationDto": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "shortName": {
+            "type": "string"
+          },
+          "biography": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "locale",
+          "fullName",
+          "shortName",
+          "biography"
+        ]
+      },
+      "AdminPlayerDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string"
+          },
+          "squadNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "nationality": {
+            "type": "string",
+            "nullable": true
+          },
+          "heightCm": {
+            "type": "number",
+            "nullable": true
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "nullable": true,
+            "description": "ISO date, yyyy-mm-dd"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "number"
+          },
+          "photo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminMediaRefDto"
+              }
+            ]
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminPlayerTranslationDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "position",
+          "squadNumber",
+          "nationality",
+          "heightCm",
+          "dateOfBirth",
+          "isActive",
+          "version",
+          "photo",
+          "translations"
+        ]
+      },
       "UpsertPlayerDto": {
         "type": "object",
         "properties": {}
@@ -3830,6 +4042,107 @@
       "UpdatePlayerDto": {
         "type": "object",
         "properties": {}
+      },
+      "AdminStaffRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "locales": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "role",
+          "sortOrder",
+          "isActive",
+          "locales",
+          "name"
+        ]
+      },
+      "AdminStaffTranslationDto": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "roleName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "locale",
+          "fullName",
+          "roleName"
+        ]
+      },
+      "AdminStaffDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "photo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminMediaRefDto"
+              }
+            ]
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminStaffTranslationDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "role",
+          "sortOrder",
+          "isActive",
+          "photo",
+          "translations"
+        ]
       },
       "UpsertStaffDto": {
         "type": "object",

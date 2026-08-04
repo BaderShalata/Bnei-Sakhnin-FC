@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Post, Put } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsArray,
@@ -23,6 +23,12 @@ import {
   type AuthenticatedUser,
 } from '@/shared/authz/authz.decorators';
 import { PERMISSIONS } from '@/shared/authz/permissions';
+import {
+  AdminPlayerDetailDto,
+  AdminPlayerRowDto,
+  AdminStaffDetailDto,
+  AdminStaffRowDto,
+} from './admin-squad.responses';
 import { AdminSquadService } from './admin-squad.service';
 
 class PlayerTranslationDto {
@@ -103,24 +109,33 @@ class UpsertStaffDto {
 export class AdminSquadController {
   constructor(private readonly squad: AdminSquadService) {}
 
+  // The declared return types are half the point: they make tsc check the service's real
+  // return values against the same classes the contract publishes, so a renamed field
+  // cannot update the code and leave openapi.json lying.
   @Get('players')
   @RequirePermissions(PERMISSIONS.PLAYER_MANAGE)
   @ApiOperation({ summary: 'All players, active and inactive' })
-  list() {
+  @ApiOkResponse({ type: [AdminPlayerRowDto] })
+  list(): Promise<AdminPlayerRowDto[]> {
     return this.squad.list();
   }
 
   @Get('players/:id')
   @RequirePermissions(PERMISSIONS.PLAYER_MANAGE)
   @ApiOperation({ summary: 'One player with every translation' })
-  byId(@Param('id') id: string) {
+  @ApiOkResponse({ type: AdminPlayerDetailDto })
+  byId(@Param('id') id: string): Promise<AdminPlayerDetailDto> {
     return this.squad.byId(id);
   }
 
   @Post('players')
   @RequirePermissions(PERMISSIONS.PLAYER_MANAGE)
   @ApiOperation({ summary: 'Add a player' })
-  create(@Body() dto: UpsertPlayerDto, @CurrentUser() user: AuthenticatedUser) {
+  @ApiCreatedResponse({ type: AdminPlayerDetailDto })
+  create(
+    @Body() dto: UpsertPlayerDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<AdminPlayerDetailDto> {
     return this.squad.create(dto, user.id);
   }
 
@@ -132,32 +147,39 @@ export class AdminSquadController {
       'Optimistically locked. Squad numbers are unique among active players — two ' +
       'number 9s makes every lineup ambiguous.',
   })
+  @ApiOkResponse({ type: AdminPlayerDetailDto })
   update(
     @Param('id') id: string,
     @Body() dto: UpdatePlayerDto,
     @CurrentUser() user: AuthenticatedUser,
-  ) {
+  ): Promise<AdminPlayerDetailDto> {
     return this.squad.update(id, dto.version, dto, user.id);
   }
 
   @Get('staff')
   @RequirePermissions(PERMISSIONS.PLAYER_MANAGE)
   @ApiOperation({ summary: 'All staff, active and inactive' })
-  listStaff() {
+  @ApiOkResponse({ type: [AdminStaffRowDto] })
+  listStaff(): Promise<AdminStaffRowDto[]> {
     return this.squad.listStaff();
   }
 
   @Get('staff/:id')
   @RequirePermissions(PERMISSIONS.PLAYER_MANAGE)
   @ApiOperation({ summary: 'One staff member with every translation' })
-  staffById(@Param('id') id: string) {
+  @ApiOkResponse({ type: AdminStaffDetailDto })
+  staffById(@Param('id') id: string): Promise<AdminStaffDetailDto> {
     return this.squad.staffById(id);
   }
 
   @Post('staff')
   @RequirePermissions(PERMISSIONS.PLAYER_MANAGE)
   @ApiOperation({ summary: 'Add a staff member' })
-  createStaff(@Body() dto: UpsertStaffDto, @CurrentUser() user: AuthenticatedUser) {
+  @ApiCreatedResponse({ type: AdminStaffDetailDto })
+  createStaff(
+    @Body() dto: UpsertStaffDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<AdminStaffDetailDto> {
     return this.squad.createStaff(dto, user.id);
   }
 
@@ -169,11 +191,12 @@ export class AdminSquadController {
       'No optimistic locking here, unlike players: a staff list is edited rarely and by ' +
       'one person, so a version field would be ceremony without a corresponding risk.',
   })
+  @ApiOkResponse({ type: AdminStaffDetailDto })
   updateStaff(
     @Param('id') id: string,
     @Body() dto: UpsertStaffDto,
     @CurrentUser() user: AuthenticatedUser,
-  ) {
+  ): Promise<AdminStaffDetailDto> {
     return this.squad.updateStaff(id, dto, user.id);
   }
 }

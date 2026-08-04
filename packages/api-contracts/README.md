@@ -11,17 +11,21 @@ The emitter runs from `dist/`, never `tsx`: esbuild drops the decorator metadata
 reads, and the result is a plausible document with zero schemas. The emitter refuses to
 write one.
 
-## What the contract does not yet say
+## What the contract says, and what it does not yet
 
-**Responses are untyped.** All 53 schemas are request DTOs; not one of the 128 operations
-declares a response schema, because the controllers return service objects with no
-`@ApiOkResponse` models. Until that changes, the generated types describe what a client
-may _send_, not what it will _get back_ — which is the half the admin currently guesses at
-(`apps/admin/src/lib/`, hand-declared views of every response), and the reason the earlier
-version of this file said "generating from the schema is a matter of doing the work". The
-work turned out to include modelling every response; this package is the infrastructure
-for it, not the finish line.
+**One domain's responses are modelled: admin squad and staff** (8 operations,
+`admin-squad.responses.ts`). The pattern, proven by renaming a field and watching the
+admin stop compiling at its exact usage sites:
 
-Typing responses is endpoint-by-endpoint work, worth doing domain-by-domain with the admin
-page that consumes each one wired up in the same change, so every conversion proves itself
-against a real consumer.
+1. Response DTO classes with `@ApiProperty`, used **both** as `@ApiOkResponse` types and
+   as the controller methods' declared return types — the second use makes `tsc` check
+   the service's real return values against the published contract.
+2. Re-emit, regenerate.
+3. The admin consumes `ApiOk<'/path'>` from `apps/admin/src/lib/contract.ts` instead of
+   hand-declaring a view. (The first conversion immediately caught a hand-declared type
+   claiming `photo.url` was required when the API may omit it.)
+
+**Everything else is still request-only** — the remaining ~120 operations declare no
+response model, and their consumers still guess. Convert domain-by-domain with the
+consumer wired up in the same change, so every conversion proves itself the way this one
+did.

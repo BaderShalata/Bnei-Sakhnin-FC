@@ -2,22 +2,14 @@ import Link from 'next/link';
 
 import { requirePermission } from '@/lib/dal';
 import { apiFetch } from '@/lib/api-client';
+import type { ApiOk } from '@/lib/contract';
 import styles from '../dashboard.module.css';
 import content from '../content/content.module.css';
 
-interface Row {
-  id: string;
-  slug: string;
-  name: string;
-  role: string;
-  sortOrder: number;
-  isActive: boolean;
-  locales: string[];
-}
-
 export default async function StaffPage() {
   await requirePermission('player.manage');
-  const result = await apiFetch<Row[]>('/admin/squad/staff');
+  // The row type comes from the contract, not a hand-declared guess — see the squad page.
+  const result = await apiFetch<ApiOk<'/admin/squad/staff'>>('/admin/squad/staff');
 
   if (!result.ok) {
     // A failed load says what happened and offers a way forward, rather than rendering an

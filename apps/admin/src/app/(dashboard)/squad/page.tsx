@@ -2,22 +2,15 @@ import Link from 'next/link';
 
 import { requirePermission } from '@/lib/dal';
 import { apiFetch } from '@/lib/api-client';
+import type { ApiOk } from '@/lib/contract';
 import styles from '../dashboard.module.css';
 import content from '../content/content.module.css';
 
-interface Row {
-  id: string;
-  slug: string;
-  name: string;
-  squadNumber: number | null;
-  position: string;
-  isActive: boolean;
-  locales: string[];
-}
-
 export default async function SquadPage() {
   await requirePermission('player.manage');
-  const result = await apiFetch<Row[]>('/admin/squad/players');
+  // The row type comes from the contract, not a hand-declared guess: rename a field in
+  // the API and this page stops compiling instead of quietly rendering blanks.
+  const result = await apiFetch<ApiOk<'/admin/squad/players'>>('/admin/squad/players');
 
   if (!result.ok) {
     return (

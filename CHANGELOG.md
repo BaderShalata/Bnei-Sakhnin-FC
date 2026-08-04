@@ -9,6 +9,36 @@ This project will adopt [Semantic Versioning](https://semver.org/) from the firs
 
 ## [Unreleased]
 
+### The first domain where the compiler reads the contract (2026-08-04)
+
+The admin squad and staff endpoints are the first whose **responses** the OpenAPI
+contract models — and the first where a renamed API field breaks the admin's typecheck
+instead of rendering a blank column nobody notices.
+
+#### Added
+
+- Response DTOs for the eight admin squad/staff operations
+  (`admin-squad.responses.ts`), used twice on purpose: as `@ApiOkResponse` types they put
+  the shapes into `openapi.json` (53 → 60 schemas), and as the controllers' declared
+  return types they make `tsc` check the service's real return values against the
+  published contract. A rename cannot update the code and leave the spec lying.
+- `apps/admin/src/lib/contract.ts` — `ApiOk<'/path'>` extracts an endpoint's success
+  payload from the generated types. An endpoint whose response is not yet modelled
+  resolves to `never`, which fails loudly rather than widening to `any`.
+
+#### Changed
+
+- The admin's squad and staff pages and both editors consume the contract instead of
+  hand-declared `interface Row` guesses. The very first conversion caught a real drift:
+  the editors' hand-written type claimed `photo.url` was required, while the API has
+  always been allowed to omit it for an asset that is not ready — only the contract knew.
+
+#### Verified
+
+- Sabotage: renaming `squadNumber` → `shirtNumber` in the API propagated through
+  emit → regenerate and failed the admin typecheck at the three exact usage sites, then
+  compiled clean again once reverted. That failure is the entire point of the package.
+
 ### The contract exists, and the sweeps speak Hebrew (2026-08-04)
 
 #### Added
