@@ -18,6 +18,10 @@ import 'package:sakhnin_mobile/main.dart' as app;
 /// and photograph it. Fixed pumps rather than pumpAndSettle, because skeletons and
 /// pulsing LIVE dots animate forever by design.
 ///
+/// If a screen photographs half-blank — its Entrance-wrapped parts missing, the rest
+/// present — read the comment on `settle` before suspecting the app. That exact symptom
+/// cost this harness two false alarms.
+///
 /// Every scroll uses `scrollUntilVisible`, never a bare tap on something assumed to be on
 /// screen: these lists build lazily, and what is below the fold does not exist to a
 /// finder. That assumption is what silently broke the other sweep for six days.
@@ -28,16 +32,22 @@ void main() {
   const password = 'supporter passphrase 2026';
   const locale = String.fromEnvironment('LOCALE_OVERRIDE', defaultValue: 'ar');
 
+  // After `convertFlutterSurfaceToImage`, frames render only when pumped. If a network
+  // reply lands between pumps, the next pump is the FIRST frame that builds the content —
+  // its Entrance animations start on that very frame and paint at opacity 0, and a
+  // screenshot taken then shows a blank where the content is. (The parts of a screen not
+  // wrapped in Entrance paint normally, which is exactly the half-blank photograph this
+  // helper's earlier versions produced, twice, on two different screens.)
+  //
+  // So the tail is always: a frame that builds whatever arrived late, real wall-clock
+  // time for that frame's entrances to run, then the frame that evaluates them complete.
   Future<void> settle(WidgetTester tester, [int seconds = 4]) async {
     await tester.pump();
     await tester.pump(Duration(seconds: seconds));
-    // Wall-clock time as well as pumped time. In the live binding a pump's duration does
-    // not reliably elapse on the real clock, and every screen wraps its content in
-    // Entrance — so a capture can land while everything is still at opacity 0, which
-    // photographed two healthy screens as blank white and sent this session hunting a
-    // rendering bug that did not exist.
     await Future<void>.delayed(const Duration(seconds: 1));
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(); // builds content that arrived since the last frame
+    await Future<void>.delayed(const Duration(seconds: 1));
+    await tester.pump(); // entrances started above have now run to completion
   }
 
   /// Pops via the navigator: `pageBack` finds the button by its localised tooltip, and a

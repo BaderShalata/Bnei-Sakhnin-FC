@@ -16,6 +16,9 @@ import 'package:sakhnin_mobile/main.dart' as app;
 /// a yellow card rendered brown, three form panes stacked on top of each other. None of
 /// those change any widget tree property a test would think to check.
 ///
+/// If a screen photographs half-blank — its Entrance-wrapped parts missing, the rest
+/// present — read the comment on `settle` before suspecting the app.
+///
 /// Fixed pumps rather than pumpAndSettle throughout: several screens hold a spinner or a
 /// ticking clock, and settling either times out or returns mid-transition.
 void main() {
@@ -25,14 +28,19 @@ void main() {
   const password = 'supporter passphrase 2026';
   const locale = String.fromEnvironment('LOCALE_OVERRIDE', defaultValue: 'ar');
 
+  // After `convertFlutterSurfaceToImage`, frames render only when pumped. If a network
+  // reply lands between pumps, the next pump is the FIRST frame that builds the content —
+  // its Entrance animations start on that frame and paint at opacity 0, and a screenshot
+  // taken then shows a blank where the content is. So the tail is always: a frame to
+  // build late arrivals, real time for their entrances, then the frame that evaluates
+  // them complete.
   Future<void> settle(WidgetTester tester, [int seconds = 4]) async {
     await tester.pump();
     await tester.pump(Duration(seconds: seconds));
-    // Wall-clock time as well as pumped time: in the live binding a pump's duration does
-    // not reliably elapse on the real clock, so an Entrance can still be at opacity 0
-    // when the surface is captured — a healthy screen photographed as blank white.
     await Future<void>.delayed(const Duration(seconds: 1));
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(); // builds content that arrived since the last frame
+    await Future<void>.delayed(const Duration(seconds: 1));
+    await tester.pump(); // entrances started above have now run to completion
   }
 
   /// Pops via the navigator rather than `tester.pageBack()`.

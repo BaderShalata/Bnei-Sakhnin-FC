@@ -21,7 +21,7 @@ administration dashboard, and stadium ticket scanner.
 
 ## Repository layout
 
-Six of these hold a README and nothing else, and they are marked as such — a directory
+Five of these hold a README and nothing else, and they are marked as such — a directory
 that exists reads as a thing that exists.
 
 ```
@@ -34,7 +34,7 @@ apps/
 packages/
   design-tokens/   Single source of truth for colour, type, spacing built
                    → generates Dart, CSS, and TypeScript outputs
-  api-contracts/   OpenAPI spec and generated clients               empty
+  api-contracts/   OpenAPI spec and generated TS types              built — responses untyped
   shared-types/    Types shared across TypeScript apps              empty
   shared-config/   Shared lint / tsconfig / env schema              empty
 

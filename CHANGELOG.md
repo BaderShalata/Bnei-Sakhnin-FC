@@ -9,6 +9,39 @@ This project will adopt [Semantic Versioning](https://semver.org/) from the firs
 
 ## [Unreleased]
 
+### The contract exists, and the sweeps speak Hebrew (2026-08-04)
+
+#### Added
+
+- **`packages/api-contracts` is no longer a README promising work.** The OpenAPI document
+  is committed (`openapi.json`, 112 paths, 53 schemas), emitted from the compiled API by
+  `npm run openapi:emit -w @sakhnin/api`, with TypeScript types generated from it
+  (`src/schema.d.ts`, openapi-typescript). Two CI checks keep all three honest: the spec
+  is re-emitted and diffed against the code, and the types are regenerated and diffed
+  against the spec — both proven to fail when sabotaged, including once catching this
+  change's own gate being vacuous because the spec file was not yet tracked.
+- The emitter runs from `dist/`, never `tsx`: esbuild drops the decorator metadata
+  Swagger reads, and the result is a plausible document with **zero** schemas. The
+  emitter refuses to write one.
+- **What the contract does not yet say:** responses. All 53 schemas are request DTOs;
+  none of the 128 operations declares a response model, so the generated types describe
+  what a client may send, not what it gets back — the half the admin still hand-declares.
+  Typing responses is deliberate endpoint-by-endpoint work, recorded in the package
+  README rather than attempted in one sweep.
+
+#### Verified
+
+- **Both drive sweeps pass in Hebrew** — ten core screens and the deeper phase 4–7
+  screens, zero rendering exceptions, «נגד» in the buy-tickets title where the Latin "v"
+  used to be.
+- **The half-blank screenshot mystery is solved and documented in the harness.** After
+  the screenshot surface conversion, frames render only when pumped — so when a network
+  reply lands between pumps, the next pump is the first frame to build that content, its
+  entrance animations start on that exact frame at opacity 0, and the capture shows blank
+  where the content is. The settle helper now ends build-frame → wall-clock second →
+  evaluate-frame, and the comment on it says what symptom to expect so nobody hunts a
+  rendering bug that does not exist a third time.
+
 ### The screens nobody had photographed (2026-08-04)
 
 The Arabic drive sweep had been failing silently since 2026-07-29 — the man-of-the-match

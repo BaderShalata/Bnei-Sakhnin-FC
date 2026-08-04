@@ -92,6 +92,15 @@ jobs:
       # day the workspace was created had anything ever run it. Nothing did.
       - run: npm run lint -w @sakhnin/api
       - run: npm run build -w @sakhnin/api
+      - name: OpenAPI contract matches the code
+        # Uses the dist/ the previous step produced. Emitted from the compiled app, never
+        # tsx — esbuild drops the decorator metadata Swagger reads, and the result is a
+        # plausible document with zero schemas.
+        run: |
+          (cd apps/api && node dist/tools/emit-openapi.js > /dev/null)
+          git diff --exit-code -- packages/api-contracts/openapi.json
+      - name: Generated contract types match the spec
+        run: npm run check -w @sakhnin/api-contracts
       - run: npm test -w @sakhnin/api
       - name: Integration tests against the real database
         # The unit suite passes even when a feature is entirely broken — a dropped column

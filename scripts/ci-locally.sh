@@ -45,6 +45,13 @@ run "api: schema objects Prisma cannot see" npm run db:verify -w @sakhnin/api
 run "api: typecheck" npm run typecheck -w @sakhnin/api
 run "api: lint" npm run lint -w @sakhnin/api
 run "api: build" npm run build -w @sakhnin/api
+# Uses the dist/ the build check just produced. The emitter refuses to run under tsx —
+# esbuild drops the decorator metadata Swagger reads, and the result is a plausible
+# document with zero schemas.
+run "api: OpenAPI contract matches the code" bash -c '
+  cd apps/api && node dist/tools/emit-openapi.js >/dev/null &&
+  cd ../.. && git diff --exit-code -- packages/api-contracts/openapi.json'
+run "contracts: generated types match the spec" npm run check -w @sakhnin/api-contracts
 run "api: unit tests" npm test -w @sakhnin/api
 run "api: integration tests" npm run test:integration -w @sakhnin/api
 

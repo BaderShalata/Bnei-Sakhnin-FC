@@ -1,0 +1,4488 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/admin/audit": {
+      "get": {
+        "description": "Cursor-paginated. Filterable by action, entity type and entity id — the three columns the table is indexed on, so a filter cannot turn into a sequential scan.",
+        "operationId": "AuditController_list",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityType",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Recent audit entries, newest first",
+        "tags": [
+          "admin/audit"
+        ]
+      }
+    },
+    "/admin/audit/actions": {
+      "get": {
+        "description": "So the filter offers what is actually there rather than a hardcoded list that drifts from reality as new actions are recorded.",
+        "operationId": "AuditController_actions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "The distinct actions present in the log",
+        "tags": [
+          "admin/audit"
+        ]
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "description": "Always returns 202 with an identical body, whether or not the address was already registered. Any difference — status, body, or timing — would let the supporter base be enumerated. No session is issued here: a verification link is emailed, and POST /auth/verify-email exchanges it for tokens once ownership is proven.",
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": ""
+          }
+        },
+        "summary": "Register with email and password",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/verify-email": {
+      "post": {
+        "description": "Single-use. The token is cleared as the address is marked verified.",
+        "operationId": "AuthController_verifyEmail",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyEmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Exchange a verification token for a session",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/forgot-password": {
+      "post": {
+        "description": "Answers the same way whether or not the address exists — same body, same status, same timing. Rate limited per account, so somebody hammering this for one supporter cannot fill their inbox.",
+        "operationId": "AuthController_forgotPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Ask for a password reset link",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/reset-password": {
+      "post": {
+        "description": "Signs every device out, including the one making this request. Somebody resetting a password is usually somebody who thinks their account has been taken, and leaving the attacker’s session alive is the one outcome that makes this pointless.",
+        "operationId": "AuthController_resetPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Use a reset link",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Log in with email and password",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "description": "Rotates the token. Presenting an already-rotated token revokes every session in its family, on the assumption that it was stolen.",
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Exchange a refresh token for a new pair",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Revoke the current session",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/logout-all": {
+      "post": {
+        "operationId": "AuthController_logoutAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Revoke every session for the current user",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "operationId": "AuthController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "The authenticated user and their effective permissions",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/content/articles": {
+      "get": {
+        "description": "Cursor-paginated. Offset pagination would show duplicates when an article is published mid-scroll, which on match day is the normal case.",
+        "operationId": "ContentController_list",
+        "parameters": [
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Published articles, newest first",
+        "tags": [
+          "content"
+        ]
+      }
+    },
+    "/content/articles/{slug}": {
+      "get": {
+        "operationId": "ContentController_bySlug",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "A single published article",
+        "tags": [
+          "content"
+        ]
+      }
+    },
+    "/admin/content/categories": {
+      "get": {
+        "operationId": "AdminContentController_categories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Categories available to assign",
+        "tags": [
+          "admin/content"
+        ]
+      }
+    },
+    "/admin/content/articles": {
+      "get": {
+        "operationId": "AdminContentController_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "All articles, any status — the editorial view",
+        "tags": [
+          "admin/content"
+        ]
+      },
+      "post": {
+        "operationId": "AdminContentController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertArticleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Create a draft",
+        "tags": [
+          "admin/content"
+        ]
+      }
+    },
+    "/admin/content/articles/{id}": {
+      "get": {
+        "operationId": "AdminContentController_byId",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "One article with every translation",
+        "tags": [
+          "admin/content"
+        ]
+      },
+      "put": {
+        "description": "Optimistically locked. A stale version is rejected with CONFLICT rather than silently overwriting another editor.",
+        "operationId": "AdminContentController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateArticleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Update an article",
+        "tags": [
+          "admin/content"
+        ]
+      }
+    },
+    "/admin/content/articles/{id}/status": {
+      "patch": {
+        "description": "Scheduling needs a future publishAt. The article stays invisible until then regardless of status, because the public query gates on published_at <= now().",
+        "operationId": "AdminContentController_setStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Publish, schedule, unpublish, or archive",
+        "tags": [
+          "admin/content"
+        ]
+      }
+    },
+    "/football/next-match": {
+      "get": {
+        "description": "A live match outranks an upcoming one.",
+        "operationId": "FootballController_next",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "The match in progress, or the next scheduled one",
+        "tags": [
+          "football"
+        ]
+      }
+    },
+    "/football/fixtures": {
+      "get": {
+        "operationId": "FootballController_fixtures",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Upcoming matches, soonest first",
+        "tags": [
+          "football"
+        ]
+      }
+    },
+    "/football/results": {
+      "get": {
+        "operationId": "FootballController_results",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Finished matches, most recent first",
+        "tags": [
+          "football"
+        ]
+      }
+    },
+    "/football/squad": {
+      "get": {
+        "description": "Goalkeepers first, then out from the back. Empty positions are omitted.",
+        "operationId": "FootballController_squadList",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "The current squad, grouped by position",
+        "tags": [
+          "football"
+        ]
+      }
+    },
+    "/football/players/{slug}": {
+      "get": {
+        "operationId": "FootballController_player",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "One player",
+        "tags": [
+          "football"
+        ]
+      }
+    },
+    "/football/staff": {
+      "get": {
+        "operationId": "FootballController_staffList",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Coaching and technical staff",
+        "tags": [
+          "football"
+        ]
+      }
+    },
+    "/football/standings": {
+      "get": {
+        "description": "Goal difference is derived, not stored, so it cannot disagree with the two columns beside it. Point deductions are reported separately so the table explains itself.",
+        "operationId": "FootballController_standingsTable",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "League table for the current season",
+        "tags": [
+          "football"
+        ]
+      }
+    },
+    "/football/matches/{id}": {
+      "get": {
+        "description": "Deleted events are excluded. Corrections are made by replacing an event rather than editing it, so a supporter never sees a goal silently vanish.",
+        "operationId": "FootballController_matchDetailById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "One match with timeline, lineups and statistics",
+        "tags": [
+          "football"
+        ]
+      }
+    },
+    "/admin/football/matches/{id}/operator": {
+      "get": {
+        "description": "Includes retracted events, which the public timeline hides.",
+        "operationId": "MatchOperatorController_timeline",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Operator view of a match",
+        "tags": [
+          "admin/match-operator"
+        ]
+      }
+    },
+    "/admin/football/matches/{id}/status": {
+      "patch": {
+        "operationId": "MatchOperatorController_setStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Kick off, half time, full time",
+        "tags": [
+          "admin/match-operator"
+        ]
+      }
+    },
+    "/admin/football/matches/{id}/minute": {
+      "patch": {
+        "operationId": "MatchOperatorController_setMinute",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetMinuteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Update the clock",
+        "tags": [
+          "admin/match-operator"
+        ]
+      }
+    },
+    "/admin/football/matches/{id}/events": {
+      "post": {
+        "description": "The score is recomputed from the surviving goal events rather than entered, so a timeline cannot disagree with its own scoreline.",
+        "operationId": "MatchOperatorController_addEvent",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddEventDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Record an event",
+        "tags": [
+          "admin/match-operator"
+        ]
+      }
+    },
+    "/admin/football/matches/{id}/events/{eventId}": {
+      "delete": {
+        "description": "Soft delete with a required reason. The row is retained so the sequence of what was announced and then withdrawn stays reconstructable.",
+        "operationId": "MatchOperatorController_retract",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "eventId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetractDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Retract an event",
+        "tags": [
+          "admin/match-operator"
+        ]
+      }
+    },
+    "/admin/squad/players": {
+      "get": {
+        "operationId": "AdminSquadController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "All players, active and inactive",
+        "tags": [
+          "admin/squad"
+        ]
+      },
+      "post": {
+        "operationId": "AdminSquadController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertPlayerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Add a player",
+        "tags": [
+          "admin/squad"
+        ]
+      }
+    },
+    "/admin/squad/players/{id}": {
+      "get": {
+        "operationId": "AdminSquadController_byId",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "One player with every translation",
+        "tags": [
+          "admin/squad"
+        ]
+      },
+      "put": {
+        "description": "Optimistically locked. Squad numbers are unique among active players — two number 9s makes every lineup ambiguous.",
+        "operationId": "AdminSquadController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePlayerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Update a player",
+        "tags": [
+          "admin/squad"
+        ]
+      }
+    },
+    "/admin/squad/staff": {
+      "get": {
+        "operationId": "AdminSquadController_listStaff",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "All staff, active and inactive",
+        "tags": [
+          "admin/squad"
+        ]
+      },
+      "post": {
+        "operationId": "AdminSquadController_createStaff",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertStaffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Add a staff member",
+        "tags": [
+          "admin/squad"
+        ]
+      }
+    },
+    "/admin/squad/staff/{id}": {
+      "get": {
+        "operationId": "AdminSquadController_staffById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "One staff member with every translation",
+        "tags": [
+          "admin/squad"
+        ]
+      },
+      "put": {
+        "description": "No optimistic locking here, unlike players: a staff list is edited rarely and by one person, so a version field would be ceremony without a corresponding risk.",
+        "operationId": "AdminSquadController_updateStaff",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertStaffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Update a staff member",
+        "tags": [
+          "admin/squad"
+        ]
+      }
+    },
+    "/me/following/players": {
+      "get": {
+        "operationId": "FollowsController_list",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Players the caller follows",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/me/following/players/{slug}": {
+      "get": {
+        "operationId": "FollowsController_status",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Whether the caller follows this player",
+        "tags": [
+          "me"
+        ]
+      },
+      "post": {
+        "description": "Idempotent — a double-tap on a slow connection is normal, not an error.",
+        "operationId": "FollowsController_follow",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Follow a player",
+        "tags": [
+          "me"
+        ]
+      },
+      "delete": {
+        "description": "Also idempotent.",
+        "operationId": "FollowsController_unfollow",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Stop following a player",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/admin/media/upload-url": {
+      "post": {
+        "description": "The object key is generated server-side. Bytes go straight from the browser to storage rather than through the API.",
+        "operationId": "MediaController_createUploadUrl",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUploadUrlDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Request a presigned upload URL",
+        "tags": [
+          "admin/media"
+        ]
+      }
+    },
+    "/admin/media/{id}/confirm": {
+      "post": {
+        "description": "Sniffs the real file type from its magic number and reads the stored size back from storage, because everything known until now came from the client. Requires alternative text.",
+        "operationId": "MediaController_confirm",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Confirm an upload and make the asset usable",
+        "tags": [
+          "admin/media"
+        ]
+      }
+    },
+    "/me/notification-preferences": {
+      "get": {
+        "operationId": "NotificationsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "The caller’s notification preferences",
+        "tags": [
+          "me"
+        ]
+      },
+      "patch": {
+        "description": "Quiet hours must be set or cleared as a pair.",
+        "operationId": "NotificationsController_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePreferencesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Update notification preferences",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/me/devices": {
+      "get": {
+        "operationId": "NotificationsController_devices",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Devices registered to the caller",
+        "tags": [
+          "me"
+        ]
+      },
+      "post": {
+        "description": "Keyed on the device identifier, so reopening the app updates the row rather than adding another. A token seen on a different device is detached from it first.",
+        "operationId": "NotificationsController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDeviceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Register or refresh this device",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/me/devices/detach": {
+      "post": {
+        "description": "Called on sign-out. On a shared phone, leaving the token attached sends the next person’s notifications to the previous account holder.",
+        "operationId": "NotificationsController_detach",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DetachDeviceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Stop sending notifications to this device",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/search": {
+      "get": {
+        "description": "Searches every language, not only the requested one, and says which language each hit was found in. Hebrew has no stemmer in Postgres, so Hebrew matching is exact-token plus trigram similarity.",
+        "operationId": "SearchController_search",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Search articles and players",
+        "tags": [
+          "search"
+        ]
+      }
+    },
+    "/polls": {
+      "get": {
+        "operationId": "PollsController_list",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Polls open now, and recently closed ones with their results",
+        "tags": [
+          "polls"
+        ]
+      }
+    },
+    "/polls/{id}": {
+      "get": {
+        "operationId": "PollsController_byId",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "One poll",
+        "tags": [
+          "polls"
+        ]
+      }
+    },
+    "/polls/{id}/vote": {
+      "post": {
+        "description": "One vote per supporter, enforced by a unique index rather than a check — two requests arriving together is the normal case seconds after a final whistle. Returns the poll with results now visible to this voter.",
+        "operationId": "PollsController_vote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Cast a vote",
+        "tags": [
+          "polls"
+        ]
+      }
+    },
+    "/admin/polls": {
+      "get": {
+        "operationId": "AdminPollsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Every poll, including drafts and closed ones",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/polls/motm": {
+      "post": {
+        "description": "Options are generated from the squad that played, so nobody types eleven names while the crowd is still leaving.",
+        "operationId": "AdminPollsController_createMotm",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMotmPollDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Open a Man of the Match poll for a fixture",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/polls/{id}/status": {
+      "patch": {
+        "description": "Closing early is honoured immediately. Re-opening does not extend the closing time on its own — the clock is what ends voting, and a status alone cannot revive a poll whose moment has passed.",
+        "operationId": "AdminPollsController_setStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Open or close a poll",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/predictions/rounds": {
+      "get": {
+        "operationId": "PredictionsController_rounds",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Prediction rounds, with the caller’s own answers if signed in",
+        "tags": [
+          "predictions"
+        ]
+      }
+    },
+    "/predictions/questions/{id}/answer": {
+      "post": {
+        "description": "Accepted only before the round deadline. Changing an answer before then is allowed on purpose — the deadline is the commitment, not the first submission.",
+        "operationId": "PredictionsController_answer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Answer a prediction, or change an existing answer",
+        "tags": [
+          "predictions"
+        ]
+      }
+    },
+    "/predictions/rounds/{id}/score": {
+      "post": {
+        "description": "Idempotent: the loyalty award is keyed on the answer, so running it twice pays out once. Scores under the rules snapshot the round was attached to, never the current ones, and freezes that snapshot afterwards.",
+        "operationId": "PredictionsController_score",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Score a finished round",
+        "tags": [
+          "predictions"
+        ]
+      }
+    },
+    "/loyalty/me": {
+      "get": {
+        "operationId": "LoyaltyController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "The caller’s balance and recent movements",
+        "tags": [
+          "loyalty"
+        ]
+      }
+    },
+    "/loyalty/leaderboard": {
+      "get": {
+        "description": "The rank is counted rather than found on the page: someone in 4,000th place is not on the first page, and a leaderboard that cannot say where they stand is one they stop opening.",
+        "operationId": "LoyaltyController_leaderboard",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "The leaderboard, and the caller’s own rank",
+        "tags": [
+          "loyalty"
+        ]
+      }
+    },
+    "/membership/tiers": {
+      "get": {
+        "description": "The benefits are enforced, not printed: the loyalty multiplier is applied at the ledger, the shop discount at checkout, and the priority window when a hold is taken.",
+        "operationId": "MembershipController_tiers",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "What a supporter can join, and what each tier is worth",
+        "tags": [
+          "membership"
+        ]
+      }
+    },
+    "/membership/me": {
+      "get": {
+        "description": "Null when they are not a member — that is an answer, not an error.",
+        "operationId": "MembershipController_card",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "The caller’s membership card",
+        "tags": [
+          "membership"
+        ]
+      }
+    },
+    "/membership/join": {
+      "post": {
+        "description": "Requires an Idempotency-Key header. Renewing extends from the current end date rather than from today, so renewing early does not throw away the time already paid for.",
+        "operationId": "MembershipController_join",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Buy or renew a membership",
+        "tags": [
+          "membership"
+        ]
+      }
+    },
+    "/membership/season-ticket": {
+      "post": {
+        "description": "Issues an ordinary ticket for every remaining home fixture, so the gate, the scanner and the offline manifest all work on it with no special case. Safe to call again — fixtures added later are picked up without re-issuing what already exists.",
+        "operationId": "MembershipController_seasonTicket",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeasonTicketDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Claim the season ticket a membership includes",
+        "tags": [
+          "membership"
+        ]
+      }
+    },
+    "/tickets/availability/{matchId}": {
+      "get": {
+        "description": "Availability discounts holds that have lapsed but not yet been swept, so a stalled worker cannot make a match look sold out.",
+        "operationId": "TicketingController_availability",
+        "parameters": [
+          {
+            "name": "matchId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "What is on sale for a fixture",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/tickets/hold": {
+      "post": {
+        "description": "Returns the price computed from the catalogue. The client never sends an amount.",
+        "operationId": "TicketingController_hold",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HoldDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Claim tickets for ten minutes",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/tickets/checkout": {
+      "post": {
+        "description": "Requires an Idempotency-Key header. A replay returns the original order rather than creating a second one — double-tapping \"pay\" on a slow connection is the ordinary case.",
+        "operationId": "TicketingController_startCheckout",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Start payment for a hold",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/tickets/webhook": {
+      "post": {
+        "description": "Public because the provider has no session, and safe because the signature is verified before the body is parsed. This — not the client’s redirect — is what sells the tickets.",
+        "operationId": "TicketingController_webhook",
+        "parameters": [
+          {
+            "name": "x-signature",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Payment provider callback",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/tickets/mine": {
+      "get": {
+        "description": "The token is minted per request and short-lived. A screenshot taken on the way to the ground still works; one posted online last week does not.",
+        "operationId": "TicketingController_myTickets",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "The caller’s tickets, with a QR token for each",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/tickets/orders/{id}": {
+      "get": {
+        "operationId": "TicketingController_order",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "One of the caller’s own orders",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
+    "/scan": {
+      "post": {
+        "description": "The check and the mark are one statement, so two gates presented with the same screenshot cannot both admit. A duplicate returns when and where it was first used.",
+        "operationId": "ScanController_scan",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Admit a ticket",
+        "tags": [
+          "scanner"
+        ]
+      }
+    },
+    "/scan/sync": {
+      "post": {
+        "description": "Applied oldest first, so the gate that genuinely admitted somebody first is the one that reads as the admission. Duplicates come back as conflicts rather than being discarded — they are the point of reconciling at all. Safe to retry: each scan carries the device’s own id and lands once.",
+        "operationId": "ScanController_sync",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Upload scans made with no network",
+        "tags": [
+          "scanner"
+        ]
+      }
+    },
+    "/scan/override": {
+      "post": {
+        "description": "The escape hatch every gate needs and every gate design forgets. A scanner that cannot be overridden does not stop overrides happening — it moves them to a propped-open door, which leaves no record at all. Requires its own permission and a reason, and is recorded as its own outcome so it can be counted.",
+        "operationId": "ScanController_override",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverrideDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Let somebody in that the system refused",
+        "tags": [
+          "scanner"
+        ]
+      }
+    },
+    "/scan/manifest/{matchId}": {
+      "get": {
+        "description": "Hashes and the public key, so a gate can keep working when the stadium network cannot. A lost scanner reveals which tickets exist, never who holds them.",
+        "operationId": "ScanController_manifest",
+        "parameters": [
+          {
+            "name": "matchId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Offline manifest for a match",
+        "tags": [
+          "scanner"
+        ]
+      }
+    },
+    "/scan/summary/{matchId}": {
+      "get": {
+        "operationId": "ScanController_summary",
+        "parameters": [
+          {
+            "name": "matchId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Throughput and refusals per gate, during a match",
+        "tags": [
+          "scanner"
+        ]
+      }
+    },
+    "/admin/tickets/types": {
+      "get": {
+        "operationId": "AdminTicketingController_list",
+        "parameters": [
+          {
+            "name": "matchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "What is on sale for a fixture, with held and sold counts",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "AdminTicketingController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTicketTypeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Put a ticket on sale",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/tickets/types/{id}": {
+      "patch": {
+        "description": "Capacity cannot go below what is already held or sold — the database refuses, and this refuses first with a sentence that names the number.",
+        "operationId": "AdminTicketingController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTicketTypeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Change price, capacity, closing time or the per-supporter limit",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/tickets/types/{id}/close": {
+      "post": {
+        "description": "One button, because it is reached for under pressure. Holds already placed are left to run out on their own.",
+        "operationId": "AdminTicketingController_close",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Stop selling this immediately",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/scanner-devices": {
+      "get": {
+        "operationId": "AdminScannerController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Enrolled scanners, live and revoked",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "description": "Returns the device token **once**. It is stored as a hash and cannot be shown again — losing it means enrolling a new device, which is thirty seconds of work.",
+        "operationId": "AdminScannerController_enrol",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrolDeviceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Enrol a scanner",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/scanner-devices/{id}/revoke": {
+      "post": {
+        "description": "One-way. A device that has been out of the club’s control is not one anybody should be able to re-admit from a web form.",
+        "operationId": "AdminScannerController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeDeviceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Stop this scanner working, now",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/refunds": {
+      "get": {
+        "description": "Shows how many tickets on each order have already been used at a gate, because a refund after somebody has walked through a turnstile is a different conversation.",
+        "operationId": "AdminRefundController_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Paid orders that could be refunded",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/refunds/{orderId}": {
+      "post": {
+        "description": "Voids the tickets so the gate refuses them, returns merchandise to the shelf through the stock ledger, and cancels a membership. All in one transaction: a refund that voided the tickets and then failed to return the stock would cost the club twice.",
+        "operationId": "AdminRefundController_refund",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Refund an order",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/shop/products": {
+      "get": {
+        "operationId": "ShopController_products",
+        "parameters": [
+          {
+            "name": "category",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "What is on sale",
+        "tags": [
+          "shop"
+        ]
+      }
+    },
+    "/shop/categories": {
+      "get": {
+        "operationId": "ShopController_categories",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Shop categories",
+        "tags": [
+          "shop"
+        ]
+      }
+    },
+    "/shop/products/{slug}": {
+      "get": {
+        "description": "Availability is `on hand − reserved`. Showing the shelf count would offer the last shirt to a second supporter while the first is entering their card details.",
+        "operationId": "ShopController_product",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "One product, with its variants",
+        "tags": [
+          "shop"
+        ]
+      }
+    },
+    "/shop/cart": {
+      "get": {
+        "description": "Priced from the catalogue every time. A cart stores quantities, never prices — a price stored on a cart line is a price that can be edited.",
+        "operationId": "ShopController_viewCart",
+        "parameters": [
+          {
+            "name": "x-basket-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "The basket",
+        "tags": [
+          "shop"
+        ]
+      }
+    },
+    "/shop/cart/items": {
+      "post": {
+        "operationId": "ShopController_addToCart",
+        "parameters": [
+          {
+            "name": "x-basket-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddToCartDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Add to the basket",
+        "tags": [
+          "shop"
+        ]
+      }
+    },
+    "/shop/cart/quantity": {
+      "post": {
+        "operationId": "ShopController_setQuantity",
+        "parameters": [
+          {
+            "name": "x-basket-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetQuantityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Change a quantity, or remove a line with zero",
+        "tags": [
+          "shop"
+        ]
+      }
+    },
+    "/shop/cart/merge": {
+      "post": {
+        "description": "Quantities are summed and then clamped to stock. Nothing to merge is a success, not a 404 — the app calls this on every sign-in.",
+        "operationId": "ShopController_merge",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeCartDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Fold a guest basket into the account on sign-in",
+        "tags": [
+          "shop"
+        ]
+      }
+    },
+    "/shop/quote": {
+      "post": {
+        "description": "Reserves nothing. A supporter should see what a code does before committing.",
+        "operationId": "ShopController_quote",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopCheckoutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "What the basket would cost, with a code applied",
+        "tags": [
+          "shop"
+        ]
+      }
+    },
+    "/shop/checkout": {
+      "post": {
+        "description": "Requires an Idempotency-Key header. Prices come from the locked variant rows, never from the basket and never from the request.",
+        "operationId": "ShopController_startCheckout",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopCheckoutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Reserve the stock and start a payment",
+        "tags": [
+          "shop"
+        ]
+      }
+    },
+    "/admin/shop/products": {
+      "get": {
+        "operationId": "AdminShopController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Everything in the shop, including drafts",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "description": "Created as a draft — a half-typed product must not be buyable.",
+        "operationId": "AdminShopController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Create a product",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/shop/products/{id}/status": {
+      "patch": {
+        "operationId": "AdminShopController_setStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetProductStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Put a product on sale, or take it off",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/shop/products/{id}/variants": {
+      "post": {
+        "description": "Opening stock is recorded as a `received` movement, like every other change.",
+        "operationId": "AdminShopController_addVariant",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddVariantDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Add a size or colour",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/shop/variants/{id}/stock": {
+      "post": {
+        "description": "There is deliberately no \"set to N\". The ledger is what reconciles against the shelf, and a figure that arrived without a movement is one nobody can explain.",
+        "operationId": "AdminShopController_moveStock",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveStockDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Move stock",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/shop/pickups": {
+      "get": {
+        "operationId": "AdminShopController_pickups",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Paid orders waiting at the counter, oldest first",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/shop/orders/{id}/collected": {
+      "post": {
+        "description": "Only from awaiting-pickup, enforced in the WHERE: two staff marking the same order collected must not both succeed.",
+        "operationId": "AdminShopController_collected",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Hand an order over",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/community/feed": {
+      "get": {
+        "description": "Pinned posts first, then newest. Blocked supporters are filtered in both directions — a block that works one way is one somebody can watch you through.",
+        "operationId": "CommunityController_feed",
+        "parameters": [
+          {
+            "name": "matchId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "The feed",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/community/posts/{id}": {
+      "get": {
+        "operationId": "CommunityController_post",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "A post and its comments",
+        "tags": [
+          "community"
+        ]
+      },
+      "delete": {
+        "operationId": "CommunityController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Delete your own post",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/community/posts": {
+      "post": {
+        "description": "Checked in order: may this person post, is this the same thing they just said, does it trip the word list. Putting the word list first would let somebody suspended for abuse learn which words the filter catches, one attempt at a time.",
+        "operationId": "CommunityController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePostDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Post something",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/community/posts/{id}/comments": {
+      "post": {
+        "operationId": "CommunityController_comment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCommentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Comment, or reply to a comment",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/community/posts/{id}/like": {
+      "post": {
+        "description": "A toggle rather than two endpoints: the client’s idea of the current state is the thing most likely to be stale.",
+        "operationId": "CommunityController_like",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Like or unlike",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/community/posts/{id}/report": {
+      "post": {
+        "description": "One report per supporter per item. Reporting the same post ten times is one supporter, not ten reports.",
+        "operationId": "CommunityController_reportPost",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Report a post",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/community/comments/{id}/report": {
+      "post": {
+        "operationId": "CommunityController_reportComment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Report a comment",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/community/block/{userId}": {
+      "post": {
+        "description": "They stop seeing you too. A one-way block is one somebody can watch you through.",
+        "operationId": "CommunityController_block",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Stop seeing somebody",
+        "tags": [
+          "community"
+        ]
+      },
+      "delete": {
+        "operationId": "CommunityController_unblock",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Unblock somebody",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/admin/community/queue": {
+      "get": {
+        "description": "Counts distinct supporters, because one supporter reporting the same post ten times is one report — otherwise a small group decides what a moderator sees first.",
+        "operationId": "ModerationController_queue",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "What needs looking at, most-reported first",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/community/act": {
+      "post": {
+        "description": "Closes every open report about the same item in the same transaction — a moderator who hides a post and then finds it still queued will hide it twice.",
+        "operationId": "ModerationController_act",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Hide, remove or restore content",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/community/reports/{id}/dismiss": {
+      "post": {
+        "operationId": "ModerationController_dismiss",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DismissDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Nothing wrong with it",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/community/suspensions": {
+      "get": {
+        "operationId": "ModerationController_suspensions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Who is currently barred from posting, and why",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/community/suspend/{userId}": {
+      "post": {
+        "description": "Does not touch their account. Suspending the account would also stop them buying a ticket, which is a heavier decision than stopping them commenting.",
+        "operationId": "ModerationController_suspend",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuspendDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Stop somebody posting",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/community/suspend/{userId}/lift": {
+      "post": {
+        "operationId": "ModerationController_lift",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DismissDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Lift a suspension",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/community/words": {
+      "get": {
+        "operationId": "ModerationController_words",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "The blocked-word list",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "description": "`block` refuses the post; `flag` publishes it and queues it. One list cannot do both jobs — forcing the choice means either over-blocking or under-moderating.",
+        "operationId": "ModerationController_addWord",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlockedWordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Add or change a word",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/community/words/{word}": {
+      "delete": {
+        "operationId": "ModerationController_removeWord",
+        "parameters": [
+          {
+            "name": "word",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Remove a word",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/flags": {
+      "get": {
+        "operationId": "AdminFlagsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Every flag, and what it currently does",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/flags/{key}": {
+      "patch": {
+        "description": "Takes effect within five seconds — the read cache is deliberately short, because a flag that takes a minute to apply is not one anybody trusts during an incident.",
+        "operationId": "AdminFlagsController_set",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetFlagDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Turn a flag on or off",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/flags/{key}/kill-switch": {
+      "patch": {
+        "description": "Overrides `isEnabled` entirely. It exists to be reached for during an incident by somebody who should not have to reason about the other columns first.",
+        "operationId": "AdminFlagsController_kill",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KillSwitchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Pull the emergency stop",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/health/live": {
+      "get": {
+        "operationId": "HealthController_live",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Liveness probe — is the process running",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/health/work": {
+      "get": {
+        "operationId": "HealthController_work",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Background work — is anything overdue",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "HealthController_ready",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Readiness probe — can the process serve traffic",
+        "tags": [
+          "health"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Sakhnin FC API",
+    "description": "Backend API for the Bnei Sakhnin official platform",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "fan@example.com"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "example": "a passphrase you remember"
+          },
+          "displayName": {
+            "type": "string",
+            "example": "أحمد"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ar",
+              "he",
+              "en"
+            ],
+            "default": "ar"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "VerifyEmailDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The token from the verification email"
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "ForgotPasswordDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "fan@example.com"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "ResetPasswordDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The token from the emailed link"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "example": "a passphrase you remember"
+          }
+        },
+        "required": [
+          "token",
+          "password"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "fan@example.com"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "RefreshDto": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "refreshToken"
+        ]
+      },
+      "UpsertArticleDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateArticleDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "SetStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "open",
+              "closed"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "SetMinuteDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AddEventDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "RetractDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpsertPlayerDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdatePlayerDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpsertStaffDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateUploadUrlDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ConfirmUploadDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdatePreferencesDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "RegisterDeviceDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "DetachDeviceDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "VoteDto": {
+        "type": "object",
+        "properties": {
+          "optionIds": {
+            "description": "Every option being chosen, in one request. A multi-select poll is one decision.",
+            "example": [
+              "019faf00-0000-7000-8000-000000000001"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "optionIds"
+        ]
+      },
+      "CreateMotmPollDto": {
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string",
+            "description": "The fixture this poll is about"
+          },
+          "questionAr": {
+            "type": "string",
+            "example": "من هو رجل المباراة؟"
+          },
+          "questionHe": {
+            "type": "string"
+          },
+          "questionEn": {
+            "type": "string"
+          },
+          "hoursOpen": {
+            "type": "number",
+            "description": "Hours the poll stays open",
+            "example": 48
+          }
+        },
+        "required": [
+          "matchId",
+          "questionAr",
+          "hoursOpen"
+        ]
+      },
+      "AnswerDto": {
+        "type": "object",
+        "properties": {
+          "home": {
+            "type": "number",
+            "example": 2
+          },
+          "away": {
+            "type": "number",
+            "example": 1
+          }
+        },
+        "required": [
+          "home",
+          "away"
+        ]
+      },
+      "JoinDto": {
+        "type": "object",
+        "properties": {
+          "tierId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tierId"
+        ]
+      },
+      "SeasonTicketDto": {
+        "type": "object",
+        "properties": {
+          "ticketTypeKey": {
+            "type": "string",
+            "example": "seated"
+          }
+        },
+        "required": [
+          "ticketTypeKey"
+        ]
+      },
+      "HoldDto": {
+        "type": "object",
+        "properties": {
+          "ticketTypeId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number",
+            "example": 2
+          }
+        },
+        "required": [
+          "ticketTypeId",
+          "quantity"
+        ]
+      },
+      "CheckoutDto": {
+        "type": "object",
+        "properties": {
+          "holdId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "holdId"
+        ]
+      },
+      "ScanDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The token read from the QR code"
+          },
+          "matchId": {
+            "type": "string"
+          },
+          "gate": {
+            "type": "string",
+            "example": "North 3"
+          }
+        },
+        "required": [
+          "token",
+          "matchId"
+        ]
+      },
+      "OfflineScanDto": {
+        "type": "object",
+        "properties": {
+          "clientScanId": {
+            "type": "string",
+            "description": "The scanner's own id for this scan"
+          },
+          "token": {
+            "type": "string"
+          },
+          "scannedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When the gate scanned it, by the device clock"
+          },
+          "gate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientScanId",
+          "token",
+          "scannedAt"
+        ]
+      },
+      "SyncDto": {
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string"
+          },
+          "scans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OfflineScanDto"
+            }
+          }
+        },
+        "required": [
+          "matchId",
+          "scans"
+        ]
+      },
+      "OverrideDto": {
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Required. This is the only record of the decision."
+          },
+          "gate": {
+            "type": "string",
+            "example": "North 3"
+          }
+        },
+        "required": [
+          "matchId",
+          "reason"
+        ]
+      },
+      "CreateTicketTypeDto": {
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string",
+            "example": "standing"
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "مدرج الوقوف"
+          },
+          "nameHe": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "priceMinor": {
+            "type": "number",
+            "description": "Agorot. Never shekels, never a float.",
+            "example": 4500
+          },
+          "capacity": {
+            "type": "number",
+            "example": 500
+          },
+          "salesCloseAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "maxPerUser": {
+            "type": "number",
+            "example": 6
+          }
+        },
+        "required": [
+          "matchId",
+          "key",
+          "nameAr",
+          "priceMinor",
+          "capacity",
+          "salesCloseAt",
+          "maxPerUser"
+        ]
+      },
+      "UpdateTicketTypeDto": {
+        "type": "object",
+        "properties": {
+          "priceMinor": {
+            "type": "number"
+          },
+          "capacity": {
+            "type": "number"
+          },
+          "salesCloseAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "maxPerUser": {
+            "type": "number"
+          }
+        }
+      },
+      "EnrolDeviceDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "example": "North gate — handset 2"
+          }
+        },
+        "required": [
+          "label"
+        ]
+      },
+      "RevokeDeviceDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "example": "Lost at the North gate, 14 August"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "RefundDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "Required. It is the line an accountant reads later."
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "AddToCartDto": {
+        "type": "object",
+        "properties": {
+          "variantId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number",
+            "example": 1
+          }
+        },
+        "required": [
+          "variantId",
+          "quantity"
+        ]
+      },
+      "SetQuantityDto": {
+        "type": "object",
+        "properties": {
+          "variantId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Zero removes the line"
+          }
+        },
+        "required": [
+          "variantId",
+          "quantity"
+        ]
+      },
+      "MergeCartDto": {
+        "type": "object",
+        "properties": {
+          "guestToken": {
+            "type": "string",
+            "description": "The token the app used while signed out"
+          }
+        },
+        "required": [
+          "guestToken"
+        ]
+      },
+      "ShopCheckoutDto": {
+        "type": "object",
+        "properties": {
+          "couponCode": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateProductDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "home-shirt-2026"
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "القميص الأساسي 2026"
+          },
+          "nameHe": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "descriptionAr": {
+            "type": "string"
+          },
+          "categorySlug": {
+            "type": "string"
+          },
+          "fromPriceMinor": {
+            "type": "number",
+            "description": "Agorot. Never shekels, never a float.",
+            "example": 24900
+          },
+          "imageAssetId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "nameAr",
+          "fromPriceMinor"
+        ]
+      },
+      "SetProductStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "active",
+              "archived"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "AddVariantDto": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string",
+            "example": "SHIRT-HOME-26-M"
+          },
+          "size": {
+            "type": "string",
+            "example": "M"
+          },
+          "colour": {
+            "type": "string"
+          },
+          "priceMinor": {
+            "type": "number",
+            "example": 24900
+          },
+          "openingStock": {
+            "type": "number",
+            "example": 40
+          }
+        },
+        "required": [
+          "sku",
+          "priceMinor",
+          "openingStock"
+        ]
+      },
+      "MoveStockDto": {
+        "type": "object",
+        "properties": {
+          "delta": {
+            "type": "number",
+            "description": "Signed. Negative is stock leaving.",
+            "example": 12
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "received",
+              "adjustment",
+              "returned"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "example": "Counted the shelf, 14 August"
+          }
+        },
+        "required": [
+          "delta",
+          "reason"
+        ]
+      },
+      "CreatePostDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "matchId": {
+            "type": "string",
+            "description": "Post into a match room"
+          },
+          "imageAssetId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "CreateCommentDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "parentId": {
+            "type": "string",
+            "description": "Reply to a comment. One level only."
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "ReportDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "spam",
+              "abuse",
+              "hate",
+              "harassment",
+              "violence",
+              "illegal",
+              "other"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "ActDto": {
+        "type": "object",
+        "properties": {
+          "postId": {
+            "type": "string"
+          },
+          "commentId": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "hide",
+              "remove",
+              "restore"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "description": "Required. This is the record of the decision."
+          },
+          "note": {
+            "type": "string",
+            "description": "For the team. Never shown to the supporter."
+          }
+        },
+        "required": [
+          "action",
+          "reason"
+        ]
+      },
+      "DismissDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "SuspendDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "days": {
+            "type": "number",
+            "description": "Omit for indefinite"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "BlockedWordDto": {
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "block",
+              "flag"
+            ]
+          }
+        },
+        "required": [
+          "word",
+          "severity"
+        ]
+      },
+      "SetFlagDto": {
+        "type": "object",
+        "properties": {
+          "isEnabled": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Required. Turning a flag on or off is a decision somebody made."
+          }
+        },
+        "required": [
+          "isEnabled",
+          "reason"
+        ]
+      },
+      "KillSwitchDto": {
+        "type": "object",
+        "properties": {
+          "killSwitch": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "killSwitch",
+          "reason"
+        ]
+      }
+    }
+  }
+}

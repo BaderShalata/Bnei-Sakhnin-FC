@@ -7,6 +7,8 @@ legacy/
 packages/design-tokens/lib/
 packages/design-tokens/dist/
 apps/mobile/lib/l10n/app_localizations*.dart
+packages/api-contracts/openapi.json
+packages/api-contracts/src/schema.d.ts
 
 # Build output and dependency manifests.
 node_modules/

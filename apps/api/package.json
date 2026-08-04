@@ -23,6 +23,7 @@
     "db:seed-squad": "tsx prisma/seed-squad.ts",
     "db:seed-match-detail": "tsx prisma/seed-match-detail.ts",
     "db:verify": "tsx scripts/verify-schema.ts",
+    "openapi:emit": "nest build -p tsconfig.build.json && node dist/tools/emit-openapi.js",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "db:seed-polls": "tsx prisma/seed-polls.ts",
     "db:seed-tickets": "tsx prisma/seed-tickets.ts",

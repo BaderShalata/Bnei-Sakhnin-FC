@@ -2,13 +2,14 @@ import 'reflect-metadata';
 import { ValidationPipe, VersioningType } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { SwaggerModule } from '@nestjs/swagger';
 import { Logger } from 'nestjs-pino';
 import helmet from 'helmet';
 
 import { AppModule } from './app.module';
 import { loadEnv } from './config/env';
 import { AllExceptionsFilter } from './shared/errors/all-exceptions.filter';
+import { buildOpenApiDocument } from './openapi';
 
 async function bootstrap(): Promise<void> {
   // Validated before anything else. A bad environment should fail here, loudly, not
@@ -72,13 +73,7 @@ async function bootstrap(): Promise<void> {
   // Not exposed in production: the schema is a map of the attack surface, and it is
   // published to clients through packages/api-contracts instead.
   if (env.NODE_ENV !== 'production') {
-    const config = new DocumentBuilder()
-      .setTitle('Sakhnin FC API')
-      .setDescription('Backend API for the Bnei Sakhnin official platform')
-      .setVersion('1.0')
-      .addBearerAuth()
-      .build();
-    SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, config));
+    SwaggerModule.setup('api/docs', app, buildOpenApiDocument(app));
   }
 
   await app.listen(env.PORT);
