@@ -9,6 +9,57 @@ This project will adopt [Semantic Versioning](https://semver.org/) from the firs
 
 ## [Unreleased]
 
+### Dependency remediation — NestJS 11, and a production audit that reads zero (2026-08-04)
+
+The overnight log's standing item 4 — seventeen vulnerabilities in shipped dependencies,
+8 high and 9 moderate — is closed. `npm audit --omit=dev` reports **zero**.
+
+#### Changed
+
+- **NestJS 10 → 11 across the API** — common, core, platform-express, config 3 → 4,
+  jwt 10 → 11, swagger 8 → 11, cli/schematics/testing to match. This brought Express 5,
+  multer 2, and current `qs`/`body-parser`/`lodash`/`js-yaml`, clearing every advisory
+  that reached the API through the framework. The migration guide was fetched and read;
+  the API's surface turned out to sit almost entirely outside the breaking changes — no
+  wildcard routes, no `forRoutes` middleware, flat scalar query parameters (so Express 5's
+  default `simple` query parser matches real usage and `qs` stays gone), and a
+  `Reflector` call that already handled `undefined`.
+- **The one application-code change:** the JWT sign call passes its TTL as seconds
+  (`@nestjs/jwt` 11 types `expiresIn` against the `ms` package's literals, not plain
+  string). Side effect worth having: the token's real lifetime and the `expiresIn` the
+  client is told are now the same number by construction, where before an unparseable TTL
+  string would have made them silently disagree.
+- **`nodemailer` 6 → 9** — the mail service uses the stable surface (`createTransport` +
+  `sendMail`) and needed no changes. Verified end-to-end: a registration's Arabic
+  verification email arrived in Mailpit.
+- **`next` 16.2.12 → 16.3.0** in the admin — by now a plain semver bump, and it clears
+  `sharp`/libvips (four CVEs) and `postcss`. The July warning against `npm audit fix
+--force` (it then proposed a seven-major downgrade to `next@9.3.3`) no longer describes
+  the tooling's behaviour and was removed from the log.
+
+#### Removed
+
+- **`@nestjs/terminus`** — a production dependency nothing imported. The health module is
+  hand-rolled (`live`/`ready`/`work`), and carrying an unused framework module was pure
+  attack surface.
+
+#### Security
+
+- **Scoped override:** swagger 11.4.6 pins `js-yaml@5.2.1` (GHSA-pm4m-ph32-ghv5,
+  exponential parsing DoS). The root `package.json` overrides it to `^5.2.3`, scoped to
+  `@nestjs/swagger` only so eslint's `js-yaml@4` line is untouched. Delete the override
+  when swagger catches up.
+- **CI audit gate tightened from `critical` to `high`**, in the workflow and in
+  `ci-locally.sh`. The looser level existed because eight standing highs would have made
+  the stricter gate red from day one; with the audit clean, `high` passes today and fails
+  the day something real regresses — which is the only state in which a gate means
+  anything.
+
+Verified with `./scripts/ci-locally.sh` (GitHub Actions still refuses all jobs over
+billing): all checks green, including the API's 178 unit and 246 integration tests, and a
+live boot smoke-tested over versioned routes, param routes, 404 shape, validation
+rejection, 401s, and rate-limit headers.
+
 ### Phase 1 and 2 — the platform (2026-07-28 / 29)
 
 Replaces the legacy SwiftUI-only app with a working platform: NestJS API, Flutter app,

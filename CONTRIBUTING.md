@@ -75,11 +75,12 @@ failed. Catching a failure in ninety seconds locally beats catching it in eight 
 a runner.
 
 CI runs formatting, lint, type-check, tests, secret scanning, and a dependency audit that
-fails on a **critical** vulnerability in a shipped dependency. It does not fail on `high` —
-there are eight of those in production dependencies today and every one needs a major
-upgrade, so a gate at that level would be red from the day it was added and ignored by the
-week after. The standing list is in `docs/OVERNIGHT_LOG.md`; it is a decision, not an
-oversight.
+fails on a **high or critical** vulnerability in a shipped dependency. The gate sat at
+`critical` only while eight highs needed major upgrades (NestJS 10 → 11, Next) — a gate
+that is red from the day it is added gets ignored. Those upgrades landed 2026-08-04 and
+the production audit is clean, so the stricter level now means something: it passes today
+and fails the day a high regresses. Dev-tree findings stay excluded — build tooling never
+reaches a supporter.
 
 CI will catch you; catching yourself is faster.
 

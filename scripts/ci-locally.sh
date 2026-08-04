@@ -34,7 +34,7 @@ run() {
 
 # --- Design tokens -----------------------------------------------------------------
 run "formatting" npm run format
-run "no critical vulnerabilities in shipped deps" npm audit --omit=dev --audit-level=critical
+run "no high/critical vulnerabilities in shipped deps" npm audit --omit=dev --audit-level=high
 run "tokens: generated output matches tokens.json" npm run check -w @sakhnin/design-tokens
 run "tokens: invariants" node packages/design-tokens/tokens.test.mjs
 

@@ -76,36 +76,43 @@ made in the supporter's own time rather than the server's. Whatever sends should
 one function that answers "is this deliverable to this device right now", with that case
 tested.
 
-### 4. Seventeen vulnerabilities in shipped dependencies, and one upgrade clears most of them
+### 4. ~~Seventeen vulnerabilities in shipped dependencies~~ — resolved 2026-08-04, nothing needed from you any more
 
-Nothing was auditing dependencies. CONTRIBUTING claimed CI did; no workflow ran it. There is
-a job now, and it is deliberately narrow — see below for why.
+The NestJS 10 → 11 upgrade this section asked for was done on 2026-08-04, deliberately and
+attended, with the migration guide read rather than remembered. `npm audit --omit=dev` now
+reports **zero vulnerabilities in production code**, down from 17 (8 high, 9 moderate).
+What it took, for the record:
 
-`npm audit --omit=dev` reports **17 in production code: 8 high, 9 moderate.** The ones worth
-your attention, because they touch paths this app actually uses:
+- **NestJS 10 → 11 across the API** — common, core, platform-express, config 3 → 4,
+  jwt 10 → 11, swagger 8 → 11, cli/schematics/testing to match. This cleared nodemailer's
+  dependents `multer`, `qs`, `body-parser`, `express`, `lodash` and the old `js-yaml`.
+  Exactly one line of application code needed changing: the JWT sign call now passes the
+  TTL as seconds (`@nestjs/jwt` 11 types `expiresIn` against the `ms` package), which as a
+  side effect makes the token's real lifetime and the `expiresIn` the client is told agree
+  by construction.
+- **`nodemailer` 6 → 9** — the API's usage is the stable surface (`createTransport` +
+  `sendMail`), verified by registering a supporter and watching the Arabic verification
+  email arrive in Mailpit.
+- **`next` 16.2.12 → 16.3.0** — by the time of the upgrade this had become a plain semver
+  bump that cleared `sharp`/libvips and `postcss`. The old warning here about `npm audit
+fix --force` proposing `next@9.3.3` described the world as it was in July; it is stale
+  and has been removed.
+- **`@nestjs/terminus` removed** — it was a production dependency nothing imported; the
+  health module is hand-rolled.
+- **One override** — swagger 11.4.6 pins `js-yaml@5.2.1` (GHSA-pm4m-ph32-ghv5, DoS);
+  the root `package.json` overrides it to `^5.2.3`, scoped to swagger only. Delete the
+  override when swagger moves past it.
 
-| Package                        | What                                     | Why it matters here                                           |
-| ------------------------------ | ---------------------------------------- | ------------------------------------------------------------- |
-| `nodemailer`                   | Email can reach an unintended domain     | This API sends every verification and password-reset message. |
-| `multer`                       | Denial of service via incomplete cleanup | The media upload path.                                        |
-| `sharp` → libvips              | Four CVEs                                | Image processing.                                             |
-| `lodash`                       | Code injection via `_.template`          | Reached through `@nestjs/swagger`.                            |
-| `js-yaml`                      | Prototype pollution                      | Same.                                                         |
-| `qs`, `body-parser`, `express` | Denial of service                        | Every request.                                                |
+Express 5 arrived with the upgrade. The API has no wildcard routes, no `forRoutes`
+middleware paths, and every query parameter is a flat scalar, so the new default `simple`
+query parser matches how the API is actually called and `qs` stays gone. Verified against
+the running server, not just the test suite: boot, versioned routes, param routes, 404
+shape, validation rejection, 401s, Redis-backed rate-limit headers, Swagger UI.
 
-**Almost all of them resolve to one change: NestJS 10 → 11.** That is a deliberate upgrade
-with breaking changes across the API, not something to apply unattended, so it is written
-down here rather than attempted.
-
-**Do not run `npm audit fix --force`.** It proposes `next@9.3.3` — a downgrade of seven
-major versions that would destroy the admin. `npm audit fix` without `--force` was run and
-changed exactly one transitive dev dependency; nothing in production is fixable without the
-major upgrade.
-
-The CI gate fails on a **critical** in a shipped dependency and not on `high`. There are
-eight highs today; a gate at that level would be red from the day it was added and ignored
-by the week after, which is how a check stops meaning anything. It passes now and will fail
-the day something genuinely urgent appears.
+**The CI gate is now `--audit-level=high`, tightened from `critical`.** The old level
+existed because eight highs would have made the stricter gate red from day one, and a
+permanently red check gets ignored. That reason is gone; the gate now passes clean and
+fails the day a high regresses.
 
 ### 5. A user cannot be deleted once they have done anything audited
 

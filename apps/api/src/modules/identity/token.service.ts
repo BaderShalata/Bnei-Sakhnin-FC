@@ -102,9 +102,12 @@ export class TokenService {
     });
 
     const claims: AccessTokenClaims = { sub: userId, sid: sessionId, typ: 'access' };
+    // Signed with the same number `expiresIn` reports, so the token's real lifetime and
+    // the lifetime the client is told cannot disagree. (Also what @nestjs/jwt 11 wants:
+    // its `expiresIn` is typed against the `ms` package's literals, not plain string.)
     const accessToken = await this.jwt.signAsync(claims, {
       secret: this.env.JWT_SECRET,
-      expiresIn: this.env.JWT_ACCESS_TTL,
+      expiresIn: this.accessTokenTtlSeconds(),
     });
 
     return { accessToken, refreshToken, expiresIn: this.accessTokenTtlSeconds() };

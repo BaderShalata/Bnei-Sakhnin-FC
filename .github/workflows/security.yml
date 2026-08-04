@@ -181,19 +181,18 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Production dependencies only, and only criticals.
+      # Production dependencies only, high and above.
       #
-      # Both narrowings are deliberate. Dev-tree findings are in build tooling that never
-      # reaches a supporter, and mixing them in triples the count for no change in risk.
-      # And a gate that fails on every `high` would be red from the day it was added —
-      # there are eight in production right now, every one of them needing a major upgrade
-      # (NestJS 10 → 11, Next) that is a deliberate piece of work rather than a patch. A
-      # permanently red check gets ignored, and then so does the next one.
+      # Dev-tree findings are in build tooling that never reaches a supporter, and mixing
+      # them in triples the count for no change in risk.
       #
-      # This passes today and fails the day a critical appears in shipped code. The
-      # standing backlog is in docs/OVERNIGHT_LOG.md, not hidden behind a green tick.
-      - name: No critical vulnerabilities in shipped dependencies
-        run: npm audit --omit=dev --audit-level=critical
+      # The gate sat at `critical` while eight highs needed major upgrades (NestJS 10 → 11,
+      # Next) — a gate that is red from the day it is added gets ignored, and then so does
+      # the next one. Those upgrades landed on 2026-08-04 and the production audit is
+      # clean, so `high` now passes today and fails the day something real regresses,
+      # which is the only state in which a stricter gate means anything.
+      - name: No high or critical vulnerabilities in shipped dependencies
+        run: npm audit --omit=dev --audit-level=high
 
   firestore-rules:
     name: Firestore rules tests
