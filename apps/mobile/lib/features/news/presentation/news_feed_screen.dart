@@ -7,6 +7,7 @@ import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/brand.dart';
 import '../../../design_system/motion.dart';
+import '../../../design_system/section_heading.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
@@ -19,10 +20,14 @@ final newsRepositoryProvider = Provider<NewsRepository>(
   (ref) => NewsRepository(ref.watch(apiClientProvider)),
 );
 
-/// The height a feed card stands at while it is still a placeholder: a cover image plus
-/// two lines of headline, which is the commonest card in the list. It only has to be close
+/// The height a feed row stands at while it is still a placeholder: a thumbnail beside
+/// two lines of headline, which is the commonest row in the list. It only has to be close
 /// — the point is that content arriving is a fade rather than a jump.
-const _cardSkeletonHeight = 184.0;
+const _cardSkeletonHeight = 112.0;
+
+/// The lead story's floor. A hero that shrinks to hug a one-line headline stops being a
+/// hero; this keeps the photograph tall enough to read as a scene.
+const _heroMinHeight = 220.0;
 
 /// How many rows get an entrance.
 ///
@@ -154,14 +159,33 @@ class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen> {
             return const SkeletonCard(height: _cardSkeletonHeight);
           }
           final article = _items[index];
-          // The lead story gets the club's colours; everything else stays a quiet card.
-          // A feed where every item is a hero has no hero.
+          // The lead story gets the club's colours; everything else is a compact row —
+          // thumbnail beside headline, the shape a page of news wants. A feed where
+          // every item is a hero has no hero.
           final card = article.isFeatured
               ? _FeaturedHero(article: article)
-              : _ArticleCard(article: article);
-          return index < _staggeredRows
+              : _ArticleRow(article: article);
+          final entry = index < _staggeredRows
               ? Entrance(index: index, child: card)
               : card;
+          // The first ordinary story marks where the lead ends and the stream begins.
+          final firstOrdinary =
+              !article.isFeatured &&
+              (index == 0 || _items[index - 1].isFeatured);
+          if (!firstOrdinary) return entry;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  top: SakhninTokens.space2,
+                  bottom: SakhninTokens.space2,
+                ),
+                child: SectionHeading(AppLocalizations.of(context)!.newsLatest),
+              ),
+              entry,
+            ],
+          );
         },
       ),
     );
@@ -181,7 +205,22 @@ class _FeedSkeleton extends StatelessWidget {
     // Scrollable so a short phone clips the last placeholder instead of reporting an
     // overflow, and inert because there is nothing yet to scroll to.
     physics: NeverScrollableScrollPhysics(),
-    child: SkeletonList(items: 3, itemHeight: _cardSkeletonHeight),
+    child: Column(
+      children: [
+        // The lead's silhouette first, then the stream's rows — matching the shapes the
+        // real feed will take so arrival is a fade, not a reflow.
+        Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            SakhninTokens.space4,
+            SakhninTokens.space4,
+            SakhninTokens.space4,
+            0,
+          ),
+          child: SkeletonCard(height: _heroMinHeight),
+        ),
+        SkeletonList(items: 3, itemHeight: _cardSkeletonHeight),
+      ],
+    ),
   );
 }
 
@@ -238,110 +277,119 @@ class _FeaturedHero extends StatelessWidget {
             onTap: () => _openArticle(context, article),
             child: Ink(
               decoration: const BoxDecoration(gradient: _gradient),
-              child: Stack(
-                children: [
-                  // A photograph, where the club has supplied one. The lead card is the
-                  // most prominent thing in the app and it was ignoring the cover entirely
-                  // — a picture uploaded for the top story appeared only after a supporter
-                  // had already tapped through to read it.
-                  if (photo != null)
-                    Positioned.fill(
-                      child: Image.network(
-                        photo.url,
-                        fit: BoxFit.cover,
-                        // A photograph that fails to load must leave the gradient behind
-                        // it, not a grey hole: the card underneath is already the club's.
-                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                        loadingBuilder: (context, child, progress) =>
-                            progress == null ? child : const SizedBox.shrink(),
-                      ),
-                    ),
-                  // A scrim, only over a photograph. Without it the headline's legibility
-                  // depends on whatever happens to be in the picture behind it, which is
-                  // not something a feed can promise.
-                  if (photo != null)
-                    const Positioned.fill(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Color(0x40000000), Color(0xCC4A0000)],
-                          ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: _heroMinHeight),
+                child: Stack(
+                  children: [
+                    // A photograph, where the club has supplied one. The lead card is the
+                    // most prominent thing in the app and it was ignoring the cover entirely
+                    // — a picture uploaded for the top story appeared only after a supporter
+                    // had already tapped through to read it.
+                    if (photo != null)
+                      Positioned.fill(
+                        child: Image.network(
+                          photo.url,
+                          fit: BoxFit.cover,
+                          // A photograph that fails to load must leave the gradient behind
+                          // it, not a grey hole: the card underneath is already the club's.
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                          loadingBuilder: (context, child, progress) =>
+                              progress == null
+                              ? child
+                              : const SizedBox.shrink(),
                         ),
                       ),
-                    ),
-                  // The horse anchored into the trailing bottom corner and cropped by the
-                  // card, the way it sits on a shirt. Now that the mark mirrors it can be
-                  // placed on purpose instead of hovering in the middle of the card, where
-                  // it was equally in the way of an Arabic headline and an English one.
-                  // Dropped when there is a photograph — two textures fighting is worse
-                  // than either alone.
-                  if (photo == null)
-                    const PositionedDirectional(
-                      end: -SakhninTokens.space8,
-                      bottom: -SakhninTokens.space6,
-                      child: HorseWatermark(
-                        opacity: 0.18,
-                        size: 168,
-                        tint: Colors.white,
-                        alignment: Alignment.center,
-                      ),
-                    ),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.all(
-                      SakhninTokens.space5,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            // Kept as a worded badge even here. The gradient already says
-                            // "this one is important" to anyone who can see it; the word
-                            // says it to everyone else.
-                            FeaturedBadge(label: l10n.featured),
-                            const Spacer(),
-                            if (article.publishedAt != null)
-                              Text(
-                                _relativeDate(context, article.publishedAt!),
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  // Not full white: the date is context, and at full
-                                  // strength it competes with the headline for the one
-                                  // thing the eye should land on first.
-                                  color: Colors.white.withValues(alpha: 0.78),
-                                ),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: SakhninTokens.space3),
-                        ArticleTitleHero(
-                          id: article.id,
-                          title: article.title,
-                          // `headlineMedium`, not `headlineSmall`: the theme defines this
-                          // scale for four slots only, and the undefined ones fall back to
-                          // Material's Roboto — which for an Arabic headline means losing
-                          // Tajawal and the script's line-height correction with it.
-                          style: theme.textTheme.headlineMedium!.copyWith(
-                            color: Colors.white,
-                          ),
-                          maxLines: 3,
-                        ),
-                        if (article.summary != null) ...[
-                          const SizedBox(height: SakhninTokens.space2),
-                          Text(
-                            article.summary!,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: Colors.white.withValues(alpha: 0.92),
+                    // A scrim, only over a photograph. Without it the headline's legibility
+                    // depends on whatever happens to be in the picture behind it, which is
+                    // not something a feed can promise.
+                    if (photo != null)
+                      const Positioned.fill(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0x40000000), Color(0xCC4A0000)],
                             ),
                           ),
+                        ),
+                      ),
+                    // No photograph from the club: the supporters' own stand fills in — the
+                    // bundled crowd photo under a scrim toward the card's reds, so the lead
+                    // story is never a flat rectangle. A real cover replaces it entirely;
+                    // two photographs layered would fight rather than compose.
+                    if (photo == null)
+                      Positioned.fill(
+                        child: PhotoBackdrop(
+                          asset: BrandAsset.fansCrowd,
+                          // Cropped toward the stands and scrimmed almost solid at the
+                          // base: the photo's bottom edge is pitch-side advertising
+                          // boards, which have no business showing behind a summary.
+                          alignment: Alignment.topCenter,
+                          zoom: 1.35,
+                          scrimTop: SakhninTokens.red500.withValues(
+                            alpha: 0.78,
+                          ),
+                          scrimBottom: SakhninTokens.red800.withValues(
+                            alpha: 0.94,
+                          ),
+                        ),
+                      ),
+                    Padding(
+                      padding: const EdgeInsetsDirectional.all(
+                        SakhninTokens.space5,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              // Kept as a worded badge even here. The gradient already says
+                              // "this one is important" to anyone who can see it; the word
+                              // says it to everyone else.
+                              FeaturedBadge(label: l10n.featured),
+                              const Spacer(),
+                              if (article.publishedAt != null)
+                                Text(
+                                  _relativeDate(context, article.publishedAt!),
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    // Not full white: the date is context, and at full
+                                    // strength it competes with the headline for the one
+                                    // thing the eye should land on first.
+                                    color: Colors.white.withValues(alpha: 0.78),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: SakhninTokens.space3),
+                          ArticleTitleHero(
+                            id: article.id,
+                            title: article.title,
+                            // `headlineMedium`, not `headlineSmall`: the theme defines this
+                            // scale for four slots only, and the undefined ones fall back to
+                            // Material's Roboto — which for an Arabic headline means losing
+                            // Tajawal and the script's line-height correction with it.
+                            style: theme.textTheme.headlineMedium!.copyWith(
+                              color: Colors.white,
+                            ),
+                            maxLines: 3,
+                          ),
+                          if (article.summary != null) ...[
+                            const SizedBox(height: SakhninTokens.space2),
+                            Text(
+                              article.summary!,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: Colors.white.withValues(alpha: 0.92),
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -351,10 +399,20 @@ class _FeaturedHero extends StatelessWidget {
   }
 }
 
-class _ArticleCard extends StatelessWidget {
-  const _ArticleCard({required this.article});
+/// An ordinary story: thumbnail beside headline, the shape a page of news wants.
+///
+/// The feed used to spend a full-width generated band on every card, which made a page of
+/// three stories — a wall of dark-red rectangles taller than the stories themselves. A row
+/// holds the same cover (square-cropped, same hero flight), reads twice as dense, and
+/// leaves the full-bleed treatment to the one story that earned it.
+class _ArticleRow extends StatelessWidget {
+  const _ArticleRow({required this.article});
 
   final ArticleSummary article;
+
+  /// Thumbnail edge. Bigger than a list-tile avatar on purpose — the generated covers
+  /// carry the club's marks and need room to read as artwork rather than swatches.
+  static const _thumb = 88.0;
 
   @override
   Widget build(BuildContext context) {
@@ -367,84 +425,80 @@ class _ArticleCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => _openArticle(context, article),
-          child: Stack(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Every card gets a cover now. Where there is no photograph — which is
-                  // almost everywhere — ArticleCover paints the club's own marks instead
-                  // of leaving the card blank.
-                  ArticleCover(id: article.id, image: article.coverImage),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.all(
-                      SakhninTokens.space4,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(SakhninTokens.space3),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(SakhninTokens.radiusMd),
+                  child: SizedBox(
+                    width: _thumb,
+                    height: _thumb,
+                    // Square-cropped, same hero tag: the flight morphs this thumbnail
+                    // into the article's wide cover.
+                    child: ArticleCover(
+                      id: article.id,
+                      image: article.coverImage,
+                      compact: true,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                  ),
+                ),
+                const SizedBox(width: SakhninTokens.space3),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          if (article.categoryName != null)
+                            Flexible(
+                              child: _CategoryChip(article.categoryName!),
+                            ),
+                          const Spacer(),
+                          if (article.publishedAt != null)
+                            Text(
+                              _relativeDate(context, article.publishedAt!),
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: colours.onSurfaceMuted,
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: SakhninTokens.space2),
+                      ArticleTitleHero(
+                        id: article.id,
+                        title: article.title,
+                        style: theme.textTheme.titleMedium!,
+                        maxLines: 3,
+                      ),
+                      if (article.isFallbackLocale) ...[
+                        const SizedBox(height: SakhninTokens.space2),
+                        // Said out loud rather than left to look like a bug.
                         Row(
                           children: [
-                            if (article.categoryName != null)
-                              Flexible(
-                                child: _CategoryChip(article.categoryName!),
-                              ),
-                            const Spacer(),
-                            if (article.publishedAt != null)
-                              Text(
-                                _relativeDate(context, article.publishedAt!),
+                            Icon(
+                              Icons.translate,
+                              size: SakhninTokens.iconXs,
+                              color: colours.onSurfaceMuted,
+                            ),
+                            const SizedBox(width: SakhninTokens.space1),
+                            Flexible(
+                              child: Text(
+                                l10n.notAvailableInYourLanguage,
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   color: colours.onSurfaceMuted,
                                 ),
                               ),
+                            ),
                           ],
                         ),
-                        const SizedBox(height: SakhninTokens.space2),
-                        ArticleTitleHero(
-                          id: article.id,
-                          title: article.title,
-                          style: theme.textTheme.titleLarge!,
-                          maxLines: 3,
-                        ),
-                        if (article.summary != null) ...[
-                          const SizedBox(height: SakhninTokens.space1),
-                          Text(
-                            article.summary!,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: colours.onSurfaceMuted,
-                            ),
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                        if (article.isFallbackLocale) ...[
-                          const SizedBox(height: SakhninTokens.space2),
-                          // Said out loud rather than left to look like a bug.
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.translate,
-                                size: SakhninTokens.iconXs,
-                                color: colours.onSurfaceMuted,
-                              ),
-                              const SizedBox(width: SakhninTokens.space1),
-                              Flexible(
-                                child: Text(
-                                  l10n.notAvailableInYourLanguage,
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    color: colours.onSurfaceMuted,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
                       ],
-                    ),
+                    ],
                   ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

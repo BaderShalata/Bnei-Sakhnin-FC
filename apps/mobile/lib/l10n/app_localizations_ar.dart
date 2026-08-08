@@ -36,6 +36,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sectionStates => 'الحالات';
 
   @override
+  String get sectionImagery => 'صور النادي';
+
+  @override
   String get stateLoading => 'جارٍ التحميل';
 
   @override
@@ -168,6 +171,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get kickOffNow => 'انطلقت المباراة';
 
   @override
+  String get matchFullTime => 'نهاية المباراة';
+
+  @override
+  String get matchHalfTime => 'استراحة بين الشوطين';
+
+  @override
+  String get matchPostponed => 'مباراة مؤجّلة';
+
+  @override
+  String get matchCancelled => 'مباراة ملغاة';
+
+  @override
   String get sectionFixtures => 'المباريات القادمة';
 
   @override
@@ -257,6 +272,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tableForm => 'آخر ٥';
 
   @override
+  String get tablePlayedShort => 'ل';
+
+  @override
+  String get tableWonShort => 'ف';
+
+  @override
+  String get tableDrawnShort => 'ت';
+
+  @override
+  String get tableLostShort => 'خ';
+
+  @override
+  String get tableDiffShort => '+/-';
+
+  @override
+  String get tablePointsShort => 'نق';
+
+  @override
+  String get newsLatest => 'آخر الأخبار';
+
+  @override
   String get tabTimeline => 'الأحداث';
 
   @override
@@ -294,6 +330,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get eventSubstitution => 'تبديل';
+
+  @override
+  String get eventPenaltyMissed => 'ركلة جزاء ضائعة';
+
+  @override
+  String get eventVar => 'مراجعة الفيديو';
+
+  @override
+  String get eventPeriodStart => 'بداية الشوط';
+
+  @override
+  String get eventPeriodEnd => 'نهاية الشوط';
 
   @override
   String get statPossession => 'الاستحواذ %';

@@ -7,6 +7,7 @@ import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/brand.dart';
 import '../../../design_system/motion.dart';
+import '../../../design_system/section_heading.dart';
 import '../../../design_system/state_views.dart';
 import '../../engagement/data/poll.dart';
 import '../../engagement/data/polls_repository.dart';
@@ -166,7 +167,12 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
           ),
           if (_fixtures.isNotEmpty) ...[
             const SizedBox(height: SakhninTokens.space6),
-            _SectionHeading(l10n.sectionFixtures),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                bottom: SakhninTokens.space2,
+              ),
+              child: SectionHeading(l10n.sectionFixtures),
+            ),
             for (final (i, match) in _fixtures.indexed)
               Entrance(
                 index: i,
@@ -175,7 +181,12 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
           ],
           if (_results.isNotEmpty) ...[
             const SizedBox(height: SakhninTokens.space6),
-            _SectionHeading(l10n.sectionResults),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                bottom: SakhninTokens.space2,
+              ),
+              child: SectionHeading(l10n.sectionResults),
+            ),
             for (final (i, match) in _results.indexed)
               Entrance(
                 index: i,
@@ -215,12 +226,16 @@ class _NextMatchCard extends StatelessWidget {
                   colors: [SakhninTokens.red900, SakhninTokens.surfaceBgDark],
                 ),
               ),
-              // Texture on what was a flat rectangle. Directional, so it sits away from the
-              // scoreline rather than under it once the layout mirrors.
-              child: const HorseWatermark(
-                opacity: 0.14,
-                size: 200,
-                tint: SakhninTokens.white,
+              // The dusk stand at the Doha, not a watermark: the card that announces the
+              // next match is the one place the supporter should see where they will be
+              // standing. A cousin of the match-detail hero's night tifo — related
+              // surfaces, distinct pictures.
+              child: PhotoBackdrop(
+                asset: BrandAsset.fansStand,
+                scrimTop: SakhninTokens.red900.withValues(alpha: 0.88),
+                scrimBottom: SakhninTokens.surfaceBgDark.withValues(
+                  alpha: 0.95,
+                ),
               ),
             ),
           ),
@@ -338,34 +353,6 @@ class _NextMatchCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _SectionHeading extends StatelessWidget {
-  const _SectionHeading(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.only(bottom: SakhninTokens.space2),
-    child: Row(
-      children: [
-        // A short club-red bar rather than a heavier type weight. It anchors the section
-        // at a glance while scrolling, and it is the same mark the squad screen uses for
-        // its position groups — one idea, two screens, rather than two inventions.
-        Container(
-          width: SakhninTokens.space1,
-          height: SakhninTokens.space5,
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary,
-            borderRadius: BorderRadius.circular(SakhninTokens.radiusFull),
-          ),
-        ),
-        const SizedBox(width: SakhninTokens.space2),
-        Text(text, style: Theme.of(context).textTheme.titleLarge),
-      ],
-    ),
-  );
 }
 
 class _MatchRow extends StatelessWidget {

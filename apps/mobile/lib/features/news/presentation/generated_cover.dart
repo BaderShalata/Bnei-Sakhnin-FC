@@ -15,13 +15,22 @@ import '../../../design_system/brand.dart';
 /// keeps its cover between launches, between the feed and the article screen, and on both
 /// ends of a hero flight — a cover that changed mid-flight would be worse than none.
 class GeneratedCover extends StatelessWidget {
-  const GeneratedCover({super.key, required this.seed, this.dimmed = false});
+  const GeneratedCover({
+    super.key,
+    required this.seed,
+    this.dimmed = false,
+    this.fill = false,
+  });
 
   /// The article id. Any stable string works; the same string always paints the same cover.
   final String seed;
 
   /// Slightly darker, for the article screen where a headline is laid over it.
   final bool dimmed;
+
+  /// Fill whatever box the parent gives instead of imposing the feed band's shape.
+  /// Used by the compact thumbnail, whose square is sized by the row it sits in.
+  final bool fill;
 
   /// Four ways through the club's reds. Each end is a real step on the token ramp rather
   /// than an interpolation, so none of them drift off-brand.
@@ -62,47 +71,51 @@ class GeneratedCover extends StatelessWidget {
     final placement = (h ~/ 7) % 3;
     final scale = 0.82 + ((h ~/ 13) % 3) * 0.22;
 
+    final panel = ClipRect(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                // Directional, so the dark end stays under the text in Arabic too.
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+                colors: dimmed
+                    ? [ramp.first.withValues(alpha: 0.92), ramp.last]
+                    : ramp,
+              ),
+            ),
+          ),
+          // Diagonal banding, at the angle of the crest's own ribbon. Barely there: it
+          // gives the surface texture without becoming a pattern anybody has to look at.
+          Positioned.fill(
+            child: CustomPaint(painter: _Bands(offset: (h % 5) * 6.0)),
+          ),
+          PositionedDirectional(
+            bottom: placement == 2 ? -18 : -10,
+            end: placement == 0 ? -24 : null,
+            start: placement == 1 ? -24 : null,
+            child: HorseWatermark(
+              opacity: 0.20,
+              size: 104 * scale,
+              tint: SakhninTokens.white,
+              alignment: Alignment.center,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (fill) return panel;
+
     return AspectRatio(
       // A band, not a picture slot. At 16:9 — the shape a real photograph wants — a feed of
       // these fitted barely one and a half cards on a phone, and a generated graphic is not
       // worth that much of somebody's screen. Shallower, it gives the card colour and an
       // identity while the headline stays the thing you see first.
       aspectRatio: 2.8,
-      child: ClipRect(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  // Directional, so the dark end stays under the text in Arabic too.
-                  begin: AlignmentDirectional.topStart,
-                  end: AlignmentDirectional.bottomEnd,
-                  colors: dimmed
-                      ? [ramp.first.withValues(alpha: 0.92), ramp.last]
-                      : ramp,
-                ),
-              ),
-            ),
-            // Diagonal banding, at the angle of the crest's own ribbon. Barely there: it
-            // gives the surface texture without becoming a pattern anybody has to look at.
-            Positioned.fill(
-              child: CustomPaint(painter: _Bands(offset: (h % 5) * 6.0)),
-            ),
-            PositionedDirectional(
-              bottom: placement == 2 ? -18 : -10,
-              end: placement == 0 ? -24 : null,
-              start: placement == 1 ? -24 : null,
-              child: HorseWatermark(
-                opacity: 0.20,
-                size: 104 * scale,
-                tint: SakhninTokens.white,
-                alignment: Alignment.center,
-              ),
-            ),
-          ],
-        ),
-      ),
+      child: panel,
     );
   }
 }

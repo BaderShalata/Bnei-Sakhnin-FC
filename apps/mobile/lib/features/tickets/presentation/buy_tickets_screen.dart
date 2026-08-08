@@ -195,6 +195,8 @@ class _BuyTicketsScreenState extends ConsumerState<BuyTicketsScreen> {
             children: [
               Entrance(
                 child: BrandHero(
+                  // The ticket is for a seat at the Doha — show the ground itself.
+                  image: BrandAsset.stadium,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

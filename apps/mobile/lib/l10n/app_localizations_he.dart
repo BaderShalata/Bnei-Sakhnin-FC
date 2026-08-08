@@ -36,6 +36,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get sectionStates => 'מצבים';
 
   @override
+  String get sectionImagery => 'תמונות המועדון';
+
+  @override
   String get stateLoading => 'טוען';
 
   @override
@@ -167,6 +170,18 @@ class AppLocalizationsHe extends AppLocalizations {
   String get kickOffNow => 'המשחק החל';
 
   @override
+  String get matchFullTime => 'סיום המשחק';
+
+  @override
+  String get matchHalfTime => 'מחצית';
+
+  @override
+  String get matchPostponed => 'המשחק נדחה';
+
+  @override
+  String get matchCancelled => 'המשחק בוטל';
+
+  @override
   String get sectionFixtures => 'משחקים קרובים';
 
   @override
@@ -256,6 +271,27 @@ class AppLocalizationsHe extends AppLocalizations {
   String get tableForm => '5 אחרונים';
 
   @override
+  String get tablePlayedShort => 'מ';
+
+  @override
+  String get tableWonShort => 'נ';
+
+  @override
+  String get tableDrawnShort => 'ת';
+
+  @override
+  String get tableLostShort => 'ה';
+
+  @override
+  String get tableDiffShort => '+/-';
+
+  @override
+  String get tablePointsShort => 'נק\'';
+
+  @override
+  String get newsLatest => 'אחרונות';
+
+  @override
   String get tabTimeline => 'אירועים';
 
   @override
@@ -293,6 +329,18 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get eventSubstitution => 'חילוף';
+
+  @override
+  String get eventPenaltyMissed => 'פנדל הוחמץ';
+
+  @override
+  String get eventVar => 'בדיקת VAR';
+
+  @override
+  String get eventPeriodStart => 'תחילת המחצית';
+
+  @override
+  String get eventPeriodEnd => 'סוף המחצית';
 
   @override
   String get statPossession => 'החזקה %';

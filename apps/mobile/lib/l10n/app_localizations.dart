@@ -154,6 +154,12 @@ abstract class AppLocalizations {
   /// **'الحالات'**
   String get sectionStates;
 
+  /// No description provided for @sectionImagery.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور النادي'**
+  String get sectionImagery;
+
   /// No description provided for @stateLoading.
   ///
   /// In ar, this message translates to:
@@ -406,6 +412,30 @@ abstract class AppLocalizations {
   /// **'انطلقت المباراة'**
   String get kickOffNow;
 
+  /// No description provided for @matchFullTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'نهاية المباراة'**
+  String get matchFullTime;
+
+  /// No description provided for @matchHalfTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'استراحة بين الشوطين'**
+  String get matchHalfTime;
+
+  /// No description provided for @matchPostponed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مباراة مؤجّلة'**
+  String get matchPostponed;
+
+  /// No description provided for @matchCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'مباراة ملغاة'**
+  String get matchCancelled;
+
   /// No description provided for @sectionFixtures.
   ///
   /// In ar, this message translates to:
@@ -580,6 +610,48 @@ abstract class AppLocalizations {
   /// **'آخر ٥'**
   String get tableForm;
 
+  /// No description provided for @tablePlayedShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'ل'**
+  String get tablePlayedShort;
+
+  /// No description provided for @tableWonShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'ف'**
+  String get tableWonShort;
+
+  /// No description provided for @tableDrawnShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'ت'**
+  String get tableDrawnShort;
+
+  /// No description provided for @tableLostShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'خ'**
+  String get tableLostShort;
+
+  /// No description provided for @tableDiffShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'+/-'**
+  String get tableDiffShort;
+
+  /// No description provided for @tablePointsShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'نق'**
+  String get tablePointsShort;
+
+  /// No description provided for @newsLatest.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر الأخبار'**
+  String get newsLatest;
+
   /// No description provided for @tabTimeline.
   ///
   /// In ar, this message translates to:
@@ -657,6 +729,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تبديل'**
   String get eventSubstitution;
+
+  /// No description provided for @eventPenaltyMissed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ركلة جزاء ضائعة'**
+  String get eventPenaltyMissed;
+
+  /// No description provided for @eventVar.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة الفيديو'**
+  String get eventVar;
+
+  /// No description provided for @eventPeriodStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'بداية الشوط'**
+  String get eventPeriodStart;
+
+  /// No description provided for @eventPeriodEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'نهاية الشوط'**
+  String get eventPeriodEnd;
 
   /// No description provided for @statPossession.
   ///

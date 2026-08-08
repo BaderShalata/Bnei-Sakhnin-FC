@@ -36,6 +36,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sectionStates => 'States';
 
   @override
+  String get sectionImagery => 'Club imagery';
+
+  @override
   String get stateLoading => 'Loading';
 
   @override
@@ -168,6 +171,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kickOffNow => 'Kick-off';
 
   @override
+  String get matchFullTime => 'Full-time';
+
+  @override
+  String get matchHalfTime => 'Half-time';
+
+  @override
+  String get matchPostponed => 'Postponed';
+
+  @override
+  String get matchCancelled => 'Cancelled';
+
+  @override
   String get sectionFixtures => 'Fixtures';
 
   @override
@@ -257,6 +272,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tableForm => 'Form';
 
   @override
+  String get tablePlayedShort => 'P';
+
+  @override
+  String get tableWonShort => 'W';
+
+  @override
+  String get tableDrawnShort => 'D';
+
+  @override
+  String get tableLostShort => 'L';
+
+  @override
+  String get tableDiffShort => '+/-';
+
+  @override
+  String get tablePointsShort => 'Pts';
+
+  @override
+  String get newsLatest => 'Latest';
+
+  @override
   String get tabTimeline => 'Timeline';
 
   @override
@@ -294,6 +330,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventSubstitution => 'Substitution';
+
+  @override
+  String get eventPenaltyMissed => 'Penalty missed';
+
+  @override
+  String get eventVar => 'VAR review';
+
+  @override
+  String get eventPeriodStart => 'Start of half';
+
+  @override
+  String get eventPeriodEnd => 'End of half';
 
   @override
   String get statPossession => 'Possession %';

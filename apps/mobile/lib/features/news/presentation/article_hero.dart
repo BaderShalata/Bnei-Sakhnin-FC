@@ -36,6 +36,7 @@ class ArticleCover extends StatelessWidget {
     required this.id,
     required this.image,
     this.dimmed = false,
+    this.compact = false,
   });
 
   final String id;
@@ -43,6 +44,11 @@ class ArticleCover extends StatelessWidget {
 
   /// Passed through to the generated cover on the article screen, where text sits over it.
   final bool dimmed;
+
+  /// The feed-row thumbnail: fills the square the row gives it instead of claiming a
+  /// full-width band. Same hero tag either way — the flight morphs the thumbnail into the
+  /// article's wide cover, which is exactly the story a hero is for.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +59,7 @@ class ArticleCover extends StatelessWidget {
         // Excluded from semantics entirely: it carries no information, and announcing
         // "image" for a generated panel would be a screen reader describing decoration.
         child: ExcludeSemantics(
-          child: GeneratedCover(seed: id, dimmed: dimmed),
+          child: GeneratedCover(seed: id, dimmed: dimmed, fill: compact),
         ),
       );
     }
@@ -64,31 +70,32 @@ class ArticleCover extends StatelessWidget {
     // in the card rather than a picture on its way.
     final placeholder = Shimmer.baseColorOf(context);
 
-    return Hero(
-      tag: articleImageHeroTag(id),
-      child: AspectRatio(
-        aspectRatio: 16 / 9,
-        child: Semantics(
-          label: image.altText,
-          image: true,
-          excludeSemantics: image.altText == null,
-          child: Image.network(
-            image.url,
-            fit: BoxFit.cover,
-            loadingBuilder: (context, child, progress) =>
-                progress == null ? child : ColoredBox(color: placeholder),
-            // A broken image must not take the article down with it. The card still
-            // renders with its headline and remains tappable.
-            errorBuilder: (context, error, stack) => ColoredBox(
-              color: placeholder,
-              child: Icon(
-                Icons.image_not_supported_outlined,
-                color: colours.onSurfaceMuted,
-              ),
-            ),
+    final picture = Semantics(
+      label: image.altText,
+      image: true,
+      excludeSemantics: image.altText == null,
+      child: Image.network(
+        image.url,
+        fit: BoxFit.cover,
+        loadingBuilder: (context, child, progress) =>
+            progress == null ? child : ColoredBox(color: placeholder),
+        // A broken image must not take the article down with it. The card still
+        // renders with its headline and remains tappable.
+        errorBuilder: (context, error, stack) => ColoredBox(
+          color: placeholder,
+          child: Icon(
+            Icons.image_not_supported_outlined,
+            color: colours.onSurfaceMuted,
           ),
         ),
       ),
+    );
+
+    return Hero(
+      tag: articleImageHeroTag(id),
+      child: compact
+          ? picture
+          : AspectRatio(aspectRatio: 16 / 9, child: picture),
     );
   }
 }
