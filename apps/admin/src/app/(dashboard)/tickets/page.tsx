@@ -2,33 +2,15 @@ import Link from 'next/link';
 
 import { requirePermission } from '@/lib/dal';
 import { apiFetch } from '@/lib/api-client';
+import type { ApiOk } from '@/lib/contract';
 import { formatMinor } from '@/lib/money';
 import styles from '../dashboard.module.css';
 import content from '../content/content.module.css';
 import { AddCapacityControl, CloseSalesButton, CreateTicketTypeForm } from './ticket-controls';
 
-interface AdminTicketType {
-  id: string;
-  key: string;
-  name: string;
-  priceMinor: number;
-  currency: string;
-  capacity: number;
-  held: number;
-  sold: number;
-  available: number;
-  salesCloseAt: string;
-  maxPerUser: number;
-  onSale: boolean;
-  revenueMinor: number;
-}
+type AdminTicketType = ApiOk<'/admin/tickets/types'>[number];
 
-interface Fixture {
-  id: string;
-  kickoffAt: string;
-  homeTeam: { shortName: string };
-  awayTeam: { shortName: string };
-}
+type Fixture = ApiOk<'/football/fixtures'>[number];
 
 /**
  * Tickets.

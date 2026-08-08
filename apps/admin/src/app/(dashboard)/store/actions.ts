@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { apiFetch } from '@/lib/api-client';
+import type { ApiOk } from '@/lib/contract';
 import { requirePermission } from '@/lib/dal';
 import { shekelsToMinor } from '@/lib/money';
 
@@ -29,18 +30,21 @@ export async function createProduct(
     return { error: 'Enter the price in shekels, for example 249 or 249.90.' };
   }
 
-  const result = await apiFetch<{ id: string }>('/admin/shop/products', {
-    method: 'POST',
-    body: JSON.stringify({
-      slug,
-      nameAr,
-      nameHe: String(form.get('nameHe') ?? '').trim() || undefined,
-      nameEn: String(form.get('nameEn') ?? '').trim() || undefined,
-      descriptionAr: String(form.get('descriptionAr') ?? '').trim() || undefined,
-      categorySlug: String(form.get('categorySlug') ?? '').trim() || undefined,
-      fromPriceMinor,
-    }),
-  });
+  const result = await apiFetch<ApiOk<'/admin/shop/products', 'post'>>(
+    '/admin/shop/products',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        slug,
+        nameAr,
+        nameHe: String(form.get('nameHe') ?? '').trim() || undefined,
+        nameEn: String(form.get('nameEn') ?? '').trim() || undefined,
+        descriptionAr: String(form.get('descriptionAr') ?? '').trim() || undefined,
+        categorySlug: String(form.get('categorySlug') ?? '').trim() || undefined,
+        fromPriceMinor,
+      }),
+    },
+  );
 
   if (!result.ok) return { error: result.error.message };
 

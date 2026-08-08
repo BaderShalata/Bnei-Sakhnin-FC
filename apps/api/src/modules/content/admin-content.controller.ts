@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsArray,
@@ -21,6 +21,11 @@ import {
   type AuthenticatedUser,
 } from '@/shared/authz/authz.decorators';
 import { PERMISSIONS } from '@/shared/authz/permissions';
+import {
+  AdminArticleDetailDto,
+  AdminArticlePageDto,
+  AdminCategoryDto,
+} from './admin-content.responses';
 import { AdminContentService } from './admin-content.service';
 
 class TranslationDto {
@@ -101,18 +106,20 @@ export class AdminContentController {
   @Get('categories')
   @RequirePermissions(PERMISSIONS.ARTICLE_READ)
   @ApiOperation({ summary: 'Categories available to assign' })
-  categories() {
+  @ApiOkResponse({ type: [AdminCategoryDto] })
+  categories(): Promise<AdminCategoryDto[]> {
     return this.content.categories();
   }
 
   @Get('articles')
   @RequirePermissions(PERMISSIONS.ARTICLE_READ)
   @ApiOperation({ summary: 'All articles, any status — the editorial view' })
+  @ApiOkResponse({ type: AdminArticlePageDto })
   list(
     @Query('limit') limit?: string,
     @Query('cursor') cursor?: string,
     @Query('status') status?: string,
-  ) {
+  ): Promise<AdminArticlePageDto> {
     return this.content.list({
       limit: Math.min(Number(limit) || 30, 100),
       ...(cursor ? { cursor } : {}),
@@ -123,14 +130,19 @@ export class AdminContentController {
   @Get('articles/:id')
   @RequirePermissions(PERMISSIONS.ARTICLE_READ)
   @ApiOperation({ summary: 'One article with every translation' })
-  byId(@Param('id') id: string) {
+  @ApiOkResponse({ type: AdminArticleDetailDto })
+  byId(@Param('id') id: string): Promise<AdminArticleDetailDto> {
     return this.content.byId(id);
   }
 
   @Post('articles')
   @RequirePermissions(PERMISSIONS.ARTICLE_CREATE)
   @ApiOperation({ summary: 'Create a draft' })
-  create(@Body() dto: UpsertArticleDto, @CurrentUser() user: AuthenticatedUser) {
+  @ApiCreatedResponse({ type: AdminArticleDetailDto })
+  create(
+    @Body() dto: UpsertArticleDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<AdminArticleDetailDto> {
     return this.content.create(dto, user.id);
   }
 
@@ -142,11 +154,12 @@ export class AdminContentController {
       'Optimistically locked. A stale version is rejected with CONFLICT rather than ' +
       'silently overwriting another editor.',
   })
+  @ApiOkResponse({ type: AdminArticleDetailDto })
   update(
     @Param('id') id: string,
     @Body() dto: UpdateArticleDto,
     @CurrentUser() user: AuthenticatedUser,
-  ) {
+  ): Promise<AdminArticleDetailDto> {
     return this.content.update(id, dto.version, dto, user.id);
   }
 
@@ -160,11 +173,12 @@ export class AdminContentController {
       'Scheduling needs a future publishAt. The article stays invisible until then ' +
       'regardless of status, because the public query gates on published_at <= now().',
   })
+  @ApiOkResponse({ type: AdminArticleDetailDto })
   setStatus(
     @Param('id') id: string,
     @Body() dto: SetStatusDto,
     @CurrentUser() user: AuthenticatedUser,
-  ) {
+  ): Promise<AdminArticleDetailDto> {
     return this.content.setStatus(id, dto.status, user.id, dto.publishAt);
   }
 }

@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { requirePermission } from '@/lib/dal';
 import { apiFetch } from '@/lib/api-client';
+import type { ApiOk } from '@/lib/contract';
 import { formatMinor } from '@/lib/money';
 import styles from '../dashboard.module.css';
 import content from '../content/content.module.css';
@@ -12,30 +13,7 @@ import {
   StockControl,
 } from './store-controls';
 
-interface AdminVariant {
-  id: string;
-  sku: string;
-  size: string | null;
-  colour: string | null;
-  priceMinor: number;
-  onHand: number;
-  reserved: number;
-  available: number;
-  isActive: boolean;
-}
-
-interface AdminProduct {
-  id: string;
-  slug: string;
-  status: string;
-  name: string;
-  categorySlug: string | null;
-  fromPriceMinor: number;
-  currency: string;
-  variants: AdminVariant[];
-  totalAvailable: number;
-  lowStock: boolean;
-}
+type AdminProduct = ApiOk<'/admin/shop/products'>[number];
 
 /**
  * The club shop.
@@ -56,7 +34,7 @@ export default async function StorePage() {
 
   const [products, categories] = await Promise.all([
     apiFetch<AdminProduct[]>('/admin/shop/products'),
-    apiFetch<{ slug: string; name: string }[]>('/shop/categories?locale=en'),
+    apiFetch<ApiOk<'/shop/categories'>>('/shop/categories?locale=en'),
   ]);
 
   return (

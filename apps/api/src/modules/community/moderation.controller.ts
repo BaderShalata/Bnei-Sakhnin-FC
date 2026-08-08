@@ -1,5 +1,11 @@
 import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
-import { ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
+import {
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiProperty,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsIn,
@@ -19,7 +25,103 @@ import {
   type AuthenticatedUser,
 } from '@/shared/authz/authz.decorators';
 import { PERMISSIONS } from '@/shared/authz/permissions';
+import { OkDto } from '@/shared/http/ok.dto';
+import { AppealsService } from './appeals.service';
 import { ModerationService } from './moderation.service';
+
+export class AppealDecisionRefDto {
+  @ApiProperty() action!: string;
+  @ApiProperty() reason!: string;
+
+  @ApiProperty({ nullable: true, type: String })
+  postId!: string | null;
+
+  @ApiProperty({ nullable: true, type: String })
+  commentId!: string | null;
+
+  @ApiProperty() decidedAt!: string;
+}
+
+export class AdminAppealDto {
+  @ApiProperty() id!: string;
+
+  @ApiProperty({ enum: ['open', 'upheld', 'overturned'] })
+  status!: 'open' | 'upheld' | 'overturned';
+
+  @ApiProperty() body!: string;
+  @ApiProperty() createdAt!: string;
+
+  @ApiProperty({ nullable: true, type: String, description: 'Appellant email' })
+  appellant!: string | null;
+
+  @ApiProperty({ type: AppealDecisionRefDto })
+  decision!: AppealDecisionRefDto;
+
+  @ApiProperty({ nullable: true, type: String })
+  decisionNote!: string | null;
+}
+
+class DecideAppealDto {
+  @ApiProperty({ enum: ['upheld', 'overturned'] })
+  @IsIn(['upheld', 'overturned'])
+  outcome!: 'upheld' | 'overturned';
+
+  @ApiProperty({ maxLength: 1000, description: 'The reply the supporter reads' })
+  @IsString()
+  @MinLength(3)
+  @MaxLength(1000)
+  note!: string;
+}
+
+export class QueueAuthorDto {
+  @ApiProperty() id!: string;
+  @ApiProperty() name!: string;
+}
+
+export class QueueItemDto {
+  @ApiProperty() reportId!: string;
+  @ApiProperty() reason!: string;
+
+  @ApiProperty({ nullable: true, type: String })
+  detail!: string | null;
+
+  @ApiProperty() reportedAt!: string;
+  @ApiProperty() reportCount!: number;
+
+  @ApiProperty({ enum: ['post', 'comment'] })
+  kind!: 'post' | 'comment';
+
+  @ApiProperty() contentId!: string;
+  @ApiProperty() body!: string;
+  @ApiProperty() status!: string;
+
+  @ApiProperty({ type: QueueAuthorDto })
+  author!: QueueAuthorDto;
+
+  /** How many times this author has been actioned before. Context, not a verdict. */
+  @ApiProperty() priorActions!: number;
+}
+
+export class SuspensionDto {
+  @ApiProperty() userId!: string;
+  @ApiProperty() name!: string;
+  @ApiProperty() reason!: string;
+
+  @ApiProperty({ nullable: true, type: String })
+  until!: string | null;
+
+  @ApiProperty() since!: string;
+}
+
+export class BlockedWordRowDto {
+  @ApiProperty() id!: string;
+  @ApiProperty() word!: string;
+
+  /** `block` refuses the post. `flag` publishes it and reports it for review. */
+  @ApiProperty() severity!: string;
+
+  @ApiProperty() createdAt!: Date;
+}
 
 class ActDto {
   @ApiProperty({ required: false })
@@ -98,7 +200,10 @@ class BlockedWordDto {
 @ApiTags('admin')
 @Controller({ path: 'admin/community', version: '1' })
 export class ModerationController {
-  constructor(private readonly moderation: ModerationService) {}
+  constructor(
+    private readonly moderation: ModerationService,
+    private readonly appeals: AppealsService,
+  ) {}
 
   @Get('queue')
   @RequirePermissions(PERMISSIONS.COMMUNITY_MODERATE)
@@ -108,7 +213,8 @@ export class ModerationController {
       'Counts distinct supporters, because one supporter reporting the same post ten times ' +
       'is one report — otherwise a small group decides what a moderator sees first.',
   })
-  queue(@Query('limit') limit?: number) {
+  @ApiOkResponse({ type: [QueueItemDto] })
+  queue(@Query('limit') limit?: number): Promise<QueueItemDto[]> {
     return this.moderation.queue(limit ? Number(limit) : undefined);
   }
 
@@ -120,7 +226,8 @@ export class ModerationController {
       'Closes every open report about the same item in the same transaction — a moderator ' +
       'who hides a post and then finds it still queued will hide it twice.',
   })
-  act(@Body() dto: ActDto, @CurrentUser() user: AuthenticatedUser) {
+  @ApiCreatedResponse({ type: OkDto })
+  act(@Body() dto: ActDto, @CurrentUser() user: AuthenticatedUser): Promise<OkDto> {
     return this.moderation.act(
       user.id,
       {
@@ -136,18 +243,20 @@ export class ModerationController {
   @Post('reports/:id/dismiss')
   @RequirePermissions(PERMISSIONS.COMMUNITY_MODERATE)
   @ApiOperation({ summary: 'Nothing wrong with it' })
+  @ApiCreatedResponse({ type: OkDto })
   dismiss(
     @Param('id') id: string,
     @Body() dto: DismissDto,
     @CurrentUser() user: AuthenticatedUser,
-  ) {
+  ): Promise<OkDto> {
     return this.moderation.dismiss(user.id, id, dto.reason);
   }
 
   @Get('suspensions')
   @RequirePermissions(PERMISSIONS.COMMUNITY_MODERATE)
   @ApiOperation({ summary: 'Who is currently barred from posting, and why' })
-  suspensions() {
+  @ApiOkResponse({ type: [SuspensionDto] })
+  suspensions(): Promise<SuspensionDto[]> {
     return this.moderation.suspensions();
   }
 
@@ -159,29 +268,32 @@ export class ModerationController {
       'Does not touch their account. Suspending the account would also stop them buying a ' +
       'ticket, which is a heavier decision than stopping them commenting.',
   })
+  @ApiCreatedResponse({ type: OkDto })
   suspend(
     @Param('userId') userId: string,
     @Body() dto: SuspendDto,
     @CurrentUser() user: AuthenticatedUser,
-  ) {
+  ): Promise<OkDto> {
     return this.moderation.suspend(user.id, userId, dto.reason, dto.days ?? null);
   }
 
   @Post('suspend/:userId/lift')
   @RequirePermissions(PERMISSIONS.COMMUNITY_BAN)
   @ApiOperation({ summary: 'Lift a suspension' })
+  @ApiCreatedResponse({ type: OkDto })
   lift(
     @Param('userId') userId: string,
     @Body() dto: DismissDto,
     @CurrentUser() user: AuthenticatedUser,
-  ) {
+  ): Promise<OkDto> {
     return this.moderation.liftSuspension(user.id, userId, dto.reason);
   }
 
   @Get('words')
   @RequirePermissions(PERMISSIONS.COMMUNITY_MODERATE)
   @ApiOperation({ summary: 'The blocked-word list' })
-  words() {
+  @ApiOkResponse({ type: [BlockedWordRowDto] })
+  words(): Promise<BlockedWordRowDto[]> {
     return this.moderation.words();
   }
 
@@ -193,14 +305,55 @@ export class ModerationController {
       '`block` refuses the post; `flag` publishes it and queues it. One list cannot do both ' +
       'jobs — forcing the choice means either over-blocking or under-moderating.',
   })
-  addWord(@Body() dto: BlockedWordDto, @CurrentUser() user: AuthenticatedUser) {
+  @ApiCreatedResponse({ type: OkDto })
+  addWord(
+    @Body() dto: BlockedWordDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<OkDto> {
     return this.moderation.addWord(user.id, dto.word, dto.severity);
   }
 
   @Delete('words/:word')
   @RequirePermissions(PERMISSIONS.COMMUNITY_MODERATE)
   @ApiOperation({ summary: 'Remove a word' })
-  removeWord(@Param('word') word: string, @CurrentUser() user: AuthenticatedUser) {
+  @ApiCreatedResponse({ type: OkDto })
+  removeWord(
+    @Param('word') word: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<OkDto> {
     return this.moderation.removeWord(user.id, word);
+  }
+
+  @Get('appeals')
+  @RequirePermissions(PERMISSIONS.COMMUNITY_MODERATE)
+  @ApiOperation({
+    summary: 'Appeals, open first and oldest first',
+    description: 'The queue is a promise that filing gets read in order.',
+  })
+  @ApiOkResponse({ type: [AdminAppealDto] })
+  listAppeals(@Query('status') status?: string): Promise<AdminAppealDto[]> {
+    const filter =
+      status === 'upheld' || status === 'overturned' || status === 'open'
+        ? status
+        : ('open' as const);
+    return this.appeals.adminList(filter);
+  }
+
+  @Post('appeals/:id/decide')
+  @RequirePermissions(PERMISSIONS.COMMUNITY_MODERATE)
+  @ApiOperation({
+    summary: 'Answer an appeal',
+    description:
+      'Overturning actually reverses the original decision — restores the content or ' +
+      'lifts the suspension — through the same moderation paths that made it. The note ' +
+      'is the reply the supporter reads.',
+  })
+  @ApiCreatedResponse({ type: OkDto })
+  decideAppeal(
+    @Param('id') id: string,
+    @Body() dto: DecideAppealDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<OkDto> {
+    return this.appeals.decide(user.id, id, dto.outcome, dto.note);
   }
 }

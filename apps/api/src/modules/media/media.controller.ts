@@ -1,5 +1,11 @@
 import { Body, Controller, Param, Post } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiProperty,
+  ApiTags,
+} from '@nestjs/swagger';
 import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
 import {
@@ -9,6 +15,17 @@ import {
 } from '@/shared/authz/authz.decorators';
 import { PERMISSIONS } from '@/shared/authz/permissions';
 import { MediaService } from './media.service';
+
+export class UploadUrlDto {
+  @ApiProperty() assetId!: string;
+  @ApiProperty() uploadUrl!: string;
+  @ApiProperty() expiresInSeconds!: number;
+}
+
+export class ConfirmedAssetDto {
+  @ApiProperty() id!: string;
+  @ApiProperty() url!: string;
+}
 
 class CreateUploadUrlDto {
   @IsIn(['image/jpeg', 'image/png', 'image/webp', 'image/avif'])
@@ -50,7 +67,11 @@ export class MediaController {
       'The object key is generated server-side. Bytes go straight from the browser to ' +
       'storage rather than through the API.',
   })
-  createUploadUrl(@Body() dto: CreateUploadUrlDto, @CurrentUser() user: AuthenticatedUser) {
+  @ApiCreatedResponse({ type: UploadUrlDto })
+  createUploadUrl(
+    @Body() dto: CreateUploadUrlDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<UploadUrlDto> {
     return this.media.createUploadUrl(
       { declaredMimeType: dto.mimeType, sizeBytes: dto.sizeBytes },
       user.id,
@@ -66,11 +87,12 @@ export class MediaController {
       'from storage, because everything known until now came from the client. Requires ' +
       'alternative text.',
   })
+  @ApiOkResponse({ type: ConfirmedAssetDto })
   confirm(
     @Param('id') id: string,
     @Body() dto: ConfirmUploadDto,
     @CurrentUser() user: AuthenticatedUser,
-  ) {
+  ): Promise<ConfirmedAssetDto> {
     return this.media.confirmUpload(
       id,
       { ar: dto.altTextAr, he: dto.altTextHe, en: dto.altTextEn },

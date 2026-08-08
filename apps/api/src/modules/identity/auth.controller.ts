@@ -1,6 +1,12 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Ip, Post, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiAcceptedResponse,
+  ApiOkResponse,
+  ApiProperty,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import type { Request } from 'express';
 
 import { Public, CurrentUser, type AuthenticatedUser } from '@/shared/authz/authz.decorators';
@@ -16,6 +22,31 @@ import {
   TokenResponseDto,
   VerifyEmailDto,
 } from './dto/auth.dto';
+
+export class MeDto {
+  @ApiProperty() id!: string;
+  @ApiProperty() email!: string;
+
+  @ApiProperty({ nullable: true, type: String })
+  displayName!: string | null;
+
+  @ApiProperty({ type: [String] })
+  permissions!: string[];
+}
+
+export class RegistrationAcceptedDto {
+  @ApiProperty({ enum: ['verification_sent'] })
+  status!: 'verification_sent';
+}
+
+/** The single fixed sentence an enumeration-safe endpoint answers with. */
+export class MessageDto {
+  @ApiProperty() message!: string;
+}
+
+export class SessionsRevokedDto {
+  @ApiProperty() revoked!: number;
+}
 
 @ApiTags('auth')
 @Controller({ path: 'auth', version: '1' })
@@ -51,10 +82,11 @@ export class AuthController {
       'base be enumerated. No session is issued here: a verification link is emailed, and ' +
       'POST /auth/verify-email exchanges it for tokens once ownership is proven.',
   })
+  @ApiAcceptedResponse({ type: RegistrationAcceptedDto })
   async register(
     @Body() dto: RegisterDto,
     @Req() req: Request,
-  ): Promise<{ status: 'verification_sent' }> {
+  ): Promise<RegistrationAcceptedDto> {
     await this.auth.register(dto, this.contextOf(req));
     // One fixed response. Do not branch here.
     return { status: 'verification_sent' };
@@ -68,6 +100,7 @@ export class AuthController {
     summary: 'Exchange a verification token for a session',
     description: 'Single-use. The token is cleared as the address is marked verified.',
   })
+  @ApiOkResponse({ type: TokenResponseDto })
   async verifyEmail(
     @Body() dto: VerifyEmailDto,
     @Req() req: Request,
@@ -85,10 +118,8 @@ export class AuthController {
       'cannot fill their inbox.',
   })
   @HttpCode(HttpStatus.OK)
-  async forgotPassword(
-    @Body() dto: ForgotPasswordDto,
-    @Ip() ip: string,
-  ): Promise<{ message: string }> {
+  @ApiOkResponse({ type: MessageDto })
+  async forgotPassword(@Body() dto: ForgotPasswordDto, @Ip() ip: string): Promise<MessageDto> {
     await this.passwordReset.request(dto.email, ip);
     // One sentence, whatever happened. Anything conditional here would undo the whole point.
     return {
@@ -106,7 +137,8 @@ export class AuthController {
       'the attacker’s session alive is the one outcome that makes this pointless.',
   })
   @HttpCode(HttpStatus.OK)
-  async resetPassword(@Body() dto: ResetPasswordDto): Promise<{ message: string }> {
+  @ApiOkResponse({ type: MessageDto })
+  async resetPassword(@Body() dto: ResetPasswordDto): Promise<MessageDto> {
     await this.passwordReset.reset(dto.token, dto.password);
     return { message: 'Your password has been changed. Please sign in again.' };
   }
@@ -116,6 +148,7 @@ export class AuthController {
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @HttpCode(200)
   @ApiOperation({ summary: 'Log in with email and password' })
+  @ApiOkResponse({ type: TokenResponseDto })
   async login(@Body() dto: LoginDto, @Req() req: Request): Promise<TokenResponseDto> {
     return this.auth.login(dto, this.contextOf(req));
   }
@@ -130,6 +163,7 @@ export class AuthController {
       'Rotates the token. Presenting an already-rotated token revokes every session in ' +
       'its family, on the assumption that it was stolen.',
   })
+  @ApiOkResponse({ type: TokenResponseDto })
   async refresh(@Body() dto: RefreshDto, @Req() req: Request): Promise<TokenResponseDto> {
     return this.auth.refresh(dto.refreshToken, this.contextOf(req));
   }
@@ -144,16 +178,24 @@ export class AuthController {
   @Post('logout-all')
   @HttpCode(200)
   @ApiOperation({ summary: 'Revoke every session for the current user' })
-  async logoutAll(@CurrentUser() user: AuthenticatedUser): Promise<{ revoked: number }> {
+  @ApiOkResponse({ type: SessionsRevokedDto })
+  async logoutAll(@CurrentUser() user: AuthenticatedUser): Promise<SessionsRevokedDto> {
     return { revoked: await this.auth.logoutEverywhere(user.id) };
   }
 
   @Get('me')
-  @ApiOperation({ summary: 'The authenticated user and their effective permissions' })
-  me(@CurrentUser() user: AuthenticatedUser): {
-    id: string;
-    permissions: string[];
-  } {
-    return { id: user.id, permissions: [...user.permissions].sort() };
+  @ApiOperation({ summary: 'The authenticated user, their profile, and their permissions' })
+  @ApiOkResponse({ type: MeDto })
+  async me(@CurrentUser() user: AuthenticatedUser): Promise<MeDto> {
+    // The name and address come from the database, not the token: an account screen that
+    // greets a supporter with their own UUID reads as a debug build, and a display name
+    // baked into a token would lag its own edit.
+    const profile = await this.auth.profileOf(user.id);
+    return {
+      id: user.id,
+      email: profile.email,
+      displayName: profile.displayName,
+      permissions: [...user.permissions].sort(),
+    };
   }
 }

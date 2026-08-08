@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 
 import { apiFetch } from '@/lib/api-client';
+import type { ApiOk } from '@/lib/contract';
 import { createSession, destroySession, readSession } from '@/lib/session';
 
 export interface LoginState {
@@ -26,7 +27,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     return { error: 'Enter your email address and password.' };
   }
 
-  const result = await apiFetch<{ accessToken: string; refreshToken: string }>('/auth/login', {
+  const result = await apiFetch<ApiOk<'/auth/login', 'post'>>('/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, password }),
     authenticated: false,

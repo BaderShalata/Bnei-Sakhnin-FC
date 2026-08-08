@@ -2,23 +2,12 @@ import Link from 'next/link';
 
 import { requirePermission } from '@/lib/dal';
 import { apiFetch } from '@/lib/api-client';
+import type { ApiOk } from '@/lib/contract';
 import styles from '../dashboard.module.css';
 import content from '../content/content.module.css';
 import { ReportActions } from './moderation-controls';
 
-interface QueueItem {
-  reportId: string;
-  reason: string;
-  detail: string | null;
-  reportedAt: string;
-  reportCount: number;
-  kind: 'post' | 'comment';
-  contentId: string;
-  body: string;
-  status: string;
-  author: { id: string; name: string };
-  priorActions: number;
-}
+type QueueItem = ApiOk<'/admin/community/queue'>[number];
 
 /**
  * The moderation queue.
@@ -44,7 +33,8 @@ export default async function CommunityPage() {
         Most-reported first. Every decision needs a reason — it is the record that answers “who
         took this down and on what grounds” weeks later.{' '}
         <Link href="/community/suspensions">Suspensions</Link> ·{' '}
-        <Link href="/community/words">Blocked words</Link>
+        <Link href="/community/words">Blocked words</Link> ·{' '}
+        <Link href="/community/appeals">Appeals</Link>
       </p>
 
       {!queue.ok ? (

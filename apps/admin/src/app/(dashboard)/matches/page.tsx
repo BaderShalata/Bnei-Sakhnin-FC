@@ -2,19 +2,11 @@ import Link from 'next/link';
 
 import { requirePermission } from '@/lib/dal';
 import { apiFetch } from '@/lib/api-client';
+import type { ApiOk } from '@/lib/contract';
 import styles from '../dashboard.module.css';
 import content from '../content/content.module.css';
 
-interface Fixture {
-  id: string;
-  kickoffAt: string;
-  status: string;
-  homeTeam: { shortName: string };
-  awayTeam: { shortName: string };
-  homeScore: number | null;
-  awayScore: number | null;
-  round: string | null;
-}
+type Fixture = ApiOk<'/football/fixtures'>[number];
 
 export default async function MatchesPage() {
   await requirePermission('match.read');

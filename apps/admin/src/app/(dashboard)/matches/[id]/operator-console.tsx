@@ -1,28 +1,12 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import type { ApiOk } from '@/lib/contract';
 
 import { addMatchEvent, retractMatchEvent, setMatchStatus } from '../actions';
 import styles from './operator.module.css';
 
-export interface OperatorMatch {
-  id: string;
-  status: string;
-  minute: number | null;
-  homeScore: number | null;
-  awayScore: number | null;
-  homeTeam: { id: string; name: string };
-  awayTeam: { id: string; name: string };
-  events: {
-    id: string;
-    type: string;
-    minute: number;
-    stoppageMinute: number | null;
-    teamId: string | null;
-    retracted: boolean;
-    retractedReason: string | null;
-  }[];
-}
+export type OperatorMatch = ApiOk<'/admin/football/matches/{id}/operator'>;
 
 const SCORING_TYPES = ['goal', 'own_goal', 'penalty_scored'];
 const EVENT_TYPES = [

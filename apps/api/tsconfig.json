@@ -1,4 +1,5 @@
 {
+  "extends": "../../packages/shared-config/tsconfig.strict.json",
   "compilerOptions": {
     "module": "commonjs",
     "target": "ES2023",
@@ -13,18 +14,8 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
 
-    // TypeScript strict mode is a brief requirement, and these four go beyond `strict`.
-    // They exist because the defects this project is built to avoid — silent nulls,
-    // unchecked array access, unhandled cases — are exactly what these catch.
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-    "noImplicitOverride": true,
-    "noFallthroughCasesInSwitch": true,
-
-    "skipLibCheck": true,
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
+    // Strictness comes from packages/shared-config/tsconfig.strict.json — one place
+    // deciding what "checked" means for every TypeScript workspace.
     "declaration": false,
     "sourceMap": true,
 

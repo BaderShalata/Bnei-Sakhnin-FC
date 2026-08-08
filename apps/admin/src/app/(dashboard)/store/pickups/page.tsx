@@ -2,19 +2,13 @@ import Link from 'next/link';
 
 import { requirePermission } from '@/lib/dal';
 import { apiFetch } from '@/lib/api-client';
+import type { ApiOk } from '@/lib/contract';
 import { formatMinor } from '@/lib/money';
 import styles from '../../dashboard.module.css';
 import content from '../../content/content.module.css';
 import { CollectedButton } from '../store-controls';
 
-interface Pickup {
-  id: string;
-  placedAt: string;
-  totalMinor: number;
-  currency: string;
-  buyer: string;
-  lines: { sku: string; size: string | null; quantity: number; productSlug: string }[];
-}
+type Pickup = ApiOk<'/admin/shop/pickups'>[number];
 
 /**
  * The counter.

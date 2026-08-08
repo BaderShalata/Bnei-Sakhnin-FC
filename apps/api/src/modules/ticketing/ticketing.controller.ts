@@ -20,6 +20,7 @@ import { isLocale, parseAcceptLanguage } from '../content/locale';
 import { CheckoutService } from './checkout.service';
 import { InventoryService } from './inventory.service';
 import { TicketTokenService } from './ticket-token';
+import { WalletPassProvider } from './wallet-pass.provider';
 
 class HoldDto {
   @ApiProperty()
@@ -49,6 +50,7 @@ export class TicketingController {
     private readonly inventory: InventoryService,
     private readonly checkout: CheckoutService,
     private readonly tokens: TicketTokenService,
+    private readonly walletPasses: WalletPassProvider,
   ) {}
 
   @Get('availability/:matchId')
@@ -126,6 +128,30 @@ export class TicketingController {
   })
   myTickets(@CurrentUser() user: AuthenticatedUser) {
     return this.checkout.ticketsFor(user.id, this.tokens);
+  }
+
+  @Get('mine/:id/wallet-pass')
+  @ApiOperation({
+    summary: 'A wallet pass for one of the caller’s tickets',
+    description:
+      'Answers 503 until the club completes pass signing setup — the Apple certificate ' +
+      'and Google issuer account are external dependencies with lead times, and this ' +
+      'endpoint refusing honestly is the part that can exist before they arrive. ' +
+      'Ownership is checked before availability, so somebody else’s ticket id answers ' +
+      '404 and learns nothing.',
+  })
+  async walletPass(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Query('platform') platform?: string,
+  ) {
+    const ticket = await this.checkout.describeTicketForPass(id, user.id);
+
+    if (platform === 'google') {
+      return this.walletPasses.google(ticket);
+    }
+    // Apple returns a file; when a real signer exists this becomes a streamed .pkpass.
+    return this.walletPasses.apple(ticket);
   }
 
   @Get('orders/:id')

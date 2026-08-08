@@ -1,5 +1,11 @@
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
-import { ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
+import {
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiProperty,
+  ApiTags,
+} from '@nestjs/swagger';
 import { IsString, MaxLength, MinLength } from 'class-validator';
 
 import {
@@ -9,6 +15,31 @@ import {
 } from '@/shared/authz/authz.decorators';
 import { PERMISSIONS } from '@/shared/authz/permissions';
 import { RefundService } from './refund.service';
+
+export class RefundableLineDto {
+  @ApiProperty() quantity!: number;
+  @ApiProperty() what!: string;
+}
+
+export class RefundableOrderDto {
+  @ApiProperty() id!: string;
+  @ApiProperty() placedAt!: string;
+  @ApiProperty() totalMinor!: number;
+  @ApiProperty() currency!: string;
+  @ApiProperty() buyer!: string;
+  @ApiProperty() ticketsUsed!: number;
+
+  @ApiProperty({ type: [RefundableLineDto] })
+  lines!: RefundableLineDto[];
+}
+
+export class RefundOutcomeDto {
+  @ApiProperty() orderId!: string;
+  @ApiProperty() amountMinor!: number;
+  @ApiProperty() ticketsVoided!: number;
+  @ApiProperty() stockReturned!: number;
+  @ApiProperty() membershipCancelled!: boolean;
+}
 
 class RefundDto {
   @ApiProperty({ description: 'Required. It is the line an accountant reads later.' })
@@ -38,7 +69,8 @@ export class AdminRefundController {
       'Shows how many tickets on each order have already been used at a gate, because a ' +
       'refund after somebody has walked through a turnstile is a different conversation.',
   })
-  list(@Query('limit') limit?: number) {
+  @ApiOkResponse({ type: [RefundableOrderDto] })
+  list(@Query('limit') limit?: number): Promise<RefundableOrderDto[]> {
     return this.refunds.refundable(limit ? Number(limit) : undefined);
   }
 
@@ -51,11 +83,12 @@ export class AdminRefundController {
       'the stock ledger, and cancels a membership. All in one transaction: a refund that ' +
       'voided the tickets and then failed to return the stock would cost the club twice.',
   })
+  @ApiCreatedResponse({ type: RefundOutcomeDto })
   refund(
     @Param('orderId') orderId: string,
     @Body() dto: RefundDto,
     @CurrentUser() user: AuthenticatedUser,
-  ) {
+  ): Promise<RefundOutcomeDto> {
     return this.refunds.refund(orderId, dto.reason, user.id);
   }
 }

@@ -1,19 +1,11 @@
 import { requirePermission } from '@/lib/dal';
 import { apiFetch } from '@/lib/api-client';
+import type { ApiOk } from '@/lib/contract';
 import styles from '../dashboard.module.css';
 import content from '../content/content.module.css';
 import { FlagSwitch, KillSwitchButton } from './flag-controls';
 
-interface Flag {
-  key: string;
-  description: string | null;
-  isEnabled: boolean;
-  killSwitch: boolean;
-  effective: boolean;
-  updatedAt: string;
-  precondition: string | null;
-  wired: boolean;
-}
+type Flag = ApiOk<'/admin/flags'>[number];
 
 /**
  * Feature flags.

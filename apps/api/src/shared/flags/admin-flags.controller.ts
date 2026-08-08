@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Patch } from '@nestjs/common';
-import { ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
+import { ApiOkResponse, ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
 import {
@@ -8,7 +8,30 @@ import {
   type AuthenticatedUser,
 } from '@/shared/authz/authz.decorators';
 import { PERMISSIONS } from '@/shared/authz/permissions';
+import { OkDto } from '@/shared/http/ok.dto';
 import { AdminFlagsService } from './admin-flags.service';
+
+export class FlagViewDto {
+  @ApiProperty() key!: string;
+
+  @ApiProperty({ nullable: true, type: String })
+  description!: string | null;
+
+  @ApiProperty() isEnabled!: boolean;
+  @ApiProperty() killSwitch!: boolean;
+
+  /** What the flag actually resolves to right now, kill switch included. */
+  @ApiProperty() effective!: boolean;
+
+  @ApiProperty() updatedAt!: string;
+
+  /** The precondition, where there is one. Shown next to the switch, not in a wiki. */
+  @ApiProperty({ nullable: true, type: String })
+  precondition!: string | null;
+
+  /** True for flags this codebase actually reads. The rest are rows nothing consults. */
+  @ApiProperty() wired!: boolean;
+}
 
 class SetFlagDto {
   @ApiProperty()
@@ -62,7 +85,8 @@ export class AdminFlagsController {
   @Get()
   @RequirePermissions(PERMISSIONS.FEATURE_FLAG_MANAGE)
   @ApiOperation({ summary: 'Every flag, and what it currently does' })
-  list() {
+  @ApiOkResponse({ type: [FlagViewDto] })
+  list(): Promise<FlagViewDto[]> {
     return this.flags.list();
   }
 
@@ -74,11 +98,12 @@ export class AdminFlagsController {
       'Takes effect within five seconds — the read cache is deliberately short, because a ' +
       'flag that takes a minute to apply is not one anybody trusts during an incident.',
   })
+  @ApiOkResponse({ type: OkDto })
   set(
     @Param('key') key: string,
     @Body() dto: SetFlagDto,
     @CurrentUser() user: AuthenticatedUser,
-  ) {
+  ): Promise<OkDto> {
     return this.flags.setEnabled(key, dto.isEnabled, dto.reason, user.id);
   }
 
@@ -90,11 +115,12 @@ export class AdminFlagsController {
       'Overrides `isEnabled` entirely. It exists to be reached for during an incident by ' +
       'somebody who should not have to reason about the other columns first.',
   })
+  @ApiOkResponse({ type: OkDto })
   kill(
     @Param('key') key: string,
     @Body() dto: KillSwitchDto,
     @CurrentUser() user: AuthenticatedUser,
-  ) {
+  ): Promise<OkDto> {
     return this.flags.setKillSwitch(key, dto.killSwitch, dto.reason, user.id, dto.note);
   }
 }

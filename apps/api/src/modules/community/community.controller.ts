@@ -3,6 +3,7 @@ import { ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 
 import { CurrentUser, Public, type AuthenticatedUser } from '@/shared/authz/authz.decorators';
+import { AppealsService } from './appeals.service';
 import { CommunityService } from './community.service';
 
 const REPORT_REASONS = [
@@ -46,6 +47,18 @@ class CreateCommentDto {
   parentId?: string;
 }
 
+class FileAppealDto {
+  @ApiProperty()
+  @IsUUID('all')
+  moderationEventId!: string;
+
+  @ApiProperty({ maxLength: 1000, description: "The supporter's case, in their words" })
+  @IsString()
+  @MinLength(10)
+  @MaxLength(1000)
+  body!: string;
+}
+
 class ReportDto {
   @ApiProperty({ enum: REPORT_REASONS })
   @IsIn(REPORT_REASONS)
@@ -72,7 +85,10 @@ class ReportDto {
 @ApiTags('community')
 @Controller({ path: 'community', version: '1' })
 export class CommunityController {
-  constructor(private readonly community: CommunityService) {}
+  constructor(
+    private readonly community: CommunityService,
+    private readonly appeals: AppealsService,
+  ) {}
 
   @Get('feed')
   @Public()
@@ -183,5 +199,27 @@ export class CommunityController {
   @ApiOperation({ summary: 'Unblock somebody' })
   unblock(@Param('userId') userId: string, @CurrentUser() user: AuthenticatedUser) {
     return this.community.unblock(user.id, userId);
+  }
+
+  @Get('appeals/mine')
+  @ApiOperation({
+    summary: 'Moderation decisions about the caller, and any appeals they filed',
+    description:
+      'The honest version of content silently disappearing: what was decided, why, and ' +
+      'what the answer to the appeal was. Only decisions that targeted the caller.',
+  })
+  myAppeals(@CurrentUser() user: AuthenticatedUser) {
+    return this.appeals.mine(user.id);
+  }
+
+  @Post('appeals')
+  @ApiOperation({
+    summary: 'Appeal a moderation decision',
+    description:
+      'One appeal per decision, ever — the constraint is the policy. The decision must ' +
+      'have targeted the caller, and only hide, remove and suspend can be appealed.',
+  })
+  fileAppeal(@Body() dto: FileAppealDto, @CurrentUser() user: AuthenticatedUser) {
+    return this.appeals.file(user.id, dto.moderationEventId, dto.body);
   }
 }

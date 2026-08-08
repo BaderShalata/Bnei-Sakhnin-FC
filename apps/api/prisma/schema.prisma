@@ -110,6 +110,8 @@ model User {
   blocksReceived          UserBlock[]             @relation("Blocked")
   moderationPerformed     ModerationEvent[]       @relation("Moderator")
   moderationReceived      ModerationEvent[]       @relation("ModerationTarget")
+  appealsFiled            ModerationAppeal[]      @relation("Appellant")
+  appealsDecided          ModerationAppeal[]      @relation("AppealDecider")
   communitySuspensions    CommunitySuspension[]   @relation("SuspendedSupporter")
   suspensionsIssued       CommunitySuspension[]   @relation("SuspensionAuthor")
   memberships             Membership[]
@@ -2023,6 +2025,12 @@ enum ModerationAction {
   dismiss_report
 }
 
+enum AppealStatus {
+  open
+  upheld
+  overturned
+}
+
 /// A supporter's post, or the club's.
 ///
 /// Counters are stored rather than counted on every read: a feed that runs `count(*)` per post
@@ -2214,9 +2222,49 @@ model ModerationEvent {
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
+  appeals ModerationAppeal[]
+
   @@index([createdAt])
   @@index([targetUserId, createdAt])
   @@map("moderation_events")
+}
+
+/// A supporter contesting a moderation decision that targeted them.
+///
+/// One appeal per decision, ever: the unique constraint is the policy that an appeal is
+/// answered once, not re-litigated until a different moderator gives a different answer.
+/// The decision note is written to be read by the supporter — it is the reply they get.
+///
+/// Deliberately mutable, unlike the moderation events it references: an appeal is a
+/// request moving through states, not a record of something that happened. The record of
+/// what was decided lands in the audit log and, when a decision is overturned, in the
+/// moderation events the reversal writes.
+model ModerationAppeal {
+  id String @id @db.Uuid
+
+  appellantId String @map("appellant_id") @db.Uuid
+  appellant   User   @relation("Appellant", fields: [appellantId], references: [id], onDelete: Cascade)
+
+  moderationEventId String          @map("moderation_event_id") @db.Uuid
+  moderationEvent   ModerationEvent @relation(fields: [moderationEventId], references: [id])
+
+  /// The supporter's own words. Required — "I appeal" with no case is not reviewable.
+  body String @db.VarChar(1000)
+
+  status AppealStatus @default(open)
+
+  /// Written for the supporter, not the file. Required on decision by the service.
+  decisionNote String? @map("decision_note") @db.VarChar(1000)
+
+  decidedById String?   @map("decided_by_id") @db.Uuid
+  decidedBy   User?     @relation("AppealDecider", fields: [decidedById], references: [id])
+  decidedAt   DateTime? @map("decided_at") @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([moderationEventId, appellantId])
+  @@index([status, createdAt])
+  @@map("moderation_appeals")
 }
 
 /// A supporter barred from posting, without touching their account.

@@ -1,19 +1,12 @@
 import { requirePermission } from '@/lib/dal';
 import { apiFetch } from '@/lib/api-client';
+import type { ApiOk } from '@/lib/contract';
 import { formatMinor } from '@/lib/money';
 import styles from '../dashboard.module.css';
 import content from '../content/content.module.css';
 import { RefundButton } from './refund-controls';
 
-interface Refundable {
-  id: string;
-  placedAt: string;
-  totalMinor: number;
-  currency: string;
-  buyer: string;
-  ticketsUsed: number;
-  lines: { quantity: number; what: string }[];
-}
+type Refundable = ApiOk<'/admin/refunds'>[number];
 
 /**
  * Refunds.

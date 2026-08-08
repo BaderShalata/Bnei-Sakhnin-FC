@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { apiFetch } from '@/lib/api-client';
+import type { ApiOk } from '@/lib/contract';
 import { requirePermission } from '@/lib/dal';
 import { shekelsToMinor } from '@/lib/money';
 
@@ -45,23 +46,26 @@ export async function createTicketType(
   if (!Number.isInteger(capacity) || capacity < 1) return { error: 'Enter a capacity.' };
   if (!salesCloseAt) return { error: 'Choose when sales close.' };
 
-  const result = await apiFetch<{ id: string }>('/admin/tickets/types', {
-    method: 'POST',
-    body: JSON.stringify({
-      matchId,
-      key,
-      nameAr,
-      nameHe: String(form.get('nameHe') ?? '').trim() || undefined,
-      nameEn: String(form.get('nameEn') ?? '').trim() || undefined,
-      priceMinor,
-      capacity,
-      maxPerUser,
-      // The input is local wall-clock with no zone. Sent as an ISO instant so the API and
-      // the database agree about which moment "20:00" was — the same trap the article
-      // scheduler hit, where a fixture and a deadline drifted by three hours.
-      salesCloseAt: new Date(salesCloseAt).toISOString(),
-    }),
-  });
+  const result = await apiFetch<ApiOk<'/admin/tickets/types', 'post'>>(
+    '/admin/tickets/types',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        matchId,
+        key,
+        nameAr,
+        nameHe: String(form.get('nameHe') ?? '').trim() || undefined,
+        nameEn: String(form.get('nameEn') ?? '').trim() || undefined,
+        priceMinor,
+        capacity,
+        maxPerUser,
+        // The input is local wall-clock with no zone. Sent as an ISO instant so the API and
+        // the database agree about which moment "20:00" was — the same trap the article
+        // scheduler hit, where a fixture and a deadline drifted by three hours.
+        salesCloseAt: new Date(salesCloseAt).toISOString(),
+      }),
+    },
+  );
 
   if (!result.ok) return { error: result.error.message };
 
@@ -110,10 +114,13 @@ export async function enrolScanner(
   const label = String(form.get('label') ?? '').trim();
   if (label.length < 2) return { error: 'Give the device a name you will recognise.' };
 
-  const result = await apiFetch<{ token: string }>('/admin/scanner-devices', {
-    method: 'POST',
-    body: JSON.stringify({ label }),
-  });
+  const result = await apiFetch<ApiOk<'/admin/scanner-devices', 'post'>>(
+    '/admin/scanner-devices',
+    {
+      method: 'POST',
+      body: JSON.stringify({ label }),
+    },
+  );
   if (!result.ok) return { error: result.error.message };
 
   revalidatePath('/tickets/scanners');

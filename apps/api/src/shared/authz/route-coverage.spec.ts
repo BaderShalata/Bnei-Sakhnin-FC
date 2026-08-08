@@ -55,6 +55,7 @@ const AUTHENTICATED_ONLY: Record<string, string> = {
   'TicketingController.startCheckout': 'Pays for the caller’s own reservation',
   'TicketingController.order': 'Reads the caller’s own order',
   'TicketingController.myTickets': 'Lists the caller’s own tickets',
+  'TicketingController.walletPass': 'Issues a pass for the caller’s own ticket',
 
   // Membership. Tiers are public — the price of joining is the first thing somebody deciding
   // whether to join wants to see. The rest is the caller's own membership, and there is no
@@ -76,6 +77,8 @@ const AUTHENTICATED_ONLY: Record<string, string> = {
   'CommunityController.reportPost': 'Reports as the caller; one report per person per item',
   'CommunityController.reportComment': 'Reports as the caller',
   'CommunityController.block': 'Blocks on the caller’s own behalf',
+  'CommunityController.myAppeals': 'Lists moderation decisions about the caller',
+  'CommunityController.fileAppeal': 'Appeals a decision that targeted the caller',
   'CommunityController.unblock': 'Unblocks on the caller’s own behalf',
 
   // The shop. Browsing and the basket are public so a supporter can shop before signing in;
@@ -114,11 +117,23 @@ function findControllerFiles(dir: string): string[] {
 
 function parseHandlers(file: string): Handler[] {
   const source = readFileSync(file, 'utf8');
-  const controllerMatch = /export class (\w+)/.exec(source);
-  const controller = controllerMatch?.[1] ?? 'Unknown';
+  // The class that carries @Controller, not the first exported class in the file:
+  // response DTOs are exported classes too, and once they started living above their
+  // controllers, "first exported class" silently renamed every controller after them —
+  // which broke the exemption keys and reported DTO fields as unguarded routes.
+  const controllerDecorator = /@Controller\s*\(/.exec(source);
+  const afterDecorator = source.slice(controllerDecorator?.index ?? 0);
+  const classMatch = /export class (\w+)/.exec(afterDecorator);
+  const controller = classMatch?.[1] ?? 'Unknown';
+  const controllerIndex = (controllerDecorator?.index ?? 0) + (classMatch?.index ?? 0);
 
-  // Class-level decorators apply to every handler in the file.
-  const classDecoratorBlock = source.slice(0, controllerMatch?.index ?? 0);
+  // Class-level decorators apply to every handler in the class. Scan back only to the
+  // end of whatever precedes the controller, so a DTO above it cannot contribute.
+  const precedingBrace = source.lastIndexOf('\n}', controllerIndex);
+  const classDecoratorBlock = source.slice(
+    precedingBrace === -1 ? 0 : precedingBrace,
+    controllerIndex,
+  );
   const classIsPublic = /@Public\s*\(/.test(classDecoratorBlock);
 
   const handlers: Handler[] = [];

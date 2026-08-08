@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { apiFetch } from '@/lib/api-client';
+import type { ApiOk } from '@/lib/contract';
 import { requirePermission } from '@/lib/dal';
 
 export interface SaveState {
@@ -62,11 +63,11 @@ export async function saveStaff(_prev: SaveState, formData: FormData): Promise<S
   // No version field, unlike players: the API does not use optimistic locking on staff,
   // because the list is edited rarely and by one person.
   const result = id
-    ? await apiFetch<{ id: string }>(`/admin/squad/staff/${id}`, {
+    ? await apiFetch<ApiOk<'/admin/squad/staff/{id}', 'put'>>(`/admin/squad/staff/${id}`, {
         method: 'PUT',
         body: JSON.stringify(payload),
       })
-    : await apiFetch<{ id: string }>('/admin/squad/staff', {
+    : await apiFetch<ApiOk<'/admin/squad/staff', 'post'>>('/admin/squad/staff', {
         method: 'POST',
         body: JSON.stringify(payload),
       });

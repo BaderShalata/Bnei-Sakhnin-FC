@@ -2,15 +2,12 @@ import Link from 'next/link';
 
 import { requirePermission } from '@/lib/dal';
 import { apiFetch } from '@/lib/api-client';
+import type { ApiOk } from '@/lib/contract';
 import styles from '../../dashboard.module.css';
 import content from '../../content/content.module.css';
 import { BlockedWordForm, RemoveWordButton } from '../moderation-controls';
 
-interface BlockedWord {
-  word: string;
-  severity: string;
-  createdAt: string;
-}
+type BlockedWord = ApiOk<'/admin/community/words'>[number];
 
 /**
  * The blocked-word list.

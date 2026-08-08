@@ -1,49 +1,16 @@
 import 'server-only';
 import { apiFetch } from './api-client';
+import type { ApiOk } from './contract';
 
-export interface ArticleListItem {
-  id: string;
-  slug: string;
-  title: string;
-  status: 'draft' | 'scheduled' | 'published' | 'archived';
-  version: number;
-  isFeatured: boolean;
-  publishedAt: string | null;
-  updatedAt: string;
-  categorySlug: string | null;
-  locales: string[];
-}
-
-export interface ArticleTranslation {
-  locale: string;
-  title: string;
-  summary: string | null;
-  body: string;
-}
-
-export interface ArticleDetail {
-  id: string;
-  slug: string;
-  coverImage: { id: string; url: string; altText: string | null } | null;
-  status: ArticleListItem['status'];
-  version: number;
-  isFeatured: boolean;
-  categorySlug: string | null;
-  publishedAt: string | null;
-  translations: ArticleTranslation[];
-}
-
-export interface CategoryOption {
-  slug: string;
-  names: Record<string, string>;
-}
+export type ArticleListItem = ApiOk<'/admin/content/articles'>['items'][number];
+export type ArticleDetail = ApiOk<'/admin/content/articles/{id}'>;
+export type ArticleTranslation = ArticleDetail['translations'][number];
+export type CategoryOption = ApiOk<'/admin/content/categories'>[number];
 
 export const listArticles = (status?: string) => {
   const query = new URLSearchParams({ limit: '50' });
   if (status) query.set('status', status);
-  return apiFetch<{ items: ArticleListItem[]; nextCursor: string | null }>(
-    `/admin/content/articles?${query}`,
-  );
+  return apiFetch<ApiOk<'/admin/content/articles'>>(`/admin/content/articles?${query}`);
 };
 
 export const getArticle = (id: string) =>

@@ -3,6 +3,7 @@ import { cache } from 'react';
 import { redirect } from 'next/navigation';
 
 import { apiFetch } from './api-client';
+import type { ApiOk } from './contract';
 
 /**
  * Data access layer.
@@ -21,10 +22,7 @@ import { apiFetch } from './api-client';
  * grant themselves any role by editing it.
  */
 
-export interface CurrentUser {
-  id: string;
-  permissions: string[];
-}
+export type CurrentUser = ApiOk<'/auth/me'>;
 
 /**
  * Raised when the API cannot answer whether there is a session.

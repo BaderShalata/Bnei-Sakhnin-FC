@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { apiFetch } from '@/lib/api-client';
+import type { ApiOk } from '@/lib/contract';
 import { requirePermission } from '@/lib/dal';
 
 export interface SaveState {
@@ -66,11 +67,11 @@ export async function savePlayer(_prev: SaveState, formData: FormData): Promise<
   };
 
   const result = id
-    ? await apiFetch<{ id: string }>(`/admin/squad/players/${id}`, {
+    ? await apiFetch<ApiOk<'/admin/squad/players/{id}', 'put'>>(`/admin/squad/players/${id}`, {
         method: 'PUT',
         body: JSON.stringify({ ...payload, version }),
       })
-    : await apiFetch<{ id: string }>('/admin/squad/players', {
+    : await apiFetch<ApiOk<'/admin/squad/players', 'post'>>('/admin/squad/players', {
         method: 'POST',
         body: JSON.stringify(payload),
       });

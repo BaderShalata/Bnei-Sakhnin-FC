@@ -1,5 +1,11 @@
 import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
+import {
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiProperty,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsDate,
@@ -20,7 +26,28 @@ import {
   type AuthenticatedUser,
 } from '@/shared/authz/authz.decorators';
 import { PERMISSIONS } from '@/shared/authz/permissions';
+import { OkDto } from '@/shared/http/ok.dto';
 import { AdminTicketingService } from './admin-ticketing.service';
+
+export class AdminTicketTypeDto {
+  @ApiProperty() id!: string;
+  @ApiProperty() key!: string;
+  @ApiProperty() name!: string;
+  @ApiProperty() priceMinor!: number;
+  @ApiProperty() currency!: string;
+  @ApiProperty() capacity!: number;
+  @ApiProperty() held!: number;
+  @ApiProperty() sold!: number;
+  @ApiProperty() available!: number;
+  @ApiProperty() salesCloseAt!: string;
+  @ApiProperty() maxPerUser!: number;
+  @ApiProperty() onSale!: boolean;
+  @ApiProperty() revenueMinor!: number;
+}
+
+export class CreatedIdDto {
+  @ApiProperty() id!: string;
+}
 
 class CreateTicketTypeDto {
   @ApiProperty()
@@ -124,14 +151,19 @@ export class AdminTicketingController {
   @Get('types')
   @RequirePermissions(PERMISSIONS.TICKET_READ)
   @ApiOperation({ summary: 'What is on sale for a fixture, with held and sold counts' })
-  list(@Query('matchId') matchId: string) {
+  @ApiOkResponse({ type: [AdminTicketTypeDto] })
+  list(@Query('matchId') matchId: string): Promise<AdminTicketTypeDto[]> {
     return this.tickets.listForMatch(matchId);
   }
 
   @Post('types')
   @RequirePermissions(PERMISSIONS.TICKET_MANAGE)
   @ApiOperation({ summary: 'Put a ticket on sale' })
-  create(@Body() dto: CreateTicketTypeDto, @CurrentUser() user: AuthenticatedUser) {
+  @ApiCreatedResponse({ type: CreatedIdDto })
+  create(
+    @Body() dto: CreateTicketTypeDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<CreatedIdDto> {
     return this.tickets.create(dto, user.id);
   }
 
@@ -143,11 +175,12 @@ export class AdminTicketingController {
       'Capacity cannot go below what is already held or sold — the database refuses, and ' +
       'this refuses first with a sentence that names the number.',
   })
+  @ApiOkResponse({ type: OkDto })
   async update(
     @Param('id') id: string,
     @Body() dto: UpdateTicketTypeDto,
     @CurrentUser() user: AuthenticatedUser,
-  ) {
+  ): Promise<OkDto> {
     await this.tickets.update(id, dto, user.id);
     return { ok: true };
   }
@@ -160,7 +193,11 @@ export class AdminTicketingController {
       'One button, because it is reached for under pressure. Holds already placed are left ' +
       'to run out on their own.',
   })
-  async close(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+  @ApiOkResponse({ type: OkDto })
+  async close(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<OkDto> {
     await this.tickets.closeSales(id, user.id);
     return { ok: true };
   }

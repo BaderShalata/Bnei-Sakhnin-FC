@@ -380,6 +380,61 @@ export class CheckoutService {
     }));
   }
 
+  /**
+   * The fields a wallet pass is built from, for a ticket the caller owns.
+   *
+   * Ownership and status are decided here, before any question of pass availability: a
+   * ticket that is not yours answers 404 and learns nothing, and a voided ticket is
+   * refused outright — a refunded supporter must not be able to mint a pass that still
+   * looks presentable at a gate.
+   */
+  async describeTicketForPass(
+    ticketId: string,
+    userId: string,
+  ): Promise<{
+    ticketId: string;
+    matchLabel: string;
+    kickoffAt: string;
+    typeName: string;
+    serial: string;
+  }> {
+    const ticket = await this.prisma.ticket.findUnique({
+      where: { id: ticketId },
+      include: {
+        ticketType: {
+          select: {
+            key: true,
+            translations: true,
+            match: {
+              select: {
+                kickoffAt: true,
+                homeTeam: { select: { translations: true } },
+                awayTeam: { select: { translations: true } },
+              },
+            },
+          },
+        },
+      },
+    });
+    // Missing and not-yours are one answer, for the same reason ownsOrder gives one.
+    if (!ticket || ticket.userId !== userId) throw AppError.notFound('Ticket');
+    if (ticket.status !== 'issued') {
+      throw AppError.validation('This ticket is no longer valid, so it cannot become a pass.');
+    }
+
+    const home = ticket.ticketType.match.homeTeam.translations[0]?.shortName ?? '';
+    const away = ticket.ticketType.match.awayTeam.translations[0]?.shortName ?? '';
+    return {
+      ticketId: ticket.id,
+      matchLabel: `${home} – ${away}`,
+      kickoffAt: ticket.ticketType.match.kickoffAt.toISOString(),
+      typeName: ticket.ticketType.translations[0]?.name ?? ticket.ticketType.key,
+      // The nonce, not the id: the pass barcode should carry the same value the gate
+      // already validates, and the id reveals nothing useful to a scanner.
+      serial: ticket.tokenNonce,
+    };
+  }
+
   async ownsOrder(orderId: string, userId: string): Promise<boolean> {
     const order = await this.prisma.order.findUnique({
       where: { id: orderId },

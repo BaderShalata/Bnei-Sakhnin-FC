@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState, useState } from 'react';
+import type { ArticleDetail, CategoryOption } from '@/lib/content';
 import { useRouter } from 'next/navigation';
 
 import { useFormFields, useFormFlag } from '@/lib/use-form-fields';
@@ -14,24 +15,11 @@ const LOCALES = [
   { code: 'en', label: 'English', dir: 'ltr' as const },
 ];
 
-interface Translation {
-  locale: string;
-  title: string;
-  summary: string | null;
-  body: string;
-}
-
 interface Props {
-  article?: {
-    id: string;
-    slug: string;
-    version: number;
-    isFeatured: boolean;
-    categorySlug: string | null;
-    coverImage?: { id: string; url: string } | null;
-    translations: Translation[];
-  };
-  categories: { slug: string; names: Record<string, string> }[];
+  // The contract's shape via lib/content — the hand-written version claimed
+  // coverImage.url was required; the API may omit it for an asset that is not ready.
+  article?: ArticleDetail;
+  categories: CategoryOption[];
 }
 
 const initial: SaveState = {};

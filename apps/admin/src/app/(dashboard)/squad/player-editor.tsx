@@ -21,7 +21,7 @@ interface Props {
   // The contract's shape, not a local redeclaration of it. The hand-written version this
   // replaces claimed `photo.url` was required; the API has always been allowed to omit it
   // for an asset that is not ready, and only the contract knew.
-  player?: ApiOk<'/admin/squad/players/{id}'>;
+  player?: undefined | ApiOk<'/admin/squad/players/{id}'>;
 }
 
 const initial: SaveState = {};

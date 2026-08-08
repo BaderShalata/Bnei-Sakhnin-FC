@@ -86,6 +86,8 @@ class AuthRepository {
     final data = await _api.get<Map<String, dynamic>>('/auth/me');
     return CurrentUser(
       id: data['id'] as String,
+      email: data['email'] as String,
+      displayName: data['displayName'] as String?,
       permissions: (data['permissions'] as List<dynamic>).cast<String>(),
     );
   }
@@ -106,8 +108,17 @@ class AuthRepository {
 }
 
 class CurrentUser {
-  const CurrentUser({required this.id, required this.permissions});
+  const CurrentUser({
+    required this.id,
+    required this.email,
+    required this.displayName,
+    required this.permissions,
+  });
 
   final String id;
+  final String email;
+
+  /// Null when the supporter skipped the optional name at registration.
+  final String? displayName;
   final List<String> permissions;
 }

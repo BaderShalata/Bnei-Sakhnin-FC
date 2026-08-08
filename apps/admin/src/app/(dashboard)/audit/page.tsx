@@ -2,24 +2,12 @@ import Link from 'next/link';
 
 import { requirePermission } from '@/lib/dal';
 import { apiFetch } from '@/lib/api-client';
+import type { ApiOk } from '@/lib/contract';
 import styles from '../dashboard.module.css';
 import content from '../content/content.module.css';
 import audit from './audit.module.css';
 
-interface AuditEntry {
-  id: string;
-  createdAt: string;
-  action: string;
-  entityType: string;
-  entityId: string | null;
-  reason: string | null;
-  actor: string | null;
-}
-
-interface Page {
-  items: AuditEntry[];
-  nextCursor: string | null;
-}
+type Page = ApiOk<'/admin/audit'>;
 
 /**
  * The audit log.

@@ -9,6 +9,69 @@ This project will adopt [Semantic Versioning](https://semver.org/) from the firs
 
 ## [Unreleased]
 
+### The engineering backlog, cleared to its gates (2026-08-07)
+
+Every open engineering thread taken to a defensible state in one pass. Two were
+deliberately **not** built, on the plan's own words: fantasy ("not until match, player,
+and statistics data has been stable for a full season segment" — it has not been) and
+community chat ("later and separately flagged — explicitly not required for first
+production release").
+
+#### The contract now covers everything the admin consumes
+
+- Response models for every admin-consumed operation — audit, flags, content, polls,
+  match operator, tickets, refunds, scanner devices, shop, community moderation, media,
+  auth, health, and the public fixtures/results/categories the admin also reads.
+  117 paths, 112 schemas.
+- **Every `apiFetch` call site in the admin now types from the generated contract** —
+  around thirty-five hand-declared interfaces deleted. The conversion caught a third
+  real drift: the article editor's hand-written type claimed `coverImage.url` was
+  required; the API may omit it for an asset that is not ready.
+- Article status is now a proper enum in the contract, which immediately caught the
+  content page passing an unnarrowed string.
+- The route-coverage spec's parser now finds the class that carries `@Controller` rather
+  than the first exported class — response DTOs above a controller were silently renaming
+  it and reporting DTO fields as unguarded routes.
+
+#### The appeal workflow (Phase 6's open deliverable)
+
+- A supporter appeals a moderation decision that targeted them — hide, remove, or
+  suspend — once per decision, ever; the unique constraint is the policy. A moderator
+  answers with a note the supporter reads.
+- **Overturning actually reverses the decision** through the same moderation paths that
+  made it: the post is restored, the suspension lifted, the reversal writing the same
+  moderation events the original did. The integration tests forbid the one state the
+  table must never hold: "overturned" over content that is still down.
+- Supporter routes (`/community/appeals`, `/community/appeals/mine` — the honest version
+  of content silently disappearing), admin queue (`/admin/community/appeals` + decide),
+  admin page at `/community/appeals`. Behind the same community flag as everything else.
+  The mobile surface waits for the flag decision; the API it will call is finished.
+
+#### Wallet passes: the seam, honestly unconfigured
+
+- `WalletPassProvider` with an `UnconfiguredWalletPassProvider` default that answers
+  SERVICE_UNAVAILABLE and says why — the Apple certificate and Google issuer account are
+  club-side dependencies with lead times, and there is nothing to sign with until they
+  arrive. What CAN exist now is tested: ownership decides before availability (somebody
+  else's ticket id answers 404 and learns nothing), and a voided ticket cannot become a
+  pass — a refunded supporter must not mint something presentable at a gate.
+
+#### The account screen stops looking like a debug build
+
+- `/auth/me` now returns email and display name; the card greets the supporter by name
+  with their address underneath, instead of "sections will be added gradually" over a raw
+  UUID. The Design-system showcase row is debug-builds-only.
+
+#### One strictness contract for both compilers
+
+- `packages/shared-config/tsconfig.strict.json` — `strict` plus the four flags beyond it,
+  extended by both apps. The admin had none of the four; wiring it up surfaced two real
+  `exactOptionalPropertyTypes` defects immediately.
+
+#### Checked and left alone
+
+- The `js-yaml` override stays: `@nestjs/swagger` 11.4.6 (latest) still pins 5.2.1.
+
 ### The first domain where the compiler reads the contract (2026-08-04)
 
 The admin squad and staff endpoints are the first whose **responses** the OpenAPI

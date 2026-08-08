@@ -129,3 +129,24 @@ export async function removeBlockedWord(word: string): Promise<ActionResult> {
   revalidatePath('/community/words');
   return { ok: true };
 }
+
+export async function decideAppeal(
+  appealId: string,
+  outcome: 'upheld' | 'overturned',
+  note: string,
+): Promise<ActionResult> {
+  await requirePermission('community.moderate');
+
+  if (note.trim().length < 3) {
+    return { error: 'Write the note — it is the reply the supporter reads.' };
+  }
+
+  const result = await apiFetch(`/admin/community/appeals/${appealId}/decide`, {
+    method: 'POST',
+    body: JSON.stringify({ outcome, note }),
+  });
+  if (!result.ok) return { error: result.error.message };
+
+  revalidatePath('/community/appeals');
+  return { ok: true };
+}

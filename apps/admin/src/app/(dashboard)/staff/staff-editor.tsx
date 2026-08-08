@@ -28,7 +28,7 @@ const ROLES = [
 
 interface Props {
   // The contract's shape, not a local redeclaration — see the player editor.
-  staff?: ApiOk<'/admin/squad/staff/{id}'>;
+  staff?: undefined | ApiOk<'/admin/squad/staff/{id}'>;
 }
 
 const initial: SaveState = {};

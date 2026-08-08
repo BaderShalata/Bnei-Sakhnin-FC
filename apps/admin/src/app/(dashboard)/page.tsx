@@ -2,18 +2,14 @@ import Link from 'next/link';
 
 import { requireUser, hasPermission } from '@/lib/dal';
 import { apiFetch } from '@/lib/api-client';
+import type { ApiOk } from '@/lib/contract';
 import { listArticles, type ArticleListItem } from '@/lib/content';
 import styles from './dashboard.module.css';
 import overview from './overview.module.css';
 
 const LOCALES = ['ar', 'he', 'en'] as const;
 
-interface WorkHealth {
-  status: 'ok' | 'behind';
-  overdueScheduledArticles: number;
-  stuckOutboxMessages: number;
-  failedOutboxMessages: number;
-}
+type WorkHealth = ApiOk<'/health/work'>;
 
 /**
  * Overview.

@@ -2,17 +2,12 @@ import Link from 'next/link';
 
 import { requirePermission } from '@/lib/dal';
 import { apiFetch } from '@/lib/api-client';
+import type { ApiOk } from '@/lib/contract';
 import styles from '../../dashboard.module.css';
 import content from '../../content/content.module.css';
 import { LiftSuspensionButton } from '../moderation-controls';
 
-interface Suspension {
-  userId: string;
-  name: string;
-  reason: string;
-  until: string | null;
-  since: string;
-}
+type Suspension = ApiOk<'/admin/community/suspensions'>[number];
 
 /**
  * Who is currently barred from posting, and why.

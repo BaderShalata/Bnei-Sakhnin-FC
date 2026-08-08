@@ -436,6 +436,24 @@ export class AuthService {
     await this.tokens.revokeSession(sessionId, 'user_logout');
   }
 
+  /**
+   * The profile fields `/auth/me` returns alongside the token's own claims. Read from the
+   * database rather than baked into the token, so a changed display name shows up on the
+   * next call instead of at the next sign-in.
+   */
+  async profileOf(userId: string): Promise<{ email: string; displayName: string | null }> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { email: true, profile: { select: { displayName: true } } },
+    });
+    // The guard already authenticated this id; a missing row means the account was
+    // deleted mid-session and the session should not outlive it. A null email cannot
+    // reach here either: registration is email-only today, and an account that somehow
+    // lost its address should fail loudly rather than greet the supporter with "null".
+    if (!user?.email) throw AppError.unauthenticated();
+    return { email: user.email, displayName: user.profile?.displayName ?? null };
+  }
+
   async logoutEverywhere(userId: string): Promise<number> {
     const count = await this.tokens.revokeAllForUser(userId, 'user_logout_all');
     await this.audit.record({

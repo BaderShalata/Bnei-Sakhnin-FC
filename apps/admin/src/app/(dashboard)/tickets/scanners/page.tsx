@@ -2,19 +2,12 @@ import Link from 'next/link';
 
 import { requirePermission } from '@/lib/dal';
 import { apiFetch } from '@/lib/api-client';
+import type { ApiOk } from '@/lib/contract';
 import styles from '../../dashboard.module.css';
 import content from '../../content/content.module.css';
 import { EnrolScannerForm, RevokeScannerButton } from './scanner-controls';
 
-interface DeviceSummary {
-  id: string;
-  label: string;
-  revokedAt: string | null;
-  revokedReason: string | null;
-  lastSeenAt: string | null;
-  createdAt: string;
-  scanCount: number;
-}
+type DeviceSummary = ApiOk<'/admin/scanner-devices'>[number];
 
 /**
  * Scanners.

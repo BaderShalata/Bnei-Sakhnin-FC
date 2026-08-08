@@ -8,6 +8,7 @@ import { ScanService } from './scan.service';
 import { TicketTokenService } from './ticket-token';
 import { CheckoutService } from './checkout.service';
 import { InventoryService } from './inventory.service';
+import { UnconfiguredWalletPassProvider, WalletPassProvider } from './wallet-pass.provider';
 import { AdminTicketingController } from './admin-ticketing.controller';
 import { AdminTicketingService } from './admin-ticketing.service';
 import { AdminScannerController } from './admin-scanner.controller';
@@ -34,6 +35,7 @@ import { RefundService } from './refund.service';
     AdminRefundController,
   ],
   providers: [
+    { provide: WalletPassProvider, useClass: UnconfiguredWalletPassProvider },
     InventoryService,
     CheckoutService,
     ScanService,

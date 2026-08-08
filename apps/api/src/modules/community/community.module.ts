@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { CommunityController } from './community.controller';
+import { AppealsService } from './appeals.service';
 import { CommunityService } from './community.service';
 import { ModerationController } from './moderation.controller';
 import { ModerationService } from './moderation.service';
@@ -18,7 +19,7 @@ import { ModerationService } from './moderation.service';
  */
 @Module({
   controllers: [CommunityController, ModerationController],
-  providers: [CommunityService, ModerationService],
+  providers: [AppealsService, CommunityService, ModerationService],
   exports: [CommunityService],
 })
 export class CommunityModule {}

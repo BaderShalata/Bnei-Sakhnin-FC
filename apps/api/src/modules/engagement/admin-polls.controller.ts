@@ -1,5 +1,11 @@
 import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
-import { ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
+import {
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiProperty,
+  ApiTags,
+} from '@nestjs/swagger';
 import {
   IsIn,
   IsInt,
@@ -17,6 +23,33 @@ import {
 } from '@/shared/authz/authz.decorators';
 import { PERMISSIONS } from '@/shared/authz/permissions';
 import { AdminPollsService } from './admin-polls.service';
+
+export class AdminPollRowDto {
+  @ApiProperty() id!: string;
+  @ApiProperty() type!: string;
+  @ApiProperty() status!: string;
+  @ApiProperty() question!: string;
+  @ApiProperty() opensAt!: string;
+  @ApiProperty() closesAt!: string;
+
+  /** What the supporter-facing API would say right now. */
+  @ApiProperty() open!: boolean;
+
+  @ApiProperty() totalVotes!: number;
+  @ApiProperty() optionCount!: number;
+}
+
+export class MotmCreatedDto {
+  @ApiProperty() id!: string;
+
+  /** How many options were generated from the lineup or squad. */
+  @ApiProperty() options!: number;
+}
+
+export class PollStatusDto {
+  @ApiProperty() id!: string;
+  @ApiProperty() status!: string;
+}
 
 class CreateMotmPollDto {
   @ApiProperty({ description: 'The fixture this poll is about' })
@@ -67,7 +100,8 @@ export class AdminPollsController {
   @Get()
   @RequirePermissions(PERMISSIONS.MATCH_MANAGE)
   @ApiOperation({ summary: 'Every poll, including drafts and closed ones' })
-  list() {
+  @ApiOkResponse({ type: [AdminPollRowDto] })
+  list(): Promise<AdminPollRowDto[]> {
     return this.polls.list();
   }
 
@@ -79,7 +113,11 @@ export class AdminPollsController {
       'Options are generated from the squad that played, so nobody types eleven names ' +
       'while the crowd is still leaving.',
   })
-  createMotm(@Body() dto: CreateMotmPollDto, @CurrentUser() user: AuthenticatedUser) {
+  @ApiCreatedResponse({ type: MotmCreatedDto })
+  createMotm(
+    @Body() dto: CreateMotmPollDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<MotmCreatedDto> {
     return this.polls.createMotm(dto, user.id);
   }
 
@@ -92,11 +130,12 @@ export class AdminPollsController {
       'on its own — the clock is what ends voting, and a status alone cannot revive a poll ' +
       'whose moment has passed.',
   })
+  @ApiOkResponse({ type: PollStatusDto })
   setStatus(
     @Param('id') id: string,
     @Body() dto: SetStatusDto,
     @CurrentUser() user: AuthenticatedUser,
-  ) {
+  ): Promise<PollStatusDto> {
     return this.polls.setStatus(id, dto.status, user.id);
   }
 }

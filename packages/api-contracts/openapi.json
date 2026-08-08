@@ -49,7 +49,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditPageDto"
+                }
+              }
+            }
           }
         },
         "summary": "Recent audit entries, newest first",
@@ -65,7 +72,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "The distinct actions present in the log",
@@ -91,7 +108,14 @@
         },
         "responses": {
           "202": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationAcceptedDto"
+                }
+              }
+            }
           }
         },
         "summary": "Register with email and password",
@@ -117,7 +141,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponseDto"
+                }
+              }
+            }
           }
         },
         "summary": "Exchange a verification token for a session",
@@ -143,7 +174,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageDto"
+                }
+              }
+            }
           }
         },
         "summary": "Ask for a password reset link",
@@ -169,7 +207,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageDto"
+                }
+              }
+            }
           }
         },
         "summary": "Use a reset link",
@@ -194,7 +239,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponseDto"
+                }
+              }
+            }
           }
         },
         "summary": "Log in with email and password",
@@ -220,7 +272,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponseDto"
+                }
+              }
+            }
           }
         },
         "summary": "Exchange a refresh token for a new pair",
@@ -250,7 +309,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionsRevokedDto"
+                }
+              }
+            }
           }
         },
         "summary": "Revoke every session for the current user",
@@ -265,10 +331,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto"
+                }
+              }
+            }
           }
         },
-        "summary": "The authenticated user and their effective permissions",
+        "summary": "The authenticated user, their profile, and their permissions",
         "tags": [
           "auth"
         ]
@@ -345,7 +418,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminCategoryDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Categories available to assign",
@@ -385,7 +468,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminArticlePageDto"
+                }
+              }
+            }
           }
         },
         "summary": "All articles, any status — the editorial view",
@@ -408,7 +498,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminArticleDetailDto"
+                }
+              }
+            }
           }
         },
         "summary": "Create a draft",
@@ -432,7 +529,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminArticleDetailDto"
+                }
+              }
+            }
           }
         },
         "summary": "One article with every translation",
@@ -465,7 +569,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminArticleDetailDto"
+                }
+              }
+            }
           }
         },
         "summary": "Update an article",
@@ -500,7 +611,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminArticleDetailDto"
+                }
+              }
+            }
           }
         },
         "summary": "Publish, schedule, unpublish, or archive",
@@ -573,7 +691,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MatchViewDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Upcoming matches, soonest first",
@@ -613,7 +741,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MatchViewDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Finished matches, most recent first",
@@ -817,7 +955,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperatorViewDto"
+                }
+              }
+            }
           }
         },
         "summary": "Operator view of a match",
@@ -851,7 +996,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperatorStatusResultDto"
+                }
+              }
+            }
           }
         },
         "summary": "Kick off, half time, full time",
@@ -885,7 +1037,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperatorMinuteDto"
+                }
+              }
+            }
           }
         },
         "summary": "Update the clock",
@@ -920,7 +1079,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventRecordedDto"
+                }
+              }
+            }
           }
         },
         "summary": "Record an event",
@@ -963,7 +1129,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoreDto"
+                }
+              }
+            }
           }
         },
         "summary": "Retract an event",
@@ -1343,7 +1516,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadUrlDto"
+                }
+              }
+            }
           }
         },
         "summary": "Request a presigned upload URL",
@@ -1377,8 +1557,15 @@
           }
         },
         "responses": {
-          "201": {
-            "description": ""
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmedAssetDto"
+                }
+              }
+            }
           }
         },
         "summary": "Confirm an upload and make the asset usable",
@@ -1669,7 +1856,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminPollRowDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Every poll, including drafts and closed ones",
@@ -1695,7 +1892,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MotmCreatedDto"
+                }
+              }
+            }
           }
         },
         "summary": "Open a Man of the Match poll for a fixture",
@@ -1730,7 +1934,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PollStatusDto"
+                }
+              }
+            }
           }
         },
         "summary": "Open or close a poll",
@@ -2115,6 +2326,39 @@
         ]
       }
     },
+    "/tickets/mine/{id}/wallet-pass": {
+      "get": {
+        "description": "Answers 503 until the club completes pass signing setup — the Apple certificate and Google issuer account are external dependencies with lead times, and this endpoint refusing honestly is the part that can exist before they arrive. Ownership is checked before availability, so somebody else’s ticket id answers 404 and learns nothing.",
+        "operationId": "TicketingController_walletPass",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "platform",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "A wallet pass for one of the caller’s tickets",
+        "tags": [
+          "tickets"
+        ]
+      }
+    },
     "/tickets/orders/{id}": {
       "get": {
         "operationId": "TicketingController_order",
@@ -2281,7 +2525,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminTicketTypeDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "What is on sale for a fixture, with held and sold counts",
@@ -2304,7 +2558,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedIdDto"
+                }
+              }
+            }
           }
         },
         "summary": "Put a ticket on sale",
@@ -2339,7 +2600,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
           }
         },
         "summary": "Change price, capacity, closing time or the per-supporter limit",
@@ -2363,8 +2631,15 @@
           }
         ],
         "responses": {
-          "201": {
-            "description": ""
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
           }
         },
         "summary": "Stop selling this immediately",
@@ -2379,7 +2654,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScannerDeviceDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Enrolled scanners, live and revoked",
@@ -2403,7 +2688,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrolledDeviceDto"
+                }
+              }
+            }
           }
         },
         "summary": "Enrol a scanner",
@@ -2437,8 +2729,15 @@
           }
         },
         "responses": {
-          "201": {
-            "description": ""
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
           }
         },
         "summary": "Stop this scanner working, now",
@@ -2463,7 +2762,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RefundableOrderDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Paid orders that could be refunded",
@@ -2498,7 +2807,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundOutcomeDto"
+                }
+              }
+            }
           }
         },
         "summary": "Refund an order",
@@ -2570,7 +2886,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ShopCategoryDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Shop categories",
@@ -2904,7 +3230,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminProductRowDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Everything in the shop, including drafts",
@@ -2928,7 +3264,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopCreatedIdDto"
+                }
+              }
+            }
           }
         },
         "summary": "Create a product",
@@ -2962,7 +3305,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
           }
         },
         "summary": "Put a product on sale, or take it off",
@@ -2997,7 +3347,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopCreatedIdDto"
+                }
+              }
+            }
           }
         },
         "summary": "Add a size or colour",
@@ -3032,7 +3389,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockLevelDto"
+                }
+              }
+            }
           }
         },
         "summary": "Move stock",
@@ -3047,7 +3411,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PickupOrderDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Paid orders waiting at the counter, oldest first",
@@ -3071,8 +3445,15 @@
           }
         ],
         "responses": {
-          "201": {
-            "description": ""
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
           }
         },
         "summary": "Hand an order over",
@@ -3369,6 +3750,48 @@
         ]
       }
     },
+    "/community/appeals/mine": {
+      "get": {
+        "description": "The honest version of content silently disappearing: what was decided, why, and what the answer to the appeal was. Only decisions that targeted the caller.",
+        "operationId": "CommunityController_myAppeals",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Moderation decisions about the caller, and any appeals they filed",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/community/appeals": {
+      "post": {
+        "description": "One appeal per decision, ever — the constraint is the policy. The decision must have targeted the caller, and only hide, remove and suspend can be appealed.",
+        "operationId": "CommunityController_fileAppeal",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileAppealDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Appeal a moderation decision",
+        "tags": [
+          "community"
+        ]
+      }
+    },
     "/admin/community/queue": {
       "get": {
         "description": "Counts distinct supporters, because one supporter reporting the same post ten times is one report — otherwise a small group decides what a moderator sees first.",
@@ -3385,7 +3808,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QueueItemDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "What needs looking at, most-reported first",
@@ -3411,7 +3844,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
           }
         },
         "summary": "Hide, remove or restore content",
@@ -3445,7 +3885,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
           }
         },
         "summary": "Nothing wrong with it",
@@ -3460,7 +3907,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SuspensionDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Who is currently barred from posting, and why",
@@ -3495,7 +3952,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
           }
         },
         "summary": "Stop somebody posting",
@@ -3529,7 +3993,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
           }
         },
         "summary": "Lift a suspension",
@@ -3544,7 +4015,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BlockedWordRowDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "The blocked-word list",
@@ -3568,7 +4049,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
           }
         },
         "summary": "Add or change a word",
@@ -3591,11 +4079,95 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": ""
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
           }
         },
         "summary": "Remove a word",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/community/appeals": {
+      "get": {
+        "description": "The queue is a promise that filing gets read in order.",
+        "operationId": "ModerationController_listAppeals",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminAppealDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Appeals, open first and oldest first",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/community/appeals/{id}/decide": {
+      "post": {
+        "description": "Overturning actually reverses the original decision — restores the content or lifts the suspension — through the same moderation paths that made it. The note is the reply the supporter reads.",
+        "operationId": "ModerationController_decideAppeal",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideAppealDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Answer an appeal",
         "tags": [
           "admin"
         ]
@@ -3607,7 +4179,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FlagViewDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Every flag, and what it currently does",
@@ -3642,7 +4224,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
           }
         },
         "summary": "Turn a flag on or off",
@@ -3677,7 +4266,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
           }
         },
         "summary": "Pull the emergency stop",
@@ -3707,7 +4303,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkHealthDto"
+                }
+              }
+            }
           }
         },
         "summary": "Background work — is anything overdue",
@@ -3749,6 +4352,73 @@
       }
     },
     "schemas": {
+      "AuditLogView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "entityType": {
+            "type": "string"
+          },
+          "entityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "actor": {
+            "type": "string",
+            "nullable": true
+          },
+          "beforeState": {
+            "type": "object",
+            "nullable": true
+          },
+          "afterState": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "action",
+          "entityType",
+          "entityId",
+          "reason",
+          "actor",
+          "beforeState",
+          "afterState"
+        ]
+      },
+      "AuditPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditLogView"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
       "RegisterDto": {
         "type": "object",
         "properties": {
@@ -3780,6 +4450,20 @@
           "password"
         ]
       },
+      "RegistrationAcceptedDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "verification_sent"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
       "VerifyEmailDto": {
         "type": "object",
         "properties": {
@@ -3792,6 +4476,26 @@
           "token"
         ]
       },
+      "TokenResponseDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "expiresIn": {
+            "type": "number",
+            "description": "Access token lifetime in seconds"
+          }
+        },
+        "required": [
+          "accessToken",
+          "refreshToken",
+          "expiresIn"
+        ]
+      },
       "ForgotPasswordDto": {
         "type": "object",
         "properties": {
@@ -3802,6 +4506,17 @@
         },
         "required": [
           "email"
+        ]
+      },
+      "MessageDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
         ]
       },
       "ResetPasswordDto": {
@@ -3849,6 +4564,241 @@
           "refreshToken"
         ]
       },
+      "SessionsRevokedDto": {
+        "type": "object",
+        "properties": {
+          "revoked": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "revoked"
+        ]
+      },
+      "MeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string",
+            "nullable": true
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "displayName",
+          "permissions"
+        ]
+      },
+      "AdminCategoryDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "names": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "slug",
+          "names"
+        ]
+      },
+      "AdminArticleRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "scheduled",
+              "published",
+              "archived"
+            ]
+          },
+          "version": {
+            "type": "number"
+          },
+          "isFeatured": {
+            "type": "boolean"
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "categorySlug": {
+            "type": "string",
+            "nullable": true
+          },
+          "locales": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "status",
+          "version",
+          "isFeatured",
+          "publishedAt",
+          "updatedAt",
+          "categorySlug",
+          "locales",
+          "title"
+        ]
+      },
+      "AdminArticlePageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminArticleRowDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "AdminCoverImageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "altText": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "AdminArticleTranslationDto": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "body": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "locale",
+          "title",
+          "summary",
+          "body"
+        ]
+      },
+      "AdminArticleDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "scheduled",
+              "published",
+              "archived"
+            ]
+          },
+          "version": {
+            "type": "number"
+          },
+          "isFeatured": {
+            "type": "boolean"
+          },
+          "categorySlug": {
+            "type": "string",
+            "nullable": true
+          },
+          "coverImage": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminCoverImageDto"
+              }
+            ]
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminArticleTranslationDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "status",
+          "version",
+          "isFeatured",
+          "categorySlug",
+          "coverImage",
+          "publishedAt",
+          "translations"
+        ]
+      },
       "UpsertArticleDto": {
         "type": "object",
         "properties": {}
@@ -3873,17 +4823,267 @@
           "status"
         ]
       },
+      "MatchTeamDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "shortName": {
+            "type": "string"
+          },
+          "crestUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "isClub": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "shortName",
+          "crestUrl",
+          "isClub"
+        ]
+      },
+      "MatchViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kickoffAt": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "minute": {
+            "type": "number",
+            "nullable": true
+          },
+          "homeScore": {
+            "type": "number",
+            "nullable": true
+          },
+          "awayScore": {
+            "type": "number",
+            "nullable": true
+          },
+          "venueName": {
+            "type": "string",
+            "nullable": true
+          },
+          "round": {
+            "type": "string",
+            "nullable": true
+          },
+          "competition": {
+            "type": "string",
+            "nullable": true
+          },
+          "homeTeam": {
+            "$ref": "#/components/schemas/MatchTeamDto"
+          },
+          "awayTeam": {
+            "$ref": "#/components/schemas/MatchTeamDto"
+          }
+        },
+        "required": [
+          "id",
+          "kickoffAt",
+          "status",
+          "minute",
+          "homeScore",
+          "awayScore",
+          "venueName",
+          "round",
+          "competition",
+          "homeTeam",
+          "awayTeam"
+        ]
+      },
+      "OperatorTeamDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "OperatorEventDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "minute": {
+            "type": "number"
+          },
+          "stoppageMinute": {
+            "type": "number",
+            "nullable": true
+          },
+          "teamId": {
+            "type": "string",
+            "nullable": true
+          },
+          "retracted": {
+            "type": "boolean"
+          },
+          "retractedReason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "minute",
+          "stoppageMinute",
+          "teamId",
+          "retracted",
+          "retractedReason"
+        ]
+      },
+      "OperatorViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "minute": {
+            "type": "number",
+            "nullable": true
+          },
+          "homeScore": {
+            "type": "number",
+            "nullable": true
+          },
+          "awayScore": {
+            "type": "number",
+            "nullable": true
+          },
+          "homeTeam": {
+            "$ref": "#/components/schemas/OperatorTeamDto"
+          },
+          "awayTeam": {
+            "$ref": "#/components/schemas/OperatorTeamDto"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OperatorEventDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "minute",
+          "homeScore",
+          "awayScore",
+          "homeTeam",
+          "awayTeam",
+          "events"
+        ]
+      },
+      "OperatorStatusResultDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "homeScore": {
+            "type": "number",
+            "nullable": true
+          },
+          "awayScore": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "status",
+          "homeScore",
+          "awayScore"
+        ]
+      },
       "SetMinuteDto": {
         "type": "object",
         "properties": {}
+      },
+      "OperatorMinuteDto": {
+        "type": "object",
+        "properties": {
+          "minute": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "minute"
+        ]
       },
       "AddEventDto": {
         "type": "object",
         "properties": {}
       },
+      "EventRecordedDto": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string"
+          },
+          "homeScore": {
+            "type": "number"
+          },
+          "awayScore": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "eventId",
+          "homeScore",
+          "awayScore"
+        ]
+      },
       "RetractDto": {
         "type": "object",
         "properties": {}
+      },
+      "ScoreDto": {
+        "type": "object",
+        "properties": {
+          "homeScore": {
+            "type": "number"
+          },
+          "awayScore": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "homeScore",
+          "awayScore"
+        ]
       },
       "AdminPlayerRowDto": {
         "type": "object",
@@ -4152,9 +5352,43 @@
         "type": "object",
         "properties": {}
       },
+      "UploadUrlDto": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "uploadUrl": {
+            "type": "string"
+          },
+          "expiresInSeconds": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "assetId",
+          "uploadUrl",
+          "expiresInSeconds"
+        ]
+      },
       "ConfirmUploadDto": {
         "type": "object",
         "properties": {}
+      },
+      "ConfirmedAssetDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url"
+        ]
       },
       "UpdatePreferencesDto": {
         "type": "object",
@@ -4186,6 +5420,49 @@
           "optionIds"
         ]
       },
+      "AdminPollRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "opensAt": {
+            "type": "string"
+          },
+          "closesAt": {
+            "type": "string"
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "totalVotes": {
+            "type": "number"
+          },
+          "optionCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "status",
+          "question",
+          "opensAt",
+          "closesAt",
+          "open",
+          "totalVotes",
+          "optionCount"
+        ]
+      },
       "CreateMotmPollDto": {
         "type": "object",
         "properties": {
@@ -4213,6 +5490,36 @@
           "matchId",
           "questionAr",
           "hoursOpen"
+        ]
+      },
+      "MotmCreatedDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "options": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "options"
+        ]
+      },
+      "PollStatusDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status"
         ]
       },
       "AnswerDto": {
@@ -4365,6 +5672,65 @@
           "reason"
         ]
       },
+      "AdminTicketTypeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "priceMinor": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "capacity": {
+            "type": "number"
+          },
+          "held": {
+            "type": "number"
+          },
+          "sold": {
+            "type": "number"
+          },
+          "available": {
+            "type": "number"
+          },
+          "salesCloseAt": {
+            "type": "string"
+          },
+          "maxPerUser": {
+            "type": "number"
+          },
+          "onSale": {
+            "type": "boolean"
+          },
+          "revenueMinor": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "priceMinor",
+          "currency",
+          "capacity",
+          "held",
+          "sold",
+          "available",
+          "salesCloseAt",
+          "maxPerUser",
+          "onSale",
+          "revenueMinor"
+        ]
+      },
       "CreateTicketTypeDto": {
         "type": "object",
         "properties": {
@@ -4413,6 +5779,17 @@
           "maxPerUser"
         ]
       },
+      "CreatedIdDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
       "UpdateTicketTypeDto": {
         "type": "object",
         "properties": {
@@ -4431,6 +5808,55 @@
           }
         }
       },
+      "OkDto": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "ScannerDeviceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "revokedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "revokedReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastSeenAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "scanCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "revokedAt",
+          "revokedReason",
+          "lastSeenAt",
+          "createdAt",
+          "scanCount"
+        ]
+      },
       "EnrolDeviceDto": {
         "type": "object",
         "properties": {
@@ -4441,6 +5867,25 @@
         },
         "required": [
           "label"
+        ]
+      },
+      "EnrolledDeviceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "token"
         ]
       },
       "RevokeDeviceDto": {
@@ -4455,6 +5900,59 @@
           "reason"
         ]
       },
+      "RefundableLineDto": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "number"
+          },
+          "what": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "quantity",
+          "what"
+        ]
+      },
+      "RefundableOrderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "placedAt": {
+            "type": "string"
+          },
+          "totalMinor": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "buyer": {
+            "type": "string"
+          },
+          "ticketsUsed": {
+            "type": "number"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RefundableLineDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "placedAt",
+          "totalMinor",
+          "currency",
+          "buyer",
+          "ticketsUsed",
+          "lines"
+        ]
+      },
       "RefundDto": {
         "type": "object",
         "properties": {
@@ -4465,6 +5963,48 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "RefundOutcomeDto": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "amountMinor": {
+            "type": "number"
+          },
+          "ticketsVoided": {
+            "type": "number"
+          },
+          "stockReturned": {
+            "type": "number"
+          },
+          "membershipCancelled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "orderId",
+          "amountMinor",
+          "ticketsVoided",
+          "stockReturned",
+          "membershipCancelled"
+        ]
+      },
+      "ShopCategoryDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name"
         ]
       },
       "AddToCartDto": {
@@ -4519,6 +6059,102 @@
           }
         }
       },
+      "AdminVariantDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "size": {
+            "type": "string",
+            "nullable": true
+          },
+          "colour": {
+            "type": "string",
+            "nullable": true
+          },
+          "priceMinor": {
+            "type": "number"
+          },
+          "onHand": {
+            "type": "number"
+          },
+          "reserved": {
+            "type": "number"
+          },
+          "available": {
+            "type": "number"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "sku",
+          "size",
+          "colour",
+          "priceMinor",
+          "onHand",
+          "reserved",
+          "available",
+          "isActive"
+        ]
+      },
+      "AdminProductRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "categorySlug": {
+            "type": "string",
+            "nullable": true
+          },
+          "fromPriceMinor": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminVariantDto"
+            }
+          },
+          "totalAvailable": {
+            "type": "number"
+          },
+          "lowStock": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "status",
+          "name",
+          "categorySlug",
+          "fromPriceMinor",
+          "currency",
+          "variants",
+          "totalAvailable",
+          "lowStock"
+        ]
+      },
       "CreateProductDto": {
         "type": "object",
         "properties": {
@@ -4555,6 +6191,17 @@
           "slug",
           "nameAr",
           "fromPriceMinor"
+        ]
+      },
+      "ShopCreatedIdDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
         ]
       },
       "SetProductStatusDto": {
@@ -4628,6 +6275,75 @@
           "reason"
         ]
       },
+      "StockLevelDto": {
+        "type": "object",
+        "properties": {
+          "onHand": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "onHand"
+        ]
+      },
+      "PickupLineDto": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string"
+          },
+          "size": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "productSlug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sku",
+          "size",
+          "quantity",
+          "productSlug"
+        ]
+      },
+      "PickupOrderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "placedAt": {
+            "type": "string"
+          },
+          "totalMinor": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "buyer": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PickupLineDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "placedAt",
+          "totalMinor",
+          "currency",
+          "buyer",
+          "lines"
+        ]
+      },
       "CreatePostDto": {
         "type": "object",
         "properties": {
@@ -4686,6 +6402,94 @@
           "reason"
         ]
       },
+      "FileAppealDto": {
+        "type": "object",
+        "properties": {
+          "moderationEventId": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "The supporter's case, in their words"
+          }
+        },
+        "required": [
+          "moderationEventId",
+          "body"
+        ]
+      },
+      "QueueAuthorDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "QueueItemDto": {
+        "type": "object",
+        "properties": {
+          "reportId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "reportedAt": {
+            "type": "string"
+          },
+          "reportCount": {
+            "type": "number"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "post",
+              "comment"
+            ]
+          },
+          "contentId": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "author": {
+            "$ref": "#/components/schemas/QueueAuthorDto"
+          },
+          "priorActions": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "reportId",
+          "reason",
+          "detail",
+          "reportedAt",
+          "reportCount",
+          "kind",
+          "contentId",
+          "body",
+          "status",
+          "author",
+          "priorActions"
+        ]
+      },
       "ActDto": {
         "type": "object",
         "properties": {
@@ -4728,6 +6532,34 @@
           "reason"
         ]
       },
+      "SuspensionDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "until": {
+            "type": "string",
+            "nullable": true
+          },
+          "since": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "name",
+          "reason",
+          "until",
+          "since"
+        ]
+      },
       "SuspendDto": {
         "type": "object",
         "properties": {
@@ -4741,6 +6573,30 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "BlockedWordRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "word": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "word",
+          "severity",
+          "createdAt"
         ]
       },
       "BlockedWordDto": {
@@ -4760,6 +6616,140 @@
         "required": [
           "word",
           "severity"
+        ]
+      },
+      "AppealDecisionRefDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "postId": {
+            "type": "string",
+            "nullable": true
+          },
+          "commentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "decidedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "reason",
+          "postId",
+          "commentId",
+          "decidedAt"
+        ]
+      },
+      "AdminAppealDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "upheld",
+              "overturned"
+            ]
+          },
+          "body": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "appellant": {
+            "type": "string",
+            "nullable": true,
+            "description": "Appellant email"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/AppealDecisionRefDto"
+          },
+          "decisionNote": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "body",
+          "createdAt",
+          "appellant",
+          "decision",
+          "decisionNote"
+        ]
+      },
+      "DecideAppealDto": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "upheld",
+              "overturned"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "The reply the supporter reads"
+          }
+        },
+        "required": [
+          "outcome",
+          "note"
+        ]
+      },
+      "FlagViewDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "isEnabled": {
+            "type": "boolean"
+          },
+          "killSwitch": {
+            "type": "boolean"
+          },
+          "effective": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "precondition": {
+            "type": "string",
+            "nullable": true
+          },
+          "wired": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "description",
+          "isEnabled",
+          "killSwitch",
+          "effective",
+          "updatedAt",
+          "precondition",
+          "wired"
         ]
       },
       "SetFlagDto": {
@@ -4794,6 +6784,33 @@
         "required": [
           "killSwitch",
           "reason"
+        ]
+      },
+      "WorkHealthDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "behind"
+            ]
+          },
+          "overdueScheduledArticles": {
+            "type": "number"
+          },
+          "stuckOutboxMessages": {
+            "type": "number"
+          },
+          "failedOutboxMessages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "status",
+          "overdueScheduledArticles",
+          "stuckOutboxMessages",
+          "failedOutboxMessages"
         ]
       }
     }

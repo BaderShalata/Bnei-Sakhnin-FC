@@ -1,8 +1,9 @@
 import { Controller, Get, Headers, Param, Query } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { Public } from '@/shared/authz/authz.decorators';
 import { isLocale, parseAcceptLanguage } from '../content/locale';
+import { MatchViewDto } from './football.responses';
 import { FootballService } from './football.service';
 import { SquadService } from './squad.service';
 import { StandingsService } from './standings.service';
@@ -36,11 +37,12 @@ export class FootballController {
   @Get('fixtures')
   @Public()
   @ApiOperation({ summary: 'Upcoming matches, soonest first' })
+  @ApiOkResponse({ type: [MatchViewDto] })
   fixtures(
     @Query('locale') locale?: string,
     @Query('limit') limit?: string,
     @Headers('accept-language') accept?: string,
-  ) {
+  ): Promise<MatchViewDto[]> {
     return this.football.fixtures(
       this.locale(locale, accept),
       Math.min(Number(limit) || 20, 50),
@@ -50,11 +52,12 @@ export class FootballController {
   @Get('results')
   @Public()
   @ApiOperation({ summary: 'Finished matches, most recent first' })
+  @ApiOkResponse({ type: [MatchViewDto] })
   results(
     @Query('locale') locale?: string,
     @Query('limit') limit?: string,
     @Headers('accept-language') accept?: string,
-  ) {
+  ): Promise<MatchViewDto[]> {
     return this.football.results(
       this.locale(locale, accept),
       Math.min(Number(limit) || 20, 50),

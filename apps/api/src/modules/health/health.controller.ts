@@ -1,8 +1,17 @@
 import { Controller, Get } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOkResponse, ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { PrismaService } from '@/shared/database/prisma.service';
 import { Public } from '@/shared/authz/authz.decorators';
 import { MailService } from '@/shared/mail/mail.service';
+
+export class WorkHealthDto {
+  @ApiProperty({ enum: ['ok', 'behind'] })
+  status!: 'ok' | 'behind';
+
+  @ApiProperty() overdueScheduledArticles!: number;
+  @ApiProperty() stuckOutboxMessages!: number;
+  @ApiProperty() failedOutboxMessages!: number;
+}
 
 /**
  * Liveness and readiness are deliberately different endpoints.
@@ -50,12 +59,8 @@ export class HealthController {
    */
   @Get('work')
   @ApiOperation({ summary: 'Background work — is anything overdue' })
-  async work(): Promise<{
-    status: 'ok' | 'behind';
-    overdueScheduledArticles: number;
-    stuckOutboxMessages: number;
-    failedOutboxMessages: number;
-  }> {
+  @ApiOkResponse({ type: WorkHealthDto })
+  async work(): Promise<WorkHealthDto> {
     // Five minutes, against a 30-second poll: long enough that a slow pass or a restart
     // does not raise an alert, short enough that a stopped relay is noticed while the
     // article is only late rather than missed entirely.

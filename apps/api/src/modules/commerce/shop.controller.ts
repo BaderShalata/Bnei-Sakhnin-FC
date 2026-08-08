@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, Param, Post, Query } from '@nestjs/common';
-import { ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
+import { ApiOkResponse, ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, IsString, IsUUID, Length, Max, Min } from 'class-validator';
 
@@ -61,6 +61,11 @@ class ShopCheckoutDto {
  * Checkout requires an account, because an order has to belong to somebody who can be told it
  * is ready to collect.
  */
+export class ShopCategoryDto {
+  @ApiProperty() slug!: string;
+  @ApiProperty() name!: string;
+}
+
 @ApiTags('shop')
 @Controller({ path: 'shop', version: '1' })
 export class ShopController {
@@ -101,7 +106,11 @@ export class ShopController {
   @Get('categories')
   @Public()
   @ApiOperation({ summary: 'Shop categories' })
-  categories(@Query('locale') locale?: string, @Headers('accept-language') accept?: string) {
+  @ApiOkResponse({ type: [ShopCategoryDto] })
+  categories(
+    @Query('locale') locale?: string,
+    @Headers('accept-language') accept?: string,
+  ): Promise<ShopCategoryDto[]> {
     return this.catalogue.categories(this.locale(locale, accept));
   }
 

@@ -1,21 +1,41 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOkResponse, ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
 
 import { PrismaService } from '@/shared/database/prisma.service';
 import { RequirePermissions } from '@/shared/authz/authz.decorators';
 import { PERMISSIONS } from '@/shared/authz/permissions';
 
-export interface AuditLogView {
-  id: string;
-  createdAt: string;
-  action: string;
-  entityType: string;
-  entityId: string | null;
-  reason: string | null;
+// A class rather than an interface so the shape reaches openapi.json, from which the
+// admin's types are generated — the interface version was true but invisible.
+export class AuditLogView {
+  @ApiProperty() id!: string;
+  @ApiProperty() createdAt!: string;
+  @ApiProperty() action!: string;
+  @ApiProperty() entityType!: string;
+
+  @ApiProperty({ nullable: true, type: String })
+  entityId!: string | null;
+
+  @ApiProperty({ nullable: true, type: String })
+  reason!: string | null;
+
   /** The actor's email, or null when the schedule acted rather than a person. */
-  actor: string | null;
-  beforeState: unknown;
-  afterState: unknown;
+  @ApiProperty({ nullable: true, type: String })
+  actor!: string | null;
+
+  @ApiProperty({ nullable: true, type: Object })
+  beforeState!: unknown;
+
+  @ApiProperty({ nullable: true, type: Object })
+  afterState!: unknown;
+}
+
+export class AuditPageDto {
+  @ApiProperty({ type: [AuditLogView] })
+  items!: AuditLogView[];
+
+  @ApiProperty({ nullable: true, type: String })
+  nextCursor!: string | null;
 }
 
 /**
@@ -41,13 +61,14 @@ export class AuditController {
       'Cursor-paginated. Filterable by action, entity type and entity id — the three ' +
       'columns the table is indexed on, so a filter cannot turn into a sequential scan.',
   })
+  @ApiOkResponse({ type: AuditPageDto })
   async list(
     @Query('cursor') cursor?: string,
     @Query('limit') limit?: string,
     @Query('action') action?: string,
     @Query('entityType') entityType?: string,
     @Query('entityId') entityId?: string,
-  ): Promise<{ items: AuditLogView[]; nextCursor: string | null }> {
+  ): Promise<AuditPageDto> {
     const take = Math.min(Number(limit) || 50, 200);
 
     const rows = await this.prisma.auditLog.findMany({
@@ -100,6 +121,7 @@ export class AuditController {
       'So the filter offers what is actually there rather than a hardcoded list that ' +
       'drifts from reality as new actions are recorded.',
   })
+  @ApiOkResponse({ type: [String] })
   async actions(): Promise<string[]> {
     const rows = await this.prisma.auditLog.findMany({
       distinct: ['action'],

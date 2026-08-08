@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { apiFetch } from '@/lib/api-client';
+import type { ApiOk } from '@/lib/contract';
 import { requirePermission } from '@/lib/dal';
 
 export interface ActionResult {
@@ -31,7 +32,7 @@ export async function createMotmPoll(
   if (!matchId) return { error: 'Choose a match.' };
   if (questionAr.length < 3) return { error: 'The Arabic question is required.' };
 
-  const result = await apiFetch<{ id: string }>('/admin/polls/motm', {
+  const result = await apiFetch<ApiOk<'/admin/polls/motm', 'post'>>('/admin/polls/motm', {
     method: 'POST',
     body: JSON.stringify({
       matchId,

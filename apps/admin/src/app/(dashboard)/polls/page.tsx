@@ -1,27 +1,13 @@
 import { requirePermission } from '@/lib/dal';
 import { apiFetch } from '@/lib/api-client';
+import type { ApiOk } from '@/lib/contract';
 import styles from '../dashboard.module.css';
 import content from '../content/content.module.css';
 import { CreateMotmForm, PollStatusButtons } from './poll-controls';
 
-interface AdminPoll {
-  id: string;
-  type: string;
-  status: string;
-  question: string;
-  opensAt: string;
-  closesAt: string;
-  open: boolean;
-  totalVotes: number;
-  optionCount: number;
-}
+type AdminPoll = ApiOk<'/admin/polls'>[number];
 
-interface Fixture {
-  id: string;
-  kickoffAt: string;
-  homeTeam: { shortName: string };
-  awayTeam: { shortName: string };
-}
+type Fixture = ApiOk<'/football/results'>[number];
 
 /**
  * Polls.

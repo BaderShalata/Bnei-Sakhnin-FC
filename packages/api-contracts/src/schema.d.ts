@@ -202,7 +202,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The authenticated user and their effective permissions */
+        /** The authenticated user, their profile, and their permissions */
         get: operations["AuthController_me"];
         put?: never;
         post?: never;
@@ -1194,6 +1194,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/tickets/mine/{id}/wallet-pass": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A wallet pass for one of the caller’s tickets
+         * @description Answers 503 until the club completes pass signing setup — the Apple certificate and Google issuer account are external dependencies with lead times, and this endpoint refusing honestly is the part that can exist before they arrive. Ownership is checked before availability, so somebody else’s ticket id answers 404 and learns nothing.
+         */
+        get: operations["TicketingController_walletPass"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/tickets/orders/{id}": {
         parameters: {
             query?: never;
@@ -1883,6 +1903,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/community/appeals/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Moderation decisions about the caller, and any appeals they filed
+         * @description The honest version of content silently disappearing: what was decided, why, and what the answer to the appeal was. Only decisions that targeted the caller.
+         */
+        get: operations["CommunityController_myAppeals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community/appeals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Appeal a moderation decision
+         * @description One appeal per decision, ever — the constraint is the policy. The decision must have targeted the caller, and only hide, remove and suspend can be appealed.
+         */
+        post: operations["CommunityController_fileAppeal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/community/queue": {
         parameters: {
             query?: never;
@@ -2032,6 +2092,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/community/appeals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Appeals, open first and oldest first
+         * @description The queue is a promise that filing gets read in order.
+         */
+        get: operations["ModerationController_listAppeals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/community/appeals/{id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer an appeal
+         * @description Overturning actually reverses the original decision — restores the content or lifts the suspension — through the same moderation paths that made it. The note is the reply the supporter reads.
+         */
+        post: operations["ModerationController_decideAppeal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/flags": {
         parameters: {
             query?: never;
@@ -2144,6 +2244,21 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AuditLogView: {
+            id: string;
+            createdAt: string;
+            action: string;
+            entityType: string;
+            entityId: string | null;
+            reason: string | null;
+            actor: string | null;
+            beforeState: Record<string, never> | null;
+            afterState: Record<string, never> | null;
+        };
+        AuditPageDto: {
+            items: components["schemas"]["AuditLogView"][];
+            nextCursor: string | null;
+        };
         RegisterDto: {
             /** @example fan@example.com */
             email: string;
@@ -2157,13 +2272,26 @@ export interface components {
              */
             locale: "ar" | "he" | "en";
         };
+        RegistrationAcceptedDto: {
+            /** @enum {string} */
+            status: "verification_sent";
+        };
         VerifyEmailDto: {
             /** @description The token from the verification email */
             token: string;
         };
+        TokenResponseDto: {
+            accessToken: string;
+            refreshToken: string;
+            /** @description Access token lifetime in seconds */
+            expiresIn: number;
+        };
         ForgotPasswordDto: {
             /** @example fan@example.com */
             email: string;
+        };
+        MessageDto: {
+            message: string;
         };
         ResetPasswordDto: {
             /** @description The token from the emailed link */
@@ -2179,15 +2307,130 @@ export interface components {
         RefreshDto: {
             refreshToken: string;
         };
+        SessionsRevokedDto: {
+            revoked: number;
+        };
+        MeDto: {
+            id: string;
+            email: string;
+            displayName: string | null;
+            permissions: string[];
+        };
+        AdminCategoryDto: {
+            slug: string;
+            names: {
+                [key: string]: string;
+            };
+        };
+        AdminArticleRowDto: {
+            id: string;
+            slug: string;
+            /** @enum {string} */
+            status: "draft" | "scheduled" | "published" | "archived";
+            version: number;
+            isFeatured: boolean;
+            publishedAt: string | null;
+            updatedAt: string;
+            categorySlug: string | null;
+            locales: string[];
+            title: string;
+        };
+        AdminArticlePageDto: {
+            items: components["schemas"]["AdminArticleRowDto"][];
+            nextCursor: string | null;
+        };
+        AdminCoverImageDto: {
+            id: string;
+            url?: string;
+            altText?: string | null;
+        };
+        AdminArticleTranslationDto: {
+            locale: string;
+            title: string;
+            summary: string | null;
+            body: string;
+        };
+        AdminArticleDetailDto: {
+            id: string;
+            slug: string;
+            /** @enum {string} */
+            status: "draft" | "scheduled" | "published" | "archived";
+            version: number;
+            isFeatured: boolean;
+            categorySlug: string | null;
+            coverImage: components["schemas"]["AdminCoverImageDto"] | null;
+            publishedAt: string | null;
+            translations: components["schemas"]["AdminArticleTranslationDto"][];
+        };
         UpsertArticleDto: Record<string, never>;
         UpdateArticleDto: Record<string, never>;
         SetStatusDto: {
             /** @enum {string} */
             status: "draft" | "open" | "closed";
         };
+        MatchTeamDto: {
+            slug: string;
+            name: string;
+            shortName: string;
+            crestUrl: string | null;
+            isClub: boolean;
+        };
+        MatchViewDto: {
+            id: string;
+            kickoffAt: string;
+            status: string;
+            minute: number | null;
+            homeScore: number | null;
+            awayScore: number | null;
+            venueName: string | null;
+            round: string | null;
+            competition: string | null;
+            homeTeam: components["schemas"]["MatchTeamDto"];
+            awayTeam: components["schemas"]["MatchTeamDto"];
+        };
+        OperatorTeamDto: {
+            id: string;
+            name: string;
+        };
+        OperatorEventDto: {
+            id: string;
+            type: string;
+            minute: number;
+            stoppageMinute: number | null;
+            teamId: string | null;
+            retracted: boolean;
+            retractedReason: string | null;
+        };
+        OperatorViewDto: {
+            id: string;
+            status: string;
+            minute: number | null;
+            homeScore: number | null;
+            awayScore: number | null;
+            homeTeam: components["schemas"]["OperatorTeamDto"];
+            awayTeam: components["schemas"]["OperatorTeamDto"];
+            events: components["schemas"]["OperatorEventDto"][];
+        };
+        OperatorStatusResultDto: {
+            status: string;
+            homeScore: number | null;
+            awayScore: number | null;
+        };
         SetMinuteDto: Record<string, never>;
+        OperatorMinuteDto: {
+            minute: number | null;
+        };
         AddEventDto: Record<string, never>;
+        EventRecordedDto: {
+            eventId: string;
+            homeScore: number;
+            awayScore: number;
+        };
         RetractDto: Record<string, never>;
+        ScoreDto: {
+            homeScore: number;
+            awayScore: number;
+        };
         AdminPlayerRowDto: {
             id: string;
             slug: string;
@@ -2250,7 +2493,16 @@ export interface components {
         };
         UpsertStaffDto: Record<string, never>;
         CreateUploadUrlDto: Record<string, never>;
+        UploadUrlDto: {
+            assetId: string;
+            uploadUrl: string;
+            expiresInSeconds: number;
+        };
         ConfirmUploadDto: Record<string, never>;
+        ConfirmedAssetDto: {
+            id: string;
+            url: string;
+        };
         UpdatePreferencesDto: Record<string, never>;
         RegisterDeviceDto: Record<string, never>;
         DetachDeviceDto: Record<string, never>;
@@ -2262,6 +2514,17 @@ export interface components {
              *     ]
              */
             optionIds: string[];
+        };
+        AdminPollRowDto: {
+            id: string;
+            type: string;
+            status: string;
+            question: string;
+            opensAt: string;
+            closesAt: string;
+            open: boolean;
+            totalVotes: number;
+            optionCount: number;
         };
         CreateMotmPollDto: {
             /** @description The fixture this poll is about */
@@ -2275,6 +2538,14 @@ export interface components {
              * @example 48
              */
             hoursOpen: number;
+        };
+        MotmCreatedDto: {
+            id: string;
+            options: number;
+        };
+        PollStatusDto: {
+            id: string;
+            status: string;
         };
         AnswerDto: {
             /** @example 2 */
@@ -2326,6 +2597,21 @@ export interface components {
             /** @example North 3 */
             gate?: string;
         };
+        AdminTicketTypeDto: {
+            id: string;
+            key: string;
+            name: string;
+            priceMinor: number;
+            currency: string;
+            capacity: number;
+            held: number;
+            sold: number;
+            available: number;
+            salesCloseAt: string;
+            maxPerUser: number;
+            onSale: boolean;
+            revenueMinor: number;
+        };
         CreateTicketTypeDto: {
             matchId: string;
             /** @example standing */
@@ -2346,6 +2632,9 @@ export interface components {
             /** @example 6 */
             maxPerUser: number;
         };
+        CreatedIdDto: {
+            id: string;
+        };
         UpdateTicketTypeDto: {
             priceMinor?: number;
             capacity?: number;
@@ -2353,17 +2642,58 @@ export interface components {
             salesCloseAt?: string;
             maxPerUser?: number;
         };
+        OkDto: {
+            ok: boolean;
+        };
+        ScannerDeviceDto: {
+            id: string;
+            label: string;
+            revokedAt: string | null;
+            revokedReason: string | null;
+            lastSeenAt: string | null;
+            createdAt: string;
+            scanCount: number;
+        };
         EnrolDeviceDto: {
             /** @example North gate — handset 2 */
             label: string;
+        };
+        EnrolledDeviceDto: {
+            id: string;
+            label: string;
+            token: string;
         };
         RevokeDeviceDto: {
             /** @example Lost at the North gate, 14 August */
             reason: string;
         };
+        RefundableLineDto: {
+            quantity: number;
+            what: string;
+        };
+        RefundableOrderDto: {
+            id: string;
+            placedAt: string;
+            totalMinor: number;
+            currency: string;
+            buyer: string;
+            ticketsUsed: number;
+            lines: components["schemas"]["RefundableLineDto"][];
+        };
         RefundDto: {
             /** @description Required. It is the line an accountant reads later. */
             reason: string;
+        };
+        RefundOutcomeDto: {
+            orderId: string;
+            amountMinor: number;
+            ticketsVoided: number;
+            stockReturned: number;
+            membershipCancelled: boolean;
+        };
+        ShopCategoryDto: {
+            slug: string;
+            name: string;
         };
         AddToCartDto: {
             variantId: string;
@@ -2382,6 +2712,29 @@ export interface components {
         ShopCheckoutDto: {
             couponCode?: string;
         };
+        AdminVariantDto: {
+            id: string;
+            sku: string;
+            size: string | null;
+            colour: string | null;
+            priceMinor: number;
+            onHand: number;
+            reserved: number;
+            available: number;
+            isActive: boolean;
+        };
+        AdminProductRowDto: {
+            id: string;
+            slug: string;
+            status: string;
+            name: string;
+            categorySlug: string | null;
+            fromPriceMinor: number;
+            currency: string;
+            variants: components["schemas"]["AdminVariantDto"][];
+            totalAvailable: number;
+            lowStock: boolean;
+        };
         CreateProductDto: {
             /** @example home-shirt-2026 */
             slug: string;
@@ -2397,6 +2750,9 @@ export interface components {
              */
             fromPriceMinor: number;
             imageAssetId?: string;
+        };
+        ShopCreatedIdDto: {
+            id: string;
         };
         SetProductStatusDto: {
             /** @enum {string} */
@@ -2424,6 +2780,23 @@ export interface components {
             /** @example Counted the shelf, 14 August */
             note?: string;
         };
+        StockLevelDto: {
+            onHand: number;
+        };
+        PickupLineDto: {
+            sku: string;
+            size: string | null;
+            quantity: number;
+            productSlug: string;
+        };
+        PickupOrderDto: {
+            id: string;
+            placedAt: string;
+            totalMinor: number;
+            currency: string;
+            buyer: string;
+            lines: components["schemas"]["PickupLineDto"][];
+        };
         CreatePostDto: {
             body: string;
             /** @description Post into a match room */
@@ -2440,6 +2813,29 @@ export interface components {
             reason: "spam" | "abuse" | "hate" | "harassment" | "violence" | "illegal" | "other";
             detail?: string;
         };
+        FileAppealDto: {
+            moderationEventId: string;
+            /** @description The supporter's case, in their words */
+            body: string;
+        };
+        QueueAuthorDto: {
+            id: string;
+            name: string;
+        };
+        QueueItemDto: {
+            reportId: string;
+            reason: string;
+            detail: string | null;
+            reportedAt: string;
+            reportCount: number;
+            /** @enum {string} */
+            kind: "post" | "comment";
+            contentId: string;
+            body: string;
+            status: string;
+            author: components["schemas"]["QueueAuthorDto"];
+            priorActions: number;
+        };
         ActDto: {
             postId?: string;
             commentId?: string;
@@ -2453,15 +2849,63 @@ export interface components {
         DismissDto: {
             reason: string;
         };
+        SuspensionDto: {
+            userId: string;
+            name: string;
+            reason: string;
+            until: string | null;
+            since: string;
+        };
         SuspendDto: {
             reason: string;
             /** @description Omit for indefinite */
             days?: number;
         };
+        BlockedWordRowDto: {
+            id: string;
+            word: string;
+            severity: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
         BlockedWordDto: {
             word: string;
             /** @enum {string} */
             severity: "block" | "flag";
+        };
+        AppealDecisionRefDto: {
+            action: string;
+            reason: string;
+            postId: string | null;
+            commentId: string | null;
+            decidedAt: string;
+        };
+        AdminAppealDto: {
+            id: string;
+            /** @enum {string} */
+            status: "open" | "upheld" | "overturned";
+            body: string;
+            createdAt: string;
+            /** @description Appellant email */
+            appellant: string | null;
+            decision: components["schemas"]["AppealDecisionRefDto"];
+            decisionNote: string | null;
+        };
+        DecideAppealDto: {
+            /** @enum {string} */
+            outcome: "upheld" | "overturned";
+            /** @description The reply the supporter reads */
+            note: string;
+        };
+        FlagViewDto: {
+            key: string;
+            description: string | null;
+            isEnabled: boolean;
+            killSwitch: boolean;
+            effective: boolean;
+            updatedAt: string;
+            precondition: string | null;
+            wired: boolean;
         };
         SetFlagDto: {
             isEnabled: boolean;
@@ -2472,6 +2916,13 @@ export interface components {
             killSwitch: boolean;
             reason: string;
             note?: string;
+        };
+        WorkHealthDto: {
+            /** @enum {string} */
+            status: "ok" | "behind";
+            overdueScheduledArticles: number;
+            stuckOutboxMessages: number;
+            failedOutboxMessages: number;
         };
     };
     responses: never;
@@ -2501,7 +2952,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AuditPageDto"];
+                };
             };
         };
     };
@@ -2518,7 +2971,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": string[];
+                };
             };
         };
     };
@@ -2539,7 +2994,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["RegistrationAcceptedDto"];
+                };
             };
         };
     };
@@ -2560,7 +3017,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["TokenResponseDto"];
+                };
             };
         };
     };
@@ -2581,7 +3040,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MessageDto"];
+                };
             };
         };
     };
@@ -2602,7 +3063,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MessageDto"];
+                };
             };
         };
     };
@@ -2623,7 +3086,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["TokenResponseDto"];
+                };
             };
         };
     };
@@ -2644,7 +3109,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["TokenResponseDto"];
+                };
             };
         };
     };
@@ -2678,7 +3145,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["SessionsRevokedDto"];
+                };
             };
         };
     };
@@ -2695,7 +3164,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MeDto"];
+                };
             };
         };
     };
@@ -2754,7 +3225,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminCategoryDto"][];
+                };
             };
         };
     };
@@ -2775,7 +3248,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminArticlePageDto"];
+                };
             };
         };
     };
@@ -2796,7 +3271,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminArticleDetailDto"];
+                };
             };
         };
     };
@@ -2815,7 +3292,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminArticleDetailDto"];
+                };
             };
         };
     };
@@ -2838,7 +3317,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminArticleDetailDto"];
+                };
             };
         };
     };
@@ -2861,7 +3342,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminArticleDetailDto"];
+                };
             };
         };
     };
@@ -2904,7 +3387,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MatchViewDto"][];
+                };
             };
         };
     };
@@ -2926,7 +3411,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MatchViewDto"][];
+                };
             };
         };
     };
@@ -3054,7 +3541,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OperatorViewDto"];
+                };
             };
         };
     };
@@ -3077,7 +3566,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OperatorStatusResultDto"];
+                };
             };
         };
     };
@@ -3100,7 +3591,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OperatorMinuteDto"];
+                };
             };
         };
     };
@@ -3123,7 +3616,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["EventRecordedDto"];
+                };
             };
         };
     };
@@ -3147,7 +3642,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ScoreDto"];
+                };
             };
         };
     };
@@ -3422,7 +3919,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["UploadUrlDto"];
+                };
             };
         };
     };
@@ -3441,11 +3940,13 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ConfirmedAssetDto"];
+                };
             };
         };
     };
@@ -3653,7 +4154,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminPollRowDto"][];
+                };
             };
         };
     };
@@ -3674,7 +4177,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MotmCreatedDto"];
+                };
             };
         };
     };
@@ -3697,7 +4202,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PollStatusDto"];
+                };
             };
         };
     };
@@ -3983,6 +4490,27 @@ export interface operations {
             };
         };
     };
+    TicketingController_walletPass: {
+        parameters: {
+            query: {
+                platform: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     TicketingController_order: {
         parameters: {
             query?: never;
@@ -4118,7 +4646,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminTicketTypeDto"][];
+                };
             };
         };
     };
@@ -4139,7 +4669,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CreatedIdDto"];
+                };
             };
         };
     };
@@ -4162,7 +4694,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OkDto"];
+                };
             };
         };
     };
@@ -4177,11 +4711,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OkDto"];
+                };
             };
         };
     };
@@ -4198,7 +4734,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ScannerDeviceDto"][];
+                };
             };
         };
     };
@@ -4219,7 +4757,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["EnrolledDeviceDto"];
+                };
             };
         };
     };
@@ -4238,11 +4778,13 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OkDto"];
+                };
             };
         };
     };
@@ -4261,7 +4803,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["RefundableOrderDto"][];
+                };
             };
         };
     };
@@ -4284,7 +4828,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["RefundOutcomeDto"];
+                };
             };
         };
     };
@@ -4327,7 +4873,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ShopCategoryDto"][];
+                };
             };
         };
     };
@@ -4517,7 +5065,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminProductRowDto"][];
+                };
             };
         };
     };
@@ -4538,7 +5088,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ShopCreatedIdDto"];
+                };
             };
         };
     };
@@ -4561,7 +5113,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OkDto"];
+                };
             };
         };
     };
@@ -4584,7 +5138,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ShopCreatedIdDto"];
+                };
             };
         };
     };
@@ -4607,7 +5163,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StockLevelDto"];
+                };
             };
         };
     };
@@ -4624,7 +5182,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PickupOrderDto"][];
+                };
             };
         };
     };
@@ -4639,11 +5199,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OkDto"];
+                };
             };
         };
     };
@@ -4853,6 +5415,44 @@ export interface operations {
             };
         };
     };
+    CommunityController_myAppeals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CommunityController_fileAppeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FileAppealDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     ModerationController_queue: {
         parameters: {
             query: {
@@ -4868,7 +5468,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["QueueItemDto"][];
+                };
             };
         };
     };
@@ -4889,7 +5491,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OkDto"];
+                };
             };
         };
     };
@@ -4912,7 +5516,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OkDto"];
+                };
             };
         };
     };
@@ -4929,7 +5535,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["SuspensionDto"][];
+                };
             };
         };
     };
@@ -4952,7 +5560,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OkDto"];
+                };
             };
         };
     };
@@ -4975,7 +5585,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OkDto"];
+                };
             };
         };
     };
@@ -4992,7 +5604,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["BlockedWordRowDto"][];
+                };
             };
         };
     };
@@ -5013,7 +5627,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OkDto"];
+                };
             };
         };
     };
@@ -5028,11 +5644,59 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OkDto"];
+                };
+            };
+        };
+    };
+    ModerationController_listAppeals: {
+        parameters: {
+            query: {
+                status: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AdminAppealDto"][];
+                };
+            };
+        };
+    };
+    ModerationController_decideAppeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideAppealDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OkDto"];
+                };
             };
         };
     };
@@ -5049,7 +5713,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["FlagViewDto"][];
+                };
             };
         };
     };
@@ -5072,7 +5738,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OkDto"];
+                };
             };
         };
     };
@@ -5095,7 +5763,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OkDto"];
+                };
             };
         };
     };
@@ -5129,7 +5799,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["WorkHealthDto"];
+                };
             };
         };
     };

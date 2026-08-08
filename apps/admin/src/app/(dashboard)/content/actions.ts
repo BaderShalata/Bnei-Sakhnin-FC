@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { apiFetch } from '@/lib/api-client';
+import type { ApiOk } from '@/lib/contract';
 import { requirePermission } from '@/lib/dal';
 
 export interface SaveState {
@@ -67,11 +68,14 @@ export async function saveArticle(_prev: SaveState, formData: FormData): Promise
   };
 
   const result = id
-    ? await apiFetch<{ id: string }>(`/admin/content/articles/${id}`, {
-        method: 'PUT',
-        body: JSON.stringify({ ...payload, version }),
-      })
-    : await apiFetch<{ id: string }>('/admin/content/articles', {
+    ? await apiFetch<ApiOk<'/admin/content/articles/{id}', 'put'>>(
+        `/admin/content/articles/${id}`,
+        {
+          method: 'PUT',
+          body: JSON.stringify({ ...payload, version }),
+        },
+      )
+    : await apiFetch<ApiOk<'/admin/content/articles', 'post'>>('/admin/content/articles', {
         method: 'POST',
         body: JSON.stringify(payload),
       });
@@ -106,10 +110,7 @@ export async function setArticleStatus(
   return {};
 }
 
-export interface UploadTicket {
-  assetId: string;
-  uploadUrl: string;
-}
+export type UploadTicket = ApiOk<'/admin/media/upload-url', 'post'>;
 
 /**
  * Request a presigned upload URL.
@@ -140,7 +141,7 @@ export async function confirmImageUpload(
 ): Promise<{ url?: string; error?: string }> {
   await requirePermission('media.upload');
 
-  const result = await apiFetch<{ id: string; url: string }>(
+  const result = await apiFetch<ApiOk<'/admin/media/{id}/confirm', 'post'>>(
     `/admin/media/${assetId}/confirm`,
     {
       method: 'POST',

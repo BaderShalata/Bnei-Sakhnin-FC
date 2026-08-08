@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sakhnin_tokens/sakhnin_tokens.dart';
@@ -180,24 +181,24 @@ class _AccountView extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // The person, not the connection state. "Signed in — your account
+                        // is connected to the server" was Phase 1 scaffolding copy, and a
+                        // card that greets a supporter with their own UUID reads as a
+                        // debug build. Name first, address underneath; the title key
+                        // stays as the fallback for an account with no display name.
                         Text(
-                          l10n.homeSignedInTitle,
+                          user?.displayName ?? l10n.homeSignedInTitle,
                           style: theme.textTheme.titleLarge,
-                        ),
-                        const SizedBox(height: SakhninTokens.space1),
-                        Text(
-                          l10n.homeSignedInBody,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colours.onSurfaceMuted,
-                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         if (user != null) ...[
-                          const SizedBox(height: SakhninTokens.space2),
+                          const SizedBox(height: SakhninTokens.space1),
                           Text(
-                            '${l10n.homeAccountId}: ${user.id}',
+                            user.email,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.labelSmall?.copyWith(
+                            style: theme.textTheme.bodyMedium?.copyWith(
                               color: colours.onSurfaceMuted,
                             ),
                           ),
@@ -274,16 +275,22 @@ class _AccountView extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const Divider(),
-                _AccountRow(
-                  icon: Icons.palette_outlined,
-                  label: l10n.designSystemTitle,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const ShowcaseScreen(),
+                // Debug builds only. The showcase is how a design review happens without
+                // installing the toolchain — a tool for the people building the app, not
+                // a destination for a supporter, to whom a "Design system" row reads as
+                // something left switched on by accident.
+                if (kDebugMode) ...[
+                  const Divider(),
+                  _AccountRow(
+                    icon: Icons.palette_outlined,
+                    label: l10n.designSystemTitle,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ShowcaseScreen(),
+                      ),
                     ),
                   ),
-                ),
+                ],
               ],
             ),
           ),

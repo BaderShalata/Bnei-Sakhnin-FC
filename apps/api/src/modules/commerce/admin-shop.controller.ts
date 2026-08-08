@@ -1,5 +1,11 @@
 import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
-import { ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
+import {
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiProperty,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsIn,
@@ -20,7 +26,73 @@ import {
   type AuthenticatedUser,
 } from '@/shared/authz/authz.decorators';
 import { PERMISSIONS } from '@/shared/authz/permissions';
+import { OkDto } from '@/shared/http/ok.dto';
 import { AdminShopService } from './admin-shop.service';
+
+export class AdminVariantDto {
+  @ApiProperty() id!: string;
+  @ApiProperty() sku!: string;
+
+  @ApiProperty({ nullable: true, type: String })
+  size!: string | null;
+
+  @ApiProperty({ nullable: true, type: String })
+  colour!: string | null;
+
+  @ApiProperty() priceMinor!: number;
+  @ApiProperty() onHand!: number;
+  @ApiProperty() reserved!: number;
+  @ApiProperty() available!: number;
+  @ApiProperty() isActive!: boolean;
+}
+
+export class AdminProductRowDto {
+  @ApiProperty() id!: string;
+  @ApiProperty() slug!: string;
+  @ApiProperty() status!: string;
+  @ApiProperty() name!: string;
+
+  @ApiProperty({ nullable: true, type: String })
+  categorySlug!: string | null;
+
+  @ApiProperty() fromPriceMinor!: number;
+  @ApiProperty() currency!: string;
+
+  @ApiProperty({ type: [AdminVariantDto] })
+  variants!: AdminVariantDto[];
+
+  @ApiProperty() totalAvailable!: number;
+  @ApiProperty() lowStock!: boolean;
+}
+
+export class ShopCreatedIdDto {
+  @ApiProperty() id!: string;
+}
+
+export class StockLevelDto {
+  @ApiProperty() onHand!: number;
+}
+
+export class PickupLineDto {
+  @ApiProperty() sku!: string;
+
+  @ApiProperty({ nullable: true, type: String })
+  size!: string | null;
+
+  @ApiProperty() quantity!: number;
+  @ApiProperty() productSlug!: string;
+}
+
+export class PickupOrderDto {
+  @ApiProperty() id!: string;
+  @ApiProperty() placedAt!: string;
+  @ApiProperty() totalMinor!: number;
+  @ApiProperty() currency!: string;
+  @ApiProperty() buyer!: string;
+
+  @ApiProperty({ type: [PickupLineDto] })
+  lines!: PickupLineDto[];
+}
 
 class CreateProductDto {
   @ApiProperty({ example: 'home-shirt-2026' })
@@ -140,7 +212,8 @@ export class AdminShopController {
   @Get('products')
   @RequirePermissions(PERMISSIONS.PRODUCT_MANAGE)
   @ApiOperation({ summary: 'Everything in the shop, including drafts' })
-  list() {
+  @ApiOkResponse({ type: [AdminProductRowDto] })
+  list(): Promise<AdminProductRowDto[]> {
     return this.shop.list();
   }
 
@@ -150,18 +223,23 @@ export class AdminShopController {
     summary: 'Create a product',
     description: 'Created as a draft — a half-typed product must not be buyable.',
   })
-  create(@Body() dto: CreateProductDto, @CurrentUser() user: AuthenticatedUser) {
+  @ApiCreatedResponse({ type: ShopCreatedIdDto })
+  create(
+    @Body() dto: CreateProductDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<ShopCreatedIdDto> {
     return this.shop.create(dto, user.id);
   }
 
   @Patch('products/:id/status')
   @RequirePermissions(PERMISSIONS.PRODUCT_MANAGE)
   @ApiOperation({ summary: 'Put a product on sale, or take it off' })
+  @ApiOkResponse({ type: OkDto })
   async setStatus(
     @Param('id') id: string,
     @Body() dto: SetProductStatusDto,
     @CurrentUser() user: AuthenticatedUser,
-  ) {
+  ): Promise<OkDto> {
     await this.shop.setStatus(id, dto.status, user.id);
     return { ok: true };
   }
@@ -173,11 +251,12 @@ export class AdminShopController {
     description:
       'Opening stock is recorded as a `received` movement, like every other change.',
   })
+  @ApiCreatedResponse({ type: ShopCreatedIdDto })
   addVariant(
     @Param('id') id: string,
     @Body() dto: AddVariantDto,
     @CurrentUser() user: AuthenticatedUser,
-  ) {
+  ): Promise<ShopCreatedIdDto> {
     return this.shop.addVariant(id, dto, user.id);
   }
 
@@ -189,18 +268,20 @@ export class AdminShopController {
       'There is deliberately no "set to N". The ledger is what reconciles against the ' +
       'shelf, and a figure that arrived without a movement is one nobody can explain.',
   })
+  @ApiCreatedResponse({ type: StockLevelDto })
   moveStock(
     @Param('id') id: string,
     @Body() dto: MoveStockDto,
     @CurrentUser() user: AuthenticatedUser,
-  ) {
+  ): Promise<StockLevelDto> {
     return this.shop.moveStock(id, dto.delta, dto.reason, dto.note, user.id);
   }
 
   @Get('pickups')
   @RequirePermissions(PERMISSIONS.ORDER_READ)
   @ApiOperation({ summary: 'Paid orders waiting at the counter, oldest first' })
-  pickups() {
+  @ApiOkResponse({ type: [PickupOrderDto] })
+  pickups(): Promise<PickupOrderDto[]> {
     return this.shop.pickupQueue();
   }
 
@@ -212,7 +293,11 @@ export class AdminShopController {
       'Only from awaiting-pickup, enforced in the WHERE: two staff marking the same order ' +
       'collected must not both succeed.',
   })
-  async collected(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+  @ApiOkResponse({ type: OkDto })
+  async collected(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<OkDto> {
     await this.shop.markCollected(id, user.id);
     return { ok: true };
   }
