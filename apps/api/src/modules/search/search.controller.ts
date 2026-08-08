@@ -1,10 +1,38 @@
 import { Controller, Get, Headers, Query } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOkResponse, ApiProperty, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 
 import { Public } from '@/shared/authz/authz.decorators';
 import { isLocale, parseAcceptLanguage } from '../content/locale';
 import { SearchProvider } from './search.provider';
+
+export class SearchHitDto {
+  @ApiProperty() kind!: string;
+
+  /** Slug, so the client can navigate without a second lookup. */
+  @ApiProperty() slug!: string;
+  @ApiProperty() title!: string;
+
+  @ApiProperty({ nullable: true, type: String })
+  subtitle!: string | null;
+
+  @ApiProperty() locale!: string;
+  @ApiProperty() isFallbackLocale!: boolean;
+
+  /** Relative, provider-specific. Only the ordering is meaningful. */
+  @ApiProperty() score!: number;
+}
+
+export class SearchResponseDto {
+  @ApiProperty() query!: string;
+  @ApiProperty() provider!: string;
+
+  @ApiProperty({ type: [SearchHitDto] })
+  results!: SearchHitDto[];
+
+  /** True when the term was under two characters — everything matches nothing. */
+  @ApiProperty() tooShort!: boolean;
+}
 
 @ApiTags('search')
 @Controller({ path: 'search', version: '1' })
@@ -26,6 +54,7 @@ export class SearchController {
       'hit was found in. Hebrew has no stemmer in Postgres, so Hebrew matching is ' +
       'exact-token plus trigram similarity.',
   })
+  @ApiOkResponse({ type: SearchResponseDto })
   async search(
     @Query('q') q?: string,
     @Query('locale') locale?: string,

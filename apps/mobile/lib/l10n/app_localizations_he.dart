@@ -640,6 +640,63 @@ class AppLocalizationsHe extends AppLocalizations {
       'הכרטיסים יופיעו בארנק שלך מיד עם אישור התשלום.';
 
   @override
+  String get walletAddToPhone => 'הוסף לארנק בטלפון';
+
+  @override
+  String get walletPassUnavailable =>
+      'כרטיסי הארנק עדיין לא זמינים. הכרטיס שלך פועל ממסך זה.';
+
+  @override
+  String get appealsTitle => 'ניהול וערעורים';
+
+  @override
+  String get appealsIntro =>
+      'החלטות שהמנהלים קיבלו לגבי הפוסטים שלך, וכל ערעור שהגשת.';
+
+  @override
+  String get appealsEmpty =>
+      'אין כאן דבר. לא התקבלו החלטות ניהול לגבי החשבון שלך.';
+
+  @override
+  String get appealActionHide => 'פוסט שלך הוסתר';
+
+  @override
+  String get appealActionRemove => 'פוסט שלך הוסר';
+
+  @override
+  String get appealActionSuspend => 'הושעית מפרסום';
+
+  @override
+  String get appealFileButton => 'ערער על כך';
+
+  @override
+  String get appealFileTitle => 'ערעור על ההחלטה';
+
+  @override
+  String get appealFileHint => 'הסבר מדוע לדעתך ההחלטה שגויה. מנהל יקרא זאת.';
+
+  @override
+  String get appealSubmit => 'שלח ערעור';
+
+  @override
+  String get appealStatusOpen => 'הערעור בבדיקה';
+
+  @override
+  String get appealStatusUpheld => 'הערעור נבדק — ההחלטה בעינה';
+
+  @override
+  String get appealStatusOverturned => 'הערעור התקבל — ההחלטה בוטלה';
+
+  @override
+  String get appealYourWords => 'מה שכתבת';
+
+  @override
+  String get appealModeratorReply => 'תגובת המנהל';
+
+  @override
+  String get appealTooShort => 'כתוב עוד מעט — המנהל צריך לשמוע את הצד שלך.';
+
+  @override
   String get ticketsMyTickets => 'הכרטיסים שלי';
 
   @override

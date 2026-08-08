@@ -647,6 +647,65 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your tickets appear in your wallet as soon as the payment is confirmed.';
 
   @override
+  String get walletAddToPhone => 'Add to phone wallet';
+
+  @override
+  String get walletPassUnavailable =>
+      'Wallet passes aren’t available yet. Your ticket still works from this screen.';
+
+  @override
+  String get appealsTitle => 'Moderation & appeals';
+
+  @override
+  String get appealsIntro =>
+      'Decisions the moderators made about your posts, and any appeals you have filed.';
+
+  @override
+  String get appealsEmpty =>
+      'Nothing here. No moderation decisions have been made about your account.';
+
+  @override
+  String get appealActionHide => 'A post of yours was hidden';
+
+  @override
+  String get appealActionRemove => 'A post of yours was removed';
+
+  @override
+  String get appealActionSuspend => 'You were suspended from posting';
+
+  @override
+  String get appealFileButton => 'Appeal this';
+
+  @override
+  String get appealFileTitle => 'Appeal the decision';
+
+  @override
+  String get appealFileHint =>
+      'Explain why you think the decision was wrong. A moderator will read this.';
+
+  @override
+  String get appealSubmit => 'Send appeal';
+
+  @override
+  String get appealStatusOpen => 'Appeal under review';
+
+  @override
+  String get appealStatusUpheld => 'Appeal reviewed — decision stands';
+
+  @override
+  String get appealStatusOverturned => 'Appeal upheld — decision reversed';
+
+  @override
+  String get appealYourWords => 'What you said';
+
+  @override
+  String get appealModeratorReply => 'Moderator’s reply';
+
+  @override
+  String get appealTooShort =>
+      'Please write a little more — a moderator needs your side of it.';
+
+  @override
   String get ticketsMyTickets => 'My tickets';
 
   @override

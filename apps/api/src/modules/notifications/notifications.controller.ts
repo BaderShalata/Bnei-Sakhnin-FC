@@ -1,9 +1,15 @@
 import { Body, Controller, Get, Patch, Post } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 
 import { CurrentUser, type AuthenticatedUser } from '@/shared/authz/authz.decorators';
 import { NotificationsService } from './notifications.service';
+import {
+  DeviceDetachedDto,
+  DeviceRegisteredDto,
+  DeviceViewDto,
+  PreferencesDto,
+} from './notifications.responses';
 
 class UpdatePreferencesDto {
   @IsOptional() @IsBoolean() news?: boolean;
@@ -60,7 +66,8 @@ export class NotificationsController {
 
   @Get('notification-preferences')
   @ApiOperation({ summary: 'The caller’s notification preferences' })
-  get(@CurrentUser() user: AuthenticatedUser) {
+  @ApiOkResponse({ type: PreferencesDto })
+  get(@CurrentUser() user: AuthenticatedUser): Promise<PreferencesDto> {
     return this.notifications.preferences(user.id);
   }
 
@@ -69,13 +76,18 @@ export class NotificationsController {
     summary: 'Update notification preferences',
     description: 'Quiet hours must be set or cleared as a pair.',
   })
-  update(@Body() dto: UpdatePreferencesDto, @CurrentUser() user: AuthenticatedUser) {
+  @ApiOkResponse({ type: PreferencesDto })
+  update(
+    @Body() dto: UpdatePreferencesDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<PreferencesDto> {
     return this.notifications.updatePreferences(user.id, dto);
   }
 
   @Get('devices')
   @ApiOperation({ summary: 'Devices registered to the caller' })
-  devices(@CurrentUser() user: AuthenticatedUser) {
+  @ApiOkResponse({ type: [DeviceViewDto] })
+  devices(@CurrentUser() user: AuthenticatedUser): Promise<DeviceViewDto[]> {
     return this.notifications.listDevices(user.id);
   }
 
@@ -86,7 +98,11 @@ export class NotificationsController {
       'Keyed on the device identifier, so reopening the app updates the row rather than ' +
       'adding another. A token seen on a different device is detached from it first.',
   })
-  register(@Body() dto: RegisterDeviceDto, @CurrentUser() user: AuthenticatedUser) {
+  @ApiCreatedResponse({ type: DeviceRegisteredDto })
+  register(
+    @Body() dto: RegisterDeviceDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<DeviceRegisteredDto> {
     return this.notifications.registerDevice(user.id, dto);
   }
 
@@ -97,7 +113,11 @@ export class NotificationsController {
       'Called on sign-out. On a shared phone, leaving the token attached sends the next ' +
       'person’s notifications to the previous account holder.',
   })
-  async detach(@Body() dto: DetachDeviceDto, @CurrentUser() user: AuthenticatedUser) {
+  @ApiCreatedResponse({ type: DeviceDetachedDto })
+  async detach(
+    @Body() dto: DetachDeviceDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<DeviceDetachedDto> {
     await this.notifications.detachDevice(user.id, dto.deviceIdentifier);
     return { detached: true };
   }

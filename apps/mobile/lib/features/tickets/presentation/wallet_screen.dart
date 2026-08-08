@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -129,10 +130,47 @@ double _qrSize(double panelWidth) =>
 ///
 /// The date and the stand are set large because they are what a steward reads off a phone
 /// held out at arm's length while a queue waits behind it.
-class _TicketCard extends StatelessWidget {
+class _TicketCard extends ConsumerStatefulWidget {
   const _TicketCard({required this.ticket});
 
   final MyTicket ticket;
+
+  @override
+  ConsumerState<_TicketCard> createState() => _TicketCardState();
+}
+
+class _TicketCardState extends ConsumerState<_TicketCard> {
+  bool _requestingPass = false;
+
+  /// Ask the API for a wallet pass. Debug-gated for now (see the button below): the
+  /// mechanism is complete and this flow is exercised, but no supporter is shown a button
+  /// that cannot yet succeed. The graceful path is the point — a 503 becomes a plain
+  /// "not available yet", never a red error over a working ticket.
+  Future<void> _addToWallet() async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _requestingPass = true);
+    try {
+      await ref
+          .read(ticketsRepositoryProvider)
+          .requestWalletPass(widget.ticket.id);
+      // No signer exists yet, so success is not a path that runs today. When one lands,
+      // this is where the returned pass is handed to the platform wallet.
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            e.code == ApiErrorCode.unavailable
+                ? l10n.walletPassUnavailable
+                : e.localizedMessage(context),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _requestingPass = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -140,6 +178,7 @@ class _TicketCard extends StatelessWidget {
     final colours = theme.extension<SakhninColours>()!;
     final materialL10n = MaterialLocalizations.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final ticket = widget.ticket;
     // Stored as UTC; a gate cares about the time on the clock above it.
     final kickoff = ticket.kickoffAt.toLocal();
 
@@ -216,6 +255,19 @@ class _TicketCard extends StatelessWidget {
                 color: colours.onSurfaceMuted,
               ),
             ),
+            // Debug builds only, deliberately. The pass flow is built and reachable, but
+            // it cannot succeed until the club's Apple certificate and Google issuer
+            // account exist — and a supporter-facing button that only ever says "not
+            // available yet" reads as broken software. It flips on for everyone by
+            // deleting this guard, the same way the design-system row does.
+            if (kDebugMode) ...[
+              const SizedBox(height: SakhninTokens.space3),
+              OutlinedButton.icon(
+                onPressed: _requestingPass ? null : _addToWallet,
+                icon: const Icon(Icons.account_balance_wallet_outlined),
+                label: Text(l10n.walletAddToPhone),
+              ),
+            ],
           ],
         ),
       ),

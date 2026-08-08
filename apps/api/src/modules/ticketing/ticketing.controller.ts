@@ -9,7 +9,13 @@ import {
   RawBodyRequest,
   Req,
 } from '@nestjs/common';
-import { ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
+import {
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiProperty,
+  ApiTags,
+} from '@nestjs/swagger';
 import { IsInt, IsUUID, Max, Min } from 'class-validator';
 import { Type } from 'class-transformer';
 import type { Request } from 'express';
@@ -21,6 +27,12 @@ import { CheckoutService } from './checkout.service';
 import { InventoryService } from './inventory.service';
 import { TicketTokenService } from './ticket-token';
 import { WalletPassProvider } from './wallet-pass.provider';
+import {
+  HoldCreatedDto,
+  MyTicketDto,
+  OrderViewDto,
+  TicketAvailabilityDto,
+} from './ticketing.responses';
 
 class HoldDto {
   @ApiProperty()
@@ -61,11 +73,12 @@ export class TicketingController {
       'Availability discounts holds that have lapsed but not yet been swept, so a stalled ' +
       'worker cannot make a match look sold out.',
   })
+  @ApiOkResponse({ type: [TicketAvailabilityDto] })
   availability(
     @Param('matchId') matchId: string,
     @Query('locale') locale?: string,
     @Headers('accept-language') accept?: string,
-  ) {
+  ): Promise<TicketAvailabilityDto[]> {
     const resolved =
       locale && isLocale(locale) ? locale : (parseAcceptLanguage(accept)[0] ?? 'ar');
     return this.inventory.availability(matchId, resolved);
@@ -77,8 +90,14 @@ export class TicketingController {
     description:
       'Returns the price computed from the catalogue. The client never sends an amount.',
   })
-  hold(@Body() dto: HoldDto, @CurrentUser() user: AuthenticatedUser) {
-    return this.inventory.hold(dto.ticketTypeId, dto.quantity, user.id);
+  @ApiCreatedResponse({ type: HoldCreatedDto })
+  async hold(
+    @Body() dto: HoldDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<HoldCreatedDto> {
+    const held = await this.inventory.hold(dto.ticketTypeId, dto.quantity, user.id);
+    // ISO at the boundary, like every other timestamp this API serves.
+    return { ...held, expiresAt: held.expiresAt.toISOString() };
   }
 
   @Post('checkout')
@@ -88,11 +107,12 @@ export class TicketingController {
       'Requires an Idempotency-Key header. A replay returns the original order rather than ' +
       'creating a second one — double-tapping "pay" on a slow connection is the ordinary case.',
   })
+  @ApiCreatedResponse({ type: OrderViewDto })
   startCheckout(
     @Body() dto: CheckoutDto,
     @CurrentUser() user: AuthenticatedUser,
     @Headers('idempotency-key') idempotencyKey?: string,
-  ) {
+  ): Promise<OrderViewDto> {
     if (!idempotencyKey) {
       throw AppError.validation('An Idempotency-Key header is required for checkout.');
     }
@@ -126,7 +146,8 @@ export class TicketingController {
       'The token is minted per request and short-lived. A screenshot taken on the way to ' +
       'the ground still works; one posted online last week does not.',
   })
-  myTickets(@CurrentUser() user: AuthenticatedUser) {
+  @ApiOkResponse({ type: [MyTicketDto] })
+  myTickets(@CurrentUser() user: AuthenticatedUser): Promise<MyTicketDto[]> {
     return this.checkout.ticketsFor(user.id, this.tokens);
   }
 
@@ -156,7 +177,11 @@ export class TicketingController {
 
   @Get('orders/:id')
   @ApiOperation({ summary: 'One of the caller’s own orders' })
-  async order(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+  @ApiOkResponse({ type: OrderViewDto })
+  async order(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<OrderViewDto> {
     const order = await this.checkout.describe(id);
     // Ownership checked here rather than in the query, so a missing order and somebody
     // else's order are the same answer.

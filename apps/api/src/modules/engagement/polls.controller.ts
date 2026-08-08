@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Headers, Param, Post, Query } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { PollDto } from './engagement.responses';
 import { ApiProperty } from '@nestjs/swagger';
 import { ArrayMaxSize, ArrayNotEmpty, IsArray, IsUUID } from 'class-validator';
 
@@ -41,23 +42,25 @@ export class PollsController {
   @Get()
   @Public()
   @ApiOperation({ summary: 'Polls open now, and recently closed ones with their results' })
+  @ApiOkResponse({ type: [PollDto] })
   list(
     @CurrentUser() user: AuthenticatedUser | undefined,
     @Query('locale') locale?: string,
     @Headers('accept-language') accept?: string,
-  ) {
+  ): Promise<PollDto[]> {
     return this.polls.list(this.locale(locale, accept), user?.id ?? null);
   }
 
   @Get(':id')
   @Public()
   @ApiOperation({ summary: 'One poll' })
+  @ApiOkResponse({ type: PollDto })
   byId(
     @Param('id') id: string,
     @CurrentUser() user: AuthenticatedUser | undefined,
     @Query('locale') locale?: string,
     @Headers('accept-language') accept?: string,
-  ) {
+  ): Promise<PollDto> {
     return this.polls.byId(id, this.locale(locale, accept), user?.id ?? null);
   }
 
@@ -69,13 +72,14 @@ export class PollsController {
       'requests arriving together is the normal case seconds after a final whistle. ' +
       'Returns the poll with results now visible to this voter.',
   })
+  @ApiCreatedResponse({ type: PollDto })
   vote(
     @Param('id') id: string,
     @Body() dto: VoteDto,
     @CurrentUser() user: AuthenticatedUser,
     @Query('locale') locale?: string,
     @Headers('accept-language') accept?: string,
-  ) {
+  ): Promise<PollDto> {
     return this.polls.vote(id, dto.optionIds, user.id, this.locale(locale, accept));
   }
 

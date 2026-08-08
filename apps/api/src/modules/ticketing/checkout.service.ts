@@ -126,7 +126,10 @@ export class CheckoutService {
       );
     });
 
-    return { orderId, totalMinor, redirectUrl: session.redirectUrl, status: 'pending' };
+    // The same shape the replay path answers with. The contract's typecheck caught the
+    // two paths returning different JSON: a supporter double-tapping "pay" got a second
+    // response missing `currency` — the same fact from the same endpoint in two dialects.
+    return this.describe(orderId);
   }
 
   /**

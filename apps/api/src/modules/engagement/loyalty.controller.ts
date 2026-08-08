@@ -1,10 +1,11 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
 import { Type } from 'class-transformer';
 
 import { CurrentUser, Public, type AuthenticatedUser } from '@/shared/authz/authz.decorators';
 import { LoyaltyService } from './loyalty.service';
+import { LeaderboardDto, LoyaltyMeDto } from './engagement.responses';
 
 class LeaderboardQuery {
   @IsOptional()
@@ -28,12 +29,17 @@ export class LoyaltyController {
 
   @Get('me')
   @ApiOperation({ summary: 'The caller’s balance and recent movements' })
-  async me(@CurrentUser() user: AuthenticatedUser) {
+  @ApiOkResponse({ type: LoyaltyMeDto })
+  async me(@CurrentUser() user: AuthenticatedUser): Promise<LoyaltyMeDto> {
     const [balance, history] = await Promise.all([
       this.loyalty.balance(user.id),
       this.loyalty.history(user.id),
     ]);
-    return { balance, history };
+    return {
+      balance,
+      // ISO strings at the boundary, like every other timestamp this API serves.
+      history: history.map((t) => ({ ...t, createdAt: t.createdAt.toISOString() })),
+    };
   }
 
   @Get('leaderboard')
@@ -45,10 +51,11 @@ export class LoyaltyController {
       'on the first page, and a leaderboard that cannot say where they stand is one they ' +
       'stop opening.',
   })
+  @ApiOkResponse({ type: LeaderboardDto })
   leaderboard(
     @Query() query: LeaderboardQuery,
     @CurrentUser() user: AuthenticatedUser | undefined,
-  ) {
+  ): Promise<LeaderboardDto> {
     return this.loyalty.leaderboard(user?.id ?? null, query.limit ?? 20, query.offset ?? 0);
   }
 }

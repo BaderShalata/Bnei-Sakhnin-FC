@@ -1288,6 +1288,114 @@ abstract class AppLocalizations {
   /// **'ستظهر تذاكرك في محفظتك فور تأكيد الدفع.'**
   String get ticketPaymentStartedBody;
 
+  /// No description provided for @walletAddToPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضِف إلى محفظة الهاتف'**
+  String get walletAddToPhone;
+
+  /// No description provided for @walletPassUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطاقات المحفظة غير متاحة بعد. تذكرتك تعمل من هذه الشاشة كالمعتاد.'**
+  String get walletPassUnavailable;
+
+  /// No description provided for @appealsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشراف والاعتراضات'**
+  String get appealsTitle;
+
+  /// No description provided for @appealsIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'القرارات التي اتخذها المشرفون بشأن منشوراتك، وأي اعتراضات قدّمتها.'**
+  String get appealsIntro;
+
+  /// No description provided for @appealsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شيء هنا. لم تُتخذ أي قرارات إشرافية بشأن حسابك.'**
+  String get appealsEmpty;
+
+  /// No description provided for @appealActionHide.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُخفي أحد منشوراتك'**
+  String get appealActionHide;
+
+  /// No description provided for @appealActionRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذف أحد منشوراتك'**
+  String get appealActionRemove;
+
+  /// No description provided for @appealActionSuspend.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إيقافك عن النشر'**
+  String get appealActionSuspend;
+
+  /// No description provided for @appealFileButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعترِض على هذا'**
+  String get appealFileButton;
+
+  /// No description provided for @appealFileTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاعتراض على القرار'**
+  String get appealFileTitle;
+
+  /// No description provided for @appealFileHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشرح لماذا تعتقد أن القرار كان خاطئًا. سيقرأ هذا أحد المشرفين.'**
+  String get appealFileHint;
+
+  /// No description provided for @appealSubmit.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الاعتراض'**
+  String get appealSubmit;
+
+  /// No description provided for @appealStatusOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاعتراض قيد المراجعة'**
+  String get appealStatusOpen;
+
+  /// No description provided for @appealStatusUpheld.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت مراجعة الاعتراض — القرار قائم'**
+  String get appealStatusUpheld;
+
+  /// No description provided for @appealStatusOverturned.
+  ///
+  /// In ar, this message translates to:
+  /// **'قُبل الاعتراض — أُلغي القرار'**
+  String get appealStatusOverturned;
+
+  /// No description provided for @appealYourWords.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قلته'**
+  String get appealYourWords;
+
+  /// No description provided for @appealModeratorReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'رد المشرف'**
+  String get appealModeratorReply;
+
+  /// No description provided for @appealTooShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب المزيد قليلًا — يحتاج المشرف إلى معرفة وجهة نظرك.'**
+  String get appealTooShort;
+
   /// No description provided for @ticketsMyTickets.
   ///
   /// In ar, this message translates to:

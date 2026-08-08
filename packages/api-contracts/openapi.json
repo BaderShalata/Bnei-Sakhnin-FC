@@ -91,6 +91,32 @@
         ]
       }
     },
+    "/admin/users": {
+      "get": {
+        "description": "Case-insensitive substring match, capped at 20 rows, newest first. Requires at least three characters — a one-letter search is a bulk export with extra steps.",
+        "operationId": "AdminUsersController_search",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminUserRowDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Find accounts by email",
+        "tags": [
+          "admin/users"
+        ]
+      }
+    },
     "/auth/register": {
       "post": {
         "description": "Always returns 202 with an identical body, whether or not the address was already registered. Any difference — status, body, or timing — would let the supporter base be enumerated. No session is issued here: a verification link is emailed, and POST /auth/verify-email exchanges it for tokens once ownership is proven.",
@@ -363,7 +389,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArticlePageDto"
+                }
+              }
+            }
           }
         },
         "summary": "Published articles, newest first",
@@ -403,7 +436,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArticleDetailDto"
+                }
+              }
+            }
           }
         },
         "summary": "A single published article",
@@ -651,7 +691,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "Null between seasons — a legitimate answer, not an error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchViewDto"
+                }
+              }
+            }
           }
         },
         "summary": "The match in progress, or the next scheduled one",
@@ -784,7 +831,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SquadDto"
+                }
+              }
+            }
           }
         },
         "summary": "The current squad, grouped by position",
@@ -824,7 +878,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayerDetailDto"
+                }
+              }
+            }
           }
         },
         "summary": "One player",
@@ -856,7 +917,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StaffViewDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Coaching and technical staff",
@@ -889,7 +960,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandingsTableDto"
+                }
+              }
+            }
           }
         },
         "summary": "League table for the current season",
@@ -930,7 +1008,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchDetailDto"
+                }
+              }
+            }
           }
         },
         "summary": "One match with timeline, lineups and statistics",
@@ -1420,7 +1505,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FollowedPlayerDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Players the caller follows",
@@ -1444,7 +1539,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowStatusDto"
+                }
+              }
+            }
           }
         },
         "summary": "Whether the caller follows this player",
@@ -1467,7 +1569,14 @@
         ],
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowStatusDto"
+                }
+              }
+            }
           }
         },
         "summary": "Follow a player",
@@ -1490,7 +1599,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowStatusDto"
+                }
+              }
+            }
           }
         },
         "summary": "Stop following a player",
@@ -1580,7 +1696,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreferencesDto"
+                }
+              }
+            }
           }
         },
         "summary": "The caller’s notification preferences",
@@ -1604,7 +1727,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreferencesDto"
+                }
+              }
+            }
           }
         },
         "summary": "Update notification preferences",
@@ -1619,7 +1749,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeviceViewDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Devices registered to the caller",
@@ -1643,7 +1783,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceRegisteredDto"
+                }
+              }
+            }
           }
         },
         "summary": "Register or refresh this device",
@@ -1669,7 +1816,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceDetachedDto"
+                }
+              }
+            }
           }
         },
         "summary": "Stop sending notifications to this device",
@@ -1718,7 +1872,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResponseDto"
+                }
+              }
+            }
           }
         },
         "summary": "Search articles and players",
@@ -1750,7 +1911,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PollDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Polls open now, and recently closed ones with their results",
@@ -1790,7 +1961,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PollDto"
+                }
+              }
+            }
           }
         },
         "summary": "One poll",
@@ -1841,7 +2019,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PollDto"
+                }
+              }
+            }
           }
         },
         "summary": "Cast a vote",
@@ -1956,7 +2141,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PredictionRoundDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Prediction rounds, with the caller’s own answers if signed in",
@@ -1991,7 +2186,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnswerAcceptedDto"
+                }
+              }
+            }
           }
         },
         "summary": "Answer a prediction, or change an existing answer",
@@ -2016,7 +2218,14 @@
         ],
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoundScoredDto"
+                }
+              }
+            }
           }
         },
         "summary": "Score a finished round",
@@ -2031,7 +2240,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltyMeDto"
+                }
+              }
+            }
           }
         },
         "summary": "The caller’s balance and recent movements",
@@ -2047,7 +2263,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderboardDto"
+                }
+              }
+            }
           }
         },
         "summary": "The leaderboard, and the caller’s own rank",
@@ -2080,7 +2303,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TierViewDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "What a supporter can join, and what each tier is worth",
@@ -2113,7 +2346,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "Null for a non-member — an answer, not an error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MembershipCardDto"
+                }
+              }
+            }
           }
         },
         "summary": "The caller’s membership card",
@@ -2148,7 +2388,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MembershipCheckoutDto"
+                }
+              }
+            }
           }
         },
         "summary": "Buy or renew a membership",
@@ -2174,7 +2421,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeasonTicketClaimDto"
+                }
+              }
+            }
           }
         },
         "summary": "Claim the season ticket a membership includes",
@@ -2215,7 +2469,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TicketAvailabilityDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "What is on sale for a fixture",
@@ -2241,7 +2505,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldCreatedDto"
+                }
+              }
+            }
           }
         },
         "summary": "Claim tickets for ten minutes",
@@ -2276,7 +2547,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderViewDto"
+                }
+              }
+            }
           }
         },
         "summary": "Start payment for a hold",
@@ -2317,7 +2595,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyTicketDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "The caller’s tickets, with a QR token for each",
@@ -2374,7 +2662,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderViewDto"
+                }
+              }
+            }
           }
         },
         "summary": "One of the caller’s own orders",
@@ -2400,7 +2695,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanOutcomeDto"
+                }
+              }
+            }
           }
         },
         "summary": "Admit a ticket",
@@ -2426,7 +2728,17 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReconciledScanDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Upload scans made with no network",
@@ -2452,7 +2764,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanOutcomeDto"
+                }
+              }
+            }
           }
         },
         "summary": "Let somebody in that the system refused",
@@ -2477,7 +2796,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManifestDto"
+                }
+              }
+            }
           }
         },
         "summary": "Offline manifest for a match",
@@ -2501,7 +2827,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanSummaryDto"
+                }
+              }
+            }
           }
         },
         "summary": "Throughput and refusals per gate, during a match",
@@ -2854,7 +3187,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProductViewDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "What is on sale",
@@ -2937,7 +3280,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductViewDto"
+                }
+              }
+            }
           }
         },
         "summary": "One product, with its variants",
@@ -2978,7 +3328,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartViewDto"
+                }
+              }
+            }
           }
         },
         "summary": "The basket",
@@ -3028,7 +3385,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartViewDto"
+                }
+              }
+            }
           }
         },
         "summary": "Add to the basket",
@@ -3078,7 +3442,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartViewDto"
+                }
+              }
+            }
           }
         },
         "summary": "Change a quantity, or remove a line with zero",
@@ -3121,7 +3492,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartViewDto"
+                }
+              }
+            }
           }
         },
         "summary": "Fold a guest basket into the account on sign-in",
@@ -3164,7 +3542,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopQuoteDto"
+                }
+              }
+            }
           }
         },
         "summary": "What the basket would cost, with a code applied",
@@ -3215,7 +3600,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopCheckoutResultDto"
+                }
+              }
+            }
           }
         },
         "summary": "Reserve the stock and start a payment",
@@ -3494,7 +3886,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedDto"
+                }
+              }
+            }
           }
         },
         "summary": "The feed",
@@ -3518,7 +3917,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostDetailDto"
+                }
+              }
+            }
           }
         },
         "summary": "A post and its comments",
@@ -3540,7 +3946,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
           }
         },
         "summary": "Delete your own post",
@@ -3566,7 +3979,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostCreatedDto"
+                }
+              }
+            }
           }
         },
         "summary": "Post something",
@@ -3600,7 +4020,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentCreatedDto"
+                }
+              }
+            }
           }
         },
         "summary": "Comment, or reply to a comment",
@@ -3625,7 +4052,14 @@
         ],
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LikeResultDto"
+                }
+              }
+            }
           }
         },
         "summary": "Like or unlike",
@@ -3660,7 +4094,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
           }
         },
         "summary": "Report a post",
@@ -3694,7 +4135,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
           }
         },
         "summary": "Report a comment",
@@ -3719,7 +4167,14 @@
         ],
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
           }
         },
         "summary": "Stop seeing somebody",
@@ -3741,7 +4196,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
           }
         },
         "summary": "Unblock somebody",
@@ -3757,7 +4219,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AppealableDecisionDto"
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Moderation decisions about the caller, and any appeals they filed",
@@ -3783,7 +4255,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppealFiledDto"
+                }
+              }
+            }
           }
         },
         "summary": "Appeal a moderation decision",
@@ -4288,7 +4767,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveDto"
+                }
+              }
+            }
           }
         },
         "summary": "Liveness probe — is the process running",
@@ -4325,7 +4811,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyDto"
+                }
+              }
+            }
           }
         },
         "summary": "Readiness probe — can the process serve traffic",
@@ -4417,6 +4910,56 @@
         "required": [
           "items",
           "nextCursor"
+        ]
+      },
+      "AdminUserRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "displayName": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "emailVerified": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "lastLoginAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "activeSessions": {
+            "type": "number"
+          },
+          "communitySuspended": {
+            "type": "boolean"
+          },
+          "lockedOut": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "displayName",
+          "status",
+          "emailVerified",
+          "createdAt",
+          "lastLoginAt",
+          "activeSessions",
+          "communitySuspended",
+          "lockedOut"
         ]
       },
       "RegisterDto": {
@@ -4600,6 +5143,182 @@
           "email",
           "displayName",
           "permissions"
+        ]
+      },
+      "ArticleCoverDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "altText": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "url",
+          "altText"
+        ]
+      },
+      "ArticleCategoryDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name"
+        ]
+      },
+      "ArticleSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "coverImage": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ArticleCoverDto"
+              }
+            ]
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "isFeatured": {
+            "type": "boolean"
+          },
+          "category": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ArticleCategoryDto"
+              }
+            ]
+          },
+          "locale": {
+            "type": "string"
+          },
+          "isFallbackLocale": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "summary",
+          "coverImage",
+          "publishedAt",
+          "isFeatured",
+          "category",
+          "locale",
+          "isFallbackLocale"
+        ]
+      },
+      "ArticlePageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArticleSummaryDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "ArticleDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "coverImage": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ArticleCoverDto"
+              }
+            ]
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "isFeatured": {
+            "type": "boolean"
+          },
+          "category": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ArticleCategoryDto"
+              }
+            ]
+          },
+          "locale": {
+            "type": "string"
+          },
+          "isFallbackLocale": {
+            "type": "boolean"
+          },
+          "body": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "summary",
+          "coverImage",
+          "publishedAt",
+          "isFeatured",
+          "category",
+          "locale",
+          "isFallbackLocale",
+          "body"
         ]
       },
       "AdminCategoryDto": {
@@ -4906,6 +5625,584 @@
           "competition",
           "homeTeam",
           "awayTeam"
+        ]
+      },
+      "PhotoDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "altText": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "url",
+          "altText"
+        ]
+      },
+      "PlayerViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "squadNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "position": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "shortName": {
+            "type": "string"
+          },
+          "photo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PhotoDto"
+              }
+            ]
+          },
+          "nationality": {
+            "type": "string",
+            "nullable": true
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "nullable": true
+          },
+          "heightCm": {
+            "type": "number",
+            "nullable": true
+          },
+          "appearances": {
+            "type": "number"
+          },
+          "goals": {
+            "type": "number"
+          },
+          "assists": {
+            "type": "number"
+          },
+          "locale": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "squadNumber",
+          "position",
+          "fullName",
+          "shortName",
+          "photo",
+          "nationality",
+          "dateOfBirth",
+          "heightCm",
+          "appearances",
+          "goals",
+          "assists",
+          "locale"
+        ]
+      },
+      "SquadPositionDto": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "string"
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlayerViewDto"
+            }
+          }
+        },
+        "required": [
+          "position",
+          "players"
+        ]
+      },
+      "SquadDto": {
+        "type": "object",
+        "properties": {
+          "positions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SquadPositionDto"
+            }
+          }
+        },
+        "required": [
+          "positions"
+        ]
+      },
+      "PlayerDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "squadNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "position": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "shortName": {
+            "type": "string"
+          },
+          "photo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PhotoDto"
+              }
+            ]
+          },
+          "nationality": {
+            "type": "string",
+            "nullable": true
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "nullable": true
+          },
+          "heightCm": {
+            "type": "number",
+            "nullable": true
+          },
+          "appearances": {
+            "type": "number"
+          },
+          "goals": {
+            "type": "number"
+          },
+          "assists": {
+            "type": "number"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "biography": {
+            "type": "string",
+            "nullable": true
+          },
+          "joinedOn": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "squadNumber",
+          "position",
+          "fullName",
+          "shortName",
+          "photo",
+          "nationality",
+          "dateOfBirth",
+          "heightCm",
+          "appearances",
+          "goals",
+          "assists",
+          "locale",
+          "biography",
+          "joinedOn"
+        ]
+      },
+      "StaffViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "roleName": {
+            "type": "string"
+          },
+          "photo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PhotoDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "role",
+          "fullName",
+          "roleName",
+          "photo"
+        ]
+      },
+      "StandingRowDto": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "number"
+          },
+          "teamSlug": {
+            "type": "string"
+          },
+          "teamName": {
+            "type": "string"
+          },
+          "teamShortName": {
+            "type": "string"
+          },
+          "crestUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "isClub": {
+            "type": "boolean"
+          },
+          "played": {
+            "type": "number"
+          },
+          "won": {
+            "type": "number"
+          },
+          "drawn": {
+            "type": "number"
+          },
+          "lost": {
+            "type": "number"
+          },
+          "goalsFor": {
+            "type": "number"
+          },
+          "goalsAgainst": {
+            "type": "number"
+          },
+          "goalDifference": {
+            "type": "number"
+          },
+          "points": {
+            "type": "number"
+          },
+          "pointsDeducted": {
+            "type": "number"
+          },
+          "recentForm": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "position",
+          "teamSlug",
+          "teamName",
+          "teamShortName",
+          "crestUrl",
+          "isClub",
+          "played",
+          "won",
+          "drawn",
+          "lost",
+          "goalsFor",
+          "goalsAgainst",
+          "goalDifference",
+          "points",
+          "pointsDeducted",
+          "recentForm"
+        ]
+      },
+      "StandingsTableDto": {
+        "type": "object",
+        "properties": {
+          "competition": {
+            "type": "string",
+            "nullable": true
+          },
+          "season": {
+            "type": "string",
+            "nullable": true
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StandingRowDto"
+            }
+          }
+        },
+        "required": [
+          "competition",
+          "season",
+          "rows"
+        ]
+      },
+      "MatchEventDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "minute": {
+            "type": "number"
+          },
+          "stoppageMinute": {
+            "type": "number",
+            "nullable": true
+          },
+          "side": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "home",
+              "away"
+            ]
+          },
+          "playerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "relatedPlayerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "minute",
+          "stoppageMinute",
+          "side",
+          "playerName",
+          "relatedPlayerName",
+          "note"
+        ]
+      },
+      "LineupEntryDto": {
+        "type": "object",
+        "properties": {
+          "playerName": {
+            "type": "string"
+          },
+          "squadNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "isStarting": {
+            "type": "boolean"
+          },
+          "isCaptain": {
+            "type": "boolean"
+          },
+          "position": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "playerName",
+          "squadNumber",
+          "isStarting",
+          "isCaptain",
+          "position"
+        ]
+      },
+      "LineupDto": {
+        "type": "object",
+        "properties": {
+          "home": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineupEntryDto"
+            }
+          },
+          "away": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineupEntryDto"
+            }
+          }
+        },
+        "required": [
+          "home",
+          "away"
+        ]
+      },
+      "TeamStatsDto": {
+        "type": "object",
+        "properties": {
+          "possessionPercent": {
+            "type": "number",
+            "nullable": true
+          },
+          "shots": {
+            "type": "number",
+            "nullable": true
+          },
+          "shotsOnTarget": {
+            "type": "number",
+            "nullable": true
+          },
+          "corners": {
+            "type": "number",
+            "nullable": true
+          },
+          "fouls": {
+            "type": "number",
+            "nullable": true
+          },
+          "offsides": {
+            "type": "number",
+            "nullable": true
+          },
+          "yellowCards": {
+            "type": "number",
+            "nullable": true
+          },
+          "redCards": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "possessionPercent",
+          "shots",
+          "shotsOnTarget",
+          "corners",
+          "fouls",
+          "offsides",
+          "yellowCards",
+          "redCards"
+        ]
+      },
+      "MatchStatsDto": {
+        "type": "object",
+        "properties": {
+          "home": {
+            "$ref": "#/components/schemas/TeamStatsDto"
+          },
+          "away": {
+            "$ref": "#/components/schemas/TeamStatsDto"
+          }
+        },
+        "required": [
+          "home",
+          "away"
+        ]
+      },
+      "MatchDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kickoffAt": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "minute": {
+            "type": "number",
+            "nullable": true
+          },
+          "homeScore": {
+            "type": "number",
+            "nullable": true
+          },
+          "awayScore": {
+            "type": "number",
+            "nullable": true
+          },
+          "venueName": {
+            "type": "string",
+            "nullable": true
+          },
+          "round": {
+            "type": "string",
+            "nullable": true
+          },
+          "competition": {
+            "type": "string",
+            "nullable": true
+          },
+          "homeTeam": {
+            "$ref": "#/components/schemas/MatchTeamDto"
+          },
+          "awayTeam": {
+            "$ref": "#/components/schemas/MatchTeamDto"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MatchEventDto"
+            }
+          },
+          "lineup": {
+            "$ref": "#/components/schemas/LineupDto"
+          },
+          "stats": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MatchStatsDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kickoffAt",
+          "status",
+          "minute",
+          "homeScore",
+          "awayScore",
+          "venueName",
+          "round",
+          "competition",
+          "homeTeam",
+          "awayTeam",
+          "events",
+          "lineup",
+          "stats"
         ]
       },
       "OperatorTeamDto": {
@@ -5348,6 +6645,57 @@
         "type": "object",
         "properties": {}
       },
+      "FollowedPlayerDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "shortName": {
+            "type": "string"
+          },
+          "squadNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "position": {
+            "type": "string"
+          },
+          "goals": {
+            "type": "number"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "isFallbackLocale": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "slug",
+          "fullName",
+          "shortName",
+          "squadNumber",
+          "position",
+          "goals",
+          "locale",
+          "isFallbackLocale"
+        ]
+      },
+      "FollowStatusDto": {
+        "type": "object",
+        "properties": {
+          "following": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "following"
+        ]
+      },
       "CreateUploadUrlDto": {
         "type": "object",
         "properties": {}
@@ -5390,17 +6738,290 @@
           "url"
         ]
       },
+      "PreferencesDto": {
+        "type": "object",
+        "properties": {
+          "news": {
+            "type": "boolean"
+          },
+          "matches": {
+            "type": "boolean"
+          },
+          "goals": {
+            "type": "boolean"
+          },
+          "tickets": {
+            "type": "boolean"
+          },
+          "store": {
+            "type": "boolean"
+          },
+          "community": {
+            "type": "boolean"
+          },
+          "favouritePlayers": {
+            "type": "boolean"
+          },
+          "marketing": {
+            "type": "boolean"
+          },
+          "quietHoursStart": {
+            "type": "string",
+            "nullable": true,
+            "description": "HH:MM, or null"
+          },
+          "quietHoursEnd": {
+            "type": "string",
+            "nullable": true,
+            "description": "HH:MM, or null"
+          }
+        },
+        "required": [
+          "news",
+          "matches",
+          "goals",
+          "tickets",
+          "store",
+          "community",
+          "favouritePlayers",
+          "marketing",
+          "quietHoursStart",
+          "quietHoursEnd"
+        ]
+      },
       "UpdatePreferencesDto": {
         "type": "object",
         "properties": {}
+      },
+      "DeviceViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "appVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "osVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastSeenAt": {
+            "type": "string"
+          },
+          "notificationsEnabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "platform",
+          "appVersion",
+          "osVersion",
+          "lastSeenAt",
+          "notificationsEnabled"
+        ]
       },
       "RegisterDeviceDto": {
         "type": "object",
         "properties": {}
       },
+      "DeviceRegisteredDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
       "DetachDeviceDto": {
         "type": "object",
         "properties": {}
+      },
+      "DeviceDetachedDto": {
+        "type": "object",
+        "properties": {
+          "detached": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "detached"
+        ]
+      },
+      "SearchHitDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "locale": {
+            "type": "string"
+          },
+          "isFallbackLocale": {
+            "type": "boolean"
+          },
+          "score": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "slug",
+          "title",
+          "subtitle",
+          "locale",
+          "isFallbackLocale",
+          "score"
+        ]
+      },
+      "SearchResponseDto": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchHitDto"
+            }
+          },
+          "tooShort": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "query",
+          "provider",
+          "results",
+          "tooShort"
+        ]
+      },
+      "PollOptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "playerId": {
+            "type": "string",
+            "nullable": true
+          },
+          "voteCount": {
+            "type": "number",
+            "nullable": true
+          },
+          "votedByMe": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "playerId",
+          "voteCount",
+          "votedByMe"
+        ]
+      },
+      "PollDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "matchId": {
+            "type": "string",
+            "nullable": true
+          },
+          "multiSelect": {
+            "type": "boolean"
+          },
+          "maxSelections": {
+            "type": "number"
+          },
+          "opensAt": {
+            "type": "string"
+          },
+          "closesAt": {
+            "type": "string"
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "hasVoted": {
+            "type": "boolean"
+          },
+          "totalVotes": {
+            "type": "number",
+            "nullable": true
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PollOptionDto"
+            }
+          },
+          "locale": {
+            "type": "string"
+          },
+          "isFallbackLocale": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "question",
+          "description",
+          "matchId",
+          "multiSelect",
+          "maxSelections",
+          "opensAt",
+          "closesAt",
+          "open",
+          "hasVoted",
+          "totalVotes",
+          "options",
+          "locale",
+          "isFallbackLocale"
+        ]
       },
       "VoteDto": {
         "type": "object",
@@ -5522,6 +7143,78 @@
           "status"
         ]
       },
+      "PredictionQuestionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "matchId": {
+            "type": "string"
+          },
+          "kickoffAt": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "myAnswer": {
+            "type": "object",
+            "nullable": true
+          },
+          "pointsAwarded": {
+            "type": "number",
+            "nullable": true
+          },
+          "correctAnswer": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "matchId",
+          "kickoffAt",
+          "type",
+          "myAnswer",
+          "pointsAwarded",
+          "correctAnswer"
+        ]
+      },
+      "PredictionRoundDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "deadlineAt": {
+            "type": "string"
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PredictionQuestionDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "status",
+          "deadlineAt",
+          "open",
+          "questions"
+        ]
+      },
       "AnswerDto": {
         "type": "object",
         "properties": {
@@ -5539,6 +7232,271 @@
           "away"
         ]
       },
+      "AnswerAcceptedDto": {
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "accepted"
+        ]
+      },
+      "RoundScoredDto": {
+        "type": "object",
+        "properties": {
+          "scored": {
+            "type": "number"
+          },
+          "pointsAwarded": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "scored",
+          "pointsAwarded"
+        ]
+      },
+      "LoyaltyMovementRowDto": {
+        "type": "object",
+        "properties": {
+          "points": {
+            "type": "number"
+          },
+          "balanceAfter": {
+            "type": "number"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "points",
+          "balanceAfter",
+          "reason",
+          "createdAt"
+        ]
+      },
+      "LoyaltyMeDto": {
+        "type": "object",
+        "properties": {
+          "balance": {
+            "type": "number"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LoyaltyMovementRowDto"
+            }
+          }
+        },
+        "required": [
+          "balance",
+          "history"
+        ]
+      },
+      "LeaderboardEntryDto": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "isMe": {
+            "type": "boolean"
+          },
+          "balance": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rank",
+          "name",
+          "isMe",
+          "balance"
+        ]
+      },
+      "LeaderboardMeDto": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "number"
+          },
+          "balance": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rank",
+          "balance"
+        ]
+      },
+      "LeaderboardDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeaderboardEntryDto"
+            }
+          },
+          "me": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LeaderboardMeDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "total",
+          "entries",
+          "me"
+        ]
+      },
+      "TierBenefitsViewDto": {
+        "type": "object",
+        "properties": {
+          "loyaltyMultiplier": {
+            "type": "string"
+          },
+          "shopDiscountPercent": {
+            "type": "number"
+          },
+          "ticketPriorityHours": {
+            "type": "number"
+          },
+          "seasonTicket": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "loyaltyMultiplier",
+          "shopDiscountPercent",
+          "ticketPriorityHours",
+          "seasonTicket"
+        ]
+      },
+      "TierViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "priceMinor": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "durationDays": {
+            "type": "number"
+          },
+          "benefits": {
+            "$ref": "#/components/schemas/TierBenefitsViewDto"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "description",
+          "priceMinor",
+          "currency",
+          "durationDays",
+          "benefits"
+        ]
+      },
+      "TierBenefitsDto": {
+        "type": "object",
+        "properties": {
+          "loyaltyMultiplierBps": {
+            "type": "number"
+          },
+          "shopDiscountPercent": {
+            "type": "number"
+          },
+          "ticketPriorityHours": {
+            "type": "number"
+          },
+          "allowsSeasonTicket": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "loyaltyMultiplierBps",
+          "shopDiscountPercent",
+          "ticketPriorityHours",
+          "allowsSeasonTicket"
+        ]
+      },
+      "MembershipCardDto": {
+        "type": "object",
+        "properties": {
+          "cardNumber": {
+            "type": "string"
+          },
+          "tierKey": {
+            "type": "string"
+          },
+          "tierName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string"
+          },
+          "daysRemaining": {
+            "type": "number"
+          },
+          "expiringSoon": {
+            "type": "boolean"
+          },
+          "benefits": {
+            "$ref": "#/components/schemas/TierBenefitsDto"
+          }
+        },
+        "required": [
+          "cardNumber",
+          "tierKey",
+          "tierName",
+          "status",
+          "startsAt",
+          "endsAt",
+          "daysRemaining",
+          "expiringSoon",
+          "benefits"
+        ]
+      },
       "JoinDto": {
         "type": "object",
         "properties": {
@@ -5548,6 +7506,33 @@
         },
         "required": [
           "tierId"
+        ]
+      },
+      "MembershipCheckoutDto": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "totalMinor": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "redirectUrl": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId",
+          "totalMinor",
+          "currency",
+          "redirectUrl",
+          "status"
         ]
       },
       "SeasonTicketDto": {
@@ -5560,6 +7545,64 @@
         },
         "required": [
           "ticketTypeKey"
+        ]
+      },
+      "SeasonTicketClaimDto": {
+        "type": "object",
+        "properties": {
+          "seasonTicketId": {
+            "type": "string"
+          },
+          "issued": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "seasonTicketId",
+          "issued"
+        ]
+      },
+      "TicketAvailabilityDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "priceMinor": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "available": {
+            "type": "number"
+          },
+          "maxPerUser": {
+            "type": "number"
+          },
+          "onSale": {
+            "type": "boolean"
+          },
+          "salesCloseAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "priceMinor",
+          "currency",
+          "available",
+          "maxPerUser",
+          "onSale",
+          "salesCloseAt"
         ]
       },
       "HoldDto": {
@@ -5578,6 +7621,25 @@
           "quantity"
         ]
       },
+      "HoldCreatedDto": {
+        "type": "object",
+        "properties": {
+          "holdId": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "totalMinor": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "holdId",
+          "expiresAt",
+          "totalMinor"
+        ]
+      },
       "CheckoutDto": {
         "type": "object",
         "properties": {
@@ -5587,6 +7649,69 @@
         },
         "required": [
           "holdId"
+        ]
+      },
+      "OrderViewDto": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "totalMinor": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "tickets": {
+            "type": "number"
+          },
+          "redirectUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "orderId",
+          "status",
+          "totalMinor",
+          "currency",
+          "tickets",
+          "redirectUrl"
+        ]
+      },
+      "MyTicketDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "typeName": {
+            "type": "string"
+          },
+          "matchId": {
+            "type": "string"
+          },
+          "kickoffAt": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "tokenExpiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "typeName",
+          "matchId",
+          "kickoffAt",
+          "token",
+          "tokenExpiresAt"
         ]
       },
       "ScanDto": {
@@ -5607,6 +7732,41 @@
         "required": [
           "token",
           "matchId"
+        ]
+      },
+      "ScanOutcomeDto": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "string",
+            "enum": [
+              "admitted",
+              "already_used",
+              "invalid",
+              "wrong_match",
+              "refunded",
+              "manual_override"
+            ]
+          },
+          "ticketId": {
+            "type": "string"
+          },
+          "typeKey": {
+            "type": "string"
+          },
+          "usedAt": {
+            "type": "string"
+          },
+          "gate": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
         ]
       },
       "OfflineScanDto": {
@@ -5652,6 +7812,40 @@
           "scans"
         ]
       },
+      "ScanConflictDto": {
+        "type": "object",
+        "properties": {
+          "firstUsedAt": {
+            "type": "string"
+          },
+          "firstGate": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "firstUsedAt",
+          "firstGate"
+        ]
+      },
+      "ReconciledScanDto": {
+        "type": "object",
+        "properties": {
+          "clientScanId": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          },
+          "conflict": {
+            "$ref": "#/components/schemas/ScanConflictDto"
+          }
+        },
+        "required": [
+          "clientScanId",
+          "result"
+        ]
+      },
       "OverrideDto": {
         "type": "object",
         "properties": {
@@ -5670,6 +7864,78 @@
         "required": [
           "matchId",
           "reason"
+        ]
+      },
+      "ManifestDto": {
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string"
+          },
+          "issuedAt": {
+            "type": "string"
+          },
+          "publicKey": {
+            "type": "string"
+          },
+          "hashes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "matchId",
+          "issuedAt",
+          "publicKey",
+          "hashes"
+        ]
+      },
+      "GateCountDto": {
+        "type": "object",
+        "properties": {
+          "gate": {
+            "type": "string",
+            "nullable": true
+          },
+          "result": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "gate",
+          "result",
+          "count"
+        ]
+      },
+      "ScanSummaryDto": {
+        "type": "object",
+        "properties": {
+          "matchId": {
+            "type": "string"
+          },
+          "issued": {
+            "type": "number"
+          },
+          "admitted": {
+            "type": "number"
+          },
+          "byGate": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GateCountDto"
+            }
+          }
+        },
+        "required": [
+          "matchId",
+          "issued",
+          "admitted",
+          "byGate"
         ]
       },
       "AdminTicketTypeDto": {
@@ -5992,6 +8258,117 @@
           "membershipCancelled"
         ]
       },
+      "ProductImageDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "altText": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "url",
+          "altText"
+        ]
+      },
+      "VariantViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "size": {
+            "type": "string",
+            "nullable": true
+          },
+          "colour": {
+            "type": "string",
+            "nullable": true
+          },
+          "priceMinor": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "available": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "sku",
+          "size",
+          "colour",
+          "priceMinor",
+          "currency",
+          "available"
+        ]
+      },
+      "ProductViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "fromPriceMinor": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "image": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProductImageDto"
+              }
+            ]
+          },
+          "categorySlug": {
+            "type": "string",
+            "nullable": true
+          },
+          "inStock": {
+            "type": "boolean"
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VariantViewDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "description",
+          "fromPriceMinor",
+          "currency",
+          "image",
+          "categorySlug",
+          "inStock",
+          "variants"
+        ]
+      },
       "ShopCategoryDto": {
         "type": "object",
         "properties": {
@@ -6005,6 +8382,81 @@
         "required": [
           "slug",
           "name"
+        ]
+      },
+      "CartLineDto": {
+        "type": "object",
+        "properties": {
+          "variantId": {
+            "type": "string"
+          },
+          "productSlug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "size": {
+            "type": "string",
+            "nullable": true
+          },
+          "colour": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "unitPriceMinor": {
+            "type": "number"
+          },
+          "lineTotalMinor": {
+            "type": "number"
+          },
+          "available": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "variantId",
+          "productSlug",
+          "name",
+          "size",
+          "colour",
+          "quantity",
+          "unitPriceMinor",
+          "lineTotalMinor",
+          "available"
+        ]
+      },
+      "CartViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartLineDto"
+            }
+          },
+          "subtotalMinor": {
+            "type": "number"
+          },
+          "needsAttention": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "currency",
+          "lines",
+          "subtotalMinor",
+          "needsAttention"
         ]
       },
       "AddToCartDto": {
@@ -6058,6 +8510,88 @@
             "type": "string"
           }
         }
+      },
+      "ShopQuoteDto": {
+        "type": "object",
+        "properties": {
+          "subtotalMinor": {
+            "type": "number"
+          },
+          "discountMinor": {
+            "type": "number"
+          },
+          "memberDiscountMinor": {
+            "type": "number"
+          },
+          "couponDiscountMinor": {
+            "type": "number"
+          },
+          "totalMinor": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "couponCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartLineDto"
+            }
+          },
+          "needsAttention": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "subtotalMinor",
+          "discountMinor",
+          "memberDiscountMinor",
+          "couponDiscountMinor",
+          "totalMinor",
+          "currency",
+          "couponCode",
+          "lines",
+          "needsAttention"
+        ]
+      },
+      "ShopCheckoutResultDto": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "subtotalMinor": {
+            "type": "number"
+          },
+          "discountMinor": {
+            "type": "number"
+          },
+          "totalMinor": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "redirectUrl": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId",
+          "subtotalMinor",
+          "discountMinor",
+          "totalMinor",
+          "currency",
+          "redirectUrl",
+          "status"
+        ]
       },
       "AdminVariantDto": {
         "type": "object",
@@ -6344,6 +8878,178 @@
           "lines"
         ]
       },
+      "PostAuthorDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "isOfficial": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "isOfficial"
+        ]
+      },
+      "PostViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "author": {
+            "$ref": "#/components/schemas/PostAuthorDto"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "editedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "likeCount": {
+            "type": "number"
+          },
+          "commentCount": {
+            "type": "number"
+          },
+          "likedByMe": {
+            "type": "boolean"
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "isOfficial": {
+            "type": "boolean"
+          },
+          "mine": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "body",
+          "author",
+          "createdAt",
+          "editedAt",
+          "likeCount",
+          "commentCount",
+          "likedByMe",
+          "pinned",
+          "isOfficial",
+          "mine"
+        ]
+      },
+      "FeedDto": {
+        "type": "object",
+        "properties": {
+          "posts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostViewDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "posts",
+          "nextCursor"
+        ]
+      },
+      "CommentAuthorDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "CommentViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "author": {
+            "$ref": "#/components/schemas/CommentAuthorDto"
+          },
+          "parentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "likeCount": {
+            "type": "number"
+          },
+          "likedByMe": {
+            "type": "boolean"
+          },
+          "mine": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "body",
+          "author",
+          "parentId",
+          "createdAt",
+          "likeCount",
+          "likedByMe",
+          "mine"
+        ]
+      },
+      "PostDetailDto": {
+        "type": "object",
+        "properties": {
+          "post": {
+            "$ref": "#/components/schemas/PostViewDto"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "hiddenReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "comments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommentViewDto"
+            }
+          }
+        },
+        "required": [
+          "post",
+          "hidden",
+          "hiddenReason",
+          "comments"
+        ]
+      },
       "CreatePostDto": {
         "type": "object",
         "properties": {
@@ -6363,6 +9069,21 @@
           "body"
         ]
       },
+      "PostCreatedDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "flagged": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "flagged"
+        ]
+      },
       "CreateCommentDto": {
         "type": "object",
         "properties": {
@@ -6377,6 +9098,32 @@
         },
         "required": [
           "body"
+        ]
+      },
+      "CommentCreatedDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "LikeResultDto": {
+        "type": "object",
+        "properties": {
+          "liked": {
+            "type": "boolean"
+          },
+          "count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "liked",
+          "count"
         ]
       },
       "ReportDto": {
@@ -6402,6 +9149,72 @@
           "reason"
         ]
       },
+      "MyAppealDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "upheld",
+              "overturned"
+            ]
+          },
+          "body": {
+            "type": "string"
+          },
+          "decisionNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "body",
+          "decisionNote",
+          "createdAt"
+        ]
+      },
+      "AppealableDecisionDto": {
+        "type": "object",
+        "properties": {
+          "moderationEventId": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "decidedAt": {
+            "type": "string"
+          },
+          "appeal": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MyAppealDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "moderationEventId",
+          "action",
+          "reason",
+          "decidedAt",
+          "appeal"
+        ]
+      },
       "FileAppealDto": {
         "type": "object",
         "properties": {
@@ -6417,6 +9230,17 @@
         "required": [
           "moderationEventId",
           "body"
+        ]
+      },
+      "AppealFiledDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
         ]
       },
       "QueueAuthorDto": {
@@ -6786,6 +9610,24 @@
           "reason"
         ]
       },
+      "LiveDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "uptime": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "status",
+          "uptime"
+        ]
+      },
       "WorkHealthDto": {
         "type": "object",
         "properties": {
@@ -6811,6 +9653,32 @@
           "overdueScheduledArticles",
           "stuckOutboxMessages",
           "failedOutboxMessages"
+        ]
+      },
+      "ReadyDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ]
+          },
+          "checks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "ok",
+                "failing"
+              ]
+            }
+          }
+        },
+        "required": [
+          "status",
+          "checks"
         ]
       }
     }

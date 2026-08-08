@@ -1,5 +1,11 @@
 import { Body, Controller, Get, Headers, Param, Post, Query } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
+import {
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiProperty,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, IsString, IsUUID, Length, Max, Min } from 'class-validator';
 
@@ -7,6 +13,12 @@ import { CurrentUser, Public, type AuthenticatedUser } from '@/shared/authz/auth
 import { AppError } from '@/shared/errors/error-codes';
 import { isLocale, parseAcceptLanguage } from '../content/locale';
 import { CatalogueService } from './catalogue.service';
+import {
+  CartViewDto,
+  ProductViewDto,
+  ShopCheckoutResultDto,
+  ShopQuoteDto,
+} from './shop.responses';
 import { CartService, type CartOwner } from './cart.service';
 import { ShopCheckoutService } from './shop-checkout.service';
 
@@ -95,11 +107,12 @@ export class ShopController {
   @Get('products')
   @Public()
   @ApiOperation({ summary: 'What is on sale' })
+  @ApiOkResponse({ type: [ProductViewDto] })
   products(
     @Query('category') category?: string,
     @Query('locale') locale?: string,
     @Headers('accept-language') accept?: string,
-  ) {
+  ): Promise<ProductViewDto[]> {
     return this.catalogue.list(this.locale(locale, accept), category);
   }
 
@@ -122,11 +135,12 @@ export class ShopController {
       'Availability is `on hand − reserved`. Showing the shelf count would offer the last ' +
       'shirt to a second supporter while the first is entering their card details.',
   })
+  @ApiOkResponse({ type: ProductViewDto })
   product(
     @Param('slug') slug: string,
     @Query('locale') locale?: string,
     @Headers('accept-language') accept?: string,
-  ) {
+  ): Promise<ProductViewDto> {
     return this.catalogue.bySlug(slug, this.locale(locale, accept));
   }
 
@@ -138,25 +152,27 @@ export class ShopController {
       'Priced from the catalogue every time. A cart stores quantities, never prices — a ' +
       'price stored on a cart line is a price that can be edited.',
   })
+  @ApiOkResponse({ type: CartViewDto })
   viewCart(
     @CurrentUser() user?: AuthenticatedUser,
     @Headers('x-basket-token') guestToken?: string,
     @Query('locale') locale?: string,
     @Headers('accept-language') accept?: string,
-  ) {
+  ): Promise<CartViewDto> {
     return this.cart.view(this.owner(user, guestToken), this.locale(locale, accept));
   }
 
   @Post('cart/items')
   @Public()
   @ApiOperation({ summary: 'Add to the basket' })
+  @ApiCreatedResponse({ type: CartViewDto })
   addToCart(
     @Body() dto: AddToCartDto,
     @CurrentUser() user?: AuthenticatedUser,
     @Headers('x-basket-token') guestToken?: string,
     @Query('locale') locale?: string,
     @Headers('accept-language') accept?: string,
-  ) {
+  ): Promise<CartViewDto> {
     return this.cart.add(
       this.owner(user, guestToken),
       dto.variantId,
@@ -168,13 +184,14 @@ export class ShopController {
   @Post('cart/quantity')
   @Public()
   @ApiOperation({ summary: 'Change a quantity, or remove a line with zero' })
+  @ApiCreatedResponse({ type: CartViewDto })
   setQuantity(
     @Body() dto: SetQuantityDto,
     @CurrentUser() user?: AuthenticatedUser,
     @Headers('x-basket-token') guestToken?: string,
     @Query('locale') locale?: string,
     @Headers('accept-language') accept?: string,
-  ) {
+  ): Promise<CartViewDto> {
     return this.cart.setQuantity(
       this.owner(user, guestToken),
       dto.variantId,
@@ -190,12 +207,13 @@ export class ShopController {
       'Quantities are summed and then clamped to stock. Nothing to merge is a success, not ' +
       'a 404 — the app calls this on every sign-in.',
   })
+  @ApiCreatedResponse({ type: CartViewDto })
   merge(
     @Body() dto: MergeCartDto,
     @CurrentUser() user: AuthenticatedUser,
     @Query('locale') locale?: string,
     @Headers('accept-language') accept?: string,
-  ) {
+  ): Promise<CartViewDto> {
     return this.cart.merge(dto.guestToken, user.id, this.locale(locale, accept));
   }
 
@@ -205,12 +223,13 @@ export class ShopController {
     description:
       'Reserves nothing. A supporter should see what a code does before committing.',
   })
+  @ApiCreatedResponse({ type: ShopQuoteDto })
   quote(
     @Body() dto: ShopCheckoutDto,
     @CurrentUser() user: AuthenticatedUser,
     @Query('locale') locale?: string,
     @Headers('accept-language') accept?: string,
-  ) {
+  ): Promise<ShopQuoteDto> {
     return this.checkout.quote(user.id, dto.couponCode, this.locale(locale, accept));
   }
 
@@ -221,13 +240,14 @@ export class ShopController {
       'Requires an Idempotency-Key header. Prices come from the locked variant rows, never ' +
       'from the basket and never from the request.',
   })
+  @ApiCreatedResponse({ type: ShopCheckoutResultDto })
   startCheckout(
     @Body() dto: ShopCheckoutDto,
     @CurrentUser() user: AuthenticatedUser,
     @Headers('idempotency-key') idempotencyKey?: string,
     @Query('locale') locale?: string,
     @Headers('accept-language') accept?: string,
-  ) {
+  ): Promise<ShopCheckoutResultDto> {
     if (!idempotencyKey) {
       throw AppError.validation('An Idempotency-Key header is required for checkout.');
     }

@@ -1,5 +1,11 @@
 import { Body, Controller, Get, Param, Post, Req, UseGuards } from '@nestjs/common';
-import { ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
+import {
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiProperty,
+  ApiTags,
+} from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -20,6 +26,12 @@ import {
 } from '@/shared/authz/authz.decorators';
 import { PERMISSIONS } from '@/shared/authz/permissions';
 import { ScanService } from './scan.service';
+import {
+  ManifestDto,
+  ReconciledScanDto,
+  ScanOutcomeDto,
+  ScanSummaryDto,
+} from './scan.responses';
 import { ScannerDeviceGuard, type ScannerRequest } from './scanner-device.guard';
 
 class ScanDto {
@@ -115,6 +127,7 @@ export class ScanController {
       'The check and the mark are one statement, so two gates presented with the same ' +
       'screenshot cannot both admit. A duplicate returns when and where it was first used.',
   })
+  @ApiCreatedResponse({ type: ScanOutcomeDto })
   scan(
     @Body() dto: ScanDto,
     @CurrentUser() user: AuthenticatedUser,
@@ -137,6 +150,7 @@ export class ScanController {
       'discarded — they are the point of reconciling at all. Safe to retry: each scan ' +
       'carries the device’s own id and lands once.',
   })
+  @ApiCreatedResponse({ type: [ReconciledScanDto] })
   sync(
     @Body() dto: SyncDto,
     @CurrentUser() user: AuthenticatedUser,
@@ -167,6 +181,7 @@ export class ScanController {
       'propped-open door, which leaves no record at all. Requires its own permission and a ' +
       'reason, and is recorded as its own outcome so it can be counted.',
   })
+  @ApiCreatedResponse({ type: ScanOutcomeDto })
   override(
     @Body() dto: OverrideDto,
     @CurrentUser() user: AuthenticatedUser,
@@ -187,14 +202,16 @@ export class ScanController {
       'Hashes and the public key, so a gate can keep working when the stadium network ' +
       'cannot. A lost scanner reveals which tickets exist, never who holds them.',
   })
-  manifest(@Param('matchId') matchId: string) {
+  @ApiOkResponse({ type: ManifestDto })
+  manifest(@Param('matchId') matchId: string): Promise<ManifestDto> {
     return this.scanner.manifest(matchId);
   }
 
   @Get('summary/:matchId')
   @RequirePermissions(PERMISSIONS.TICKET_SCAN)
   @ApiOperation({ summary: 'Throughput and refusals per gate, during a match' })
-  summary(@Param('matchId') matchId: string) {
+  @ApiOkResponse({ type: ScanSummaryDto })
+  summary(@Param('matchId') matchId: string): Promise<ScanSummaryDto> {
     return this.scanner.matchScanSummary(matchId);
   }
 }

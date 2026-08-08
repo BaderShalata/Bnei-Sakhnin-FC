@@ -194,3 +194,75 @@ extension ReportReasonLabel on ReportReason {
     ReportReason.other => l10n.postReportOther,
   };
 }
+
+/// The outcome of an appeal a supporter has filed.
+enum AppealStatus {
+  open,
+  upheld,
+  overturned;
+
+  static AppealStatus fromWire(String v) => switch (v) {
+    'upheld' => AppealStatus.upheld,
+    'overturned' => AppealStatus.overturned,
+    _ => AppealStatus.open,
+  };
+}
+
+/// A moderation decision that targeted the supporter, with any appeal they filed against
+/// it. This is the honest version of content silently disappearing: what was decided,
+/// why, and — once they appeal — what the answer was.
+class AppealableDecision {
+  const AppealableDecision({
+    required this.moderationEventId,
+    required this.action,
+    required this.reason,
+    required this.decidedAt,
+    required this.appeal,
+  });
+
+  final String moderationEventId;
+
+  /// hide, remove, or suspend — the only decisions that can be appealed.
+  final String action;
+  final String reason;
+  final DateTime decidedAt;
+
+  /// Null until the supporter files one.
+  final MyAppeal? appeal;
+
+  factory AppealableDecision.fromJson(Map<String, dynamic> json) => AppealableDecision(
+    moderationEventId: json['moderationEventId'] as String,
+    action: json['action'] as String,
+    reason: json['reason'] as String,
+    decidedAt: DateTime.parse(json['decidedAt'] as String),
+    appeal: json['appeal'] == null
+        ? null
+        : MyAppeal.fromJson(json['appeal'] as Map<String, dynamic>),
+  );
+}
+
+class MyAppeal {
+  const MyAppeal({
+    required this.id,
+    required this.status,
+    required this.body,
+    required this.decisionNote,
+    required this.createdAt,
+  });
+
+  final String id;
+  final AppealStatus status;
+  final String body;
+
+  /// The moderator's reply, once decided. Null while open.
+  final String? decisionNote;
+  final DateTime createdAt;
+
+  factory MyAppeal.fromJson(Map<String, dynamic> json) => MyAppeal(
+    id: json['id'] as String,
+    status: AppealStatus.fromWire(json['status'] as String),
+    body: json['body'] as String,
+    decisionNote: json['decisionNote'] as String?,
+    createdAt: DateTime.parse(json['createdAt'] as String),
+  );
+}

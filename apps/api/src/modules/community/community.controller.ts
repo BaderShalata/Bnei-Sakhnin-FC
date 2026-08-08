@@ -1,9 +1,25 @@
 import { Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
-import { ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
+import {
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiProperty,
+  ApiTags,
+} from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 
 import { CurrentUser, Public, type AuthenticatedUser } from '@/shared/authz/authz.decorators';
 import { AppealsService } from './appeals.service';
+import {
+  AppealableDecisionDto,
+  AppealFiledDto,
+  CommentCreatedDto,
+  FeedDto,
+  LikeResultDto,
+  PostCreatedDto,
+  PostDetailDto,
+} from './community.responses';
+import { OkDto } from '@/shared/http/ok.dto';
 import { CommunityService } from './community.service';
 
 const REPORT_REASONS = [
@@ -98,12 +114,13 @@ export class CommunityController {
       'Pinned posts first, then newest. Blocked supporters are filtered in both ' +
       'directions — a block that works one way is one somebody can watch you through.',
   })
+  @ApiOkResponse({ type: FeedDto })
   feed(
     @CurrentUser() user?: AuthenticatedUser,
     @Query('matchId') matchId?: string,
     @Query('cursor') cursor?: string,
     @Query('limit') limit?: number,
-  ) {
+  ): Promise<FeedDto> {
     return this.community.feed(user?.id ?? null, {
       ...(matchId ? { matchId } : {}),
       ...(cursor ? { cursor } : {}),
@@ -114,7 +131,11 @@ export class CommunityController {
   @Get('posts/:id')
   @Public()
   @ApiOperation({ summary: 'A post and its comments' })
-  post(@Param('id') id: string, @CurrentUser() user?: AuthenticatedUser) {
+  @ApiOkResponse({ type: PostDetailDto })
+  post(
+    @Param('id') id: string,
+    @CurrentUser() user?: AuthenticatedUser,
+  ): Promise<PostDetailDto> {
     return this.community.post(id, user?.id ?? null);
   }
 
@@ -126,7 +147,11 @@ export class CommunityController {
       'it trip the word list. Putting the word list first would let somebody suspended for ' +
       'abuse learn which words the filter catches, one attempt at a time.',
   })
-  create(@Body() dto: CreatePostDto, @CurrentUser() user: AuthenticatedUser) {
+  @ApiCreatedResponse({ type: PostCreatedDto })
+  create(
+    @Body() dto: CreatePostDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<PostCreatedDto> {
     return this.community.createPost(user.id, dto.body, {
       ...(dto.matchId ? { matchId: dto.matchId } : {}),
       ...(dto.imageAssetId ? { imageAssetId: dto.imageAssetId } : {}),
@@ -135,17 +160,19 @@ export class CommunityController {
 
   @Delete('posts/:id')
   @ApiOperation({ summary: 'Delete your own post' })
-  remove(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+  @ApiOkResponse({ type: OkDto })
+  remove(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser): Promise<OkDto> {
     return this.community.deleteOwnPost(user.id, id);
   }
 
   @Post('posts/:id/comments')
   @ApiOperation({ summary: 'Comment, or reply to a comment' })
+  @ApiCreatedResponse({ type: CommentCreatedDto })
   comment(
     @Param('id') id: string,
     @Body() dto: CreateCommentDto,
     @CurrentUser() user: AuthenticatedUser,
-  ) {
+  ): Promise<CommentCreatedDto> {
     return this.community.comment(user.id, id, dto.body, dto.parentId);
   }
 
@@ -156,7 +183,11 @@ export class CommunityController {
       'A toggle rather than two endpoints: the client’s idea of the current state is the ' +
       'thing most likely to be stale.',
   })
-  like(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+  @ApiCreatedResponse({ type: LikeResultDto })
+  like(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<LikeResultDto> {
     return this.community.toggleLike(user.id, id);
   }
 
@@ -167,21 +198,23 @@ export class CommunityController {
       'One report per supporter per item. Reporting the same post ten times is one ' +
       'supporter, not ten reports.',
   })
+  @ApiCreatedResponse({ type: OkDto })
   reportPost(
     @Param('id') id: string,
     @Body() dto: ReportDto,
     @CurrentUser() user: AuthenticatedUser,
-  ) {
+  ): Promise<OkDto> {
     return this.community.report(user.id, { postId: id }, dto.reason, dto.detail);
   }
 
   @Post('comments/:id/report')
   @ApiOperation({ summary: 'Report a comment' })
+  @ApiCreatedResponse({ type: OkDto })
   reportComment(
     @Param('id') id: string,
     @Body() dto: ReportDto,
     @CurrentUser() user: AuthenticatedUser,
-  ) {
+  ): Promise<OkDto> {
     return this.community.report(user.id, { commentId: id }, dto.reason, dto.detail);
   }
 
@@ -191,13 +224,21 @@ export class CommunityController {
     description:
       'They stop seeing you too. A one-way block is one somebody can watch you through.',
   })
-  block(@Param('userId') userId: string, @CurrentUser() user: AuthenticatedUser) {
+  @ApiCreatedResponse({ type: OkDto })
+  block(
+    @Param('userId') userId: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<OkDto> {
     return this.community.block(user.id, userId);
   }
 
   @Delete('block/:userId')
   @ApiOperation({ summary: 'Unblock somebody' })
-  unblock(@Param('userId') userId: string, @CurrentUser() user: AuthenticatedUser) {
+  @ApiOkResponse({ type: OkDto })
+  unblock(
+    @Param('userId') userId: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<OkDto> {
     return this.community.unblock(user.id, userId);
   }
 
@@ -208,7 +249,8 @@ export class CommunityController {
       'The honest version of content silently disappearing: what was decided, why, and ' +
       'what the answer to the appeal was. Only decisions that targeted the caller.',
   })
-  myAppeals(@CurrentUser() user: AuthenticatedUser) {
+  @ApiOkResponse({ type: [AppealableDecisionDto] })
+  myAppeals(@CurrentUser() user: AuthenticatedUser): Promise<AppealableDecisionDto[]> {
     return this.appeals.mine(user.id);
   }
 
@@ -219,7 +261,11 @@ export class CommunityController {
       'One appeal per decision, ever — the constraint is the policy. The decision must ' +
       'have targeted the caller, and only hide, remove and suspend can be appealed.',
   })
-  fileAppeal(@Body() dto: FileAppealDto, @CurrentUser() user: AuthenticatedUser) {
+  @ApiCreatedResponse({ type: AppealFiledDto })
+  fileAppeal(
+    @Body() dto: FileAppealDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<AppealFiledDto> {
     return this.appeals.file(user.id, dto.moderationEventId, dto.body);
   }
 }

@@ -9,6 +9,54 @@ This project will adopt [Semantic Versioning](https://semver.org/) from the firs
 
 ## [Unreleased]
 
+### The unblocked remainder, finished (2026-08-08)
+
+Every engineering item that did not depend on the club was taken to done. What is left on
+the list now genuinely needs someone else — billing, credential rotation, Firebase keys,
+real data, the launch gates, the erasure policy, and the wallet-signing certificates.
+
+#### The contract now describes every response, not just the admin's
+
+- Response models for all remaining public endpoints — football (squad, standings, match
+  detail, next match), content, search, shop (catalogue, basket, quote, checkout),
+  community feed and posts, polls, predictions, loyalty, membership, notifications,
+  follows, ticketing, and the gate/scan surface. **133 operations; the only two without a
+  JSON response model are the payment webhook (provider-facing) and the wallet pass (a
+  file, not JSON) — both deliberate.** 188 schemas.
+- Modelling the ticket checkout **caught a real divergence**: the fresh path and the
+  idempotent-replay path returned different JSON — the replay was missing `currency` — so
+  a supporter double-tapping "pay" got the same fact in two shapes. Both now return the
+  same `describe()` result. This is the contract doing exactly what it is for.
+
+#### Admin account lookup (#10)
+
+- `/admin/users?email=` — read-only, `user.read`, for whoever answers support email: find
+  an account, see status, verification, lockout, community suspension, active-session
+  count, last sign-in. **Every search is audited with the query and who ran it** — a
+  privileged read of personal data should leave a trail. Read-only by design; the writes
+  that exist live on their own screens with their own permissions. Admin page at
+  `/users`, with the nav entry moved out of the "planned but not built" list it had sat
+  in since Phase 3.
+
+#### Mobile appeal surface (#7)
+
+- The supporter side of the appeal workflow whose API shipped on 2026-08-07: a
+  "Moderation & appeals" screen off the account tab showing decisions that targeted them
+  (hidden/removed post, suspension), with a reason and a filing sheet. Filed appeals show
+  their status and the moderator's reply. Flag-aware the same way the feed is — a 404
+  reads as "not launched yet", never an error. The row is always present because a
+  moderated supporter needs the route to exist regardless of a flag the app does not
+  hold.
+
+#### Wallet-pass button (#11)
+
+- An "Add to phone wallet" button on each ticket that handles the API's 503 gracefully —
+  a new `unavailable` error code maps the server's `SERVICE_UNAVAILABLE` to a plain "not
+  available yet" over a still-working ticket, never a red error. Debug-gated for now, the
+  same call as the design-system row: the flow is complete and exercised, but no supporter
+  is shown a button that cannot yet succeed. It ships to everyone by deleting one guard
+  once the club's signing certificates exist.
+
 ### The engineering backlog, cleared to its gates (2026-08-07)
 
 Every open engineering thread taken to a defensible state in one pass. Two were

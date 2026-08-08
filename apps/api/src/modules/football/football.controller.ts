@@ -3,7 +3,14 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { Public } from '@/shared/authz/authz.decorators';
 import { isLocale, parseAcceptLanguage } from '../content/locale';
-import { MatchViewDto } from './football.responses';
+import {
+  MatchDetailDto,
+  MatchViewDto,
+  PlayerDetailDto,
+  SquadDto,
+  StaffViewDto,
+  StandingsTableDto,
+} from './football.responses';
 import { FootballService } from './football.service';
 import { SquadService } from './squad.service';
 import { StandingsService } from './standings.service';
@@ -30,7 +37,14 @@ export class FootballController {
     summary: 'The match in progress, or the next scheduled one',
     description: 'A live match outranks an upcoming one.',
   })
-  next(@Query('locale') locale?: string, @Headers('accept-language') accept?: string) {
+  @ApiOkResponse({
+    type: MatchViewDto,
+    description: 'Null between seasons — a legitimate answer, not an error',
+  })
+  next(
+    @Query('locale') locale?: string,
+    @Headers('accept-language') accept?: string,
+  ): Promise<MatchViewDto | null> {
     return this.football.nextMatch(this.locale(locale, accept));
   }
 
@@ -70,25 +84,34 @@ export class FootballController {
     summary: 'The current squad, grouped by position',
     description: 'Goalkeepers first, then out from the back. Empty positions are omitted.',
   })
-  squadList(@Query('locale') locale?: string, @Headers('accept-language') accept?: string) {
+  @ApiOkResponse({ type: SquadDto })
+  squadList(
+    @Query('locale') locale?: string,
+    @Headers('accept-language') accept?: string,
+  ): Promise<SquadDto> {
     return this.squad.squad(this.locale(locale, accept));
   }
 
   @Get('players/:slug')
   @Public()
   @ApiOperation({ summary: 'One player' })
+  @ApiOkResponse({ type: PlayerDetailDto })
   player(
     @Param('slug') slug: string,
     @Query('locale') locale?: string,
     @Headers('accept-language') accept?: string,
-  ) {
+  ): Promise<PlayerDetailDto> {
     return this.squad.player(slug, this.locale(locale, accept));
   }
 
   @Get('staff')
   @Public()
   @ApiOperation({ summary: 'Coaching and technical staff' })
-  staffList(@Query('locale') locale?: string, @Headers('accept-language') accept?: string) {
+  @ApiOkResponse({ type: [StaffViewDto] })
+  staffList(
+    @Query('locale') locale?: string,
+    @Headers('accept-language') accept?: string,
+  ): Promise<StaffViewDto[]> {
     return this.squad.staff(this.locale(locale, accept));
   }
 
@@ -100,10 +123,11 @@ export class FootballController {
       'Goal difference is derived, not stored, so it cannot disagree with the two columns ' +
       'beside it. Point deductions are reported separately so the table explains itself.',
   })
+  @ApiOkResponse({ type: StandingsTableDto })
   standingsTable(
     @Query('locale') locale?: string,
     @Headers('accept-language') accept?: string,
-  ) {
+  ): Promise<StandingsTableDto> {
     return this.standings.table(this.locale(locale, accept));
   }
 
@@ -115,11 +139,12 @@ export class FootballController {
       'Deleted events are excluded. Corrections are made by replacing an event rather ' +
       'than editing it, so a supporter never sees a goal silently vanish.',
   })
+  @ApiOkResponse({ type: MatchDetailDto })
   matchDetailById(
     @Param('id') id: string,
     @Query('locale') locale?: string,
     @Headers('accept-language') accept?: string,
-  ) {
+  ): Promise<MatchDetailDto> {
     return this.matchDetail.detail(id, this.locale(locale, accept));
   }
 }

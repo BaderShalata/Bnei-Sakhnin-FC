@@ -645,6 +645,65 @@ class AppLocalizationsAr extends AppLocalizations {
       'ستظهر تذاكرك في محفظتك فور تأكيد الدفع.';
 
   @override
+  String get walletAddToPhone => 'أضِف إلى محفظة الهاتف';
+
+  @override
+  String get walletPassUnavailable =>
+      'بطاقات المحفظة غير متاحة بعد. تذكرتك تعمل من هذه الشاشة كالمعتاد.';
+
+  @override
+  String get appealsTitle => 'الإشراف والاعتراضات';
+
+  @override
+  String get appealsIntro =>
+      'القرارات التي اتخذها المشرفون بشأن منشوراتك، وأي اعتراضات قدّمتها.';
+
+  @override
+  String get appealsEmpty =>
+      'لا شيء هنا. لم تُتخذ أي قرارات إشرافية بشأن حسابك.';
+
+  @override
+  String get appealActionHide => 'أُخفي أحد منشوراتك';
+
+  @override
+  String get appealActionRemove => 'حُذف أحد منشوراتك';
+
+  @override
+  String get appealActionSuspend => 'تم إيقافك عن النشر';
+
+  @override
+  String get appealFileButton => 'اعترِض على هذا';
+
+  @override
+  String get appealFileTitle => 'الاعتراض على القرار';
+
+  @override
+  String get appealFileHint =>
+      'اشرح لماذا تعتقد أن القرار كان خاطئًا. سيقرأ هذا أحد المشرفين.';
+
+  @override
+  String get appealSubmit => 'إرسال الاعتراض';
+
+  @override
+  String get appealStatusOpen => 'الاعتراض قيد المراجعة';
+
+  @override
+  String get appealStatusUpheld => 'تمت مراجعة الاعتراض — القرار قائم';
+
+  @override
+  String get appealStatusOverturned => 'قُبل الاعتراض — أُلغي القرار';
+
+  @override
+  String get appealYourWords => 'ما قلته';
+
+  @override
+  String get appealModeratorReply => 'رد المشرف';
+
+  @override
+  String get appealTooShort =>
+      'اكتب المزيد قليلًا — يحتاج المشرف إلى معرفة وجهة نظرك.';
+
+  @override
   String get ticketsMyTickets => 'تذاكري';
 
   @override

@@ -74,6 +74,20 @@ class CommunityRepository {
 
   Future<void> block(String userId) =>
       _api.post<Map<String, dynamic>>('/community/block/$userId');
+
+  /// Moderation decisions that targeted the caller, with any appeal already filed.
+  Future<List<AppealableDecision>> myAppeals() async {
+    final data = await _api.get<List<dynamic>>('/community/appeals/mine');
+    return data
+        .map((d) => AppealableDecision.fromJson(d as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> fileAppeal(String moderationEventId, String body) =>
+      _api.post<Map<String, dynamic>>(
+        '/community/appeals',
+        body: {'moderationEventId': moderationEventId, 'body': body},
+      );
 }
 
 final communityRepositoryProvider = Provider<CommunityRepository>(

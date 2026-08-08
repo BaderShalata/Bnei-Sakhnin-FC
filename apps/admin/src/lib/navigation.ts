@@ -25,6 +25,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: '/tickets', labelKey: 'Tickets', permission: 'ticket.read' },
   { href: '/store', labelKey: 'Shop', permission: 'product.manage' },
   { href: '/community', labelKey: 'Moderation', permission: 'community.moderate' },
+  { href: '/users', labelKey: 'Accounts', permission: 'user.read' },
   { href: '/refunds', labelKey: 'Refunds', permission: 'order.read' },
   { href: '/flags', labelKey: 'Feature flags', permission: 'feature_flag.manage' },
   { href: '/audit', labelKey: 'Audit log', permission: 'audit.read' },
@@ -37,8 +38,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
  * yet" — it reads as broken software, and the person clicking it cannot tell which. These
  * are listed here so the omission stays visible in code review rather than being forgotten,
  * and each one moves into NAV_ITEMS on the day its screen exists.
- *
- *   /users      user.read             Phase 3
+
  */
 
 export function visibleNavItems(permissions: readonly string[]): NavItem[] {

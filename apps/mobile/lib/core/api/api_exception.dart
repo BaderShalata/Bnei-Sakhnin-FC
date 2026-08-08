@@ -9,6 +9,10 @@ enum ApiErrorCode {
   notFound,
   conflict,
   rateLimited,
+  /// A feature that exists but is not configured yet — wallet passes before the club's
+  /// signing certificates arrive. Distinct from `internal` because it is not a fault and
+  /// retrying will not help: the honest message is "not available yet", not "try again".
+  unavailable,
   offline,
   internal;
 
@@ -19,6 +23,7 @@ enum ApiErrorCode {
     'NOT_FOUND' => ApiErrorCode.notFound,
     'CONFLICT' => ApiErrorCode.conflict,
     'RATE_LIMITED' => ApiErrorCode.rateLimited,
+    'SERVICE_UNAVAILABLE' => ApiErrorCode.unavailable,
     // Anything else — including codes added to the API after this was written — becomes
     // `internal`, which is retryable and says "something went wrong". That is the right
     // default for an unknown server-side failure, so a new code is safe by construction

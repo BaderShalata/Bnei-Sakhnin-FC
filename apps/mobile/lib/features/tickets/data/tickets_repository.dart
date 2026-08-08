@@ -47,6 +47,16 @@ class TicketsRepository {
         .map((t) => MyTicket.fromJson(t as Map<String, dynamic>))
         .toList();
   }
+
+  /// Request a phone-wallet pass for one of the caller's tickets.
+  ///
+  /// The API answers 503 until the club completes pass signing setup — the Apple
+  /// certificate and Google issuer account are external dependencies. That surfaces here
+  /// as `ApiErrorCode.unavailable`, which the caller shows as "not available yet" rather
+  /// than an error: nothing is broken, the feature simply is not switched on.
+  Future<void> requestWalletPass(String ticketId) async {
+    await _api.get<Map<String, dynamic>>('/tickets/mine/$ticketId/wallet-pass');
+  }
 }
 
 final ticketsRepositoryProvider = Provider<TicketsRepository>(

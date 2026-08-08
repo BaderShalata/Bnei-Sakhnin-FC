@@ -1,10 +1,11 @@
 import { Controller, Get, Headers, Param, Query } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 import { Type } from 'class-transformer';
 
 import { Public } from '@/shared/authz/authz.decorators';
 import { ContentService } from './content.service';
+import { ArticleDetailDto, ArticlePageDto } from './content.responses';
 import { isLocale, parseAcceptLanguage } from './locale';
 
 class ListArticlesQuery {
@@ -55,10 +56,11 @@ export class ContentController {
       'Cursor-paginated. Offset pagination would show duplicates when an article is ' +
       'published mid-scroll, which on match day is the normal case.',
   })
+  @ApiOkResponse({ type: ArticlePageDto })
   async list(
     @Query() query: ListArticlesQuery,
     @Headers('accept-language') acceptLanguage?: string,
-  ) {
+  ): Promise<ArticlePageDto> {
     return this.content.list({
       locale: this.resolveLocale(query.locale, acceptLanguage),
       limit: query.limit ?? 20,
@@ -70,11 +72,12 @@ export class ContentController {
   @Get('articles/:slug')
   @Public()
   @ApiOperation({ summary: 'A single published article' })
+  @ApiOkResponse({ type: ArticleDetailDto })
   async bySlug(
     @Param('slug') slug: string,
     @Query('locale') locale?: string,
     @Headers('accept-language') acceptLanguage?: string,
-  ) {
+  ): Promise<ArticleDetailDto> {
     return this.content.bySlug(slug, this.resolveLocale(locale, acceptLanguage));
   }
 }

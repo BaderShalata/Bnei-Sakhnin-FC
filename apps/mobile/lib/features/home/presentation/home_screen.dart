@@ -13,6 +13,7 @@ import '../../engagement/presentation/points_screen.dart';
 import '../../membership/presentation/membership_screen.dart';
 import '../../tickets/presentation/wallet_screen.dart';
 import '../../matches/presentation/matches_screen.dart';
+import '../../community/presentation/appeals_screen.dart';
 import '../../community/presentation/community_screen.dart';
 import '../../news/presentation/news_feed_screen.dart';
 import '../../shop/presentation/shop_screen.dart';
@@ -272,6 +273,20 @@ class _AccountView extends ConsumerWidget {
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const NotificationSettingsScreen(),
+                    ),
+                  ),
+                ),
+                const Divider(),
+                // The screen decides for itself whether the community is switched on — a
+                // 404 reads as "not launched yet", the same as the feed — so this row is
+                // always present rather than gated on a flag the app does not hold. A
+                // supporter who was moderated needs the route to exist.
+                _AccountRow(
+                  icon: Icons.gavel_outlined,
+                  label: l10n.appealsTitle,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const AppealsScreen(),
                     ),
                   ),
                 ),

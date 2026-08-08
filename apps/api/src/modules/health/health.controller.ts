@@ -4,6 +4,24 @@ import { PrismaService } from '@/shared/database/prisma.service';
 import { Public } from '@/shared/authz/authz.decorators';
 import { MailService } from '@/shared/mail/mail.service';
 
+export class LiveDto {
+  @ApiProperty({ enum: ['ok'] })
+  status!: 'ok';
+
+  @ApiProperty() uptime!: number;
+}
+
+export class ReadyDto {
+  @ApiProperty({ enum: ['ok', 'degraded'] })
+  status!: 'ok' | 'degraded';
+
+  @ApiProperty({
+    type: 'object',
+    additionalProperties: { type: 'string', enum: ['ok', 'failing'] },
+  })
+  checks!: Record<string, 'ok' | 'failing'>;
+}
+
 export class WorkHealthDto {
   @ApiProperty({ enum: ['ok', 'behind'] })
   status!: 'ok' | 'behind';
@@ -34,7 +52,8 @@ export class HealthController {
 
   @Get('live')
   @ApiOperation({ summary: 'Liveness probe — is the process running' })
-  live(): { status: 'ok'; uptime: number } {
+  @ApiOkResponse({ type: LiveDto })
+  live(): LiveDto {
     return { status: 'ok', uptime: Math.floor(process.uptime()) };
   }
 
@@ -102,10 +121,8 @@ export class HealthController {
 
   @Get('ready')
   @ApiOperation({ summary: 'Readiness probe — can the process serve traffic' })
-  async ready(): Promise<{
-    status: 'ok' | 'degraded';
-    checks: Record<string, 'ok' | 'failing'>;
-  }> {
+  @ApiOkResponse({ type: ReadyDto })
+  async ready(): Promise<ReadyDto> {
     const [database, smtp] = await Promise.all([
       this.prisma.ping().then((ok) => (ok ? ('ok' as const) : ('failing' as const))),
       this.mail.verifyConnection().then((ok) => (ok ? ('ok' as const) : ('failing' as const))),
