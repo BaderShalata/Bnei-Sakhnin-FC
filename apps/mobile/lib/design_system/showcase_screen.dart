@@ -5,6 +5,7 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 import '../l10n/app_localizations.dart';
 import '../main.dart';
 import 'app_theme.dart';
+import 'brand.dart';
 import 'state_views.dart';
 
 /// The design-system showcase.
@@ -46,6 +47,56 @@ class ShowcaseScreen extends ConsumerWidget {
                 _Swatch('warning', colours.warning, ''),
                 _Swatch('danger', theme.colorScheme.error, ''),
                 _Swatch('info', colours.info, ''),
+              ],
+            ),
+          ),
+
+          _Section(
+            title: l10n.sectionImagery,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // The club's own photography under the mandatory scrim. Shown here so
+                // sign-off covers text-over-imagery contrast in every locale and theme,
+                // exactly like every other primitive on this screen.
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
+                  child: SizedBox(
+                    height: 120,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        PhotoBackdrop(
+                          asset: BrandAsset.fansTifo,
+                          scrimTop: SakhninTokens.red900.withValues(
+                            alpha: 0.86,
+                          ),
+                          scrimBottom: SakhninTokens.surfaceBgDark.withValues(
+                            alpha: 0.96,
+                          ),
+                        ),
+                        Center(
+                          child: Text(
+                            'PhotoBackdrop — fans_tifo',
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: SakhninTokens.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: SakhninTokens.space3),
+                BrandHero(
+                  image: BrandAsset.stadium,
+                  child: Text(
+                    'BrandHero — stadium',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: SakhninTokens.white,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

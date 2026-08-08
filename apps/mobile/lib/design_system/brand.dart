@@ -14,6 +14,80 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 abstract final class BrandAsset {
   static const crest = 'assets/brand/crest.png';
   static const horse = 'assets/brand/horse.png';
+
+  /// The club's own photography, carried over from the legacy app's bundle.
+  ///
+  /// Real Sakhnin supporters and the real Doha Stadium — not stock. The website's
+  /// generated stadium backdrop was deliberately not adopted: it shows a crowd in another
+  /// club's colours, and a supporter knows their own stand when they see it.
+  static const fansTifo = 'assets/brand/fans_tifo.jpg';
+  static const fansStand = 'assets/brand/fans_stand.jpg';
+  static const fansCrowd = 'assets/brand/fans_crowd.jpg';
+  static const stadium = 'assets/brand/stadium.jpg';
+}
+
+/// A bundled club photograph filling its parent, under a scrim.
+///
+/// The scrim is not decoration and not optional — the design system makes a gradient
+/// mandatory behind text over imagery (DESIGN_SYSTEM §2.6), because a white headline over
+/// an un-scrimmed crowd photo is unreadable exactly where a flag happens to be white. The
+/// surface chooses the scrim pair, so a match-day surface can darken toward its own
+/// near-black and a brand-red surface toward its own red.
+///
+/// Excluded from semantics: these photographs set atmosphere behind real content and
+/// carry no information a screen-reader user needs announced.
+class PhotoBackdrop extends StatelessWidget {
+  const PhotoBackdrop({
+    super.key,
+    required this.asset,
+    required this.scrimTop,
+    required this.scrimBottom,
+    this.alignment = Alignment.center,
+    this.zoom = 1,
+  });
+
+  final String asset;
+  final Color scrimTop;
+  final Color scrimBottom;
+
+  /// Which part of the photograph survives the crop. Non-directional on purpose: a
+  /// photograph is like the crest, not like the watermark — mirroring or re-anchoring it
+  /// per locale would show a different picture, not the same one mirrored.
+  final AlignmentGeometry alignment;
+
+  /// Enlarges the photo inside its box, anchored at [alignment]. `cover` alone shows the
+  /// whole shorter axis, and some photographs carry things on their far edge — pitch-side
+  /// advertising, a photographer's watermark — that a surface wants cropped away, not
+  /// merely scrimmed.
+  final double zoom;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      ClipRect(
+        child: Transform.scale(
+          scale: zoom,
+          alignment: alignment,
+          child: Image.asset(
+            asset,
+            fit: BoxFit.cover,
+            alignment: alignment,
+            excludeFromSemantics: true,
+          ),
+        ),
+      ),
+      DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [scrimTop, scrimBottom],
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 /// `gradient.brand` from the tokens — `#D80000 → #8F0000` at 135°.
@@ -48,8 +122,9 @@ class Crest extends StatelessWidget {
       BrandAsset.crest,
       width: size,
       height: size,
-      // The crest is drawn on white. On a dark surface it keeps its own white shield, which
-      // is correct — it is a crest, not an icon, and recolouring it would be wrong.
+      // Transparent background (the legacy export's white field is knocked out), so the
+      // crest sits directly on the red app bar. The shield keeps its own white interior,
+      // which is correct — it is a crest, not an icon, and recolouring it would be wrong.
       filterQuality: FilterQuality.medium,
     ),
   );
@@ -154,11 +229,22 @@ class FeaturedBadge extends StatelessWidget {
 /// every card is a hero has no hero, and the brand gradient stops meaning "this one" the
 /// moment it is applied to everything.
 class BrandHero extends StatelessWidget {
-  const BrandHero({super.key, required this.child, this.height, this.onTap});
+  const BrandHero({
+    super.key,
+    required this.child,
+    this.height,
+    this.onTap,
+    this.image,
+  });
 
   final Widget child;
   final double? height;
   final VoidCallback? onTap;
+
+  /// A [BrandAsset] photograph behind the content. When set, the photo (scrimmed toward
+  /// the brand reds) replaces the horse watermark — a real picture and a watermark
+  /// stacked on one card compete rather than compose.
+  final String? image;
 
   @override
   Widget build(BuildContext context) {
@@ -173,16 +259,28 @@ class BrandHero extends StatelessWidget {
             decoration: const BoxDecoration(gradient: brandGradient),
             child: Stack(
               children: [
-                const Positioned.fill(
-                  // White, and stronger than the default: it is the only texture on an
-                  // otherwise flat gradient, and it has to survive being 200 pixels wide
-                  // behind a headline without competing with it.
-                  child: HorseWatermark(
-                    opacity: 0.16,
-                    size: 240,
-                    tint: Colors.white,
+                if (image != null)
+                  Positioned.fill(
+                    child: PhotoBackdrop(
+                      asset: image!,
+                      // Toward the same reds the gradient underneath is made of, so the
+                      // card stays unmistakably a brand surface with the photo showing
+                      // through it — the darker stop at the bottom, where the text sits.
+                      scrimTop: SakhninTokens.red500.withValues(alpha: 0.72),
+                      scrimBottom: SakhninTokens.red700.withValues(alpha: 0.88),
+                    ),
+                  )
+                else
+                  const Positioned.fill(
+                    // White, and stronger than the default: it is the only texture on an
+                    // otherwise flat gradient, and it has to survive being 200 pixels wide
+                    // behind a headline without competing with it.
+                    child: HorseWatermark(
+                      opacity: 0.16,
+                      size: 240,
+                      tint: Colors.white,
+                    ),
                   ),
-                ),
                 Padding(
                   padding: const EdgeInsets.all(SakhninTokens.space5),
                   child: child,
