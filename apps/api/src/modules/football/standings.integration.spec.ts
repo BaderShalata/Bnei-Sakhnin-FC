@@ -126,4 +126,34 @@ describe('league table against the results (integration)', () => {
     }
     expect(behind).toEqual([]);
   });
+
+  it('the summer-break fallback has a table to fall back to', async () => {
+    // The service shows the previous season's final table while the current season has no
+    // played match (standings.service.ts). That behaviour is only as good as the data
+    // behind it: if the current season is unplayed, SOME season of the same competition
+    // must hold a real table, or the screen is fourteen rows of zeros all summer.
+    const current = await prisma.season.findFirst({ where: { isCurrent: true } });
+    if (!current) return;
+
+    const currentRows = await prisma.standingRow.findMany({
+      where: { seasonId: current.id },
+      select: { played: true },
+    });
+    const currentUnplayed = currentRows.every((row) => row.played === 0);
+    if (!currentUnplayed) return; // The season is underway; the fallback is dormant.
+
+    const previous = await prisma.season.findFirst({
+      where: {
+        competitionId: current.competitionId,
+        standings: { some: { played: { gt: 0 } } },
+      },
+      orderBy: { label: 'desc' },
+    });
+    expect(previous, 'no previous season with a played table').not.toBeNull();
+    expect(previous!.label < current.label).toBe(true);
+
+    const rows = await prisma.standingRow.findMany({ where: { seasonId: previous!.id } });
+    // A final table is a full league, not a fragment.
+    expect(rows.length).toBeGreaterThanOrEqual(14);
+  });
 });

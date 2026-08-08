@@ -32,7 +32,10 @@ async function main(): Promise<void> {
   });
   if (players.length === 0) throw new Error('No players. Run db:seed-squad first.');
 
-  await prisma.poll.deleteMany({ where: { matchId: match.id, type: 'motm' } });
+  // Every seeded MOTM poll, not only this match's: "most recent finished match" moves
+  // whenever the fixtures are re-seeded, and a poll left behind on the previous most
+  // recent match keeps showing whatever squad existed when it was created.
+  await prisma.poll.deleteMany({ where: { type: 'motm' } });
 
   const pollId = uuidv7();
   await prisma.poll.create({

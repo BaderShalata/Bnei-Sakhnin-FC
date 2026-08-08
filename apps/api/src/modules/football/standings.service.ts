@@ -29,17 +29,42 @@ export class StandingsService {
   async table(
     locale: string,
   ): Promise<{ competition: string | null; season: string | null; rows: StandingRowView[] }> {
-    const season = await this.prisma.season.findFirst({
+    let season = await this.prisma.season.findFirst({
       where: { isCurrent: true },
       include: { competition: { include: { translations: true } } },
     });
     if (!season) return { competition: null, season: null, rows: [] };
 
-    const rows = await this.prisma.standingRow.findMany({
+    let rows = await this.prisma.standingRow.findMany({
       where: { seasonId: season.id },
       orderBy: { position: 'asc' },
       include: { team: { include: { translations: true } } },
     });
+
+    // Between seasons the current season exists but nobody has kicked a ball, and a table
+    // of fourteen zeros tells a supporter nothing. Until the first round is played, show
+    // the previous season's final table under its own honest label — which is what the
+    // football apps supporters already use do during the summer break. The current season
+    // takes over the moment it has a played match, not on a date.
+    if (rows.every((row) => row.played === 0)) {
+      const previous = await this.prisma.season.findFirst({
+        where: {
+          competitionId: season.competitionId,
+          standings: { some: { played: { gt: 0 } } },
+        },
+        // Labels are "2025/26"-shaped, so lexicographic order is chronological order.
+        orderBy: { label: 'desc' },
+        include: { competition: { include: { translations: true } } },
+      });
+      if (previous) {
+        season = previous;
+        rows = await this.prisma.standingRow.findMany({
+          where: { seasonId: previous.id },
+          orderBy: { position: 'asc' },
+          include: { team: { include: { translations: true } } },
+        });
+      }
+    }
 
     const competition = resolveTranslation(season.competition.translations, locale);
 

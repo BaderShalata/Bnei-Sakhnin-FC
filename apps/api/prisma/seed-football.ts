@@ -19,9 +19,10 @@ import { randomUUID } from 'node:crypto';
 const prisma = new PrismaClient();
 
 /**
- * Ligat ha'Al clubs referenced below. All eleven are real 2026/27 top-flight clubs; the
- * league has fourteen, and the three not listed simply do not appear in the matches seeded
- * here. Slugs are stable, so `upsert` updates the existing row rather than adding a second
+ * Ligat ha'Al clubs referenced below. The first eleven are real 2026/27 top-flight clubs
+ * (the league has fourteen; the three not listed do not appear in the matches seeded
+ * here); the last five played 2025/26 and are needed for that season's final table.
+ * Slugs are stable, so `upsert` updates the existing row rather than adding a second
  * copy of a club that is already in the database.
  *
  * 2026/27 club list: https://www.transfermarkt.us/ligat-haal/startseite/wettbewerb/ISR1
@@ -104,6 +105,45 @@ const TEAMS = [
     he: ['הפועל רמת גן גבעתיים', 'הפועל ר"ג'],
     en: ['Hapoel Ramat Gan Givatayim', 'Ramat Gan'],
   },
+
+  // 2025/26 clubs that are not in the 2026/27 league (relegated, or simply not appearing
+  // in the fixtures above). They exist so last season's final table can list all fourteen
+  // of last season's clubs, which is the table the app shows until 2026/27 kicks off.
+  {
+    slug: 'hapoel-tel-aviv',
+    isClub: false,
+    ar: ['هبوعيل تل أبيب', 'هـ. تل أبيب'],
+    he: ['הפועל תל אביב', 'הפועל ת"א'],
+    en: ['Hapoel Tel Aviv', 'H. Tel Aviv'],
+  },
+  {
+    slug: 'hapoel-petah-tikva',
+    isClub: false,
+    ar: ['هبوعيل بيتح تكفا', 'هـ. بيتح تكفا'],
+    he: ['הפועל פתח תקווה', 'הפועל פ"ת'],
+    en: ['Hapoel Petah Tikva', 'H. Petah Tikva'],
+  },
+  {
+    slug: 'ironi-tiberias',
+    isClub: false,
+    ar: ['عيروني طبريا', 'طبريا'],
+    he: ['עירוני טבריה', 'טבריה'],
+    en: ['Ironi Tiberias', 'Tiberias'],
+  },
+  {
+    slug: 'fc-ashdod',
+    isClub: false,
+    ar: ['مـ.ر. أشدود', 'أشدود'],
+    he: ['מ.ס. אשדוד', 'אשדוד'],
+    en: ['FC Ashdod', 'Ashdod'],
+  },
+  {
+    slug: 'maccabi-bnei-reineh',
+    isClub: false,
+    ar: ['مكابي أبناء الرينة', 'الرينة'],
+    he: ['מכבי בני ריינה', 'ריינה'],
+    en: ['Maccabi Bnei Reineh', 'Bnei Reineh'],
+  },
 ];
 
 /**
@@ -144,12 +184,40 @@ const MATCHES: {
 }[] = [
   // ---------------------------------------------------------------------------------
   // 2025/26 — real results. Sakhnin finished 11th overall (P33 W8 D10 L15, 34 pts) and
-  // stayed up; Ashdod and Bnei Reineh went down. These are the season's closing matches,
-  // all played in the relegation round. Each score is cross-checked against two sources.
+  // stayed up; Ashdod and Bnei Reineh went down. These are the season's last FIVE
+  // matches, all in the relegation round — five exactly, because five is the length of
+  // the form guide, so the club's form strip is backed by a real result at every slot.
+  // Each score is cross-checked against two sources.
   //
   //   https://en.wikipedia.org/wiki/2025%E2%80%9326_Israeli_Premier_League
   //   https://www.besoccer.com/team/matches/ihoud-bnei-sakhnin-fc
   // ---------------------------------------------------------------------------------
+  {
+    // Sakhnin 1–1 Ashdod: Mostafa Yosef for Sakhnin, Nehoray Dabush equalised.
+    //   https://www.mykhel.com/football/israeli-ligat-haal-bnei-sakhnin-vs-ashdod-match-2633529/
+    season: '2025/26',
+    home: 'bnei-sakhnin',
+    away: 'fc-ashdod',
+    at: at('2026-04-28'),
+    status: 'finished' as const,
+    hs: 1,
+    as: 1,
+    venue: 'Doha Stadium',
+    round: 'Relegation Round',
+  },
+  {
+    // Sakhnin 0–2 Bnei Reineh.
+    //   https://www.365scores.com/football/match/premier-league-42/bnei-sakhnin-maccabi-bnei-reineh-561-45617-42
+    season: '2025/26',
+    home: 'bnei-sakhnin',
+    away: 'maccabi-bnei-reineh',
+    at: at('2026-05-04'),
+    status: 'finished' as const,
+    hs: 0,
+    as: 2,
+    venue: 'Doha Stadium',
+    round: 'Relegation Round',
+  },
   {
     // Hapoel Jerusalem 1–0 Sakhnin, Matan Hozez 29'.
     //   https://sportsrabbi.com/en/hapoel-jerusalem-blanks-sakhnin-tiberias-downs-netanya-in-thriller-hapoel-haifa-wins-reineh-relegated/
@@ -322,6 +390,8 @@ async function main(): Promise<void> {
         status: match.status,
         homeScore: match.hs ?? null,
         awayScore: match.as ?? null,
+        venueName: match.venue,
+        round: match.round,
       },
       create: {
         id: randomUUID(),
@@ -339,8 +409,200 @@ async function main(): Promise<void> {
     });
   }
   console.log(`  ${MATCHES.length} matches`);
+  await seedTotoCup(teamIds);
+  await seedFinalTable2025_26();
   await seedStandings();
   console.log('Done.');
+}
+
+/**
+ * The Toto Cup — the league cup's group stage fills the August gap between the fixture
+ * list being published and the league kicking off, which is exactly the gap this seed is
+ * run in. Both matches are real:
+ *
+ *   - 4 Aug 2026, away at Ironi Kiryat Shmona, lost 0–1 (18:45 kick-off).
+ *     https://footywow.com/fixtures/1557945-ironi-kiryat-shmona-vs-bnei-sakhnin/
+ *   - 8 Aug 2026, home to Maccabi Haifa at the Doha Stadium, 20:30.
+ *     https://www.sport5.co.il/articles.aspx?FolderID=282&docID=555663
+ *
+ * A separate competition, so the league table never counts a cup match.
+ */
+async function seedTotoCup(teamIds: Map<string, string>): Promise<void> {
+  const competition = await prisma.competition.upsert({
+    where: { slug: 'toto-cup' },
+    update: {},
+    create: { id: randomUUID(), slug: 'toto-cup' },
+  });
+  for (const [locale, name] of [
+    ['ar', 'كأس التوتو'],
+    ['he', 'גביע הטוטו'],
+    ['en', 'Toto Cup'],
+  ] as const) {
+    await prisma.competitionTranslation.upsert({
+      where: { competitionId_locale: { competitionId: competition.id, locale } },
+      update: { name },
+      create: { competitionId: competition.id, locale, name },
+    });
+  }
+
+  const season = await prisma.season.upsert({
+    where: { competitionId_label: { competitionId: competition.id, label: '2026/27' } },
+    update: {},
+    create: {
+      id: randomUUID(),
+      competitionId: competition.id,
+      label: '2026/27',
+      isCurrent: false,
+    },
+  });
+
+  const cupMatches = [
+    {
+      home: 'ironi-kiryat-shmona',
+      away: 'bnei-sakhnin',
+      // 18:45 IDT.
+      at: new Date('2026-08-04T15:45:00.000Z'),
+      status: 'finished' as const,
+      hs: 1,
+      as: 0,
+      venue: 'Kiryat Shmona Municipal Stadium',
+      round: 'Group A',
+    },
+    {
+      home: 'bnei-sakhnin',
+      away: 'maccabi-haifa',
+      // 20:30 IDT.
+      at: new Date('2026-08-08T17:30:00.000Z'),
+      status: 'scheduled' as const,
+      venue: 'Doha Stadium',
+      round: 'Group A',
+    },
+  ];
+
+  for (const match of cupMatches) {
+    const externalRef = `seed:toto:${match.home}:${match.away}`;
+    await prisma.match.upsert({
+      where: { externalRef },
+      update: {
+        kickoffAt: match.at,
+        status: match.status,
+        homeScore: 'hs' in match ? match.hs : null,
+        awayScore: 'as' in match ? match.as : null,
+        venueName: match.venue,
+        round: match.round,
+      },
+      create: {
+        id: randomUUID(),
+        externalRef,
+        seasonId: season.id,
+        homeTeamId: teamIds.get(match.home)!,
+        awayTeamId: teamIds.get(match.away)!,
+        kickoffAt: match.at,
+        status: match.status,
+        homeScore: 'hs' in match ? match.hs : null,
+        awayScore: 'as' in match ? match.as : null,
+        venueName: match.venue,
+        round: match.round,
+      },
+    });
+  }
+  console.log(`  ${cupMatches.length} Toto Cup matches`);
+}
+
+/**
+ * The 2025/26 final table — the league's official closing figures for all fourteen clubs.
+ *
+ * Entered from the record rather than generated, which looks like a return to the
+ * hand-written table this file deleted, but is the opposite of it: these are not invented
+ * numbers beside the matches, they are the season's published result, and generating them
+ * is impossible because the database holds five of Sakhnin's 33 matches and at most one of
+ * anyone else's. The one column that CAN be generated still is — the form guide comes from
+ * the seeded results, so the app can never show a form letter that disagrees with the
+ * results page one tap away.
+ *
+ * Order is the published final order (championship round played 36, relegation round 33).
+ * Points are computed as 3W + D minus the deduction the league actually applied — Hapoel
+ * Tel Aviv −2 (crowd trouble at the Tel Aviv derby), Ironi Tiberias −8 — so the stored
+ * points can never disagree with the W/D/L beside them.
+ *
+ *   https://en.wikipedia.org/wiki/2025%E2%80%9326_Israeli_Premier_League
+ *   (final tables; the article sources them to Soccerway and is marked complete)
+ */
+const FINAL_TABLE_2025_26: {
+  slug: string;
+  won: number;
+  drawn: number;
+  lost: number;
+  gf: number;
+  ga: number;
+  deducted?: number;
+}[] = [
+  { slug: 'hapoel-beer-sheva', won: 24, drawn: 7, lost: 5, gf: 79, ga: 38 },
+  { slug: 'beitar-jerusalem', won: 22, drawn: 10, lost: 4, gf: 78, ga: 40 },
+  { slug: 'maccabi-tel-aviv', won: 19, drawn: 9, lost: 8, gf: 72, ga: 46 },
+  { slug: 'hapoel-tel-aviv', won: 18, drawn: 8, lost: 10, gf: 55, ga: 35, deducted: 2 },
+  { slug: 'maccabi-haifa', won: 15, drawn: 10, lost: 11, gf: 66, ga: 47 },
+  { slug: 'hapoel-petah-tikva', won: 9, drawn: 13, lost: 14, gf: 48, ga: 57 },
+  { slug: 'maccabi-netanya', won: 14, drawn: 6, lost: 13, gf: 59, ga: 63 },
+  { slug: 'ironi-kiryat-shmona', won: 11, drawn: 7, lost: 15, gf: 50, ga: 53 },
+  { slug: 'ironi-tiberias', won: 12, drawn: 8, lost: 13, gf: 45, ga: 56, deducted: 8 },
+  { slug: 'hapoel-haifa', won: 8, drawn: 10, lost: 15, gf: 39, ga: 51 },
+  { slug: 'bnei-sakhnin', won: 8, drawn: 10, lost: 15, gf: 28, ga: 49 },
+  { slug: 'hapoel-jerusalem', won: 7, drawn: 10, lost: 16, gf: 26, ga: 43 },
+  { slug: 'fc-ashdod', won: 6, drawn: 10, lost: 17, gf: 38, ga: 62 },
+  { slug: 'maccabi-bnei-reineh', won: 6, drawn: 4, lost: 23, gf: 26, ga: 69 },
+];
+
+async function seedFinalTable2025_26(): Promise<void> {
+  const season = await prisma.season.findFirst({ where: { label: '2025/26' } });
+  if (!season) return;
+
+  const teams = await prisma.team.findMany({ select: { id: true, slug: true } });
+  const teamIdBySlug = new Map(teams.map((t) => [t.slug, t.id]));
+
+  const finished = await prisma.match.findMany({
+    where: { status: 'finished', seasonId: season.id },
+    orderBy: { kickoffAt: 'desc' },
+    select: { homeTeamId: true, awayTeamId: true, homeScore: true, awayScore: true },
+  });
+
+  for (const [index, row] of FINAL_TABLE_2025_26.entries()) {
+    const teamId = teamIdBySlug.get(row.slug);
+    if (!teamId) throw new Error(`Final table references unseeded team: ${row.slug}`);
+
+    // Only as deep as the results this database holds — five for Sakhnin, one or none for
+    // everyone else. Short is honest; a full strip invented for a club whose matches are
+    // not here is the drift the standings tests exist to catch.
+    const recentForm = finished
+      .filter((m) => m.homeTeamId === teamId || m.awayTeamId === teamId)
+      .slice(0, 5)
+      .map((m) => {
+        const home = m.homeTeamId === teamId;
+        const ours = (home ? m.homeScore : m.awayScore) ?? 0;
+        const theirs = (home ? m.awayScore : m.homeScore) ?? 0;
+        return ours > theirs ? 'W' : ours === theirs ? 'D' : 'L';
+      });
+
+    const deducted = row.deducted ?? 0;
+    const fields = {
+      position: index + 1,
+      played: row.won + row.drawn + row.lost,
+      won: row.won,
+      drawn: row.drawn,
+      lost: row.lost,
+      goalsFor: row.gf,
+      goalsAgainst: row.ga,
+      points: row.won * 3 + row.drawn - deducted,
+      pointsDeducted: deducted,
+      recentForm,
+    };
+    await prisma.standingRow.upsert({
+      where: { seasonId_teamId: { seasonId: season.id, teamId } },
+      update: fields,
+      create: { id: randomUUID(), seasonId: season.id, teamId, ...fields },
+    });
+  }
+  console.log(`  ${FINAL_TABLE_2025_26.length} final-table rows (2025/26)`);
 }
 
 main()
