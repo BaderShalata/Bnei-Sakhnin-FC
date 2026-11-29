@@ -14,7 +14,9 @@ import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
-  const SignInScreen({super.key});
+  const SignInScreen({super.key, required this.onContinueAsGuest});
+
+  final VoidCallback onContinueAsGuest;
 
   @override
   ConsumerState<SignInScreen> createState() => _SignInScreenState();
@@ -160,6 +162,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                 ),
                               ),
                         child: Text(l10n.forgotPasswordLink),
+                      ),
+                      TextButton(
+                        onPressed: _busy ? null : widget.onContinueAsGuest,
+                        child: Text(l10n.actionContinueAsGuest),
                       ),
                     ],
                   ),

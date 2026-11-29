@@ -33,6 +33,7 @@
   "fieldPassword": "كلمة المرور",
   "fieldDisplayName": "الاسم المعروض",
   "actionSignIn": "تسجيل الدخول",
+  "actionContinueAsGuest": "المتابعة كضيف",
   "actionSignOut": "تسجيل الخروج",
   "actionCreateAccount": "إنشاء حساب",
   "actionBackToSignIn": "العودة لتسجيل الدخول",

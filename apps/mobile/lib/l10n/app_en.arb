@@ -24,6 +24,7 @@
   "fieldPassword": "Password",
   "fieldDisplayName": "Display name",
   "actionSignIn": "Sign in",
+  "actionContinueAsGuest": "Continue as guest",
   "actionSignOut": "Sign out",
   "actionCreateAccount": "Create account",
   "actionBackToSignIn": "Back to sign in",

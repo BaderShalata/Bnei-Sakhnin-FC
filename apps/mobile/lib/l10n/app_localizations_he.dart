@@ -81,6 +81,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get actionSignIn => 'התחברות';
 
   @override
+  String get actionContinueAsGuest => 'המשך כאורח';
+
+  @override
   String get actionSignOut => 'התנתקות';
 
   @override

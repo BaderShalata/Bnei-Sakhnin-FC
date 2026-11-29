@@ -244,6 +244,12 @@ abstract class AppLocalizations {
   /// **'تسجيل الدخول'**
   String get actionSignIn;
 
+  /// No description provided for @actionContinueAsGuest.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتابعة كضيف'**
+  String get actionContinueAsGuest;
+
   /// No description provided for @actionSignOut.
   ///
   /// In ar, this message translates to:

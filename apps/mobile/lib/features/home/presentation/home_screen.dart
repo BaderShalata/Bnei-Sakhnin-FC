@@ -22,13 +22,15 @@ import '../../squad/presentation/followed_players_screen.dart';
 import '../../settings/presentation/notification_settings_screen.dart';
 import '../../squad/presentation/squad_screen.dart';
 
-/// The signed-in shell.
+/// The supporter app shell.
 ///
 /// News is the first tab because it is the reason most supporters open the app between
 /// match days. The remaining sections arrive in later phases; rather than showing empty
 /// tabs that look broken, only what exists is offered.
 class HomeScreen extends ConsumerStatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.onSignIn});
+
+  final VoidCallback? onSignIn;
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
@@ -76,7 +78,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       (
         icon: Icons.person_outline,
         label: l10n.accountTab,
-        view: const _AccountView(),
+        view: _AccountView(onSignIn: widget.onSignIn),
       ),
     ];
 
@@ -153,7 +155,9 @@ class _AppBarBackdrop extends StatelessWidget {
 }
 
 class _AccountView extends ConsumerWidget {
-  const _AccountView();
+  const _AccountView({required this.onSignIn});
+
+  final VoidCallback? onSignIn;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -162,6 +166,14 @@ class _AccountView extends ConsumerWidget {
     final colours = theme.extension<SakhninColours>()!;
     final state = ref.watch(authControllerProvider);
     final user = state is AuthSignedIn ? state.user : null;
+    if (onSignIn != null && user == null) {
+      return Center(
+        child: FilledButton(
+          onPressed: onSignIn,
+          child: Text(l10n.actionSignIn),
+        ),
+      );
+    }
 
     return ListView(
       padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),

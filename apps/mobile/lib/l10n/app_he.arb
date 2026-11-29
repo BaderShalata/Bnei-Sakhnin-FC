@@ -24,6 +24,7 @@
   "fieldPassword": "סיסמה",
   "fieldDisplayName": "שם תצוגה",
   "actionSignIn": "התחברות",
+  "actionContinueAsGuest": "המשך כאורח",
   "actionSignOut": "התנתקות",
   "actionCreateAccount": "יצירת חשבון",
   "actionBackToSignIn": "חזרה להתחברות",

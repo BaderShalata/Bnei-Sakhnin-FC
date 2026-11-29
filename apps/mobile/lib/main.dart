@@ -128,16 +128,28 @@ class SakhninApp extends ConsumerWidget {
 /// `AuthUnknown` renders a splash rather than the sign-in screen. On cold start we do not
 /// yet know whether the stored token still works, and showing the sign-in form before
 /// finding out would flash it at an already-signed-in supporter on every launch.
-class _RootScreen extends ConsumerWidget {
+class _RootScreen extends ConsumerStatefulWidget {
   const _RootScreen();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_RootScreen> createState() => _RootScreenState();
+}
+
+class _RootScreenState extends ConsumerState<_RootScreen> {
+  bool _browsingAsGuest = false;
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(authControllerProvider);
 
     return switch (state) {
       AuthUnknown() => const _Splash(),
-      AuthSignedOut() => const SignInScreen(),
+      AuthSignedOut() when _browsingAsGuest => HomeScreen(
+        onSignIn: () => setState(() => _browsingAsGuest = false),
+      ),
+      AuthSignedOut() => SignInScreen(
+        onContinueAsGuest: () => setState(() => _browsingAsGuest = true),
+      ),
       AuthSignedIn() => const HomeScreen(),
     };
   }
