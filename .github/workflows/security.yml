@@ -1,0 +1,218 @@
+name: Security
+
+# Phase 0.5 (Containment). See docs/CURRENT_STATE_AUDIT.md §9.1.
+#
+# A live API-Sports key was committed to source and reached git history across three
+# commits before anyone noticed. This workflow makes that failure mode loud.
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  schedule:
+    # Weekly full-history sweep, in case something lands via a path that skips PR checks.
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    # gitleaks-action lists the pull request's commits through the API to scope its scan.
+    # Without pull-requests: read that call returns 403 and the job dies with an
+    # unhandled error — which reads exactly like a leaked secret in the checks list, but
+    # is a permissions gap. The workflow-level default of contents: read is not enough.
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history so a secret introduced in an earlier commit on the branch
+          # is caught, not just the tip.
+          fetch-depth: 0
+
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
+
+  hardcoded-credentials:
+    name: Hardcoded credential patterns
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fail on credentials in source
+        run: |
+          set -uo pipefail
+          rc=0
+
+          check() {
+            local label="$1" pattern="$2"
+            # Exclude docs/ and this workflow: both legitimately quote the compromised
+            # key and the patterns that match it.
+            if matches=$(grep -rniE "$pattern" \
+                  --include='*.swift' --include='*.plist' --include='*.xcconfig' \
+                  --exclude='Local.user.xcconfig*' \
+                  . 2>/dev/null); then
+              echo "::error::${label}"
+              echo "$matches"
+              rc=1
+            fi
+          }
+
+          # The specific key that leaked, so it can never be reintroduced.
+          check "Known-compromised API-Sports key present in source" \
+                '7ed365ad8377071333d5d6a9302e2e44'
+
+          # A 32-char hex literal assigned to an api-key-ish header or variable.
+          check "Possible hardcoded API key in source" \
+                'x-apisports-key.*"[0-9a-f]{32}"'
+
+          if [ "$rc" -ne 0 ]; then
+            echo ""
+            echo "Secrets belong in a git-ignored Local.user.xcconfig, not in source."
+            echo "See docs/CURRENT_STATE_AUDIT.md §9.1."
+          fi
+          exit "$rc"
+
+      - name: Verify secret config files are ignored
+        run: |
+          set -euo pipefail
+          # Discover the files by name rather than checking a hardcoded path.
+          #
+          # The earlier version of this step checked the literal path
+          # "Config/Local.user.xcconfig". When the monorepo restructure moved that file
+          # to legacy/ios-swiftui/Config/, the root-anchored .gitignore rule stopped
+          # matching AND this guard kept passing, because it was asserting about a path
+          # that no longer existed. A guard that goes green when its subject moves is
+          # worse than no guard. Search for the real files instead.
+          rc=0
+          found=0
+          while IFS= read -r f; do
+            found=1
+            rel="${f#./}"
+            if git check-ignore -q "$rel"; then
+              echo "OK: $rel is git-ignored"
+            else
+              echo "::error::$rel is NOT git-ignored — it can be committed by accident"
+              rc=1
+            fi
+          done < <(find . -name 'Local.user.xcconfig' -not -path './.git/*')
+
+          if [ "$found" -eq 0 ]; then
+            echo "note: no Local.user.xcconfig present (expected on a clean CI checkout)"
+          fi
+
+          # Regardless of whether the file exists in this checkout, the ignore rule must.
+          if ! grep -qE '^\s*(\*\*/)?.*Local\.user\.xcconfig\s*$' .gitignore; then
+            echo "::error::.gitignore has no rule for Local.user.xcconfig"
+            rc=1
+          fi
+          exit "$rc"
+
+  storage-deploy-block:
+    name: Cloud Storage deployment block
+    runs-on: ubuntu-latest
+    # Cloud Storage is not enabled on the bnei-sakhnin project and must not be enabled
+    # or deployed. See docs/STORAGE_ASSESSMENT.md. This job fails if the block is
+    # undone without also removing this guard — which forces the decision to be explicit.
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: firebase.json must not declare a storage target
+        run: |
+          set -e
+          if [ ! -f firebase/firebase.json ]; then
+            echo "::error::firebase/firebase.json is missing"; exit 1
+          fi
+          # Match a top-level "storage" key, ignoring the "_comment" prose that mentions it.
+          if grep -qE '^\s*"storage"\s*:' firebase/firebase.json; then
+            echo "::error::firebase.json declares a 'storage' target, but Cloud Storage is blocked."
+            echo "See docs/STORAGE_ASSESSMENT.md §7. To lift the block, answer S1-S4, record an"
+            echo "ADR, and remove this CI guard in the same change."
+            exit 1
+          fi
+          echo "OK: no storage deploy target"
+
+      - name: storage.rules must remain parked
+        run: |
+          set -e
+          if [ -f firebase/storage.rules ]; then
+            echo "::error::firebase/storage.rules is active. It must stay parked as"
+            echo "firebase/storage.rules.BLOCKED while Cloud Storage is disabled."
+            echo "See docs/STORAGE_ASSESSMENT.md §7."
+            exit 1
+          fi
+          if [ ! -f firebase/storage.rules.BLOCKED ]; then
+            echo "::error::firebase/storage.rules.BLOCKED is missing — the parked rules file"
+            echo "was deleted or renamed. Restore it or update this guard deliberately."
+            exit 1
+          fi
+          echo "OK: storage rules parked as .BLOCKED"
+
+      - name: no workflow may deploy storage
+        run: |
+          set -e
+          # Scan every workflow EXCEPT this one. Excluding self is required: this guard
+          # necessarily contains the very pattern it searches for, so including it would
+          # make the job fail against itself.
+          hits=$(grep -rnE 'firebase +deploy' .github/workflows/ --include='*.yml' \
+                   | grep -v '^\.github/workflows/security\.yml:' \
+                   | grep -i 'storage' || true)
+          if [ -n "$hits" ]; then
+            echo "::error::a workflow attempts to deploy Cloud Storage rules"
+            echo "$hits"
+            exit 1
+          fi
+          echo "OK: no storage deploy step"
+
+  dependency-audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Production dependencies only, high and above.
+      #
+      # Dev-tree findings are in build tooling that never reaches a supporter, and mixing
+      # them in triples the count for no change in risk.
+      #
+      # The gate sat at `critical` while eight highs needed major upgrades (NestJS 10 → 11,
+      # Next) — a gate that is red from the day it is added gets ignored, and then so does
+      # the next one. Those upgrades landed on 2026-08-04 and the production audit is
+      # clean, so `high` now passes today and fails the day something real regresses,
+      # which is the only state in which a stricter gate means anything.
+      - name: No high or critical vulnerabilities in shipped dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+  firestore-rules:
+    name: Firestore rules tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install
+        working-directory: firebase
+        run: npm install
+
+      - name: Run rules tests against the emulator
+        working-directory: firebase
+        run: npm test

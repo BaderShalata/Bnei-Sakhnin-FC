@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    // TypeScript strict mode is a brief requirement, and the four below go beyond
+    // `strict`. They exist because the defects this project is built to avoid — silent
+    // nulls, unchecked array access, unhandled cases — are exactly what they catch.
+    //
+    // This file is the single place that decides them. The API had these from its first
+    // commit; the admin did not, which meant the two compilers disagreed about what
+    // "checked" means — a field access that failed the API's gate walked through the
+    // admin's. Module systems, JSX, decorators and paths stay app-specific; strictness
+    // does not.
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true
+  }
+}

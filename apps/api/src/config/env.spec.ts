@@ -1,0 +1,233 @@
+import { describe, expect, it } from 'vitest';
+import { loadEnv } from './env';
+
+/**
+ * These tests exist because the production guards in the env schema are the kind of thing
+ * that silently stops working. A guard nobody tests is a guard nobody can rely on — as
+ * this project already learned when a CI check kept passing against a path that had moved
+ * (see CONTRIBUTING.md).
+ */
+
+const base = {
+  DATABASE_URL: 'postgresql://u:p@localhost:5433/db',
+  REDIS_URL: 'redis://localhost:6380',
+  JWT_SECRET: 'x'.repeat(48),
+  S3_ACCESS_KEY: 'key',
+  S3_SECRET_KEY: 'secret',
+};
+
+describe('loadEnv', () => {
+  it('applies documented defaults in development', () => {
+    const env = loadEnv({ ...base });
+    expect(env.NODE_ENV).toBe('development');
+    expect(env.PORT).toBe(3000);
+    expect(env.DEFAULT_LOCALE).toBe('ar'); // Arabic-first
+    expect(env.CONTENT_IMPORTER_ENABLED).toBe(false);
+    // Zero means "nothing in front of us", which is right locally and wrong the moment a
+    // load balancer exists — at which point every request appears to come from the proxy
+    // and the whole user base shares one rate-limit bucket.
+    expect(env.TRUST_PROXY_HOPS).toBe(0);
+  });
+
+  it('reads "false" as false, which Zod\'s coercion does not', () => {
+    // The bug this replaced: `z.coerce.boolean()` applies JavaScript truthiness to the
+    // string, so every one of these was `true`. Both settings it affected fail in the
+    // dangerous direction — `CONTENT_IMPORTER_ENABLED=false` switched **on** the importer
+    // that must never run, and `S3_FORCE_PATH_STYLE=false` would have produced broken
+    // URLs against real S3 on the day of a deploy.
+    for (const falsey of ['false', 'FALSE', '0', 'no', 'off', ' false ']) {
+      expect(loadEnv({ ...base, CONTENT_IMPORTER_ENABLED: falsey })).toMatchObject({
+        CONTENT_IMPORTER_ENABLED: false,
+      });
+    }
+    for (const truthy of ['true', 'TRUE', '1', 'yes', 'on']) {
+      expect(loadEnv({ ...base, CONTENT_IMPORTER_ENABLED: truthy })).toMatchObject({
+        CONTENT_IMPORTER_ENABLED: true,
+      });
+    }
+  });
+
+  it('refuses a boolean it does not recognise rather than guessing', () => {
+    // Falling back to the default would turn a typo into a setting nobody chose, and the
+    // typo would be invisible precisely because the default is the safe-looking value.
+    expect(() => loadEnv({ ...base, CONTENT_IMPORTER_ENABLED: 'maybe' })).toThrow(
+      /Expected a boolean/,
+    );
+    expect(() => loadEnv({ ...base, S3_FORCE_PATH_STYLE: 'ye' })).toThrow(
+      /Expected a boolean/,
+    );
+  });
+
+  it('keeps the documented defaults when a boolean is absent or empty', () => {
+    expect(loadEnv({ ...base }).S3_FORCE_PATH_STYLE).toBe(true);
+    expect(loadEnv({ ...base, S3_FORCE_PATH_STYLE: '' }).S3_FORCE_PATH_STYLE).toBe(true);
+  });
+
+  it('reads the proxy hop count as a number, and refuses a negative one', () => {
+    expect(loadEnv({ ...base, TRUST_PROXY_HOPS: '2' }).TRUST_PROXY_HOPS).toBe(2);
+    // Not merely invalid — a negative hop count would be silently coerced by Express into
+    // trusting nothing, which is the failure this setting exists to prevent.
+    expect(() => loadEnv({ ...base, TRUST_PROXY_HOPS: '-1' })).toThrow();
+  });
+
+  it('rejects a missing DATABASE_URL', () => {
+    const { DATABASE_URL: _omitted, ...rest } = base;
+    expect(() => loadEnv(rest as NodeJS.ProcessEnv)).toThrow(/DATABASE_URL/);
+  });
+
+  it('refuses the placeholder secret published in .env.example', () => {
+    // The one that mattered: the old placeholder was 55 characters, so it cleared both the
+    // 32-character development minimum and the 48-character production one. A deployment
+    // that copied the example and skipped the one step the README asks for booted signing
+    // every token with a secret anyone who can read this repository already has.
+    //
+    // Refused in every environment, not only production: a shared development secret is
+    // how a token minted against one environment turns out to work against another.
+    for (const env of ['development', 'staging', 'production']) {
+      expect(() =>
+        loadEnv({
+          ...base,
+          NODE_ENV: env,
+          CORS_ORIGINS: 'https://admin.example',
+          API_PUBLIC_URL: 'https://api.example',
+          DATABASE_URL: 'postgresql://u:p@db.example:5432/x',
+          JWT_SECRET: 'replace-me-with-openssl-rand-base64-48-minimum-32-chars',
+        }),
+      ).toThrow(/placeholder/i);
+    }
+  });
+
+  it('refuses the other placeholder shapes people reach for', () => {
+    for (const secret of [
+      'changeme'.padEnd(48, '!'),
+      'your-secret-goes-here'.padEnd(48, '!'),
+      'REPLACE-ME'.padEnd(48, '!'),
+    ]) {
+      expect(() => loadEnv({ ...base, JWT_SECRET: secret })).toThrow(/placeholder/i);
+    }
+  });
+
+  it('accepts a real generated secret', () => {
+    // A guard that fires on a correct value gets removed, and then it guards nothing.
+    // This is the shape `openssl rand -base64 48` produces.
+    const generated = 'K8Zq3vX1nR7pL2mT9wY4bC6dF0gH5jN8sV1xA3zQ7eU2iO4kP6rM9tB0yD5fG7hJ';
+    expect(loadEnv({ ...base, JWT_SECRET: generated }).JWT_SECRET).toBe(generated);
+  });
+
+  it('rejects a short JWT_SECRET', () => {
+    expect(() => loadEnv({ ...base, JWT_SECRET: 'too-short' })).toThrow(/JWT_SECRET/);
+  });
+
+  it('reports every problem at once, not one per restart', () => {
+    const { DATABASE_URL: _d, REDIS_URL: _r, ...rest } = base;
+    try {
+      loadEnv(rest);
+      expect.unreachable('should have thrown');
+    } catch (e) {
+      const message = (e as Error).message;
+      expect(message).toMatch(/DATABASE_URL/);
+      expect(message).toMatch(/REDIS_URL/);
+    }
+  });
+
+  it('parses CORS_ORIGINS into a trimmed list', () => {
+    const env = loadEnv({
+      ...base,
+      CORS_ORIGINS: 'https://a.test, https://b.test ',
+    });
+    expect(env.CORS_ORIGINS).toEqual(['https://a.test', 'https://b.test']);
+  });
+
+  describe('production guards', () => {
+    // Genuinely well-formed. It previously inherited the local Redis URL and the MinIO
+    // credentials from `base` and still passed, because nothing checked either — so the
+    // fixture named "a well-formed production environment" was not one. The new guards
+    // failed it, which is the guards working.
+    const prod = {
+      ...base,
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgresql://u:p@db.internal:5432/db',
+      REDIS_URL: 'redis://cache.internal:6379',
+      API_PUBLIC_URL: 'https://api.sakhninfc.com',
+      APP_PUBLIC_URL: 'https://sakhninfc.com',
+      CORS_ORIGINS: 'https://admin.sakhninfc.com',
+      S3_ENDPOINT: 'https://s3.eu-west-1.amazonaws.com',
+      S3_ACCESS_KEY: 'AKIAEXAMPLEKEY',
+      S3_SECRET_KEY: 'anexamplesecretnotfromtherepository',
+      SMTP_HOST: 'smtp.postmarkapp.com',
+    };
+
+    it('refuses a plaintext app URL in production', () => {
+      // It is sent to supporters in reset emails. A plaintext link is one anybody on the
+      // network between them and the club can read the token out of — and the token is a
+      // password change.
+      expect(() => loadEnv({ ...prod, APP_PUBLIC_URL: 'http://sakhninfc.com' })).toThrow(
+        /APP_PUBLIC_URL/,
+      );
+    });
+
+    it('accepts a well-formed production environment', () => {
+      expect(() => loadEnv(prod as NodeJS.ProcessEnv)).not.toThrow();
+    });
+
+    it('rejects wildcard CORS', () => {
+      expect(() => loadEnv({ ...prod, CORS_ORIGINS: '*' })).toThrow(/CORS_ORIGINS/);
+    });
+
+    it('rejects a non-https public URL', () => {
+      expect(() => loadEnv({ ...prod, API_PUBLIC_URL: 'http://api.sakhninfc.com' })).toThrow(
+        /API_PUBLIC_URL/,
+      );
+    });
+
+    it('rejects a JWT secret that is merely long enough for development', () => {
+      expect(() => loadEnv({ ...prod, JWT_SECRET: 'x'.repeat(32) })).toThrow(/JWT_SECRET/);
+    });
+
+    it('refuses to boot with the content importer enabled', () => {
+      expect(() => loadEnv({ ...prod, CONTENT_IMPORTER_ENABLED: 'true' })).toThrow(
+        /importer must never run in production/,
+      );
+    });
+
+    it('refuses every local-stack default that .env.example ships', () => {
+      // All six were accepted in production before this, verified by booting with each in
+      // turn. They arrive together — someone copies the example, changes the database URL,
+      // and leaves the rest.
+      //
+      // SMTP is the one that matters most. Pointed at mailpit it fails *silently*: every
+      // verification and password-reset message goes to a catcher that is not running,
+      // supporters register and never hear back, and nothing reports an error anywhere.
+      const cases: [string, Record<string, string>][] = [
+        ['DATABASE_URL', { DATABASE_URL: 'postgresql://u:p@127.0.0.1:5432/x' }],
+        ['REDIS_URL', { REDIS_URL: 'redis://localhost:6380' }],
+        ['S3_ENDPOINT', { S3_ENDPOINT: 'http://localhost:9000' }],
+        ['SMTP_HOST', { SMTP_HOST: '127.0.0.1' }],
+        [
+          'S3 credentials',
+          { S3_ACCESS_KEY: 'sakhnin_local', S3_SECRET_KEY: 'sakhnin_local_dev' },
+        ],
+      ];
+      for (const [name, extra] of cases) {
+        expect(() => loadEnv({ ...prod, ...extra }), name).toThrow();
+      }
+    });
+
+    it('catches 127.0.0.1, not just the word localhost', () => {
+      // The guard this replaced was a substring test for "localhost" on DATABASE_URL
+      // alone, so `postgresql://u:p@127.0.0.1:5432/x` walked straight past it.
+      expect(() =>
+        loadEnv({ ...prod, DATABASE_URL: 'postgresql://u:p@127.0.0.1:5432/x' }),
+      ).toThrow(/points at this machine/);
+    });
+
+    it('refuses to boot pointed at a localhost database', () => {
+      expect(() =>
+        loadEnv({
+          ...prod,
+          DATABASE_URL: 'postgresql://u:p@localhost:5433/db',
+        }),
+      ).toThrow(/DATABASE_URL/);
+    });
+  });
+});

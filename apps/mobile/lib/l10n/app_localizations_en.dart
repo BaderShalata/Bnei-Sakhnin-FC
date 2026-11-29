@@ -1,0 +1,1006 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Bnei Sakhnin';
+
+  @override
+  String get designSystemTitle => 'Design system';
+
+  @override
+  String get sectionColour => 'Colour';
+
+  @override
+  String get sectionTypography => 'Typography';
+
+  @override
+  String get sectionSpacing => 'Spacing';
+
+  @override
+  String get sectionRadius => 'Radius';
+
+  @override
+  String get sectionMotion => 'Motion';
+
+  @override
+  String get sectionTouchTargets => 'Touch targets';
+
+  @override
+  String get sectionStates => 'States';
+
+  @override
+  String get sectionImagery => 'Club imagery';
+
+  @override
+  String get stateLoading => 'Loading';
+
+  @override
+  String get stateEmpty => 'Nothing here yet';
+
+  @override
+  String get stateError => 'Something went wrong';
+
+  @override
+  String get stateOffline => 'No connection';
+
+  @override
+  String get actionRetry => 'Try again';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get languageLabel => 'Language';
+
+  @override
+  String get touchTargetNote => 'Minimum 48×48';
+
+  @override
+  String get signInSubtitle => 'Sign in to follow the club';
+
+  @override
+  String get fieldEmail => 'Email address';
+
+  @override
+  String get fieldPassword => 'Password';
+
+  @override
+  String get fieldDisplayName => 'Display name';
+
+  @override
+  String get actionSignIn => 'Sign in';
+
+  @override
+  String get actionContinueAsGuest => 'Continue as guest';
+
+  @override
+  String get actionSignOut => 'Sign out';
+
+  @override
+  String get actionCreateAccount => 'Create account';
+
+  @override
+  String get actionBackToSignIn => 'Back to sign in';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get errorEmailInvalid => 'Enter a valid email address';
+
+  @override
+  String get errorPasswordRequired => 'Enter your password';
+
+  @override
+  String get errorPasswordTooShort => 'Password must be at least 12 characters';
+
+  @override
+  String get passwordHint =>
+      'At least 12 characters. A phrase you remember beats a short complex password.';
+
+  @override
+  String get checkYourEmailTitle => 'Check your email';
+
+  @override
+  String checkYourEmailBody(String email) {
+    return 'We sent a verification link to $email. Open it to activate your account.';
+  }
+
+  @override
+  String get homeSignedInTitle => 'Signed in';
+
+  @override
+  String get homeSignedInBody =>
+      'Your account is connected to the server. Sections will appear here as they are built.';
+
+  @override
+  String get homeAccountId => 'Account ID';
+
+  @override
+  String get newsTab => 'News';
+
+  @override
+  String get newsEmpty => 'No news yet';
+
+  @override
+  String get notAvailableInYourLanguage => 'Not available in your language';
+
+  @override
+  String get coachingStaff => 'Coaching staff';
+
+  @override
+  String get featured => 'Featured';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String daysAgo(int count) {
+    return '$count days ago';
+  }
+
+  @override
+  String get accountTab => 'Account';
+
+  @override
+  String get matchesTab => 'Matches';
+
+  @override
+  String get matchesEmpty => 'No matches scheduled';
+
+  @override
+  String get nextMatch => 'Next match';
+
+  @override
+  String get matchLive => 'Live';
+
+  @override
+  String get kickOffNow => 'Kick-off';
+
+  @override
+  String get matchFullTime => 'Full-time';
+
+  @override
+  String get matchHalfTime => 'Half-time';
+
+  @override
+  String get matchPostponed => 'Postponed';
+
+  @override
+  String get matchCancelled => 'Cancelled';
+
+  @override
+  String get sectionFixtures => 'Fixtures';
+
+  @override
+  String get sectionResults => 'Results';
+
+  @override
+  String get unitDays => 'days';
+
+  @override
+  String get unitHours => 'hrs';
+
+  @override
+  String get unitMinutes => 'min';
+
+  @override
+  String get unitSeconds => 'sec';
+
+  @override
+  String get squadTab => 'Squad';
+
+  @override
+  String get squadEmpty => 'No squad data';
+
+  @override
+  String get positionGoalkeepers => 'Goalkeepers';
+
+  @override
+  String get positionDefenders => 'Defenders';
+
+  @override
+  String get positionMidfielders => 'Midfielders';
+
+  @override
+  String get positionForwards => 'Forwards';
+
+  @override
+  String get statAppearances => 'Apps';
+
+  @override
+  String get statGoals => 'Goals';
+
+  @override
+  String get statAssists => 'Assists';
+
+  @override
+  String get factAge => 'Age';
+
+  @override
+  String get factHeight => 'Height';
+
+  @override
+  String get factNationality => 'Nationality';
+
+  @override
+  String playerStatLine(int apps, int goals, int assists) {
+    return '$apps apps · $goals goals · $assists assists';
+  }
+
+  @override
+  String get standingsTitle => 'League table';
+
+  @override
+  String get standingsEmpty => 'No table available';
+
+  @override
+  String get tableTeam => 'Team';
+
+  @override
+  String get tablePlayed => 'P';
+
+  @override
+  String get tableWon => 'W';
+
+  @override
+  String get tableDrawn => 'D';
+
+  @override
+  String get tableLost => 'L';
+
+  @override
+  String get tableGoalDifference => 'GD';
+
+  @override
+  String get tablePoints => 'Pts';
+
+  @override
+  String get tableForm => 'Form';
+
+  @override
+  String get tablePlayedShort => 'P';
+
+  @override
+  String get tableWonShort => 'W';
+
+  @override
+  String get tableDrawnShort => 'D';
+
+  @override
+  String get tableLostShort => 'L';
+
+  @override
+  String get tableDiffShort => '+/-';
+
+  @override
+  String get tablePointsShort => 'Pts';
+
+  @override
+  String get newsLatest => 'Latest';
+
+  @override
+  String get tabTimeline => 'Timeline';
+
+  @override
+  String get tabLineups => 'Lineups';
+
+  @override
+  String get tabStats => 'Stats';
+
+  @override
+  String get timelineEmpty => 'No events recorded';
+
+  @override
+  String get lineupStarting => 'Starting XI';
+
+  @override
+  String get lineupBench => 'Bench';
+
+  @override
+  String get assistedBy => 'Assist';
+
+  @override
+  String get eventGoal => 'Goal';
+
+  @override
+  String get eventOwnGoal => 'Own goal';
+
+  @override
+  String get eventPenalty => 'Penalty';
+
+  @override
+  String get eventYellowCard => 'Yellow card';
+
+  @override
+  String get eventRedCard => 'Red card';
+
+  @override
+  String get eventSubstitution => 'Substitution';
+
+  @override
+  String get eventPenaltyMissed => 'Penalty missed';
+
+  @override
+  String get eventVar => 'VAR review';
+
+  @override
+  String get eventPeriodStart => 'Start of half';
+
+  @override
+  String get eventPeriodEnd => 'End of half';
+
+  @override
+  String get statPossession => 'Possession %';
+
+  @override
+  String get statShots => 'Shots';
+
+  @override
+  String get statShotsOnTarget => 'On target';
+
+  @override
+  String get statCorners => 'Corners';
+
+  @override
+  String get statFouls => 'Fouls';
+
+  @override
+  String get statOffsides => 'Offsides';
+
+  @override
+  String get notificationSettings => 'Notifications';
+
+  @override
+  String get notifyAboutSection => 'Tell me about';
+
+  @override
+  String get notifyNews => 'News';
+
+  @override
+  String get notifyMatches => 'Matches';
+
+  @override
+  String get notifyGoals => 'Goals';
+
+  @override
+  String get notifyTickets => 'Tickets';
+
+  @override
+  String get notifyStore => 'Store';
+
+  @override
+  String get notifyCommunity => 'Community';
+
+  @override
+  String get notifyFavouritePlayers => 'My players';
+
+  @override
+  String get marketingSection => 'Marketing';
+
+  @override
+  String get marketingExplanation =>
+      'Separate from service notifications. Turning this off does not affect ticket or order confirmations.';
+
+  @override
+  String get notifyMarketing => 'Offers and promotions';
+
+  @override
+  String get quietHoursSection => 'Quiet hours';
+
+  @override
+  String get quietHoursNone => 'Not set';
+
+  @override
+  String quietHoursSet(String start, String end) {
+    return 'From $start to $end';
+  }
+
+  @override
+  String get searchTitle => 'Search';
+
+  @override
+  String get searchHint => 'Search news and players';
+
+  @override
+  String get searchPrompt => 'Type at least two characters to search';
+
+  @override
+  String searchNoResults(String term) {
+    return 'No results for \"$term\"';
+  }
+
+  @override
+  String get searchClear => 'Clear';
+
+  @override
+  String get follow => 'Follow';
+
+  @override
+  String get following => 'Following';
+
+  @override
+  String get followExplanation =>
+      'We\'ll tell you when he scores, if \"My players\" notifications are on.';
+
+  @override
+  String get followedPlayers => 'My players';
+
+  @override
+  String get noFollowedPlayers => 'You aren\'t following any players yet';
+
+  @override
+  String get errorGeneric => 'Something went wrong. Please try again.';
+
+  @override
+  String get errorOffline => 'No connection. Check your network and try again.';
+
+  @override
+  String get errorNotFound => 'That content could not be found.';
+
+  @override
+  String get errorRateLimited =>
+      'Too many attempts. Wait a moment and try again.';
+
+  @override
+  String get errorForbidden => 'You do not have permission to do that.';
+
+  @override
+  String get errorSessionEnded =>
+      'Your session has ended. Please sign in again.';
+
+  @override
+  String get forgotPasswordLink => 'Forgotten your password?';
+
+  @override
+  String get forgotPasswordTitle => 'Reset your password';
+
+  @override
+  String get forgotPasswordBody =>
+      'We will email you a link. It works once and expires in an hour.';
+
+  @override
+  String get forgotPasswordAction => 'Send the link';
+
+  @override
+  String get forgotPasswordSent =>
+      'If that address has an account, a reset link is on its way. Check your email.';
+
+  @override
+  String get resetPasswordTitle => 'Choose a new password';
+
+  @override
+  String get resetPasswordBody =>
+      'Every device will be signed out, including this one.';
+
+  @override
+  String get resetPasswordAction => 'Change my password';
+
+  @override
+  String get resetPasswordDone =>
+      'Your password has been changed. Please sign in again.';
+
+  @override
+  String get resetPasswordTokenLabel => 'Code from the email';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get actionBuyTickets => 'Buy tickets';
+
+  @override
+  String get matchVersus => 'vs';
+
+  @override
+  String get pollMotm => 'Man of the Match';
+
+  @override
+  String get pollGeneric => 'Poll';
+
+  @override
+  String get actionVote => 'Vote';
+
+  @override
+  String get pollThanks => 'Thanks — your vote is counted.';
+
+  @override
+  String get pollClosed => 'Voting has closed.';
+
+  @override
+  String get actionApply => 'Apply';
+
+  @override
+  String get actionDone => 'Done';
+
+  @override
+  String get actionOk => 'OK';
+
+  @override
+  String get actionPay => 'Pay';
+
+  @override
+  String get actionOneFewer => 'One fewer';
+
+  @override
+  String get actionOneMore => 'One more';
+
+  @override
+  String get statePleaseWait => 'Please wait…';
+
+  @override
+  String get shopTitle => 'Shop';
+
+  @override
+  String get shopEmpty => 'Nothing in the shop yet';
+
+  @override
+  String get shopErrorLoad => 'The shop could not be loaded.';
+
+  @override
+  String get shopErrorProduct => 'This product could not be loaded.';
+
+  @override
+  String get shopSoldOut => 'Sold out';
+
+  @override
+  String get shopSizeLabel => 'Size';
+
+  @override
+  String get shopChooseSize => 'Choose a size';
+
+  @override
+  String get shopAdding => 'Adding…';
+
+  @override
+  String get shopAddToBasket => 'Add to basket';
+
+  @override
+  String shopAddedToBasket(String size) {
+    return '$size added to your basket';
+  }
+
+  @override
+  String shopVariantSoldOut(String size) {
+    return '$size — sold out';
+  }
+
+  @override
+  String shopOnlyLeft(int count) {
+    return 'Only $count left';
+  }
+
+  @override
+  String get shopCollectionNotice =>
+      'Orders are collected at the ground. There is no delivery.';
+
+  @override
+  String get cartTitle => 'Basket';
+
+  @override
+  String cartWithCount(int count) {
+    return 'Basket ($count)';
+  }
+
+  @override
+  String get cartEmpty => 'Your basket is empty';
+
+  @override
+  String get cartEmptyHint => 'Anything you add is kept for you.';
+
+  @override
+  String get cartErrorLoad => 'Your basket could not be loaded.';
+
+  @override
+  String get cartSubtotal => 'Subtotal';
+
+  @override
+  String get cartDiscount => 'Discount';
+
+  @override
+  String cartDiscountWithCode(String code) {
+    return 'Discount ($code)';
+  }
+
+  @override
+  String get cartTotal => 'Total';
+
+  @override
+  String get fieldDiscountCode => 'Discount code';
+
+  @override
+  String get cartSignInToPay => 'Sign in to pay. Your basket will be waiting.';
+
+  @override
+  String get cartFixBasket => 'Fix your basket to continue';
+
+  @override
+  String cartPayAmount(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get cartCollectionNotice =>
+      'Orders are collected at the ground. You will be told when yours is ready.';
+
+  @override
+  String get cartOrderPlaced => 'Order placed';
+
+  @override
+  String cartQuoteReference(String reference) {
+    return 'Quote …$reference when you collect.';
+  }
+
+  @override
+  String get ticketsTitle => 'Tickets';
+
+  @override
+  String get ticketsMatchTickets => 'Match tickets';
+
+  @override
+  String get ticketsNotOnSaleYet =>
+      'Tickets are not on sale for this match yet.';
+
+  @override
+  String ticketAvailableCount(int count) {
+    return '$count available';
+  }
+
+  @override
+  String get ticketNotOnSale => 'Not on sale';
+
+  @override
+  String get ticketHowMany => 'How many?';
+
+  @override
+  String get ticketReserving => 'Reserving…';
+
+  @override
+  String ticketReserveAmount(String amount) {
+    return 'Reserve $amount';
+  }
+
+  @override
+  String get ticketReservedForYou => 'Reserved for you';
+
+  @override
+  String ticketHeldFor(String time) {
+    return 'Held for $time';
+  }
+
+  @override
+  String get ticketHoldExpired => 'This reservation has expired.';
+
+  @override
+  String get ticketStartingPayment => 'Starting payment…';
+
+  @override
+  String get ticketPaymentStartedTitle => 'Payment started';
+
+  @override
+  String get ticketPaymentStartedBody =>
+      'Your tickets appear in your wallet as soon as the payment is confirmed.';
+
+  @override
+  String get walletAddToPhone => 'Add to phone wallet';
+
+  @override
+  String get walletPassUnavailable =>
+      'Wallet passes aren’t available yet. Your ticket still works from this screen.';
+
+  @override
+  String get appealsTitle => 'Moderation & appeals';
+
+  @override
+  String get appealsIntro =>
+      'Decisions the moderators made about your posts, and any appeals you have filed.';
+
+  @override
+  String get appealsEmpty =>
+      'Nothing here. No moderation decisions have been made about your account.';
+
+  @override
+  String get appealActionHide => 'A post of yours was hidden';
+
+  @override
+  String get appealActionRemove => 'A post of yours was removed';
+
+  @override
+  String get appealActionSuspend => 'You were suspended from posting';
+
+  @override
+  String get appealFileButton => 'Appeal this';
+
+  @override
+  String get appealFileTitle => 'Appeal the decision';
+
+  @override
+  String get appealFileHint =>
+      'Explain why you think the decision was wrong. A moderator will read this.';
+
+  @override
+  String get appealSubmit => 'Send appeal';
+
+  @override
+  String get appealStatusOpen => 'Appeal under review';
+
+  @override
+  String get appealStatusUpheld => 'Appeal reviewed — decision stands';
+
+  @override
+  String get appealStatusOverturned => 'Appeal upheld — decision reversed';
+
+  @override
+  String get appealYourWords => 'What you said';
+
+  @override
+  String get appealModeratorReply => 'Moderator’s reply';
+
+  @override
+  String get appealTooShort =>
+      'Please write a little more — a moderator needs your side of it.';
+
+  @override
+  String get ticketsMyTickets => 'My tickets';
+
+  @override
+  String get ticketsWalletEmpty => 'You have no tickets yet.';
+
+  @override
+  String get ticketShowAtGate => 'Show this at the gate';
+
+  @override
+  String get ticketCodeRefreshes =>
+      'This code refreshes — open the app at the ground.';
+
+  @override
+  String get membershipTitle => 'Membership';
+
+  @override
+  String get membershipChangeOrRenew => 'Change or renew';
+
+  @override
+  String get membershipErrorLoad => 'Membership could not be loaded.';
+
+  @override
+  String get membershipSignInToJoin => 'Sign in to join.';
+
+  @override
+  String get membershipJoinForYear => 'Join for a year';
+
+  @override
+  String get membershipPaymentStarted =>
+      'Payment started. Your card appears once it clears.';
+
+  @override
+  String membershipValidUntil(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String membershipExpiryNotice(int days) {
+    return 'Your membership ends in $days days. Renewing now adds a year to the end date, so you lose nothing by doing it early.';
+  }
+
+  @override
+  String membershipBenefitPoints(String multiplier) {
+    return '$multiplier points on everything';
+  }
+
+  @override
+  String membershipBenefitShopDiscount(int percent) {
+    return '$percent% off the club shop';
+  }
+
+  @override
+  String membershipBenefitTicketPriority(int hours) {
+    return 'Tickets ${hours}h before general sale';
+  }
+
+  @override
+  String get membershipBenefitSeasonTicket =>
+      'A season ticket for every home match';
+
+  @override
+  String get actionCancel => 'Cancel';
+
+  @override
+  String get actionSend => 'Send';
+
+  @override
+  String get actionMore => 'More';
+
+  @override
+  String get fansTab => 'Fans';
+
+  @override
+  String get postTitle => 'Post';
+
+  @override
+  String get postActionPost => 'Post';
+
+  @override
+  String get postComposeTitle => 'Say something';
+
+  @override
+  String get postComposeHint => 'What do you want to say?';
+
+  @override
+  String get postPosting => 'Posting…';
+
+  @override
+  String get postModerationNotice =>
+      'Posts are moderated. Anything abusive is taken down and can cost you the right to post.';
+
+  @override
+  String get postClubBadge => 'Club';
+
+  @override
+  String get postAuthorSupporter => 'Supporter';
+
+  @override
+  String get postActionLike => 'Like';
+
+  @override
+  String get postActionUnlike => 'Remove your like';
+
+  @override
+  String get postActionReply => 'Reply';
+
+  @override
+  String get postActionStopReplying => 'Stop replying';
+
+  @override
+  String postReplyingTo(String name) {
+    return 'Replying to $name';
+  }
+
+  @override
+  String get postCommentHint => 'Add a comment';
+
+  @override
+  String get postNoComments => 'No comments yet';
+
+  @override
+  String get postHiddenNotice => 'A moderator has hidden this post.';
+
+  @override
+  String get postGone => 'This post is no longer here.';
+
+  @override
+  String get postErrorLoad => 'This post could not be loaded.';
+
+  @override
+  String get postFeedEmpty => 'Nothing here yet — say the first thing';
+
+  @override
+  String get postFeedNotOpenYet => 'The supporters’ feed is not open yet';
+
+  @override
+  String get postFeedOpensLater => 'It will open when the club is ready.';
+
+  @override
+  String get postFeedErrorLoad => 'The feed could not be loaded';
+
+  @override
+  String get postActionReport => 'Report';
+
+  @override
+  String get postActionBlock => 'Block';
+
+  @override
+  String get postActionBlockSupporter => 'Block this supporter';
+
+  @override
+  String postBlockConfirmTitle(String name) {
+    return 'Block $name?';
+  }
+
+  @override
+  String get postBlockConfirmBody =>
+      'You will not see their posts, and they will not see yours.';
+
+  @override
+  String get postReportWhy => 'Why are you reporting this?';
+
+  @override
+  String get postReportThanks => 'Reported. A moderator will look at it.';
+
+  @override
+  String get postReportSpam => 'Spam';
+
+  @override
+  String get postReportAbuse => 'Abuse';
+
+  @override
+  String get postReportHate => 'Hate speech';
+
+  @override
+  String get postReportHarassment => 'Harassment';
+
+  @override
+  String get postReportViolence => 'Violence';
+
+  @override
+  String get postReportIllegal => 'Something illegal';
+
+  @override
+  String get postReportOther => 'Something else';
+
+  @override
+  String get postTimeNow => 'now';
+
+  @override
+  String postTimeMinutes(int count) {
+    return '${count}m';
+  }
+
+  @override
+  String postTimeHours(int count) {
+    return '${count}h';
+  }
+
+  @override
+  String postTimeDays(int count) {
+    return '${count}d';
+  }
+
+  @override
+  String get pointsTitle => 'Points';
+
+  @override
+  String get pointsAndLeaderboard => 'Points and leaderboard';
+
+  @override
+  String get pointsYourPoints => 'Your points';
+
+  @override
+  String pointsRankOf(int rank, int total) {
+    return 'Ranked $rank of $total';
+  }
+
+  @override
+  String get pointsLeaderboard => 'Leaderboard';
+
+  @override
+  String get pointsLeaderboardEmpty => 'Nobody has scored yet.';
+
+  @override
+  String get pointsHowEarned => 'How you earned them';
+
+  @override
+  String pointsBalanceAfter(int balance) {
+    return 'Balance after: $balance';
+  }
+
+  @override
+  String get pointsReasonPrediction => 'Match prediction';
+
+  @override
+  String get pointsReasonPoll => 'Voting in a poll';
+
+  @override
+  String get pointsReasonCorrection => 'Adjustment';
+
+  @override
+  String get lineupCaptainShort => 'C';
+
+  @override
+  String get resetPasswordPasteHint => 'Paste the whole link if that is easier';
+}

@@ -1,0 +1,22 @@
+# Accepted secret-scan findings, one fingerprint per line.
+#
+# A fingerprint pins the exception to one secret, in one file, at one line, in one commit.
+# The same value appearing anywhere else still fails the build — this is deliberately not a
+# path or rule exclusion, which would silently stop scanning things nobody has written yet.
+#
+# Every entry needs a reason. An unexplained line here is indistinguishable from someone
+# silencing a real leak.
+
+# docs/CURRENT_STATE_AUDIT.md quoted the Facebook client token verbatim while reporting it
+# as exposed. The live file is redacted now, but the value remains in the commit that first
+# added the document, and gitleaks scans a pull request's entire commit range.
+#
+# Accepted rather than rewritten:
+#   1. It is a shipped-app client identifier, already present in the tracked legacy
+#      Info.plist and in every published copy of the app. It was never secret the way a
+#      server key is.
+#   2. Rewriting a pushed 30-commit branch to remove a value that is public in the app
+#      binary is real disruption for no reduction in exposure.
+#   3. Rotation is the control that matters. It remains outstanding work in
+#      docs/CURRENT_STATE_AUDIT.md §9.2 — this line does not close it.
+134c5b3897cff016326035c409fee0696981f875:docs/CURRENT_STATE_AUDIT.md:facebook-secret:507

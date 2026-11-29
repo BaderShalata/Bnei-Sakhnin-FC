@@ -1,0 +1,20 @@
+# Frozen. Security fixes only (CONTRIBUTING.md) — reformatting it would bury a real change
+# in a diff nobody wants to read.
+legacy/
+
+# Generated. CI regenerates these and asserts `git diff --exit-code`, so anything that
+# rewrites them makes the generator and the repository disagree and the build fails.
+packages/design-tokens/lib/
+packages/design-tokens/dist/
+apps/mobile/lib/l10n/app_localizations*.dart
+packages/api-contracts/openapi.json
+packages/api-contracts/src/schema.d.ts
+
+# Build output and dependency manifests.
+node_modules/
+dist/
+.next/
+package-lock.json
+apps/mobile/.dart_tool/
+apps/mobile/build/
+apps/mobile/screenshots/
