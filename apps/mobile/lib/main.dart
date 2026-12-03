@@ -1,3 +1,7 @@
+// The framework's bundled Material library is deprecated in favour of package:material_ui.
+// Every file in the app still imports it, and the move is one app-wide change rather than
+// a file at a time, so this file follows its neighbours (as floodlight.dart does).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -94,8 +98,10 @@ class SakhninApp extends ConsumerWidget {
       supportedLocales: supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,
+        // ignore: deprecated_member_use
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
+        // ignore: deprecated_member_use
         GlobalCupertinoLocalizations.delegate,
       ],
       theme: AppTheme.light(effective),

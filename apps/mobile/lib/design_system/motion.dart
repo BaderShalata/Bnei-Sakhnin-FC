@@ -2,6 +2,10 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+// The framework's bundled Material library is deprecated in favour of package:material_ui.
+// Every file in the app still imports it, and the move is one app-wide change rather than
+// a file at a time, so this file follows its neighbours (as floodlight.dart does).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 

@@ -178,7 +178,10 @@ describe('VideosService.list', () => {
     const [video] = (await videos.list({ locale: 'en', limit: 20 })).items;
 
     expect(resolve).toHaveBeenCalledWith('asset-1', 'en');
-    expect(video?.thumbnail).toEqual({ url: 'https://media.example.test/signed', altText: 'Goal' });
+    expect(video?.thumbnail).toEqual({
+      url: 'https://media.example.test/signed',
+      altText: 'Goal',
+    });
   });
 
   it('shows no thumbnail when the asset is not ready, rather than a broken image', async () => {

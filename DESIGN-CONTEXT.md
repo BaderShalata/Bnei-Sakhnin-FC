@@ -6,12 +6,12 @@ working summary plus corrections where that doc is stale.
 
 ## Apps and stacks
 
-| App | Path | Stack | Styling |
-| --- | --- | --- | --- |
-| Mobile (supporter app, primary UI) | `apps/mobile` | Flutter, Riverpod, go_router | `ThemeData` built from tokens in `apps/mobile/lib/design_system/app_theme.dart` |
-| Admin dashboard | `apps/admin` | Next.js 16 App Router, React 19 | CSS Modules per route + `src/app/globals.css` importing token CSS |
-| Ticket scanner | `apps/ticket-scanner` | Flutter (separate pubspec) | **Not** wired to the token package |
-| API | `apps/api` | NestJS | no UI |
+| App                                | Path                  | Stack                           | Styling                                                                         |
+| ---------------------------------- | --------------------- | ------------------------------- | ------------------------------------------------------------------------------- |
+| Mobile (supporter app, primary UI) | `apps/mobile`         | Flutter, Riverpod, go_router    | `ThemeData` built from tokens in `apps/mobile/lib/design_system/app_theme.dart` |
+| Admin dashboard                    | `apps/admin`          | Next.js 16 App Router, React 19 | CSS Modules per route + `src/app/globals.css` importing token CSS               |
+| Ticket scanner                     | `apps/ticket-scanner` | Flutter (separate pubspec)      | **Not** wired to the token package                                              |
+| API                                | `apps/api`            | NestJS                          | no UI                                                                           |
 
 **No Tailwind anywhere.** Do not introduce it or reference `tailwind.config`.
 

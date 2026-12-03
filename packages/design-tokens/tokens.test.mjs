@@ -242,7 +242,10 @@ console.log('\nFloodlight & Tifo');
       const atTop = contrast(fg, lit);
       const atBottom = contrast(fg, field.bottom[theme].$value);
       check(`field.${role} ${theme} under the sheen ${atTop.toFixed(2)}:1`, atTop >= 4.5);
-      check(`field.${role} ${theme} at the deep end ${atBottom.toFixed(2)}:1`, atBottom >= 4.5);
+      check(
+        `field.${role} ${theme} at the deep end ${atBottom.toFixed(2)}:1`,
+        atBottom >= 4.5,
+      );
     }
   }
 
@@ -295,10 +298,7 @@ console.log('\nFloodlight & Tifo');
     `the stand rail holds a 48dp seat (${rail.height.$value})`,
     rail.height.$value >= tokens.touchTarget.minimum.$value + 2 * tokens.space['1'].$value,
   );
-  check(
-    'the lit seat fits inside the rail',
-    rail.seatRadius.$value <= rail.radius.$value,
-  );
+  check('the lit seat fits inside the rail', rail.seatRadius.$value <= rail.radius.$value);
   check(
     `the rail's elevation is a step on the scale (${rail.elevation.$value})`,
     String(rail.elevation.$value) in tokens.elevation,

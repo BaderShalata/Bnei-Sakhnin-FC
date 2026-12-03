@@ -4,3 +4,8 @@ output-localization-file: app_localizations.dart
 # Arabic is the template, not English. The template is the file translators work from and
 # the one whose keys are authoritative — making English the template would quietly make it
 # the primary language, which it is not.
+# The generator still writes the framework's GlobalMaterialLocalizations and
+# GlobalCupertinoLocalizations delegates, deprecated in favour of package:material_ui and
+# package:cupertino_ui. Until the app moves to those in one change, the generated files carry
+# the same ignore every hand-written file does.
+header: '// ignore_for_file: deprecated_member_use'

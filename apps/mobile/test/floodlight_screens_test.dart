@@ -1,5 +1,6 @@
 import 'dart:async';
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -165,8 +166,10 @@ Future<void> _pump(
         supportedLocales: supportedLocales,
         localizationsDelegates: const [
           AppLocalizations.delegate,
+          // ignore: deprecated_member_use
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
+          // ignore: deprecated_member_use
           GlobalCupertinoLocalizations.delegate,
         ],
         builder: (context, child) => MediaQuery(

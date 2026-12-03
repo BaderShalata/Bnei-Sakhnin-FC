@@ -101,7 +101,7 @@ const envBoolean = (defaultValue: boolean) =>
       if (['true', '1', 'yes', 'on'].includes(v)) return true;
       if (['false', '0', 'no', 'off'].includes(v)) return false;
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: `Expected a boolean (true/false), got "${raw}"`,
       });
       return z.NEVER;
@@ -113,7 +113,7 @@ export const envSchema = z
     PORT: z.coerce.number().int().positive().default(3000),
 
     /** Public origin of this API, used to build absolute URLs (wallet passes, emails). */
-    API_PUBLIC_URL: z.string().url().default('http://localhost:3000'),
+    API_PUBLIC_URL: z.url().default('http://localhost:3000'),
 
     /**
      * Where the supporter-facing app lives.
@@ -127,7 +127,7 @@ export const envSchema = z
      * checked below, because a reset link pointing at the API in production would land a
      * supporter on a 404 at the worst possible moment.
      */
-    APP_PUBLIC_URL: z.string().url().default('http://localhost:3000'),
+    APP_PUBLIC_URL: z.url().default('http://localhost:3000'),
 
     /** Comma-separated allowed origins for CORS. Never `*` in production. */
     CORS_ORIGINS: z
@@ -140,8 +140,8 @@ export const envSchema = z
           .filter(Boolean),
       ),
 
-    DATABASE_URL: z.string().url(),
-    REDIS_URL: z.string().url(),
+    DATABASE_URL: z.url(),
+    REDIS_URL: z.url(),
 
     /**
      * Signing secret for access tokens.
@@ -188,7 +188,7 @@ export const envSchema = z
       }),
 
     /** Object storage (Silo locally, any S3-compatible provider in deployed environments). */
-    S3_ENDPOINT: z.string().url().default('http://localhost:9000'),
+    S3_ENDPOINT: z.url().default('http://localhost:9000'),
     S3_REGION: z.string().default('us-east-1'),
     S3_BUCKET: z.string().default('sakhnin-media'),
     S3_ACCESS_KEY: z.string().min(1),
@@ -200,7 +200,7 @@ export const envSchema = z
     // ECONNREFUSED ::1:1025 on an otherwise correct configuration.
     SMTP_HOST: z.string().default('127.0.0.1'),
     SMTP_PORT: z.coerce.number().int().positive().default(1025),
-    SMTP_FROM: z.string().email().default('no-reply@sakhninfc.local'),
+    SMTP_FROM: z.email().default('no-reply@sakhninfc.local'),
 
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
 
@@ -240,7 +240,7 @@ export const envSchema = z
     if (env.NODE_ENV !== 'production') return;
 
     const requireProd = (cond: boolean, path: string, message: string) => {
-      if (!cond) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
+      if (!cond) ctx.addIssue({ code: 'custom', path: [path], message });
     };
 
     requireProd(

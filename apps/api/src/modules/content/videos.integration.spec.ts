@@ -71,7 +71,11 @@ describe('videos (integration)', () => {
     const seen: string[] = [];
     let cursor: string | undefined;
     for (let pages = 0; pages < 100; pages++) {
-      const page = await videos.list({ locale: 'ar', limit: 2, ...(cursor ? { cursor } : {}) });
+      const page = await videos.list({
+        locale: 'ar',
+        limit: 2,
+        ...(cursor ? { cursor } : {}),
+      });
       seen.push(...page.items.map((v) => v.id));
       if (!page.nextCursor) break;
       cursor = page.nextCursor;

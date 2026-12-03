@@ -1,8 +1,14 @@
 ---
 version: 1
-slug: "lib-features-home-presentation-home-screen-dart"
-primary_target: "lib/features/home/presentation/home_screen.dart"
-related_targets: ["lib/main.dart","lib/features/matches/presentation/matches_screen.dart","lib/features/news/presentation/news_feed_screen.dart","lib/design_system/app_theme.dart"]
+slug: 'lib-features-home-presentation-home-screen-dart'
+primary_target: 'lib/features/home/presentation/home_screen.dart'
+related_targets:
+  [
+    'lib/main.dart',
+    'lib/features/matches/presentation/matches_screen.dart',
+    'lib/features/news/presentation/news_feed_screen.dart',
+    'lib/design_system/app_theme.dart',
+  ]
 ---
 
 ## Scope and mode

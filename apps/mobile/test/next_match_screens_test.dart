@@ -1,5 +1,6 @@
 import 'dart:async';
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show SemanticsAction;
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -152,8 +153,10 @@ Widget _app(
     supportedLocales: AppLocalizations.supportedLocales,
     localizationsDelegates: const [
       AppLocalizations.delegate,
+      // ignore: deprecated_member_use
       GlobalMaterialLocalizations.delegate,
       GlobalWidgetsLocalizations.delegate,
+      // ignore: deprecated_member_use
       GlobalCupertinoLocalizations.delegate,
     ],
     theme: AppTheme.light(locale),
@@ -370,8 +373,10 @@ void main() {
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: const [
               AppLocalizations.delegate,
+              // ignore: deprecated_member_use
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
+              // ignore: deprecated_member_use
               GlobalCupertinoLocalizations.delegate,
             ],
             home: Builder(

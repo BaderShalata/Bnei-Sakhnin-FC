@@ -95,7 +95,8 @@ const VIDEOS: {
     },
     en: {
       title: 'DEV DEMO: Bee — short MP4 clip',
-      description: 'A sample clip from the Flutter documentation, to test playback. Not club footage.',
+      description:
+        'A sample clip from the Flutter documentation, to test playback. Not club footage.',
     },
   },
   {
@@ -131,7 +132,8 @@ const VIDEOS: {
   {
     // The ExoPlayer team's public test media. The index sits at the end of this file, so
     // it also proves a progressive MP4 that is not optimised for streaming still plays.
-    sourceUrl: 'https://storage.googleapis.com/exoplayer-test-media-0/BigBuckBunny_320x180.mp4',
+    sourceUrl:
+      'https://storage.googleapis.com/exoplayer-test-media-0/BigBuckBunny_320x180.mp4',
     durationSeconds: 596,
     daysAgo: 12,
     featured: false,

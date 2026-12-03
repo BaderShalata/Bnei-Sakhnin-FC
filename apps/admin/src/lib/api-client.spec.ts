@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Outside a Next request there is nothing for `connection()` to wait for, and the real one
+// throws for want of a request store; here every call is a request.
+vi.mock('next/server', () => ({ connection: () => Promise.resolve() }));
+
 vi.mock('next/headers', () => ({
   cookies: () =>
     Promise.resolve({

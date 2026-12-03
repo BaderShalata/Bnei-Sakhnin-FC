@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,8 +23,10 @@ Widget _host(Locale locale, void Function(BuildContext) onTap) => MaterialApp(
   supportedLocales: supportedLocales,
   localizationsDelegates: const [
     AppLocalizations.delegate,
+    // ignore: deprecated_member_use
     GlobalMaterialLocalizations.delegate,
     GlobalWidgetsLocalizations.delegate,
+    // ignore: deprecated_member_use
     GlobalCupertinoLocalizations.delegate,
   ],
   home: Scaffold(

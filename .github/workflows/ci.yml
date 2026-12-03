@@ -18,6 +18,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+          cache: npm
+      # Prettier is a dev dependency: without an install the step below fails with
+      # `prettier: not found` before it has checked a single file.
+      - run: npm ci
       - name: Formatting
         # `npm run format` existed from the start and nothing ran it, so it reported 149
         # problems that everyone had learned to ignore — which is worse than not having it.

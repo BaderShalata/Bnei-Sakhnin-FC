@@ -51,17 +51,17 @@ Every value below comes from the Firebase console for the `bnei-sakhnin` project
 Project settings → General → Your apps, or from the two configuration files it offers for
 download (which are read for their values only, never added to the project).
 
-| `--dart-define` | Needed for | Where it comes from |
-| --- | --- | --- |
-| `FIREBASE_PROJECT_ID` | everything | Project ID (`bnei-sakhnin`). The API needs the same value as its own `FIREBASE_PROJECT_ID`, or it answers `SOCIAL_SIGN_IN_UNAVAILABLE`. |
-| `FIREBASE_MESSAGING_SENDER_ID` | everything | Project number (Cloud Messaging → Sender ID). |
-| `FIREBASE_ANDROID_APP_ID` | Android | The Android app's App ID, `1:…:android:…` (`mobilesdk_app_id` in `google-services.json`). |
-| `FIREBASE_ANDROID_API_KEY` | Android | `current_key` in `google-services.json`. |
-| `FIREBASE_IOS_APP_ID` | iOS | The iOS app's App ID, `1:…:ios:…` (`GOOGLE_APP_ID` in `GoogleService-Info.plist`). |
-| `FIREBASE_IOS_API_KEY` | iOS | `API_KEY` in `GoogleService-Info.plist`. |
-| `FIREBASE_API_KEY` | fallback | Used on a platform whose own key above is not given. |
-| `FIREBASE_IOS_CLIENT_ID` | Google on iOS | `CLIENT_ID` in `GoogleService-Info.plist`. |
-| `GOOGLE_SERVER_CLIENT_ID` | Google on Android | The **web** OAuth client: the `oauth_client` with `client_type: 3` in `google-services.json`, or Authentication → Sign-in method → Google → Web SDK configuration → Web client ID. |
+| `--dart-define`                | Needed for        | Where it comes from                                                                                                                                                                |
+| ------------------------------ | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FIREBASE_PROJECT_ID`          | everything        | Project ID (`bnei-sakhnin`). The API needs the same value as its own `FIREBASE_PROJECT_ID`, or it answers `SOCIAL_SIGN_IN_UNAVAILABLE`.                                            |
+| `FIREBASE_MESSAGING_SENDER_ID` | everything        | Project number (Cloud Messaging → Sender ID).                                                                                                                                      |
+| `FIREBASE_ANDROID_APP_ID`      | Android           | The Android app's App ID, `1:…:android:…` (`mobilesdk_app_id` in `google-services.json`).                                                                                          |
+| `FIREBASE_ANDROID_API_KEY`     | Android           | `current_key` in `google-services.json`.                                                                                                                                           |
+| `FIREBASE_IOS_APP_ID`          | iOS               | The iOS app's App ID, `1:…:ios:…` (`GOOGLE_APP_ID` in `GoogleService-Info.plist`).                                                                                                 |
+| `FIREBASE_IOS_API_KEY`         | iOS               | `API_KEY` in `GoogleService-Info.plist`.                                                                                                                                           |
+| `FIREBASE_API_KEY`             | fallback          | Used on a platform whose own key above is not given.                                                                                                                               |
+| `FIREBASE_IOS_CLIENT_ID`       | Google on iOS     | `CLIENT_ID` in `GoogleService-Info.plist`.                                                                                                                                         |
+| `GOOGLE_SERVER_CLIENT_ID`      | Google on Android | The **web** OAuth client: the `oauth_client` with `client_type: 3` in `google-services.json`, or Authentication → Sign-in method → Google → Web SDK configuration → Web client ID. |
 
 Apple needs only the Firebase values for the platform; Google also needs its client id. Keep
 the values in a JSON file outside the repository and pass it whole:
@@ -124,9 +124,9 @@ now requires.
 
 ### What the supporter sees when something is missing
 
-- *"…isn't available in this version of the app yet"* — this build was compiled without
+- _"…isn't available in this version of the app yet"_ — this build was compiled without
   the values for that provider.
-- *"…isn't available yet"* — the API has no `FIREBASE_PROJECT_ID`, or the provider is
+- _"…isn't available yet"_ — the API has no `FIREBASE_PROJECT_ID`, or the provider is
   switched off or misconfigured in the Firebase console.
 - Nothing at all after closing the sheet — a cancellation, deliberately silent. On Android it
   can also be a fingerprint or client id mismatch (Firebase console, step 3).

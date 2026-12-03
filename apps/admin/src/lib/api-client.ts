@@ -1,4 +1,6 @@
 import 'server-only';
+import { connection } from 'next/server';
+
 import { apiUrl } from './api-url';
 import { readSession } from './session';
 
@@ -22,6 +24,14 @@ export async function apiFetch<T>(
   init: RequestInit & { authenticated?: boolean } = {},
 ): Promise<ApiResult<T>> {
   const { authenticated = true, headers, ...rest } = init;
+
+  // Every call to the API is for a real request, never for a page built ahead of time:
+  // admin data is per operator and never served stale. Without this, a page whose first
+  // request-time act is this call looks static to `next build` whenever `API_URL` is
+  // unusable — `apiUrl()` below refuses it before the session cookie is ever read — and
+  // the build prerenders it, fails on the misconfiguration, and stops. It also means
+  // `API_URL` is read when the admin runs, not frozen at whatever the build had.
+  await connection();
 
   // Resolved before the try below, and that placement is the whole point. `apiUrl()`
   // refuses a missing, malformed or plaintext-remote `API_URL`, and every one of those

@@ -143,7 +143,9 @@ function buildDart() {
 
   lines.push('', '  // ---- Opacity ----');
   for (const [path, value] of collect(tokens.opacity)) {
-    lines.push(`  static const double opacity${cap(camel(path.join('-')))} = ${Number(value)};`);
+    lines.push(
+      `  static const double opacity${cap(camel(path.join('-')))} = ${Number(value)};`,
+    );
   }
 
   lines.push('', '  // ---- Tifo mosaic ----');
@@ -198,7 +200,8 @@ const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
  */
 function parseShadows(css) {
   if (css === 'none') return [];
-  const layer = /(-?\d+(?:\.\d+)?)(?:px)?\s+(-?\d+(?:\.\d+)?)(?:px)?\s+(\d+(?:\.\d+)?)(?:px)?\s+rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/g;
+  const layer =
+    /(-?\d+(?:\.\d+)?)(?:px)?\s+(-?\d+(?:\.\d+)?)(?:px)?\s+(\d+(?:\.\d+)?)(?:px)?\s+rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/g;
   const out = [];
   for (const m of css.matchAll(layer)) {
     const [, x, y, blur, r, g, b, a] = m;
@@ -288,7 +291,9 @@ function buildCss() {
     light.push(`  --tifo-${path.join('-')}: ${value}px;`);
   // The rail's elevation is a step on the elevation scale, not a length.
   for (const [path, value] of collect(tokens.rail))
-    light.push(`  --rail-${path.join('-')}: ${path.at(-1) === 'elevation' ? value : `${value}px`};`);
+    light.push(
+      `  --rail-${path.join('-')}: ${path.at(-1) === 'elevation' ? value : `${value}px`};`,
+    );
 
   return [
     banner('/*') + ' */',

@@ -83,7 +83,7 @@ const PLAYERS: Seed[] = [
     number: 32,
     position: 'goalkeeper',
     ar: ['مجد سليمان', 'سليمان'],
-    he: ['מג\'ד סלימאן', 'סלימאן'],
+    he: ["מג'ד סלימאן", 'סלימאן'],
     en: ['Majid Suleiman', 'Suleiman'],
     apps: 0,
     goals: 0,
@@ -277,7 +277,7 @@ const PLAYERS: Seed[] = [
     number: null,
     position: 'midfielder',
     ar: ['مصطفى شيخ يوسف', 'شيخ يوسف'],
-    he: ['מוסטפא שייח\' יוסף', 'שייח\' יוסף'],
+    he: ["מוסטפא שייח' יוסף", "שייח' יוסף"],
     en: ['Mustafa Sheikh Yosef', 'Sheikh Yosef'],
     apps: 19,
     goals: 2,
@@ -306,7 +306,7 @@ const PLAYERS: Seed[] = [
     number: 10,
     position: 'midfielder',
     ar: ['ماثيو أنيم كودجو', 'كودجو'],
-    he: ['מתיו אנים קוג\'ו', 'קוג\'ו'],
+    he: ["מתיו אנים קוג'ו", "קוג'ו"],
     en: ['Mathew Anim Cudjoe', 'Anim Cudjoe'],
     apps: 24,
     goals: 2,
@@ -336,7 +336,7 @@ const PLAYERS: Seed[] = [
     number: 21,
     position: 'forward',
     ar: ['جبير بشناق', 'بشناق'],
-    he: ['ג\'ובייר בושנאק', 'בושנאק'],
+    he: ["ג'ובייר בושנאק", 'בושנאק'],
     en: ['Jubayer Bushnak', 'Bushnak'],
     apps: 26,
     goals: 5,
@@ -448,7 +448,9 @@ async function main(): Promise<void> {
   // was seeded before this file held the real squad does not show both. Deletion cascades
   // to their translations and lineup entries; poll options are rebuilt by db:seed-polls.
   const oldPlayers = await prisma.player.deleteMany({ where: { slug: { startsWith: 'p-' } } });
-  const oldStaff = await prisma.staffMember.deleteMany({ where: { slug: { startsWith: 's-' } } });
+  const oldStaff = await prisma.staffMember.deleteMany({
+    where: { slug: { startsWith: 's-' } },
+  });
   if (oldPlayers.count + oldStaff.count > 0) {
     console.log(`  removed ${oldPlayers.count + oldStaff.count} placeholder row(s)`);
   }

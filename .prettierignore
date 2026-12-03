@@ -10,6 +10,12 @@ apps/mobile/lib/l10n/app_localizations*.dart
 packages/api-contracts/openapi.json
 packages/api-contracts/src/schema.d.ts
 
+# Vendored agent tooling (skills, agents and their scripts), copied in from upstream.
+# Reformatting it would turn every update from upstream into a diff of formatting.
+.claude/
+.github/skills/
+.github/agents/
+
 # Build output and dependency manifests.
 node_modules/
 dist/

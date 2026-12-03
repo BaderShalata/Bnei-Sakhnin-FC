@@ -22,7 +22,7 @@ Notifications, Fan Page (the community feed), Tickets, Squad, Membership, Points
 Junior. Header (red): crest + "Bnei Sakhnin" at the start; search, bag (the cart, with a
 count) and the profile avatar at the end.
 Home = the news feed (`NewsFeedScreen`). Fixtures = `MatchesScreen` (Fixtures | Standings).
-Videos = new (`VideosScreen`). Shop = `ShopScreen`. Sections are Scaffold *bodies*: the
+Videos = new (`VideosScreen`). Shop = `ShopScreen`. Sections are Scaffold _bodies_: the
 shell owns the app bar and the bottom bar, and the body ends above the bar.
 
 ## Visual language — the reference, elevated
@@ -30,7 +30,7 @@ shell owns the app bar and the bottom bar, and the body ends above the bar.
 - **Page**: the theme's page colour (`SakhninColours.of(context).page`): light by day, stand
   black at night. Content sits on it in cards, with `SakhninTokens.space4` side margins.
 - **Red panels** (the reference's red gradient cards): `LitField(borderRadius:
-  BorderRadius.circular(SakhninTokens.radiusXl))`, with a soft drop shadow by day. Text on
+BorderRadius.circular(SakhninTokens.radiusXl))`, with a soft drop shadow by day. Text on
   them: `SakhninColours.of(context).onField` / `onFieldMuted`. Used for the countdown card,
   fixture cards, the match hero.
 - **White cards**: the theme's `Card` (already radius + shadow) or an equivalent
@@ -49,10 +49,10 @@ shell owns the app bar and the bottom bar, and the body ends above the bar.
   Upper-case it only in Latin scripts (Arabic and Hebrew have no case).
 - **The crest** is always the real asset (`Crest`, `BrandAsset.crest`): never recoloured,
   never mirrored.
-- **THE HORSE WHEN IT'S EMPTY** — explicit instruction from the club: *"keep the horse thing
-  when it's empty"*. `EmptyView` (state_views.dart) shows the `HorseWatermark`; the lead
+- **THE HORSE WHEN IT'S EMPTY** — explicit instruction from the club: _"keep the horse thing
+  when it's empty"_. `EmptyView` (state_views.dart) shows the `HorseWatermark`; the lead
   story with no photograph shows the horse tifo (`_TifoHorse`, news_feed_screen.dart). Keep
-  both. Anywhere an *image* is missing (video thumbnail, product photo, profile picture),
+  both. Anywhere an _image_ is missing (video thumbnail, product photo, profile picture),
   use the horse / crest treatment (e.g. `HorseWatermark` on a quiet tint, or the horse tifo
   on a `LitField`), never a grey box or a bare spinner.
 
@@ -78,4 +78,4 @@ shell owns the app bar and the bottom bar, and the body ends above the bar.
   update the ones your change legitimately breaks to the new design (never delete a test
   just to pass; if what it tests no longer exists, say so). No emulator runs (the lead does
   the device pass). Don't commit.
-- Comments here explain *why*, in full sentences. Match the voice; keep new ones short.
+- Comments here explain _why_, in full sentences. Match the voice; keep new ones short.
