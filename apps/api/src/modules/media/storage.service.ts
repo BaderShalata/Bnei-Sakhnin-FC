@@ -15,8 +15,8 @@ import { loadEnv } from '@/config/env';
 /**
  * Object storage.
  *
- * MinIO locally, any S3-compatible provider in deployed environments. Firebase Storage
- * stays disabled — see docs/STORAGE_ASSESSMENT.md.
+ * Silo (a maintained MinIO fork) locally, any S3-compatible provider in deployed
+ * environments. Firebase Storage stays disabled — see docs/STORAGE_ASSESSMENT.md.
  *
  * Uploads go **directly from the browser to storage** using a presigned URL. Proxying
  * bytes through the API would make every image upload occupy a Node process for the

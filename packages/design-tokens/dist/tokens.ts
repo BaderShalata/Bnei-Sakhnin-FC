@@ -8,16 +8,16 @@
 export const tokens = {
   "color": {
     "red": {
-      "s50": "#FFF1F1",
-      "s100": "#FFDCDC",
-      "s200": "#FFB8B8",
-      "s300": "#FF7A7A",
-      "s400": "#FF4D4D",
-      "s500": "#D80000",
-      "s600": "#B00000",
-      "s700": "#8F0000",
-      "s800": "#6B0000",
-      "s900": "#4A0000"
+      "s50": "#FDF2F1",
+      "s100": "#FADFDC",
+      "s200": "#F4BDB7",
+      "s300": "#EB8A80",
+      "s400": "#E66453",
+      "s500": "#C3291C",
+      "s600": "#A3211A",
+      "s700": "#821A14",
+      "s800": "#62130F",
+      "s900": "#430D0A"
     },
     "ink": {
       "s50": "#F7F7F8",
@@ -81,12 +81,12 @@ export const tokens = {
     },
     "brand": {
       "primary": {
-        "light": "#B00000",
-        "dark": "#FF4D4D"
+        "light": "#A3211A",
+        "dark": "#E66453"
       },
       "onPrimary": {
         "light": "#FFFFFF",
-        "dark": "#4A0000"
+        "dark": "#430D0A"
       }
     },
     "card": {
@@ -102,16 +102,76 @@ export const tokens = {
         "light": "#121214",
         "dark": "#0E0E10"
       }
-    }
+    },
+    "stand": {
+      "page": {
+        "light": "#F7F7F8",
+        "dark": "#0E0E10"
+      },
+      "rail": {
+        "light": "#FFFFFF",
+        "dark": "#2A2A30"
+      }
+    },
+    "field": {
+      "top": {
+        "light": "#C3291C",
+        "dark": "#821A14"
+      },
+      "bottom": {
+        "light": "#62130F",
+        "dark": "#430D0A"
+      },
+      "on": {
+        "light": "#FFFFFF",
+        "dark": "#FFFFFF"
+      },
+      "onMuted": {
+        "light": "#FDF2F1",
+        "dark": "#FADFDC"
+      },
+      "hairline": {
+        "light": "#430D0A",
+        "dark": "#E8EEFF"
+      }
+    },
+    "floodlight": {
+      "sheen": "#E8EEFF",
+      "beam": "#F5F8FF"
+    },
+    "crestArt": "#D80000"
+  },
+  "opacity": {
+    "sheen": {
+      "light": 0.12,
+      "dark": 0.2
+    },
+    "fieldHairline": {
+      "light": 0.18,
+      "dark": 0.05
+    },
+    "beam": 0.06
+  },
+  "tifo": {
+    "tile": 10,
+    "gutter": 2,
+    "radius": 2
+  },
+  "rail": {
+    "height": 64,
+    "inset": 12,
+    "radius": 24,
+    "seatRadius": 16,
+    "elevation": 3
   },
   "gradient": {
     "brand": {
-      "from": "#D80000",
-      "to": "#8F0000",
+      "from": "#C3291C",
+      "to": "#821A14",
       "angle": 135
     },
     "matchday": {
-      "from": "#4A0000",
+      "from": "#430D0A",
       "to": "#0E0E10",
       "angle": 180
     }
@@ -209,6 +269,16 @@ export const tokens = {
         "size": 15,
         "lineHeight": 22,
         "weight": 500
+      },
+      "scoreboardHero": {
+        "size": 56,
+        "lineHeight": 60,
+        "weight": 800
+      },
+      "scoreboardCompact": {
+        "size": 28,
+        "lineHeight": 32,
+        "weight": 800
       }
     },
     "script": {
@@ -290,6 +360,11 @@ export const tokens = {
     "normal": 250,
     "slow": 400,
     "celebration": 900,
+    "tileTurn": 360,
+    "digitRoll": 180,
+    "seatGlide": 250,
+    "introShort": 1300,
+    "introFull": 5400,
     "reducedMotionCap": 100
   },
   "breakpoint": {

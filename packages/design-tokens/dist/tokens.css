@@ -6,16 +6,16 @@
 /* Edits here are overwritten and will fail CI, which regenerates and diffs. */
 
 :root {
-  --color-red-50: #FFF1F1;
-  --color-red-100: #FFDCDC;
-  --color-red-200: #FFB8B8;
-  --color-red-300: #FF7A7A;
-  --color-red-400: #FF4D4D;
-  --color-red-500: #D80000;
-  --color-red-600: #B00000;
-  --color-red-700: #8F0000;
-  --color-red-800: #6B0000;
-  --color-red-900: #4A0000;
+  --color-red-50: #FDF2F1;
+  --color-red-100: #FADFDC;
+  --color-red-200: #F4BDB7;
+  --color-red-300: #EB8A80;
+  --color-red-400: #E66453;
+  --color-red-500: #C3291C;
+  --color-red-600: #A3211A;
+  --color-red-700: #821A14;
+  --color-red-800: #62130F;
+  --color-red-900: #430D0A;
   --color-ink-50: #F7F7F8;
   --color-ink-100: #E9E9EF;
   --color-ink-200: #D4D4DC;
@@ -46,16 +46,33 @@
   --color-form-draw-dark: #A1A1AE;
   --color-form-loss-light: #C11414;
   --color-form-loss-dark: #FF6B6B;
-  --color-brand-primary-light: #B00000;
-  --color-brand-primary-dark: #FF4D4D;
+  --color-brand-primary-light: #A3211A;
+  --color-brand-primary-dark: #E66453;
   --color-brand-onPrimary-light: #FFFFFF;
-  --color-brand-onPrimary-dark: #4A0000;
+  --color-brand-onPrimary-dark: #430D0A;
   --color-card-yellow-light: #F5C518;
   --color-card-yellow-dark: #FFD84D;
   --color-card-red-light: #D32020;
   --color-card-red-dark: #FF5A5A;
   --color-card-outline-light: #121214;
   --color-card-outline-dark: #0E0E10;
+  --color-stand-page-light: #F7F7F8;
+  --color-stand-page-dark: #0E0E10;
+  --color-stand-rail-light: #FFFFFF;
+  --color-stand-rail-dark: #2A2A30;
+  --color-field-top-light: #C3291C;
+  --color-field-top-dark: #821A14;
+  --color-field-bottom-light: #62130F;
+  --color-field-bottom-dark: #430D0A;
+  --color-field-on-light: #FFFFFF;
+  --color-field-on-dark: #FFFFFF;
+  --color-field-onMuted-light: #FDF2F1;
+  --color-field-onMuted-dark: #FADFDC;
+  --color-field-hairline-light: #430D0A;
+  --color-field-hairline-dark: #E8EEFF;
+  --color-floodlight-sheen: #E8EEFF;
+  --color-floodlight-beam: #F5F8FF;
+  --color-crestArt: #D80000;
   --color-semantic-success: #0F7B3F;
   --color-semantic-warning: #8A5A00;
   --color-semantic-danger: #C11414;
@@ -67,11 +84,18 @@
   --color-form-win: #0F7B3F;
   --color-form-draw: #8A8A96;
   --color-form-loss: #C11414;
-  --color-brand-primary: #B00000;
+  --color-brand-primary: #A3211A;
   --color-brand-onPrimary: #FFFFFF;
   --color-card-yellow: #F5C518;
   --color-card-red: #D32020;
   --color-card-outline: #121214;
+  --color-stand-page: #F7F7F8;
+  --color-stand-rail: #FFFFFF;
+  --color-field-top: #C3291C;
+  --color-field-bottom: #62130F;
+  --color-field-on: #FFFFFF;
+  --color-field-onMuted: #FDF2F1;
+  --color-field-hairline: #430D0A;
   --space-0: 0px;
   --space-1: 4px;
   --space-2: 8px;
@@ -107,6 +131,11 @@
   --duration-normal: 250ms;
   --duration-slow: 400ms;
   --duration-celebration: 900ms;
+  --duration-tileTurn: 360ms;
+  --duration-digitRoll: 180ms;
+  --duration-seatGlide: 250ms;
+  --duration-introShort: 1300ms;
+  --duration-introFull: 5400ms;
   --duration-reducedMotionCap: 100ms;
   --touch-target-minimum: 48px;
   --font-size-display-lg: 40px;
@@ -151,17 +180,34 @@
   --font-size-mono-md: 15px;
   --line-height-mono-md: 22px;
   --font-weight-mono-md: 500;
+  --font-size-scoreboard-hero: 56px;
+  --line-height-scoreboard-hero: 60px;
+  --font-weight-scoreboard-hero: 800;
+  --font-size-scoreboard-compact: 28px;
+  --line-height-scoreboard-compact: 32px;
+  --font-weight-scoreboard-compact: 800;
   --font-family-arabic: Tajawal, 'Noto Sans Arabic', sans-serif;
   --font-family-hebrew: Assistant, 'Noto Sans Hebrew', sans-serif;
   --font-family-latin: Inter, system-ui, sans-serif;
   --font-family-mono: 'JetBrains Mono', ui-monospace, monospace;
-  --gradient-brand: linear-gradient(135deg, #D80000, #8F0000);
-  --gradient-matchday: linear-gradient(180deg, #4A0000, #0E0E10);
+  --gradient-brand: linear-gradient(135deg, #C3291C, #821A14);
+  --gradient-matchday: linear-gradient(180deg, #430D0A, #0E0E10);
   --elevation-0: none;
   --elevation-1: 0 1px 2px rgba(18,18,20,0.06);
   --elevation-2: 0 2px 8px rgba(18,18,20,0.08);
   --elevation-3: 0 8px 24px rgba(18,18,20,0.12);
   --elevation-4: 0 16px 40px rgba(18,18,20,0.16);
+  --opacity-sheen: 0.12;
+  --opacity-fieldHairline: 0.18;
+  --opacity-beam: 0.06;
+  --tifo-tile: 10px;
+  --tifo-gutter: 2px;
+  --tifo-radius: 2px;
+  --rail-height: 64px;
+  --rail-inset: 12px;
+  --rail-radius: 24px;
+  --rail-seatRadius: 16px;
+  --rail-elevation: 3;
 }
 
 /* Dark theme. Elevation is expressed through surface lightness, not shadow. */
@@ -178,11 +224,20 @@
     --color-form-win: #3FD07E;
     --color-form-draw: #A1A1AE;
     --color-form-loss: #FF6B6B;
-    --color-brand-primary: #FF4D4D;
-    --color-brand-onPrimary: #4A0000;
+    --color-brand-primary: #E66453;
+    --color-brand-onPrimary: #430D0A;
     --color-card-yellow: #FFD84D;
     --color-card-red: #FF5A5A;
     --color-card-outline: #0E0E10;
+    --color-stand-page: #0E0E10;
+    --color-stand-rail: #2A2A30;
+    --color-field-top: #821A14;
+    --color-field-bottom: #430D0A;
+    --color-field-on: #FFFFFF;
+    --color-field-onMuted: #FADFDC;
+    --color-field-hairline: #E8EEFF;
+    --opacity-sheen: 0.2;
+    --opacity-fieldHairline: 0.05;
   }
 }
 
@@ -198,11 +253,20 @@
   --color-form-win: #3FD07E;
   --color-form-draw: #A1A1AE;
   --color-form-loss: #FF6B6B;
-  --color-brand-primary: #FF4D4D;
-  --color-brand-onPrimary: #4A0000;
+  --color-brand-primary: #E66453;
+  --color-brand-onPrimary: #430D0A;
   --color-card-yellow: #FFD84D;
   --color-card-red: #FF5A5A;
   --color-card-outline: #0E0E10;
+  --color-stand-page: #0E0E10;
+  --color-stand-rail: #2A2A30;
+  --color-field-top: #821A14;
+  --color-field-bottom: #430D0A;
+  --color-field-on: #FFFFFF;
+  --color-field-onMuted: #FADFDC;
+  --color-field-hairline: #E8EEFF;
+  --opacity-sheen: 0.2;
+  --opacity-fieldHairline: 0.05;
 }
 
 :root[data-theme="light"] {
@@ -220,6 +284,11 @@
     --duration-normal: 100ms;
     --duration-slow: 100ms;
     --duration-celebration: 100ms;
+    --duration-tileTurn: 100ms;
+    --duration-digitRoll: 100ms;
+    --duration-seatGlide: 100ms;
+    --duration-introShort: 100ms;
+    --duration-introFull: 100ms;
     --duration-reducedMotionCap: 100ms;
   }
 }

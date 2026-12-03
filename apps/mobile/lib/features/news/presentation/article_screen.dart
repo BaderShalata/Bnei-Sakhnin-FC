@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
+import '../../../design_system/floodlight.dart';
 import '../../../design_system/motion.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../matches/presentation/next_match.dart' show Kickoff;
 import '../data/article.dart';
 import 'article_hero.dart';
 import 'news_feed_screen.dart';
@@ -57,13 +60,22 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
         });
       }
     } on ApiException catch (e) {
-      if (mounted) {
-        setState(() {
-          _error = e;
-          _loading = false;
-        });
-      }
+      _fail(e);
+    } catch (error, stack) {
+      // A response this build cannot read must not leave the story loading forever — the
+      // same gap that kept the Matches tab on its skeleton when the next match came back
+      // empty.
+      debugPrint('Article ${widget.slug} failed to load: $error\n$stack');
+      _fail(const ApiException(ApiErrorCode.internal, 'Something went wrong.'));
     }
+  }
+
+  void _fail(ApiException error) {
+    if (!mounted) return;
+    setState(() {
+      _error = error;
+      _loading = false;
+    });
   }
 
   @override
@@ -75,7 +87,12 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
     final summary = article ?? widget.preview;
 
     return Scaffold(
-      appBar: AppBar(title: Text(summary?.categoryName ?? '')),
+      appBar: AppBar(
+        title: Text(summary?.categoryName ?? ''),
+        // Lit like every bar a supporter reaches from the feed: the club's field at a
+        // bar's depth, not a flat red.
+        flexibleSpace: const LitField(depth: 0.4),
+      ),
       body: Builder(
         builder: (context) {
           if (_error != null) {
@@ -250,24 +267,21 @@ class _Byline extends StatelessWidget {
     final published = summary.publishedAt;
     if (published == null) return const SizedBox.shrink();
 
-    return Directionality(
-      // A run of digits and slashes is neutral to the bidi algorithm, so in an Arabic UI
-      // the day and the year swap ends. Pinned left-to-right, the date reads as the date
-      // in every locale.
-      textDirection: TextDirection.ltr,
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: Text(
-          // MaterialLocalizations rather than d/m/y: pinning the direction fixed the bidi
-          // problem but not the ordering one, and 12/7 is two different dates depending on
-          // who is reading it.
-          MaterialLocalizations.of(
-            context,
-          ).formatMediumDate(published.toLocal()),
-          style: theme.textTheme.labelMedium?.copyWith(
-            color: colours.onSurfaceMuted,
-          ),
-        ),
+    // The month by name, in the app's language ("3 ديسمبر 2026", "Dec 3, 2026"), so the
+    // day and the month cannot be confused the way 12/7 can. The digits are Western in
+    // every locale, as everywhere else in the app: intl's Arabic data writes
+    // Arabic-Indic ones, so they are folded back. The line takes the paragraph's own
+    // direction. It used to be pinned left to right, which suited a run of digits and
+    // slashes, but a date with a month name in it is words, and pinned that way the
+    // Arabic one read with its year first.
+    return Text(
+      Kickoff.westernDigits(
+        DateFormat.yMMMd(
+          Localizations.localeOf(context).languageCode,
+        ).format(published.toLocal()),
+      ),
+      style: theme.textTheme.labelMedium?.copyWith(
+        color: colours.onSurfaceMuted,
       ),
     );
   }

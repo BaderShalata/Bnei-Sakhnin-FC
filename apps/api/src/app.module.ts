@@ -70,6 +70,9 @@ const env = loadEnv();
             'req.body.otp',
             'req.body.token',
             'req.body.refreshToken',
+            // A Firebase ID token is a bearer credential until it expires: POST /auth/social
+            // will exchange it for a session for whoever holds it.
+            'req.body.idToken',
             'req.body.cardNumber',
             'req.body.cvv',
           ],

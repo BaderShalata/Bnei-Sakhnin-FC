@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:sakhnin_mobile/features/home/presentation/home_screen.dart';
+import 'package:sakhnin_mobile/features/home/presentation/more_sheet.dart';
 import 'package:sakhnin_mobile/main.dart' as app;
 
 /// Captures the squad tab, scrolled to the coaching staff at the bottom.
@@ -33,7 +34,10 @@ void main() {
 
     await binding.takeScreenshot('$prefix-news-featured');
 
-    await tester.tap(find.byIcon(Icons.groups_outlined));
+    await tester.tap(find.byKey(HomeScreen.moreKey));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.byKey(MoreSheet.squadKey));
     await tester.pump();
     // The squad tab now makes two round trips and then loads photos. Four seconds caught
     // a loading frame once the avatars landed.

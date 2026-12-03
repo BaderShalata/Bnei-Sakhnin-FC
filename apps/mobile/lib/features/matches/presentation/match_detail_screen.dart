@@ -1,3 +1,7 @@
+// The framework's bundled Material library is deprecated in favour of package:material_ui.
+// Every file in the app still imports it, and the move is one app-wide change rather than
+// a file at a time, so this file follows its neighbours.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sakhnin_tokens/sakhnin_tokens.dart';
@@ -5,25 +9,43 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
-import '../../../design_system/brand.dart';
+import '../../../design_system/floodlight.dart';
 import '../../../design_system/motion.dart';
 import '../../../design_system/section_heading.dart';
+import '../../../design_system/segmented_tabs.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/match.dart';
 import '../data/match_detail.dart';
 import 'countdown.dart';
 import 'matches_screen.dart';
+import 'next_match.dart';
 
-/// One match: scoreline, timeline, lineups, statistics.
+/// The three views under a match's hero, in the order its segmented control shows them.
+enum MatchDetailTab {
+  overview,
+  stats,
+  events;
+
+  /// On the view's segment, so a test or a screenshot sweep finds it in any language.
+  ValueKey<String> get segmentKey => ValueKey<String>('match.segment.$name');
+}
+
+/// One match, laid out the way the club's first app laid it out: a red hero card with the
+/// teams, the score and who scored, then Overview | Stats | Events.
 ///
-/// Tabs rather than one long scroll. On match day a supporter is usually looking for one
-/// specific thing — did he score, who came on — and scrolling past two full squads to find
-/// it is worse than a tap.
+/// Segments rather than one long scroll. On match day a supporter is usually looking for
+/// one thing — did he score, who came on — and scrolling past two full squads to find it is
+/// worse than a tap. The segments pin under the bar once the hero has scrolled away, so
+/// switching never means scrolling back up first.
 class MatchDetailScreen extends ConsumerStatefulWidget {
   const MatchDetailScreen({super.key, required this.matchId});
 
   final String matchId;
+
+  /// On the hero card, so a test can find the scoreline apart from the same names in the
+  /// timeline and the lineups.
+  static const heroKey = ValueKey<String>('match.hero');
 
   @override
   ConsumerState<MatchDetailScreen> createState() => _MatchDetailScreenState();
@@ -33,6 +55,7 @@ class _MatchDetailScreenState extends ConsumerState<MatchDetailScreen> {
   MatchDetail? _detail;
   bool _loading = true;
   ApiException? _error;
+  MatchDetailTab _tab = MatchDetailTab.overview;
 
   @override
   void initState() {
@@ -40,91 +63,1054 @@ class _MatchDetailScreenState extends ConsumerState<MatchDetailScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+  /// A first load and a retry show the loading state. A pull to refresh does not: the
+  /// match stays on screen under the indicator while it is fetched again — which, during a
+  /// live match, is exactly why a supporter pulls.
+  Future<void> _load({bool refreshing = false}) async {
+    if (!refreshing) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
       final locale = Localizations.localeOf(context).languageCode;
       final detail = await ref
           .read(matchesRepositoryProvider)
           .detail(widget.matchId, locale);
-      if (mounted) {
-        setState(() {
-          _detail = detail;
-          _loading = false;
-        });
-      }
+      if (!mounted) return;
+      setState(() {
+        _detail = detail;
+        _loading = false;
+        _error = null;
+      });
     } on ApiException catch (e) {
-      if (mounted) {
-        setState(() {
-          _error = e;
-          _loading = false;
-        });
-      }
+      _fail(e);
+    } catch (error, stack) {
+      // A response this build cannot read must not leave the screen loading forever.
+      debugPrint('Match ${widget.matchId} failed to load: $error\n$stack');
+      _fail(const ApiException(ApiErrorCode.internal, 'Something went wrong.'));
     }
+  }
+
+  void _fail(ApiException error) {
+    if (!mounted) return;
+    setState(() {
+      _error = error;
+      _loading = false;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.matchDetailsTitle),
+        flexibleSpace: const LitField(depth: 0.4),
+      ),
+      body: _body(context),
+    );
+  }
+
+  Widget _body(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
 
     if (_loading) {
-      return Scaffold(appBar: AppBar(), body: const LoadingView(height: 240));
+      return const Padding(
+        padding: EdgeInsetsDirectional.all(SakhninTokens.space4),
+        child: LoadingView(height: 240),
+      );
     }
     if (_error != null) {
-      return Scaffold(
-        appBar: AppBar(),
-        body: Padding(
-          padding: const EdgeInsets.all(SakhninTokens.space4),
-          child: _error!.code == ApiErrorCode.offline
-              ? OfflineView(onRetry: _load)
-              : ErrorView(
-                  onRetry: _load,
-                  message: _error!.localizedMessage(context),
-                ),
-        ),
+      return Padding(
+        padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+        child: _error!.code == ApiErrorCode.offline
+            ? OfflineView(onRetry: _load)
+            : ErrorView(
+                onRetry: _load,
+                message: _error!.localizedMessage(context),
+              ),
       );
     }
     final detail = _detail;
     if (detail == null) {
-      return Scaffold(
-        appBar: AppBar(),
-        body: EmptyView(message: l10n.stateEmpty),
+      return Padding(
+        padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+        child: EmptyView(message: l10n.stateEmpty),
       );
     }
 
-    // Only offer tabs that have something in them. An empty "Statistics" tab looks like a
-    // failure; its absence just means the data was never recorded.
-    final tabs = <({String label, Widget view})>[
-      (label: l10n.tabTimeline, view: _Timeline(detail: detail)),
-      if (detail.hasLineups)
-        (label: l10n.tabLineups, view: _Lineups(detail: detail)),
-      if (detail.hasStats) (label: l10n.tabStats, view: _Stats(detail: detail)),
-    ];
-
-    return DefaultTabController(
-      length: tabs.length,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(detail.match.competition ?? ''),
-          // The top stop of the match-day gradient, so the app bar and the hero below it
-          // read as one dark surface rather than two stacked reds with a seam. Fixed in
-          // both themes for the same reason the next-match hero is: match day looks like
-          // match day everywhere.
-          backgroundColor: SakhninTokens.red900,
-        ),
-        body: Column(
-          children: [
-            _MatchDayHeader(
-              detail: detail,
-              // The tabs sit on the dark end of the gradient, where the theme's white
-              // tab styling — designed for the app bar — is exactly right.
-              tabBar: TabBar(tabs: [for (final t in tabs) Tab(text: t.label)]),
+    return RefreshIndicator(
+      onRefresh: () => _load(refreshing: true),
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              SakhninTokens.space4,
+              SakhninTokens.space4,
+              SakhninTokens.space4,
+              0,
             ),
-            Expanded(
-              child: TabBarView(children: [for (final t in tabs) t.view]),
+            sliver: SliverToBoxAdapter(
+              child: _MatchHero(key: MatchDetailScreen.heroKey, detail: detail),
+            ),
+          ),
+          PinnedHeaderSliver(
+            child: _SegmentBar(
+              selected: _tab,
+              onChanged: (tab) => setState(() => _tab = tab),
+            ),
+          ),
+          // One box per view rather than a lazy list: a view is a few dozen rows at most,
+          // and a row rebuilt as it scrolls back into sight would replay its entrance.
+          SliverPadding(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              SakhninTokens.space4,
+              0,
+              SakhninTokens.space4,
+              SakhninTokens.space6 + MediaQuery.paddingOf(context).bottom,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: switch (_tab) {
+                MatchDetailTab.overview => _Overview(detail: detail),
+                MatchDetailTab.stats => _Stats(detail: detail),
+                MatchDetailTab.events => _Events(detail: detail),
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The segmented control, on the page's own colour so the views scroll out of sight
+/// beneath it once it is pinned.
+class _SegmentBar extends StatelessWidget {
+  const _SegmentBar({required this.selected, required this.onChanged});
+
+  final MatchDetailTab selected;
+  final ValueChanged<MatchDetailTab> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ColoredBox(
+      color: SakhninColours.of(context).page,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          SakhninTokens.space4,
+          SakhninTokens.space4,
+          SakhninTokens.space4,
+          SakhninTokens.space3,
+        ),
+        child: ClubSegmentedControl<MatchDetailTab>(
+          segments: [
+            for (final tab in MatchDetailTab.values)
+              ClubSegment(
+                value: tab,
+                key: tab.segmentKey,
+                label: switch (tab) {
+                  MatchDetailTab.overview => l10n.tabOverview,
+                  MatchDetailTab.stats => l10n.tabStats,
+                  MatchDetailTab.events => l10n.tabEvents,
+                },
+              ),
+          ],
+          selected: selected,
+          onChanged: onChanged,
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------------------
+// Events: what they are, and how they are said
+// ---------------------------------------------------------------------------------------
+
+enum _Kind { goal, yellow, red, sub, other }
+
+_Kind _kindOf(String type) => switch (type) {
+  'goal' || 'penalty_scored' || 'own_goal' => _Kind.goal,
+  'yellow_card' => _Kind.yellow,
+  'red_card' || 'second_yellow' => _Kind.red,
+  'substitution' => _Kind.sub,
+  _ => _Kind.other,
+};
+
+bool _isPeriod(MatchEvent event) =>
+    event.type == 'period_start' || event.type == 'period_end';
+
+/// The side an event is drawn on: its own team's, except an own goal, which is the other
+/// side's goal — as the score counts it, so the goals under each team add up to its figure.
+/// Null for an event that belongs to neither side, such as a period marker.
+bool? _forHome(MatchEvent event) {
+  if (event.side == null) return null;
+  return event.type == 'own_goal' ? !event.isHome : event.isHome;
+}
+
+/// The team an event's player plays for, by its short name.
+String? _teamOf(MatchDetail detail, MatchEvent event) => switch (event.side) {
+  'home' => detail.match.homeTeam.shortName,
+  'away' => detail.match.awayTeam.shortName,
+  _ => null,
+};
+
+String _labelFor(AppLocalizations l10n, String type) => switch (type) {
+  'goal' => l10n.eventGoal,
+  'own_goal' => l10n.eventOwnGoal,
+  'penalty_scored' => l10n.eventPenalty,
+  'penalty_missed' => l10n.eventPenaltyMissed,
+  'yellow_card' => l10n.eventYellowCard,
+  'second_yellow' || 'red_card' => l10n.eventRedCard,
+  'substitution' => l10n.eventSubstitution,
+  'var_review' => l10n.eventVar,
+  'period_start' => l10n.eventPeriodStart,
+  'period_end' => l10n.eventPeriodEnd,
+  _ => type,
+};
+
+IconData _iconFor(String type) => switch (type) {
+  'goal' || 'penalty_scored' || 'period_start' => Icons.sports_soccer,
+  'own_goal' => Icons.sports_soccer_outlined,
+  'penalty_missed' => Icons.highlight_off,
+  'substitution' => Icons.sync,
+  'var_review' => Icons.videocam_outlined,
+  'period_end' => Icons.flag_outlined,
+  _ => Icons.circle_outlined,
+};
+
+/// The short tag at the end of an event's row: Goal, Card, Sub.
+String? _tagFor(AppLocalizations l10n, String type) => switch (_kindOf(type)) {
+  _Kind.goal => l10n.eventGoal,
+  _Kind.yellow || _Kind.red => l10n.eventTagCard,
+  _Kind.sub => l10n.eventTagSub,
+  _Kind.other => switch (type) {
+    'var_review' => l10n.eventTagVar,
+    'penalty_missed' => l10n.eventPenalty,
+    _ => null,
+  },
+};
+
+/// "45+2'" as the board prints it.
+String _figure(int minute, int? stoppage) =>
+    stoppage == null ? "$minute'" : "$minute+$stoppage'";
+
+/// The minute as a screen reader says it: "Minute 45 +2" rather than "45 plus 2
+/// apostrophe".
+String _spokenMinute(AppLocalizations l10n, int minute, int? stoppage) {
+  final spoken = l10n.matchLiveMinute(minute);
+  return stoppage == null ? spoken : '$spoken +$stoppage';
+}
+
+/// One event in a sentence: when, what, who — the player coming on before the player going
+/// off — and for which team, since a screen reader cannot see which side of the spine an
+/// event sits on.
+String _spokenEvent(AppLocalizations l10n, MatchEvent event, String? team) {
+  final who = event.playerName;
+  final related = event.relatedPlayerName;
+  final sub = event.type == 'substitution';
+  return [
+    _spokenMinute(l10n, event.minute, event.stoppageMinute),
+    _labelFor(l10n, event.type),
+    if (sub && who != null && related != null)
+      l10n.substitutionSemantics(related, who)
+    else ...[
+      if (who != null) who,
+      if (related != null) sub ? related : '${l10n.assistedBy} $related',
+    ],
+    if (team != null) team,
+  ].join(', ');
+}
+
+/// How the match stands, as a screen reader says it after the scoreline.
+String _spokenState(BuildContext context, MatchView match) {
+  final l10n = AppLocalizations.of(context)!;
+  return switch (match.status) {
+    MatchStatus.scheduled =>
+      '${Kickoff.day(context, match.kickoffAt)}, '
+          '${Kickoff.time(context, match.kickoffAt)}',
+    MatchStatus.live =>
+      '${l10n.matchLive}, ${l10n.matchLiveMinute(match.minute ?? 0)}',
+    MatchStatus.halfTime => l10n.matchHalfTime,
+    MatchStatus.finished => l10n.matchFullTime,
+    MatchStatus.postponed => l10n.matchPostponed,
+    MatchStatus.cancelled => l10n.matchCancelled,
+  };
+}
+
+/// Scoreboard figures at a text size: Inter with tabular digits in every language, for the
+/// minutes and the statistics. Lay them out left to right.
+TextStyle _figures(
+  Color colour, {
+  required double size,
+  required double lineHeight,
+  FontWeight weight = FontWeight.w700,
+}) => Scoreboard.compact(
+  colour: colour,
+).copyWith(fontSize: size, height: lineHeight / size, fontWeight: weight);
+
+/// The width of a column of minutes. It grows with the text, so "90+4'" stays on one line
+/// at a large text size — though by half again at most, so the lanes either side keep
+/// room for a word.
+double _minuteWidth(BuildContext context) => MediaQuery.textScalerOf(
+  context,
+).clamp(maxScaleFactor: 1.5).scale(SakhninTokens.space12 + SakhninTokens.space1);
+
+/// The text size, as a factor of the default, measured at the size most of the screen's
+/// small words are set in: Android scales large text less than small.
+double _textScale(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(SakhninTokens.fontSizeBodySm) /
+    SakhninTokens.fontSizeBodySm;
+
+/// Whether a card [width] wide holds its columns side by side at the supporter's text
+/// size. Below that the hero stacks its teams and an event card puts its minute and tag
+/// on a line of their own, so a large text size gets whole words rather than letters.
+bool _roomForColumns(BuildContext context, double width) =>
+    width >=
+    (SakhninTokens.space20 * 2 + SakhninTokens.space12 + SakhninTokens.space3) *
+        _textScale(context);
+
+/// How many rows of a view get an entrance: about a screenful.
+const _staggered = 8;
+
+const _pill = BorderRadius.all(Radius.circular(SakhninTokens.radiusFull));
+
+// ---------------------------------------------------------------------------------------
+// The hero
+// ---------------------------------------------------------------------------------------
+
+/// A crest's size on the hero.
+const double _heroCrest = SakhninTokens.iconXl + SakhninTokens.space2;
+
+/// The match's red card: the two teams with the score and how the match stands between
+/// them, who scored under each side, and where it is played.
+class _MatchHero extends StatelessWidget {
+  const _MatchHero({super.key, required this.detail});
+
+  final MatchDetail detail;
+
+  @override
+  Widget build(BuildContext context) => LitCard(
+    // It stands alone at the top of the screen, like the countdown card on Fixtures.
+    lifted: true,
+    padding: const EdgeInsetsDirectional.fromSTEB(
+      SakhninTokens.space4,
+      SakhninTokens.space5,
+      SakhninTokens.space4,
+      SakhninTokens.space4,
+    ),
+    child: _HeroBody(detail: detail),
+  );
+}
+
+/// Built inside the field, so its words take the field's white.
+class _HeroBody extends StatelessWidget {
+  const _HeroBody({required this.detail});
+
+  final MatchDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final muted = SakhninColours.of(context).onSurfaceMuted;
+    final match = detail.match;
+
+    final homeGoals = <MatchEvent>[];
+    final awayGoals = <MatchEvent>[];
+    for (final event in detail.events) {
+      final home = _forHome(event);
+      if (_kindOf(event.type) != _Kind.goal || home == null) continue;
+      (home ? homeGoals : awayGoals).add(event);
+    }
+
+    final meta = [
+      match.competition,
+      match.round,
+      match.venueName,
+    ].whereType<String>().where((part) => part.isNotEmpty).join(' · ');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          container: true,
+          label: '${spokenTeams(l10n, match)}, ${_spokenState(context, match)}',
+          excludeSemantics: true,
+          child: _HeroTeams(match: match),
+        ),
+        if (match.status == MatchStatus.scheduled) ...[
+          const SizedBox(height: SakhninTokens.space4),
+          Center(child: Countdown(target: match.kickoffAt, compact: true)),
+        ],
+        if (homeGoals.isNotEmpty || awayGoals.isNotEmpty) ...[
+          const SizedBox(height: SakhninTokens.space4),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: _Scorers(goals: homeGoals, atEnd: false)),
+              const SizedBox(width: SakhninTokens.space3),
+              Expanded(child: _Scorers(goals: awayGoals, atEnd: true)),
+            ],
+          ),
+        ],
+        if (meta.isNotEmpty) ...[
+          const SizedBox(height: SakhninTokens.space4),
+          Text(
+            meta,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(color: muted),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The two teams with the middle between them.
+///
+/// The figures are their own widgets beside the teams, never one "2 : 1" string. The row
+/// mirrors in Arabic and Hebrew so the home side sits at the reading start; a single
+/// string would stay put while the teams swapped sides, and an Arabic reader would see the
+/// result backwards. At a text size that leaves the three columns no room, the teams stack
+/// instead, home over away, each with its own figure.
+class _HeroTeams extends StatelessWidget {
+  const _HeroTeams({required this.match});
+
+  final MatchView match;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      if (!_roomForColumns(context, constraints.maxWidth)) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _HeroTeamLine(
+              team: match.homeTeam,
+              score: match.hasScore ? match.homeScore : null,
+            ),
+            const SizedBox(height: SakhninTokens.space3),
+            _HeroTeamLine(
+              team: match.awayTeam,
+              score: match.hasScore ? match.awayScore : null,
+            ),
+            const SizedBox(height: SakhninTokens.space4),
+            Center(child: _HeroStatus(match: match)),
+          ],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: _HeroTeam(team: match.homeTeam)),
+          // A third of the card at most, so long names keep their room either side.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: constraints.maxWidth / 3),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: SakhninTokens.space2,
+              ),
+              child: _HeroCentre(match: match),
+            ),
+          ),
+          Expanded(child: _HeroTeam(team: match.awayTeam)),
+        ],
+      );
+    },
+  );
+}
+
+/// A team on its own line of the stacked hero: the crest, the name, and its figure at the
+/// end once there is a score.
+class _HeroTeamLine extends StatelessWidget {
+  const _HeroTeamLine({required this.team, this.score});
+
+  final MatchTeam team;
+  final int? score;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      TeamCrest(team: team, size: SakhninTokens.iconXl),
+      const SizedBox(width: SakhninTokens.space3),
+      Expanded(
+        child: Text(
+          team.shortName,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+            fontWeight: team.isClub ? FontWeight.w800 : FontWeight.w700,
+          ),
+        ),
+      ),
+      if (score != null) ...[
+        const SizedBox(width: SakhninTokens.space3),
+        ScoreboardFigure('$score', compact: true),
+      ],
+    ],
+  );
+}
+
+class _HeroTeam extends StatelessWidget {
+  const _HeroTeam({required this.team});
+
+  final MatchTeam team;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      TeamCrest(team: team, size: _heroCrest),
+      const SizedBox(height: SakhninTokens.space2),
+      Text(
+        team.shortName,
+        textAlign: TextAlign.center,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+          // The club's own name by weight, never by a coloured strip.
+          fontWeight: team.isClub ? FontWeight.w800 : FontWeight.w700,
+        ),
+      ),
+    ],
+  );
+}
+
+/// The score — or "VS" — level with the crests, and under it how the match stands.
+class _HeroCentre extends StatelessWidget {
+  const _HeroCentre({required this.match});
+
+  final MatchView match;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final muted = SakhninColours.of(context).onSurfaceMuted;
+
+    final figures = match.hasScore
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ScoreboardFigure('${match.homeScore}'),
+              Padding(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: SakhninTokens.space2,
+                ),
+                child: ScoreboardFigure(':', colour: muted),
+              ),
+              ScoreboardFigure('${match.awayScore}'),
+            ],
+          )
+        // Upper case only changes Latin letters: Arabic and Hebrew have no case.
+        : Text(
+            l10n.matchVersus.toUpperCase(),
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          );
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Scaled down to the crests' height rather than clipped: scoreboard figures grow
+        // with the text size, and at double size they would push the names apart.
+        SizedBox(
+          height: _heroCrest,
+          child: Center(
+            child: FittedBox(fit: BoxFit.scaleDown, child: figures),
+          ),
+        ),
+        const SizedBox(height: SakhninTokens.space2),
+        _HeroStatus(match: match),
+      ],
+    );
+  }
+}
+
+/// How the match stands, under the score: the kick-off's day and time before it, a pill
+/// with the minute while it is on, and a pill with the word after it.
+class _HeroStatus extends StatelessWidget {
+  const _HeroStatus({required this.match});
+
+  final MatchView match;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final muted = SakhninColours.of(context).onSurfaceMuted;
+
+    Widget note(String text) => Text(
+      text,
+      textAlign: TextAlign.center,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.bodySmall?.copyWith(color: muted),
+    );
+
+    return switch (match.status) {
+      MatchStatus.scheduled => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          note(Kickoff.day(context, match.kickoffAt)),
+          note(Kickoff.time(context, match.kickoffAt)),
+        ],
+      ),
+      MatchStatus.live || MatchStatus.halfTime => _StatusPill(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: MatchLiveLine(match: match, compact: true),
+        ),
+      ),
+      MatchStatus.finished => _StatusPill(
+        child: _StatusWord(text: l10n.matchFullTime),
+      ),
+      MatchStatus.postponed => _StatusPill(
+        child: _StatusWord(
+          text: l10n.matchPostponed,
+          icon: Icons.event_busy_outlined,
+        ),
+      ),
+      MatchStatus.cancelled => _StatusPill(
+        child: _StatusWord(text: l10n.matchCancelled, icon: Icons.block),
+      ),
+    };
+  }
+}
+
+/// The field's white at twelve per cent, cut as a pill: the hero's status and its scorers.
+/// White text on it clears 4.5:1 even at the field's lightest point.
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: SakhninColours.of(context).onField.withValues(alpha: 0.12),
+      borderRadius: _pill,
+    ),
+    child: Padding(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: SakhninTokens.space3,
+        vertical: SakhninTokens.space1,
+      ),
+      child: child,
+    ),
+  );
+}
+
+/// A state as a word, and a mark beside it where the word alone is easy to misread.
+class _StatusWord extends StatelessWidget {
+  const _StatusWord({required this.text, this.icon});
+
+  final String text;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = Text(
+      text,
+      textAlign: TextAlign.center,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: Theme.of(
+        context,
+      ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+    );
+    if (icon == null) return words;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: SakhninTokens.iconXs),
+        const SizedBox(width: SakhninTokens.space1),
+        Flexible(child: words),
+      ],
+    );
+  }
+}
+
+/// One side's goals, a chip each, under its team: home at the reading start, away at the
+/// end.
+class _Scorers extends StatelessWidget {
+  const _Scorers({required this.goals, required this.atEnd});
+
+  final List<MatchEvent> goals;
+  final bool atEnd;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: atEnd
+        ? CrossAxisAlignment.end
+        : CrossAxisAlignment.start,
+    children: [
+      for (final (i, goal) in goals.indexed) ...[
+        if (i > 0) const SizedBox(height: SakhninTokens.space2),
+        _ScorerChip(goal: goal),
+      ],
+    ],
+  );
+}
+
+/// "⚽ 72' · A. Salman" — a drawn ball, never the emoji, then the minute and the scorer.
+class _ScorerChip extends StatelessWidget {
+  const _ScorerChip({required this.goal});
+
+  final MatchEvent goal;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colours = SakhninColours.of(context);
+    final own = goal.type == 'own_goal';
+    final name = goal.playerName;
+    // Who, and what kind of goal when it is not an ordinary one. Without a name the ball
+    // and the minute say it all.
+    final who = switch (goal.type) {
+      'own_goal' => name == null ? l10n.eventOwnGoal : '$name (${l10n.eventOwnGoal})',
+      'penalty_scored' => name ?? l10n.eventPenalty,
+      _ => name,
+    };
+    final words = theme.textTheme.labelMedium;
+
+    return Semantics(
+      container: true,
+      label: [
+        _labelFor(l10n, goal.type),
+        _spokenMinute(l10n, goal.minute, goal.stoppageMinute),
+        if (name != null) name,
+      ].join(', '),
+      excludeSemantics: true,
+      child: _StatusPill(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              own ? Icons.sports_soccer_outlined : Icons.sports_soccer,
+              size: SakhninTokens.iconXs,
+            ),
+            const SizedBox(width: SakhninTokens.space1),
+            Text(
+              goal.displayMinute,
+              textDirection: TextDirection.ltr,
+              style: _figures(
+                colours.onField,
+                size: SakhninTokens.fontSizeLabelMd,
+                lineHeight: SakhninTokens.lineHeightLabelMd,
+              ),
+            ),
+            if (who != null) ...[
+              Text(
+                ' · ',
+                style: words?.copyWith(color: colours.onSurfaceMuted),
+              ),
+              Flexible(
+                child: Text(
+                  who,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: words,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------------------
+// Overview: the timeline and the lineups
+// ---------------------------------------------------------------------------------------
+
+class _Overview extends StatelessWidget {
+  const _Overview({required this.detail});
+
+  final MatchDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final match = detail.match;
+    final both =
+        detail.homeLineup.isNotEmpty && detail.awayLineup.isNotEmpty;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (detail.events.isEmpty)
+          EmptyView(message: l10n.timelineEmpty)
+        else
+          _TimelineCard(detail: detail),
+        if (detail.hasLineups) ...[
+          Padding(
+            // More room above a heading than below it: it belongs to what it opens.
+            padding: const EdgeInsetsDirectional.only(
+              top: SakhninTokens.space6,
+              bottom: SakhninTokens.space3,
+            ),
+            child: SectionHeading(l10n.tabLineups),
+          ),
+          if (detail.homeLineup.isNotEmpty)
+            _LineupCard(
+              team: match.homeTeam.shortName,
+              entries: detail.homeLineup,
+            ),
+          if (both) const SizedBox(height: SakhninTokens.space3),
+          if (detail.awayLineup.isNotEmpty)
+            _LineupCard(
+              team: match.awayTeam.shortName,
+              entries: detail.awayLineup,
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+/// A line of the timeline: a marker across the spine, or what happened in one minute.
+sealed class _Line {
+  const _Line(this.minute, this.stoppage);
+
+  final int minute;
+  final int? stoppage;
+
+  String get figure => _figure(minute, stoppage);
+}
+
+/// Kick-off, half-time, full-time, and anything else that belongs to neither side.
+final class _MarkerLine extends _Line {
+  const _MarkerLine(
+    super.minute,
+    super.stoppage, {
+    required this.label,
+    required this.icon,
+  });
+
+  final String label;
+  final IconData icon;
+}
+
+/// The events of one minute, each on its team's side of the spine.
+final class _MomentLine extends _Line {
+  _MomentLine(super.minute, super.stoppage);
+
+  final List<MatchEvent> home = [];
+  final List<MatchEvent> away = [];
+}
+
+/// The match as a column of lines, kick-off to full-time.
+///
+/// The operator does not always record the periods, and the club's first app always drew
+/// them, so they are put in where the match's state proves them: kick-off once it has
+/// started, half-time once it is past the 45th minute — after the last event of the first
+/// half, with the stoppage time its events show — and full-time once it has finished.
+/// Recorded period events are used as they are and never doubled.
+List<_Line> _timeline(AppLocalizations l10n, MatchDetail detail) {
+  final match = detail.match;
+  final events = detail.events;
+  final status = match.status;
+  final finished = status == MatchStatus.finished;
+  final started = finished || status.isInPlay;
+  final lastEnd = events.where((e) => e.type == 'period_end').lastOrNull;
+
+  _MarkerLine kickOff(int? stoppage) => _MarkerLine(
+    0,
+    stoppage,
+    label: l10n.timelineKickOff,
+    icon: Icons.sports_soccer,
+  );
+  _MarkerLine halfTime(int minute, int? stoppage) => _MarkerLine(
+    minute,
+    stoppage,
+    label: l10n.matchHalfTime,
+    icon: Icons.flag_outlined,
+  );
+  _MarkerLine fullTime(int minute, int? stoppage) => _MarkerLine(
+    minute,
+    stoppage,
+    label: l10n.matchFullTime,
+    icon: Icons.sports_score,
+  );
+
+  final lines = <_Line>[];
+  var hasKickOff = false;
+  var hasHalfTime = false;
+  var hasFullTime = false;
+
+  for (final event in events) {
+    final home = _forHome(event);
+    if (home == null) {
+      final minute = event.minute;
+      final stoppage = event.stoppageMinute;
+      if (event.type == 'period_start' && minute == 0) {
+        hasKickOff = true;
+        lines.add(kickOff(stoppage));
+      } else if (event.type == 'period_end' && minute == 45) {
+        hasHalfTime = true;
+        lines.add(halfTime(minute, stoppage));
+      } else if (finished && identical(event, lastEnd) && minute >= 90) {
+        hasFullTime = true;
+        lines.add(fullTime(minute, stoppage));
+      } else {
+        lines.add(
+          _MarkerLine(
+            minute,
+            stoppage,
+            label: _labelFor(l10n, event.type),
+            icon: _iconFor(event.type),
+          ),
+        );
+      }
+      continue;
+    }
+    // Events of the same minute share its bubble on the spine.
+    final last = lines.lastOrNull;
+    final line =
+        last is _MomentLine &&
+            last.minute == event.minute &&
+            last.stoppage == event.stoppageMinute
+        ? last
+        : _MomentLine(event.minute, event.stoppageMinute);
+    if (!identical(line, last)) lines.add(line);
+    (home ? line.home : line.away).add(event);
+  }
+
+  if (started && !hasKickOff) lines.insert(0, kickOff(null));
+
+  final pastHalf =
+      finished ||
+      status == MatchStatus.halfTime ||
+      (status == MatchStatus.live && (match.minute ?? 0) > 45) ||
+      events.any((e) => e.minute > 45);
+  if (started && pastHalf && !hasHalfTime) {
+    var added = 0;
+    for (final e in events) {
+      if (e.minute == 45 && (e.stoppageMinute ?? 0) > added) {
+        added = e.stoppageMinute!;
+      }
+    }
+    final at = lines.lastIndexWhere((line) => line.minute <= 45) + 1;
+    lines.insert(at, halfTime(45, added > 0 ? added : null));
+  }
+
+  if (finished && !hasFullTime) {
+    final late = events.where((e) => e.minute >= 90).lastOrNull;
+    lines.add(switch (late) {
+      // Nothing recorded after the 90th minute: the whistle at 90, as the first app did.
+      null => fullTime(90, null),
+      // An event past the 90th is extra time, which ends at 120.
+      _ when late.minute > 90 => fullTime(120, null),
+      _ => fullTime(90, late.stoppageMinute),
+    });
+  }
+
+  return lines;
+}
+
+/// The timeline on a white card: the teams over their lanes, the spine down the middle
+/// with the minutes on it, and each event as a pill on its team's side — home at the
+/// reading start, away at the end, so it mirrors with the scoreboard in Arabic.
+class _TimelineCard extends StatelessWidget {
+  const _TimelineCard({required this.detail});
+
+  final MatchDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colours = SakhninColours.of(context);
+    final match = detail.match;
+    final lines = _timeline(l10n, detail);
+    final minuteWidth = _minuteWidth(context);
+    final names = theme.textTheme.labelLarge?.copyWith(
+      fontWeight: FontWeight.w700,
+    );
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          SakhninTokens.space3,
+          SakhninTokens.space4,
+          SakhninTokens.space3,
+          SakhninTokens.space4,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Whose lane is whose. Silent to a screen reader: every event says its team.
+            ExcludeSemantics(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      match.homeTeam.shortName,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: names,
+                    ),
+                  ),
+                  SizedBox(width: minuteWidth),
+                  Expanded(
+                    child: Text(
+                      match.awayTeam.shortName,
+                      textAlign: TextAlign.end,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: names,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: SakhninTokens.space4),
+            Stack(
+              children: [
+                // The spine: what turns two loose columns of events into one match read
+                // top to bottom. The minutes and the markers sit on it, opaque, so each
+                // reads as a station on the line.
+                Positioned.fill(
+                  child: Center(
+                    child: SizedBox(
+                      width: 2,
+                      height: double.infinity,
+                      child: ColoredBox(color: colours.border),
+                    ),
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, line) in lines.indexed)
+                      Padding(
+                        padding: EdgeInsetsDirectional.only(
+                          top: i == 0 ? 0 : SakhninTokens.space3,
+                        ),
+                        child: _staggerIn(
+                          i,
+                          switch (line) {
+                            _MarkerLine() => _Marker(line: line),
+                            _MomentLine() => _Moment(
+                              line: line,
+                              detail: detail,
+                              minuteWidth: minuteWidth,
+                            ),
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ],
             ),
           ],
         ),
@@ -133,620 +1119,475 @@ class _MatchDetailScreenState extends ConsumerState<MatchDetailScreen> {
   }
 }
 
-/// The match-day hero: the same gradient, watermark and scoreline language as the
-/// next-match card on the matches tab, so arriving here feels like stepping closer to the
-/// same match rather than into a different app.
-///
-/// The centre of the card answers the one question the status makes urgent: the minute
-/// while play is running, the countdown before kick-off, the final score after it.
-class _MatchDayHeader extends StatelessWidget {
-  const _MatchDayHeader({required this.detail, required this.tabBar});
+Widget _staggerIn(int index, Widget child) =>
+    index < _staggered ? Entrance(index: index, child: child) : child;
 
-  final MatchDetail detail;
-  final TabBar tabBar;
+/// A period marker: a red pill on the spine, with a rule either side across the card.
+class _Marker extends StatelessWidget {
+  const _Marker({required this.line});
+
+  final _MarkerLine line;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final match = detail.match;
-    final status = match.status;
+    final colours = SakhninColours.of(context);
+    final rule = Expanded(
+      child: SizedBox(height: 1, child: ColoredBox(color: colours.border)),
+    );
 
-    final meta = [
-      match.round,
-      match.venueName,
-      if (status == MatchStatus.scheduled)
-        '${match.kickoffAt.day}/${match.kickoffAt.month} · '
-            '${match.kickoffAt.hour.toString().padLeft(2, '0')}:'
-            '${match.kickoffAt.minute.toString().padLeft(2, '0')}',
-    ].whereType<String>().join(' · ');
-
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        // gradient.matchday from the tokens: vertical, so it needs no mirroring.
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [SakhninTokens.red900, SakhninTokens.surfaceBgDark],
-        ),
-      ),
-      child: Stack(
-        children: [
-          // The club's own stand — the night tifo from the legacy app's bundle — under a
-          // scrim that runs the same course as the match-day gradient. The photo is the
-          // texture here; the scrim is what keeps white text readable over white flags.
-          Positioned.fill(
-            child: PhotoBackdrop(
-              asset: BrandAsset.fansTifo,
-              scrimTop: SakhninTokens.red900.withValues(alpha: 0.86),
-              scrimBottom: SakhninTokens.surfaceBgDark.withValues(alpha: 0.96),
-            ),
-          ),
-          Column(
-            children: [
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  SakhninTokens.space4,
-                  SakhninTokens.space4,
-                  SakhninTokens.space4,
-                  SakhninTokens.space3,
-                ),
-                child: Column(
-                  children: [
-                    _StatusLine(status: status),
-                    if (status != MatchStatus.scheduled)
-                      const SizedBox(height: SakhninTokens.space3),
-                    Row(
-                      children: [
-                        Expanded(child: _TeamColumn(team: match.homeTeam)),
-                        // Separate children, so the digits mirror with the team names
-                        // under RTL instead of leaving an Arabic reader with the
-                        // scoreline reversed.
-                        if (match.hasScore) ...[
-                          Text('${match.homeScore}', style: _scoreStyle(theme)),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: SakhninTokens.space2,
-                            ),
-                            child: Text(
-                              '-',
-                              style: theme.textTheme.displayMedium?.copyWith(
-                                color: SakhninTokens.red300,
-                              ),
-                            ),
-                          ),
-                          Text('${match.awayScore}', style: _scoreStyle(theme)),
-                        ] else
-                          Text(
-                            l10n.matchVersus,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              color: SakhninTokens.red300,
-                            ),
-                          ),
-                        Expanded(child: _TeamColumn(team: match.awayTeam)),
-                      ],
-                    ),
-                    if (status == MatchStatus.live) ...[
-                      const SizedBox(height: SakhninTokens.space3),
-                      Text(
-                        "${match.minute ?? 0}'",
-                        style: theme.textTheme.displayMedium?.copyWith(
-                          color: SakhninTokens.white,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ] else if (status == MatchStatus.scheduled) ...[
-                      const SizedBox(height: SakhninTokens.space3),
-                      Countdown(
-                        target: match.kickoffAt,
-                        colour: SakhninTokens.white,
-                      ),
-                    ],
-                    if (meta.isNotEmpty) ...[
-                      const SizedBox(height: SakhninTokens.space3),
-                      Text(
-                        meta,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: SakhninTokens.ink300,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+    return Semantics(
+      container: true,
+      label: '${line.label}, ${_spokenMinute(l10n, line.minute, line.stoppage)}',
+      excludeSemantics: true,
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          children: [
+            rule,
+            Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: SakhninTokens.space2,
               ),
-              tabBar,
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  TextStyle? _scoreStyle(ThemeData theme) =>
-      theme.textTheme.displayMedium?.copyWith(
-        color: SakhninTokens.white,
-        fontFeatures: const [FontFeature.tabularFigures()],
-      );
-}
-
-/// The status label above the scoreline: a pulse for a match happening now, a plain word
-/// for one that is finished, paused, moved or gone. Scheduled matches say nothing here —
-/// the countdown below the teams already says "not yet" better than a label could.
-class _StatusLine extends StatelessWidget {
-  const _StatusLine({required this.status});
-
-  final MatchStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-
-    final (label, colour) = switch (status) {
-      MatchStatus.live => (l10n.matchLive, SakhninTokens.red300),
-      MatchStatus.halfTime => (l10n.matchHalfTime, SakhninTokens.red300),
-      MatchStatus.finished => (l10n.matchFullTime, SakhninTokens.red300),
-      // The dark-theme semantic steps: this surface is the fixed dark gradient in both
-      // themes, so the dark variants are the legible pair by construction.
-      MatchStatus.postponed => (
-        l10n.matchPostponed,
-        SakhninTokens.semanticWarningDark,
-      ),
-      MatchStatus.cancelled => (
-        l10n.matchCancelled,
-        SakhninTokens.semanticDangerDark,
-      ),
-      MatchStatus.scheduled => (null, SakhninTokens.red300),
-    };
-    if (label == null) return const SizedBox.shrink();
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        // A pulse, not a static red word: "Live" that does not move reads as a label that
-        // was left on. Half-time keeps a still dot — the match exists, nothing is moving.
-        if (status.isInPlay) ...[
-          if (status == MatchStatus.live)
-            const PulsingDot(color: SakhninTokens.red300)
-          else
-            Container(
-              width: SakhninTokens.space2,
-              height: SakhninTokens.space2,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: SakhninTokens.red300,
-              ),
-            ),
-          const SizedBox(width: SakhninTokens.space2),
-        ],
-        Text(
-          label,
-          style: theme.textTheme.labelMedium?.copyWith(color: colour),
-        ),
-      ],
-    );
-  }
-}
-
-class _TeamColumn extends StatelessWidget {
-  const _TeamColumn({required this.team});
-
-  final MatchTeam team;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _TeamBadge(team: team),
-        const SizedBox(height: SakhninTokens.space2),
-        Text(
-          team.shortName,
-          textAlign: TextAlign.center,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.titleMedium?.copyWith(
-            color: SakhninTokens.white,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// A crest on a white plate.
-///
-/// The plate, not the crest, is the design element: crests arrive in every palette and
-/// most are drawn for white shirts, so a consistent white circle is what keeps two
-/// arbitrary clubs looking like one fixture on the dark gradient. The club's own crest is
-/// the bundled asset — a supporter at the stadium with no signal still sees their badge —
-/// and a missing or failed remote crest falls back to the team's initial, never to a
-/// broken-image glyph.
-class _TeamBadge extends StatelessWidget {
-  const _TeamBadge({required this.team});
-
-  final MatchTeam team;
-
-  @override
-  Widget build(BuildContext context) {
-    final crestUrl = team.crestUrl;
-
-    return Container(
-      width: SakhninTokens.iconXl,
-      height: SakhninTokens.iconXl,
-      padding: const EdgeInsets.all(SakhninTokens.space1),
-      decoration: const BoxDecoration(
-        color: SakhninTokens.white,
-        shape: BoxShape.circle,
-      ),
-      // Decorative: the team's name sits directly underneath, so announcing the image
-      // as well would cost a screen-reader user a stop and tell them nothing new.
-      child: team.isClub
-          ? Image.asset(
-              BrandAsset.crest,
-              fit: BoxFit.contain,
-              excludeFromSemantics: true,
-            )
-          : crestUrl == null
-          ? _Initial(team: team)
-          : Image.network(
-              crestUrl,
-              fit: BoxFit.contain,
-              excludeFromSemantics: true,
-              errorBuilder: (context, error, stack) => _Initial(team: team),
-            ),
-    );
-  }
-}
-
-class _Initial extends StatelessWidget {
-  const _Initial({required this.team});
-
-  final MatchTeam team;
-
-  @override
-  Widget build(BuildContext context) {
-    final trimmed = team.shortName.trim();
-    return Center(
-      child: Text(
-        // characters, not [0]: an Arabic or Hebrew letter can be more than one code
-        // unit, and slicing by index would render half a glyph.
-        trimmed.isEmpty ? '' : trimmed.characters.first,
-        // Fixed ink on the fixed white plate — this pair never changes with the theme.
-        style: Theme.of(
-          context,
-        ).textTheme.titleMedium?.copyWith(color: SakhninTokens.ink500),
-      ),
-    );
-  }
-}
-
-class _Timeline extends StatelessWidget {
-  const _Timeline({required this.detail});
-
-  final MatchDetail detail;
-
-  bool _isCard(String type) =>
-      type == 'yellow_card' || type == 'red_card' || type == 'second_yellow';
-
-  IconData _iconFor(String type) => switch (type) {
-    'goal' || 'penalty_scored' => Icons.sports_soccer,
-    'own_goal' => Icons.sports_soccer_outlined,
-    'penalty_missed' => Icons.highlight_off,
-    'substitution' => Icons.swap_horiz,
-    'var_review' => Icons.videocam_outlined,
-    _ => Icons.circle_outlined,
-  };
-
-  Color _colourFor(BuildContext context, String type) {
-    final colours = Theme.of(context).extension<SakhninColours>()!;
-    return switch (type) {
-      'goal' || 'penalty_scored' => colours.success,
-      _ => colours.onSurfaceMuted,
-    };
-  }
-
-  String _labelFor(BuildContext context, String type) {
-    final l10n = AppLocalizations.of(context)!;
-    return switch (type) {
-      'goal' => l10n.eventGoal,
-      'own_goal' => l10n.eventOwnGoal,
-      'penalty_scored' => l10n.eventPenalty,
-      'penalty_missed' => l10n.eventPenaltyMissed,
-      'yellow_card' => l10n.eventYellowCard,
-      'second_yellow' || 'red_card' => l10n.eventRedCard,
-      'substitution' => l10n.eventSubstitution,
-      'var_review' => l10n.eventVar,
-      'period_start' => l10n.eventPeriodStart,
-      'period_end' => l10n.eventPeriodEnd,
-      _ => type,
-    };
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final colours = theme.extension<SakhninColours>()!;
-
-    if (detail.events.isEmpty) return EmptyView(message: l10n.timelineEmpty);
-
-    return Stack(
-      children: [
-        // The spine: a hairline down the centre that the minute pills sit on. It is what
-        // turns two loose columns of events into one match read top to bottom.
-        Positioned.fill(
-          child: Center(child: Container(width: 1, color: colours.border)),
-        ),
-        ListView.builder(
-          padding: const EdgeInsets.all(SakhninTokens.space4),
-          itemCount: detail.events.length,
-          itemBuilder: (context, index) {
-            final event = detail.events[index];
-
-            // Events that belong to neither team — the start and end of a half — sit on
-            // the spine itself, marking where one period of the story ends.
-            if (event.side == null) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: SakhninTokens.space4),
-                child: Center(
-                  child: _MinutePill(
-                    text:
-                        '${_labelFor(context, event.type)} · ${event.displayMinute}',
+              child: ConstrainedBox(
+                // Most of the card, so a long word for half-time — Arabic's runs to three
+                // — stays on one line at the default size; the rules keep a stub each.
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth * 0.84,
+                ),
+                child: LitField(
+                  borderRadius: _pill,
+                  depth: 0.6,
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: SakhninTokens.space3,
+                    vertical: SakhninTokens.space2,
                   ),
-                ),
-              );
-            }
-
-            final label = _labelFor(context, event.type);
-            final who = event.playerName;
-
-            // Home events sit on the start edge, away on the end edge. Directional
-            // alignment, so the whole timeline mirrors under RTL rather than putting the
-            // home side on the wrong edge for an Arabic reader.
-            final content = Column(
-              crossAxisAlignment: event.isHome
-                  ? CrossAxisAlignment.start
-                  : CrossAxisAlignment.end,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_isCard(event.type))
-                      _CardMark(isRed: event.type != 'yellow_card')
-                    else
-                      Icon(
-                        _iconFor(event.type),
-                        size: SakhninTokens.iconSm,
-                        color: _colourFor(context, event.type),
-                      ),
-                    const SizedBox(width: SakhninTokens.space1),
-                    Text(label, style: theme.textTheme.labelMedium),
-                  ],
-                ),
-                if (who != null) Text(who, style: theme.textTheme.bodyMedium),
-                if (event.relatedPlayerName != null)
-                  Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // The player coming on. An icon rather than the '↑' glyph it used
-                      // to be: a drawn arrow carries a weight and direction the font's
-                      // arrow does not, and it never falls back to a tofu box.
-                      if (event.type == 'substitution') ...[
-                        Icon(
-                          Icons.arrow_upward,
-                          size: SakhninTokens.iconXs,
-                          color: colours.success,
-                        ),
-                        const SizedBox(width: SakhninTokens.space1),
-                        Text(
-                          event.relatedPlayerName!,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colours.onSurfaceMuted,
+                      Icon(
+                        line.icon,
+                        size: SakhninTokens.iconXs,
+                        color: colours.onField,
+                      ),
+                      const SizedBox(width: SakhninTokens.space2),
+                      Flexible(
+                        child: Text(
+                          line.label,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: colours.onField,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                      ] else
-                        Text(
-                          '${l10n.assistedBy} ${event.relatedPlayerName}',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colours.onSurfaceMuted,
-                          ),
+                      ),
+                      Text(
+                        ' · ',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: colours.onFieldMuted,
                         ),
+                      ),
+                      // "45+2'" is digits and marks, none of which has a direction of its
+                      // own: in an Arabic paragraph it would render as "'45+2". Laid out
+                      // left to right, it reads the way the board prints it.
+                      Text(
+                        line.figure,
+                        textDirection: TextDirection.ltr,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: _figures(
+                          colours.onField,
+                          size: SakhninTokens.fontSizeLabelMd,
+                          lineHeight: SakhninTokens.lineHeightLabelMd,
+                        ),
+                      ),
                     ],
                   ),
-              ],
-            );
-
-            return Entrance(
-              index: index,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: SakhninTokens.space4),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: event.isHome ? content : const SizedBox.shrink(),
-                    ),
-                    SizedBox(
-                      width: 52,
-                      child: Center(
-                        child: _MinutePill(text: event.displayMinute),
-                      ),
-                    ),
-                    Expanded(
-                      child: event.isHome ? const SizedBox.shrink() : content,
-                    ),
-                  ],
                 ),
               ),
-            );
-          },
+            ),
+            rule,
+          ],
         ),
+      ),
+    );
+  }
+}
+
+/// One minute: its bubble on the spine, and its events on their teams' sides.
+class _Moment extends StatelessWidget {
+  const _Moment({
+    required this.line,
+    required this.detail,
+    required this.minuteWidth,
+  });
+
+  final _MomentLine line;
+  final MatchDetail detail;
+  final double minuteWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget lane(List<MatchEvent> events, {required bool atEnd}) => Column(
+      crossAxisAlignment: atEnd
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
+      children: [
+        for (final (i, event) in events.indexed) ...[
+          if (i > 0) const SizedBox(height: SakhninTokens.space2),
+          _MomentPill(event: event, team: _teamOf(detail, event)),
+        ],
+      ],
+    );
+
+    return Row(
+      children: [
+        Expanded(child: lane(line.home, atEnd: false)),
+        SizedBox(
+          width: minuteWidth,
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: _MinuteBubble(figure: line.figure),
+            ),
+          ),
+        ),
+        Expanded(child: lane(line.away, atEnd: true)),
       ],
     );
   }
 }
 
-/// The minute, in a small opaque pill that sits on the timeline's spine.
-///
-/// Opaque on purpose: the pill is what interrupts the hairline behind it, so the minute
-/// reads as a station on the line rather than a number floating beside it.
-class _MinutePill extends StatelessWidget {
-  const _MinutePill({required this.text});
+/// The minute on the spine, in the club's quiet tint. Silent to a screen reader: every
+/// event beside it says its own minute.
+class _MinuteBubble extends StatelessWidget {
+  const _MinuteBubble({required this.figure});
 
-  final String text;
+  final String figure;
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return ExcludeSemantics(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.primaryContainer,
+          borderRadius: _pill,
+        ),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: SakhninTokens.space2,
+            vertical: SakhninTokens.space1,
+          ),
+          child: Text(
+            figure,
+            textDirection: TextDirection.ltr,
+            maxLines: 1,
+            softWrap: false,
+            style: _figures(
+              scheme.onPrimaryContainer,
+              size: SakhninTokens.fontSizeLabelMd,
+              lineHeight: SakhninTokens.lineHeightLabelMd,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+const _pillPadding = EdgeInsetsDirectional.symmetric(
+  horizontal: SakhninTokens.space3,
+  vertical: SakhninTokens.space2,
+);
+
+/// An event as a pill in its team's lane: a goal on the club's lit red, a yellow card in
+/// yellow with ink, a red card in red, anything else on a quiet grey.
+///
+/// Every pill also carries a mark — a ball, a card, the arrows of a substitution — and its
+/// words differ in lightness as well as hue, so no event is told apart by colour alone.
+class _MomentPill extends StatelessWidget {
+  const _MomentPill({required this.event, required this.team});
+
+  final MatchEvent event;
+  final String? team;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final colours = theme.extension<SakhninColours>()!;
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: SakhninTokens.space2,
-        vertical: SakhninTokens.space1,
+    final colours = SakhninColours.of(context);
+    final night = theme.brightness == Brightness.dark;
+
+    Widget flat(Color fill, Widget child) => DecoratedBox(
+      decoration: BoxDecoration(color: fill, borderRadius: _pill),
+      child: Padding(padding: _pillPadding, child: child),
+    );
+
+    final pill = switch (_kindOf(event.type)) {
+      _Kind.goal => LitField(
+        borderRadius: _pill,
+        depth: 0.6,
+        padding: _pillPadding,
+        child: _PillContent(
+          event: event,
+          ink: colours.onField,
+          muted: colours.onFieldMuted,
+        ),
       ),
-      decoration: BoxDecoration(
-        color: theme.scaffoldBackgroundColor,
-        border: Border.all(color: colours.border),
-        borderRadius: BorderRadius.circular(SakhninTokens.radiusFull),
+      _Kind.yellow => flat(
+        colours.cardYellow,
+        _PillContent(
+          event: event,
+          ink: SakhninTokens.ink900,
+          muted: SakhninTokens.ink900,
+        ),
       ),
+      // White on the light night red measures about 3:1; ink is the pair that reads.
+      _Kind.red => flat(
+        colours.cardRed,
+        _PillContent(
+          event: event,
+          ink: night ? SakhninTokens.ink900 : SakhninTokens.white,
+          muted: night ? SakhninTokens.ink900 : colours.onFieldMuted,
+        ),
+      ),
+      _Kind.sub || _Kind.other => flat(
+        theme.colorScheme.onSurface.withValues(alpha: 0.06),
+        _PillContent(
+          event: event,
+          ink: theme.colorScheme.onSurface,
+          muted: colours.onSurfaceMuted,
+        ),
+      ),
+    };
+
+    return Semantics(
+      container: true,
+      label: _spokenEvent(l10n, event, team),
+      excludeSemantics: true,
+      child: pill,
+    );
+  }
+}
+
+/// What a pill says: the event's mark and who, then the assist, the kind of goal, or the
+/// player who went off.
+class _PillContent extends StatelessWidget {
+  const _PillContent({
+    required this.event,
+    required this.ink,
+    required this.muted,
+  });
+
+  final MatchEvent event;
+  final Color ink;
+  final Color muted;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final label = _labelFor(l10n, event.type);
+    final who = event.playerName;
+    final related = event.relatedPlayerName;
+    // The label size rather than the large one: a lane is half a card less the minutes,
+    // and most names fit it on one line at this size.
+    final strong = theme.textTheme.labelMedium?.copyWith(
+      color: ink,
+      fontWeight: FontWeight.w700,
+    );
+    final quiet = theme.textTheme.labelSmall?.copyWith(color: muted);
+
+    Widget line(Widget mark, String text, TextStyle? style) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        mark,
+        const SizedBox(width: SakhninTokens.space1),
+        Flexible(
+          child: Text(
+            text,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+      ],
+    );
+
+    // A second line sits under the words, past the mark.
+    Widget under(String text) => Padding(
+      padding: const EdgeInsetsDirectional.only(
+        start: SakhninTokens.iconXs + SakhninTokens.space1,
+      ),
+      child: Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: quiet,
+      ),
+    );
+
+    Icon icon(IconData data, Color colour) =>
+        Icon(data, size: SakhninTokens.iconXs, color: colour);
+
+    final kind = _kindOf(event.type);
+    final children = switch (kind) {
+      // The player coming on first: he is the news.
+      _Kind.sub => [
+        line(
+          icon(Icons.arrow_upward, SakhninColours.of(context).success),
+          related ?? who ?? label,
+          strong,
+        ),
+        if (related != null && who != null)
+          line(icon(Icons.arrow_downward, muted), who, quiet),
+      ],
+      _Kind.goal => [
+        line(icon(_iconFor(event.type), ink), who ?? label, strong),
+        if (who != null && event.type != 'goal')
+          under(label)
+        else if (related != null)
+          under('${l10n.assistedBy} $related'),
+      ],
+      _Kind.yellow || _Kind.red => [
+        line(_CardMark(isRed: kind == _Kind.red), who ?? label, strong),
+      ],
+      _Kind.other => [
+        line(icon(_iconFor(event.type), ink), who ?? label, strong),
+        if (who != null) under(label),
+      ],
+    };
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: children,
+    );
+  }
+}
+
+/// One side's lineup on a white card: the starting eleven, then the bench.
+class _LineupCard extends StatelessWidget {
+  const _LineupCard({required this.team, required this.entries});
+
+  final String team;
+  final List<LineupEntry> entries;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colours = SakhninColours.of(context);
+    final starting = entries.where((e) => e.isStarting).toList();
+    final bench = entries.where((e) => !e.isStarting).toList();
+
+    // One stop per player for a screen reader: number, name, position and the armband.
+    Widget row(LineupEntry entry) => MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: SakhninTokens.space2),
+        child: Row(
+          children: [
+            SizedBox(
+              width: SakhninTokens.space8,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  entry.squadNumber?.toString() ?? '',
+                  textDirection: TextDirection.ltr,
+                  style: rowFigures(colours.onSurfaceMuted).copyWith(
+                    fontSize: SakhninTokens.fontSizeLabelLg,
+                    height:
+                        SakhninTokens.lineHeightLabelLg /
+                        SakhninTokens.fontSizeLabelLg,
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Text(entry.playerName, style: theme.textTheme.bodyMedium),
+            ),
+            if (entry.position != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  end: SakhninTokens.space2,
+                ),
+                child: Text(
+                  entry.position!,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colours.onSurfaceMuted,
+                  ),
+                ),
+              ),
+            if (entry.isCaptain)
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SakhninTokens.space1,
+                ),
+                decoration: BoxDecoration(
+                  border: Border.all(color: colours.border),
+                  borderRadius: BorderRadius.circular(SakhninTokens.tifoRadius),
+                ),
+                child: Text(
+                  l10n.lineupCaptainShort,
+                  style: theme.textTheme.labelSmall,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+
+    Widget label(String text) => Padding(
+      padding: const EdgeInsetsDirectional.only(top: SakhninTokens.space3),
       child: Text(
         text,
         style: theme.textTheme.labelMedium?.copyWith(
           color: colours.onSurfaceMuted,
-          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+    );
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          SakhninTokens.space4,
+          SakhninTokens.space4,
+          SakhninTokens.space4,
+          SakhninTokens.space2,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              team,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (starting.isNotEmpty) ...[
+              label(l10n.lineupStarting),
+              SeatRows(children: [for (final entry in starting) row(entry)]),
+            ],
+            if (bench.isNotEmpty) ...[
+              label(l10n.lineupBench),
+              SeatRows(children: [for (final entry in bench) row(entry)]),
+            ],
+          ],
         ),
       ),
     );
   }
 }
 
-class _Lineups extends StatelessWidget {
-  const _Lineups({required this.detail});
+// ---------------------------------------------------------------------------------------
+// Stats
+// ---------------------------------------------------------------------------------------
 
-  final MatchDetail detail;
+typedef _StatRow = ({String label, int? home, int? away, bool headline});
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return ListView(
-      padding: const EdgeInsets.all(SakhninTokens.space4),
-      children: [
-        _TeamLineup(
-          title: detail.match.homeTeam.shortName,
-          entries: detail.homeLineup,
-          startingLabel: l10n.lineupStarting,
-          benchLabel: l10n.lineupBench,
-        ),
-        const SizedBox(height: SakhninTokens.space6),
-        _TeamLineup(
-          title: detail.match.awayTeam.shortName,
-          entries: detail.awayLineup,
-          startingLabel: l10n.lineupStarting,
-          benchLabel: l10n.lineupBench,
-        ),
-      ],
-    );
-  }
-}
-
-class _TeamLineup extends StatelessWidget {
-  const _TeamLineup({
-    required this.title,
-    required this.entries,
-    required this.startingLabel,
-    required this.benchLabel,
-  });
-
-  final String title;
-  final List<LineupEntry> entries;
-  final String startingLabel;
-  final String benchLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final colours = theme.extension<SakhninColours>()!;
-    final starting = entries.where((e) => e.isStarting).toList();
-    final bench = entries.where((e) => !e.isStarting).toList();
-
-    Widget row(LineupEntry entry) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: SakhninTokens.space1),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 32,
-            child: Text(
-              entry.squadNumber?.toString() ?? '',
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: colours.onSurfaceMuted,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(entry.playerName, style: theme.textTheme.bodyMedium),
-          ),
-          if (entry.position != null)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                end: SakhninTokens.space2,
-              ),
-              child: Text(
-                entry.position!,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colours.onSurfaceMuted,
-                ),
-              ),
-            ),
-          if (entry.isCaptain)
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: SakhninTokens.space1,
-              ),
-              decoration: BoxDecoration(
-                border: Border.all(color: colours.border),
-                borderRadius: BorderRadius.circular(SakhninTokens.radiusSm),
-              ),
-              child: Text(
-                l10n.lineupCaptainShort,
-                style: theme.textTheme.labelSmall,
-              ),
-            ),
-        ],
-      ),
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeading(title),
-        const SizedBox(height: SakhninTokens.space2),
-        Text(
-          startingLabel,
-          style: theme.textTheme.labelMedium?.copyWith(
-            color: colours.onSurfaceMuted,
-          ),
-        ),
-        for (final entry in starting) row(entry),
-        if (bench.isNotEmpty) ...[
-          const SizedBox(height: SakhninTokens.space3),
-          Text(
-            benchLabel,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: colours.onSurfaceMuted,
-            ),
-          ),
-          for (final entry in bench) row(entry),
-        ],
-      ],
-    );
-  }
-}
-
+/// Two headline comparisons as bars, then every recorded figure in a table.
 class _Stats extends StatelessWidget {
   const _Stats({required this.detail});
 
@@ -755,116 +1596,495 @@ class _Stats extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final home = detail.homeStats!;
-    final away = detail.awayStats!;
+    final home = detail.homeStats;
+    final away = detail.awayStats;
+    if (home == null || away == null) {
+      return EmptyView(message: l10n.statsEmpty);
+    }
 
-    final rows = <({String label, int? home, int? away})>[
+    // Figures neither side recorded are dropped rather than shown as "– –", which tells a
+    // reader nothing and pads the screen.
+    final rows = <_StatRow>[
       (
         label: l10n.statPossession,
         home: home.possessionPercent,
         away: away.possessionPercent,
+        headline: true,
       ),
-      (label: l10n.statShots, home: home.shots, away: away.shots),
+      (label: l10n.statShots, home: home.shots, away: away.shots, headline: true),
       (
         label: l10n.statShotsOnTarget,
         home: home.shotsOnTarget,
         away: away.shotsOnTarget,
+        headline: true,
       ),
-      (label: l10n.statCorners, home: home.corners, away: away.corners),
-      (label: l10n.statFouls, home: home.fouls, away: away.fouls),
-      (label: l10n.statOffsides, home: home.offsides, away: away.offsides),
-    ];
+      (
+        label: l10n.statCorners,
+        home: home.corners,
+        away: away.corners,
+        headline: false,
+      ),
+      (label: l10n.statFouls, home: home.fouls, away: away.fouls, headline: false),
+      (
+        label: l10n.statOffsides,
+        home: home.offsides,
+        away: away.offsides,
+        headline: false,
+      ),
+      (
+        label: l10n.statYellowCards,
+        home: home.yellowCards,
+        away: away.yellowCards,
+        headline: false,
+      ),
+      (
+        label: l10n.statRedCards,
+        home: home.redCards,
+        away: away.redCards,
+        headline: false,
+      ),
+    ].where((row) => row.home != null || row.away != null).toList();
+    if (rows.isEmpty) return EmptyView(message: l10n.statsEmpty);
 
-    return ListView(
-      padding: const EdgeInsets.all(SakhninTokens.space4),
+    final match = detail.match;
+    // The club's share is its red, on whichever side it played.
+    final clubAtHome = match.homeTeam.isClub || !match.awayTeam.isClub;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Rows where neither side recorded a figure are dropped rather than shown as
-        // "— vs —", which tells a reader nothing and pads the screen.
-        for (final row in rows.where((r) => r.home != null || r.away != null))
-          _StatBar(label: row.label, home: row.home ?? 0, away: row.away ?? 0),
+        for (final row in rows.where((row) => row.headline).take(2))
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              bottom: SakhninTokens.space3,
+            ),
+            child: _StatBars(row: row, match: match, clubAtHome: clubAtHome),
+          ),
+        _StatTable(rows: rows, match: match),
       ],
     );
   }
 }
 
-class _StatBar extends StatelessWidget {
-  const _StatBar({required this.label, required this.home, required this.away});
+/// A headline comparison on a white card: the home figure at the reading start, the away
+/// figure at the end, and the two shares meeting in one bar beneath.
+class _StatBars extends StatelessWidget {
+  const _StatBars({
+    required this.row,
+    required this.match,
+    required this.clubAtHome,
+  });
 
-  final String label;
-  final int home;
-  final int away;
+  final _StatRow row;
+  final MatchView match;
+  final bool clubAtHome;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colours = theme.extension<SakhninColours>()!;
+    final scheme = theme.colorScheme;
+    final muted = SakhninColours.of(context).onSurfaceMuted;
+    final home = row.home ?? 0;
+    final away = row.away ?? 0;
     final total = home + away;
-    // A zero total would divide by zero; an even split is the honest rendering of
-    // "both nil".
-    final homeShare = total == 0 ? 0.5 : home / total;
-    final homeFlex = (homeShare * 100).round().clamp(1, 99);
+    // A zero total would divide by zero; an even split is the honest rendering of "both
+    // nil".
+    final share = total == 0 ? 0.5 : home / total;
+    final homeFlex = (share * 100).round().clamp(1, 99);
+    final figure = rowFigures(scheme.onSurface);
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: SakhninTokens.space4),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    // Two bars meeting at a gap, not one bar on a track: the other side's share is a
+    // team's, and the muted ink is unmistakably "them".
+    Widget bar(int flex, Color colour) => Expanded(
+      flex: flex,
+      child: Container(
+        height: SakhninTokens.space2,
+        decoration: BoxDecoration(color: colour, borderRadius: _pill),
+      ),
+    );
+
+    return Semantics(
+      container: true,
+      label:
+          '${row.label}: ${match.homeTeam.shortName} $home, '
+          '${match.awayTeam.shortName} $away',
+      excludeSemantics: true,
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+          child: Column(
             children: [
-              Text(
-                '$home',
-                style: theme.textTheme.labelLarge?.copyWith(
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
+              Row(
+                children: [
+                  Text('$home', style: figure),
+                  Expanded(
+                    child: Text(
+                      row.label,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      style: theme.textTheme.labelLarge,
+                    ),
+                  ),
+                  Text('$away', style: figure),
+                ],
               ),
-              Text(
-                label,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colours.onSurfaceMuted,
-                ),
-              ),
-              Text(
-                '$away',
-                style: theme.textTheme.labelLarge?.copyWith(
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
+              const SizedBox(height: SakhninTokens.space3),
+              Row(
+                children: [
+                  bar(homeFlex, clubAtHome ? scheme.primary : muted),
+                  const SizedBox(width: SakhninTokens.space1),
+                  bar(100 - homeFlex, clubAtHome ? muted : scheme.primary),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: SakhninTokens.space1),
-          // Two bars meeting at a seam, not one bar and its background: the away side is
-          // a team's share, and painting it in the hairline colour made it read as empty
-          // track — the fix is the muted foreground, which is unmistakably "them".
-          Row(
-            children: [
-              Expanded(
-                flex: homeFlex,
-                child: Container(
-                  height: SakhninTokens.space2,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary,
-                    borderRadius: BorderRadius.circular(
-                      SakhninTokens.radiusFull,
+        ),
+      ),
+    );
+  }
+}
+
+/// Every recorded figure: home value, what it is, away value — under the two teams' names.
+class _StatTable extends StatelessWidget {
+  const _StatTable({required this.rows, required this.match});
+
+  final List<_StatRow> rows;
+  final MatchView match;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final muted = SakhninColours.of(context).onSurfaceMuted;
+    final figure = _figures(
+      scheme.onSurface,
+      size: SakhninTokens.fontSizeBodyMd,
+      lineHeight: SakhninTokens.lineHeightBodyMd,
+      weight: FontWeight.w600,
+    );
+
+    Widget name(MatchTeam team, TextAlign align) => Text(
+      team.shortName,
+      textAlign: align,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.labelLarge?.copyWith(
+        fontWeight: FontWeight.w700,
+        // The club's own name in its red, as the first app had it.
+        color: team.isClub ? scheme.primary : scheme.onSurface,
+      ),
+    );
+
+    Widget value(int? value, TextAlign align) =>
+        Text(value?.toString() ?? '–', textAlign: align, style: figure);
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          SakhninTokens.space4,
+          SakhninTokens.space3,
+          SakhninTokens.space4,
+          SakhninTokens.space1,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Silent: every row says both teams' figures in full.
+            ExcludeSemantics(
+              child: Row(
+                children: [
+                  Expanded(child: name(match.homeTeam, TextAlign.start)),
+                  const SizedBox(width: SakhninTokens.space3),
+                  Expanded(child: name(match.awayTeam, TextAlign.end)),
+                ],
+              ),
+            ),
+            const SizedBox(height: SakhninTokens.space2),
+            const SeatRowDivider(),
+            SeatRows(
+              children: [
+                for (final row in rows)
+                  Semantics(
+                    container: true,
+                    label:
+                        '${row.label}: ${match.homeTeam.shortName} '
+                        '${row.home ?? '–'}, ${match.awayTeam.shortName} '
+                        '${row.away ?? '–'}',
+                    excludeSemantics: true,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: SakhninTokens.space2,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            flex: 2,
+                            child: value(row.home, TextAlign.start),
+                          ),
+                          Expanded(
+                            flex: 3,
+                            child: Text(
+                              row.label,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: muted,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: value(row.away, TextAlign.end),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------------------
+// Events
+// ---------------------------------------------------------------------------------------
+
+/// Every event of the match as a list of white cards, in the order they happened. The
+/// period markers stay on the Overview's timeline: they are not something a player did.
+class _Events extends StatelessWidget {
+  const _Events({required this.detail});
+
+  final MatchDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final events = detail.events.where((e) => !_isPeriod(e)).toList();
+    if (events.isEmpty) return EmptyView(message: l10n.timelineEmpty);
+    final minuteWidth = _minuteWidth(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, event) in events.indexed)
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              top: i == 0 ? 0 : SakhninTokens.space2,
+            ),
+            child: _staggerIn(
+              i,
+              _EventCard(
+                event: event,
+                team: _teamOf(detail, event),
+                minuteWidth: minuteWidth,
               ),
-              const SizedBox(width: SakhninTokens.space1 / 2),
-              Expanded(
-                flex: 100 - homeFlex,
-                child: Container(
-                  height: SakhninTokens.space2,
-                  decoration: BoxDecoration(
-                    color: colours.onSurfaceMuted,
-                    borderRadius: BorderRadius.circular(
-                      SakhninTokens.radiusFull,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
-        ],
+      ],
+    );
+  }
+}
+
+/// One event: the minute, its mark, who (with the assist, or who went off), what and for
+/// whom, and a tag at the end.
+class _EventCard extends StatelessWidget {
+  const _EventCard({
+    required this.event,
+    required this.team,
+    required this.minuteWidth,
+  });
+
+  final MatchEvent event;
+  final String? team;
+  final double minuteWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final colours = SakhninColours.of(context);
+    final kind = _kindOf(event.type);
+    final label = _labelFor(l10n, event.type);
+    final tag = _tagFor(l10n, event.type);
+    final who = event.playerName;
+    final related = event.relatedPlayerName;
+    final sub = kind == _Kind.sub;
+    final strong = theme.textTheme.titleSmall?.copyWith(
+      fontWeight: FontWeight.w700,
+    );
+    final quiet = theme.textTheme.bodySmall?.copyWith(
+      color: colours.onSurfaceMuted,
+    );
+
+    final headline = sub ? (related ?? who ?? label) : (who ?? label);
+    // What happened and for whom; the "what" is left out when the headline already says
+    // it because nobody's name was recorded.
+    final detailLine = [
+      if (headline != label) label,
+      if (team != null) team!,
+    ].join(' · ');
+
+    Widget arrowLine(IconData icon, Color colour, String text, TextStyle? style) =>
+        Row(
+          children: [
+            Icon(icon, size: SakhninTokens.iconXs, color: colour),
+            const SizedBox(width: SakhninTokens.space1),
+            Expanded(
+              child: Text(
+                text,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: style,
+              ),
+            ),
+          ],
+        );
+
+    final Widget mark = switch (kind) {
+      _Kind.yellow || _Kind.red => _CardMark(isRed: kind == _Kind.red),
+      _Kind.goal || _Kind.sub => Icon(
+        _iconFor(event.type),
+        size: SakhninTokens.iconSm,
+        color: scheme.primary,
+      ),
+      _Kind.other => Icon(
+        _iconFor(event.type),
+        size: SakhninTokens.iconSm,
+        color: colours.onSurfaceMuted,
+      ),
+    };
+
+    // Laid out left to right, though it sits at the reading start of its place.
+    final minute = Text(
+      event.displayMinute,
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+      softWrap: false,
+      style: _figures(
+        colours.onSurfaceMuted,
+        size: SakhninTokens.fontSizeLabelLg,
+        lineHeight: SakhninTokens.lineHeightLabelLg,
+        weight: FontWeight.w600,
+      ),
+    );
+    final markBox = SizedBox(
+      width: SakhninTokens.iconMd,
+      height: SakhninTokens.lineHeightLabelLg,
+      child: Center(child: mark),
+    );
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (sub && related != null)
+          arrowLine(Icons.arrow_upward, colours.success, related, strong)
+        else
+          Text(
+            headline,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: strong,
+          ),
+        if (sub && related != null && who != null)
+          arrowLine(Icons.arrow_downward, colours.onSurfaceMuted, who, quiet)
+        else if (!sub && related != null)
+          Text('${l10n.assistedBy} $related', style: quiet),
+        if (detailLine.isNotEmpty) Text(detailLine, style: quiet),
+      ],
+    );
+
+    return Semantics(
+      container: true,
+      label: _spokenEvent(l10n, event, team),
+      excludeSemantics: true,
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            SakhninTokens.space4,
+            SakhninTokens.space3,
+            SakhninTokens.space3,
+            SakhninTokens.space3,
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              if (!_roomForColumns(context, constraints.maxWidth)) {
+                // At a large text size the minute, the mark and the tag take a line of
+                // their own, and the words get the card's whole width under them.
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        minute,
+                        const SizedBox(width: SakhninTokens.space2),
+                        markBox,
+                        const Spacer(),
+                        if (tag != null) _Tag(text: tag),
+                      ],
+                    ),
+                    const SizedBox(height: SakhninTokens.space2),
+                    words,
+                  ],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: minuteWidth,
+                    child: Align(
+                      alignment: AlignmentDirectional.topStart,
+                      child: minute,
+                    ),
+                  ),
+                  markBox,
+                  const SizedBox(width: SakhninTokens.space3),
+                  Expanded(child: words),
+                  if (tag != null) ...[
+                    const SizedBox(width: SakhninTokens.space2),
+                    _Tag(text: tag),
+                  ],
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The kind of event in a word, on the club's quiet tint.
+class _Tag extends StatelessWidget {
+  const _Tag({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        borderRadius: _pill,
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: SakhninTokens.space2,
+          vertical: SakhninTokens.space1,
+        ),
+        child: Text(
+          text,
+          maxLines: 1,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: scheme.onPrimaryContainer,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
     );
   }
@@ -874,8 +2094,8 @@ class _StatBar extends StatelessWidget {
 ///
 /// Uses the dedicated card tokens rather than the semantic warning colour: darkening
 /// yellow far enough for text contrast turns it brown, which reads as neither a card nor a
-/// warning. The outline is what keeps it visible against any surface, so the fill is free
-/// to be the real colour.
+/// warning. The outline is what keeps it visible against any surface — a yellow pill
+/// included — so the fill is free to be the real colour.
 class _CardMark extends StatelessWidget {
   const _CardMark({required this.isRed});
 
@@ -883,14 +2103,14 @@ class _CardMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colours = Theme.of(context).extension<SakhninColours>()!;
+    final colours = SakhninColours.of(context);
     return Container(
-      width: 12,
-      height: 16,
+      width: SakhninTokens.space3,
+      height: SakhninTokens.space4,
       decoration: BoxDecoration(
         color: isRed ? colours.cardRed : colours.cardYellow,
         border: Border.all(color: colours.cardOutline, width: 1),
-        borderRadius: BorderRadius.circular(2),
+        borderRadius: BorderRadius.circular(SakhninTokens.tifoRadius),
       ),
     );
   }

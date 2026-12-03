@@ -44,6 +44,31 @@ class AuthRepository {
     );
   }
 
+  /// Exchange a Firebase ID token, once, for this API's own session.
+  ///
+  /// The token proves a Google or Apple sign-in that Firebase brokered. The API verifies it
+  /// and answers exactly as `/auth/login` does, so the pair is stored exactly as [login]
+  /// stores it, and nothing downstream can tell which way the supporter came in. [locale]
+  /// matters only when this creates the account.
+  Future<void> socialSignIn({required String idToken, String? locale}) async {
+    final data = await _api.post<Map<String, dynamic>>(
+      '/auth/social',
+      authenticated: false,
+      body: {
+        'idToken': idToken,
+        // Only the three the API accepts. Anything else would turn a good sign-in into a
+        // validation error over a field that only matters for a brand-new account.
+        if (_accountLocales.contains(locale)) 'locale': locale,
+      },
+    );
+    await _storage.save(
+      accessToken: data['accessToken'] as String,
+      refreshToken: data['refreshToken'] as String,
+    );
+  }
+
+  static const _accountLocales = {'ar', 'he', 'en'};
+
   /// Ask for a reset link.
   ///
   /// Answers the same way whether or not the address has an account, so there is nothing to

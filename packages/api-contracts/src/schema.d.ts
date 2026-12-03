@@ -161,6 +161,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/social": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign in with Google or Apple
+         * @description Exchanges a Firebase ID token, once, for the same token pair POST /auth/login returns. Creates the account on first use, or links the provider to an existing account whose address the provider has verified. SOCIAL_SIGN_IN_UNAVAILABLE (503) when no Firebase project is configured; INVALID_SOCIAL_TOKEN (401) for a token that does not verify; SOCIAL_EMAIL_REQUIRED (422) when a new account would have neither an email address nor a phone number; AUTHENTICATION_REQUIRED (401) for a suspended or deleted account, as login answers.
+         */
+        post: operations["AuthController_socialSignIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/refresh": {
         parameters: {
             query?: never;
@@ -343,6 +363,43 @@ export interface paths {
          * @description Scheduling needs a future publishAt. The article stays invisible until then regardless of status, because the public query gates on published_at <= now().
          */
         patch: operations["AdminContentController_setStatus"];
+        trace?: never;
+    };
+    "/videos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Published videos, newest first
+         * @description Cursor-paginated, like the articles: a video published mid-scroll must not repeat one the supporter has already passed.
+         */
+        get: operations["VideosController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/videos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A single published video */
+        get: operations["VideosController_byId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/football/next-match": {
@@ -2336,6 +2393,16 @@ export interface components {
             email: string;
             password: string;
         };
+        SocialSignInDto: {
+            /** @description The Firebase ID token of the signed-in Firebase user */
+            idToken: string;
+            /**
+             * @description Used only when this sign-in creates the account
+             * @default ar
+             * @enum {string}
+             */
+            locale: "ar" | "he" | "en";
+        };
         RefreshDto: {
             refreshToken: string;
         };
@@ -2436,6 +2503,27 @@ export interface components {
         SetStatusDto: {
             /** @enum {string} */
             status: "draft" | "open" | "closed";
+        };
+        VideoThumbnailDto: {
+            url: string;
+            altText: string | null;
+        };
+        VideoDto: {
+            id: string;
+            title: string;
+            description: string | null;
+            /** @description HTTPS address of an MP4 file or an HLS playlist */
+            sourceUrl: string;
+            thumbnail: components["schemas"]["VideoThumbnailDto"] | null;
+            durationSeconds: number;
+            publishedAt: string;
+            isFeatured: boolean;
+            locale: string;
+            isFallbackLocale: boolean;
+        };
+        VideoPageDto: {
+            items: components["schemas"]["VideoDto"][];
+            nextCursor: string | null;
         };
         MatchTeamDto: {
             slug: string;
@@ -3696,6 +3784,29 @@ export interface operations {
             };
         };
     };
+    AuthController_socialSignIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SocialSignInDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenResponseDto"];
+                };
+            };
+        };
+    };
     AuthController_refresh: {
         parameters: {
             query?: never;
@@ -3952,6 +4063,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminArticleDetailDto"];
+                };
+            };
+        };
+    };
+    VideosController_list: {
+        parameters: {
+            query?: never;
+            header: {
+                "accept-language": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoPageDto"];
+                };
+            };
+        };
+    };
+    VideosController_byId: {
+        parameters: {
+            query: {
+                locale: string;
+            };
+            header: {
+                "accept-language": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoDto"];
                 };
             };
         };

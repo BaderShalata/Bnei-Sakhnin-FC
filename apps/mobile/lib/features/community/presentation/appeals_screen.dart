@@ -5,6 +5,7 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
+import '../../../design_system/floodlight.dart';
 import '../../../design_system/motion.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
@@ -33,7 +34,10 @@ class AppealsScreen extends ConsumerWidget {
     final appeals = ref.watch(_appealsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.appealsTitle)),
+      appBar: AppBar(
+        title: Text(l10n.appealsTitle),
+        flexibleSpace: const LitField(depth: 0.4),
+      ),
       body: appeals.when(
         loading: () => const SkeletonList(
           padding: EdgeInsetsDirectional.all(SakhninTokens.space3),
@@ -133,7 +137,8 @@ class _DecisionCard extends ConsumerWidget {
     final filed = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _AppealSheet(moderationEventId: decision.moderationEventId),
+      builder: (_) =>
+          _AppealSheet(moderationEventId: decision.moderationEventId),
     );
     if (filed ?? false) onFiled();
   }
@@ -154,7 +159,10 @@ class _AppealState extends StatelessWidget {
       AppealStatus.open => (l10n.appealStatusOpen, colours.onSurfaceMuted),
       AppealStatus.upheld => (l10n.appealStatusUpheld, colours.onSurfaceMuted),
       // The one outcome in the supporter's favour reads in the brand colour, not muted.
-      AppealStatus.overturned => (l10n.appealStatusOverturned, colours.brandPrimary),
+      AppealStatus.overturned => (
+        l10n.appealStatusOverturned,
+        colours.brandPrimary,
+      ),
     };
 
     return Column(
@@ -236,41 +244,44 @@ class _AppealSheetState extends ConsumerState<_AppealSheet> {
 
     return Padding(
       padding: EdgeInsets.only(bottom: insets.bottom),
-      child: Padding(
-        padding: const EdgeInsets.all(SakhninTokens.space4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.appealFileTitle, style: theme.textTheme.titleLarge),
-            const SizedBox(height: SakhninTokens.space2),
-            Text(
-              l10n.appealFileHint,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.extension<SakhninColours>()!.onSurfaceMuted,
+      // Clear of the home indicator too. The keyboard already takes the device's bottom
+      // padding away while it is up, so the two never stack.
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.all(SakhninTokens.space4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.appealFileTitle, style: theme.textTheme.headlineSmall),
+              const SizedBox(height: SakhninTokens.space2),
+              Text(
+                l10n.appealFileHint,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.extension<SakhninColours>()!.onSurfaceMuted,
+                ),
               ),
-            ),
-            const SizedBox(height: SakhninTokens.space3),
-            TextField(
-              controller: _controller,
-              maxLines: 4,
-              maxLength: 1000,
-              autofocus: true,
-              textInputAction: TextInputAction.newline,
-              decoration: InputDecoration(
-                errorText: _error,
-                border: const OutlineInputBorder(),
+              const SizedBox(height: SakhninTokens.space3),
+              TextField(
+                controller: _controller,
+                maxLines: 4,
+                maxLength: 1000,
+                autofocus: true,
+                textInputAction: TextInputAction.newline,
+                // The theme's field, filled and ruled like every other in the app.
+                decoration: InputDecoration(errorText: _error),
               ),
-            ),
-            const SizedBox(height: SakhninTokens.space2),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: _submitting ? null : _submit,
-                child: Text(l10n.appealSubmit),
+              const SizedBox(height: SakhninTokens.space2),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: _submitting ? null : _submit,
+                  child: Text(l10n.appealSubmit),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

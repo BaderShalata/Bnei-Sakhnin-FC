@@ -182,9 +182,11 @@ class ApiClient {
       final error = (response.data is Map)
           ? (response.data as Map)['error'] as Map<String, dynamic>?
           : null;
+      final wireCode = error?['code'] as String?;
       throw ApiException(
-        ApiErrorCode.fromWire(error?['code'] as String?),
+        ApiErrorCode.fromWire(wireCode),
         (error?['message'] as String?) ?? 'Something went wrong.',
+        wireCode: wireCode,
       );
     }
 

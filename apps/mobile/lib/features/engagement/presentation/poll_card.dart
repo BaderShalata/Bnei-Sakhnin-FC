@@ -5,7 +5,7 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../design_system/action_feedback.dart';
 import '../../../design_system/app_theme.dart';
-import '../../../design_system/brand.dart';
+import '../../../design_system/floodlight.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/poll.dart';
 import '../data/polls_repository.dart';
@@ -16,6 +16,13 @@ import '../data/polls_repository.dart';
 /// after voting the same rows become result bars. Keeping the layout identical means the
 /// option a supporter tapped stays exactly where it was, so they can see their own choice
 /// against the rest without hunting for it.
+///
+/// It used to open on a red banner. It lives on the Matches screen, under the next-match
+/// scoreboard, and the scoreboard is that screen's lit field: a second field a thumb's
+/// width below it cancels the first. The question is the card's heading instead, and the
+/// lacquered vote button is what says this card is asking for something. The small label
+/// that sat above the question ("Man of the match") went with the banner — the question
+/// says what it asks.
 class PollCard extends ConsumerStatefulWidget {
   const PollCard({super.key, required this.poll, required this.locale});
 
@@ -58,88 +65,59 @@ class _PollCardState extends ConsumerState<PollCard> {
 
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        // Stretch, not start. `BrandHero` has no width of its own, so under `start` it
-        // shrank to the width of its own text and sat against one edge of the card —
-        // which in Arabic put a ragged red block on the right of an otherwise full-width
-        // card. The banner is meant to span the card it heads.
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // The question sits on the club's colours. A poll is the one thing on the screen
-          // asking the supporter for something, and it should not look like a list item.
-          BrandHero(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _poll.type == 'motm' ? l10n.pollMotm : l10n.pollGeneric,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(_poll.question, style: theme.textTheme.headlineSmall),
+            const SizedBox(height: SakhninTokens.space4),
+            for (final option in _poll.options)
+              _OptionRow(
+                option: option,
+                total: _poll.totalVotes,
+                selected: _chosen.contains(option.id),
+                votable: votable,
+                onTap: () => setState(() {
+                  if (_poll.multiSelect) {
+                    _chosen.contains(option.id)
+                        ? _chosen.remove(option.id)
+                        : _chosen.add(option.id);
+                  } else {
+                    // Single-select: tapping a second option replaces the first rather
+                    // than adding to it, which is what the server would reject anyway.
+                    _chosen
+                      ..clear()
+                      ..add(option.id);
+                  }
+                }),
+              ),
+            if (votable) ...[
+              const SizedBox(height: SakhninTokens.space2),
+              FilledButton(
+                onPressed: _chosen.isEmpty || _sending ? null : _submit,
+                child: _sending
+                    ? const SizedBox(
+                        height: SakhninTokens.iconSm,
+                        width: SakhninTokens.iconSm,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(l10n.actionVote),
+              ),
+            ] else
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  top: SakhninTokens.space1,
+                ),
+                child: Text(
+                  _poll.hasVoted ? l10n.pollThanks : l10n.pollClosed,
                   style: theme.textTheme.labelSmall?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.82),
+                    color: colours.onSurfaceMuted,
                   ),
                 ),
-                const SizedBox(height: SakhninTokens.space2),
-                Text(
-                  _poll.question,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: Colors.white,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(SakhninTokens.space4),
-            child: Column(
-              children: [
-                for (final option in _poll.options)
-                  _OptionRow(
-                    option: option,
-                    total: _poll.totalVotes,
-                    selected: _chosen.contains(option.id),
-                    votable: votable,
-                    onTap: () => setState(() {
-                      if (_poll.multiSelect) {
-                        _chosen.contains(option.id)
-                            ? _chosen.remove(option.id)
-                            : _chosen.add(option.id);
-                      } else {
-                        // Single-select: tapping a second option replaces the first rather
-                        // than adding to it, which is what the server would reject anyway.
-                        _chosen
-                          ..clear()
-                          ..add(option.id);
-                      }
-                    }),
-                  ),
-                if (votable) ...[
-                  const SizedBox(height: SakhninTokens.space3),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: _chosen.isEmpty || _sending ? null : _submit,
-                      child: _sending
-                          ? const SizedBox(
-                              height: 18,
-                              width: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : Text(l10n.actionVote),
-                    ),
-                  ),
-                ] else
-                  Padding(
-                    padding: const EdgeInsets.only(top: SakhninTokens.space2),
-                    child: Text(
-                      _poll.hasVoted ? l10n.pollThanks : l10n.pollClosed,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: colours.onSurfaceMuted,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -171,18 +149,22 @@ class _OptionRow extends StatelessWidget {
     final share = (count != null && total != null && total! > 0)
         ? count / total!
         : 0.0;
+    final percent = '${(share * 100).round()}%';
+    final radius = BorderRadius.circular(SakhninTokens.radiusMd);
+    final board = Scoreboard.compact();
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: SakhninTokens.space2),
+      padding: const EdgeInsetsDirectional.only(bottom: SakhninTokens.space2),
       child: Semantics(
         button: votable,
         selected: selected || option.votedByMe,
         // A percentage is the thing a screen reader user needs; the bar carries it visually
-        // and would otherwise say nothing at all.
-        value: count == null ? null : '${(share * 100).round()} per cent',
+        // and would otherwise say nothing at all. The sign rather than a word, so it is read
+        // in the supporter's own language rather than in English.
+        value: count == null ? null : percent,
         child: InkWell(
           onTap: votable ? onTap : null,
-          borderRadius: BorderRadius.circular(SakhninTokens.radiusMd),
+          borderRadius: radius,
           child: Stack(
             children: [
               // The bar is drawn behind the row rather than beside it, so the label stays
@@ -195,26 +177,25 @@ class _OptionRow extends StatelessWidget {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: option.votedByMe
-                            ? colours.brandPrimary.withValues(alpha: 0.22)
+                            ? theme.colorScheme.primary.withValues(alpha: 0.22)
                             : colours.onSurfaceMuted.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(
-                          SakhninTokens.radiusMd,
-                        ),
+                        borderRadius: radius,
                       ),
                     ),
                   ),
                 ),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: SakhninTokens.space3,
-                  vertical: SakhninTokens.space3,
-                ),
+                padding: const EdgeInsetsDirectional.all(SakhninTokens.space3),
                 decoration: BoxDecoration(
                   border: Border.all(
-                    color: selected ? colours.brandPrimary : colours.border,
-                    width: selected ? 2 : 1,
+                    // One width whether chosen or not, the colour alone changing: a rule
+                    // that thickens on selection grows the row and shifts every option
+                    // below it under the thumb that just tapped.
+                    color: selected
+                        ? theme.colorScheme.primary
+                        : colours.border,
                   ),
-                  borderRadius: BorderRadius.circular(SakhninTokens.radiusMd),
+                  borderRadius: radius,
                 ),
                 child: Row(
                   children: [
@@ -223,9 +204,9 @@ class _OptionRow extends StatelessWidget {
                         selected
                             ? Icons.radio_button_checked
                             : Icons.radio_button_unchecked,
-                        size: 20,
+                        size: SakhninTokens.iconSm,
                         color: selected
-                            ? colours.brandPrimary
+                            ? theme.colorScheme.primary
                             : colours.onSurfaceMuted,
                       )
                     else if (option.votedByMe)
@@ -233,8 +214,8 @@ class _OptionRow extends StatelessWidget {
                       // supporter with a colour vision deficiency, or in direct sun.
                       Icon(
                         Icons.check_circle,
-                        size: 20,
-                        color: colours.brandPrimary,
+                        size: SakhninTokens.iconSm,
+                        color: theme.colorScheme.primary,
                       ),
                     if (votable || option.votedByMe)
                       const SizedBox(width: SakhninTokens.space2),
@@ -247,11 +228,19 @@ class _OptionRow extends StatelessWidget {
                       ),
                     ),
                     if (count != null)
+                      // The result as a scoreboard figure: Inter at its heaviest, tabular,
+                      // at the label's own size.
                       Text(
-                        '${(share * 100).round()}%',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: colours.onSurfaceMuted,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                        percent,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontFamily: board.fontFamily,
+                          fontFamilyFallback: board.fontFamilyFallback,
+                          fontWeight: board.fontWeight,
+                          fontFeatures: board.fontFeatures,
+                          letterSpacing: 0,
+                          color: option.votedByMe
+                              ? null
+                              : colours.onSurfaceMuted,
                         ),
                       ),
                   ],

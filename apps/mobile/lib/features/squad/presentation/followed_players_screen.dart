@@ -7,10 +7,12 @@ import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/action_feedback.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/avatar.dart';
+import '../../../design_system/floodlight.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/player.dart';
 import 'player_screen.dart';
+import 'player_visuals.dart';
 import 'squad_screen.dart';
 
 /// The players a supporter follows.
@@ -18,6 +20,9 @@ import 'squad_screen.dart';
 /// Exists because the follow API had no surface: a supporter could follow a player from
 /// his page but had no way to see who they follow, or to stop. A setting you cannot review
 /// is one people stop trusting.
+///
+/// Set like the squad's own sheet — shirt numbers as scoreboard figures, rows divided by
+/// seat-row hairlines on the page — so the same players look the same wherever they appear.
 class FollowedPlayersScreen extends ConsumerStatefulWidget {
   const FollowedPlayersScreen({super.key});
 
@@ -96,11 +101,17 @@ class _FollowedPlayersScreenState extends ConsumerState<FollowedPlayersScreen> {
     final colours = theme.extension<SakhninColours>()!;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.followedPlayers)),
+      appBar: AppBar(
+        title: Text(l10n.followedPlayers),
+        flexibleSpace: const LitField(depth: 0.4),
+      ),
       body: Builder(
         builder: (context) {
           if (_loading) {
-            return const LoadingView(height: 240);
+            return const Padding(
+              padding: EdgeInsets.all(SakhninTokens.space4),
+              child: LoadingView(height: 240),
+            );
           }
           if (_error != null) {
             return Padding(
@@ -114,35 +125,43 @@ class _FollowedPlayersScreenState extends ConsumerState<FollowedPlayersScreen> {
             );
           }
           if (_players.isEmpty) {
-            return EmptyView(message: l10n.noFollowedPlayers);
+            return Padding(
+              padding: const EdgeInsets.all(SakhninTokens.space4),
+              child: EmptyView(message: l10n.noFollowedPlayers),
+            );
           }
 
           return ListView.separated(
-            padding: const EdgeInsets.all(SakhninTokens.space4),
+            padding: const EdgeInsetsDirectional.symmetric(
+              vertical: SakhninTokens.space2,
+            ),
             itemCount: _players.length,
-            separatorBuilder: (_, __) => const Divider(height: 1),
+            // The breaks start under the names, past the number and the face, so the
+            // numbers stand in a column of their own as they do on the squad's sheet.
+            separatorBuilder: (_, _) => const SeatRowDivider(
+              indent:
+                  SakhninTokens.space4 +
+                  ShirtNumber.width +
+                  SakhninTokens.space2 +
+                  SakhninTokens.space10 +
+                  SakhninTokens.space3,
+              endIndent: SakhninTokens.space4,
+            ),
             itemBuilder: (context, index) {
               final player = _players[index];
               return ListTile(
-                contentPadding: EdgeInsets.zero,
                 // Shirt number and face together: the number is how supporters refer to
                 // a player, and the photo is how they recognise one.
                 leading: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    SizedBox(
-                      width: SakhninTokens.touchTargetMinimum,
-                      child: Text(
-                        player.squadNumber?.toString() ?? '—',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: theme.colorScheme.primary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ),
+                    ShirtNumber(number: player.squadNumber),
                     const SizedBox(width: SakhninTokens.space2),
-                    PersonAvatar(name: player.fullName, photo: player.photo),
+                    PersonAvatar(
+                      name: player.fullName,
+                      photo: player.photo,
+                      size: SakhninTokens.space10,
+                    ),
                   ],
                 ),
                 title: Text(player.fullName),

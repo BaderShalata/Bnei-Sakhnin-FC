@@ -19,8 +19,9 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 5));
 
     // Always start signed out, so the sign-in path actually runs.
+    // Sign-out lives on the account screen, opened from the avatar in the header.
     if (find.byType(HomeScreen).evaluate().isNotEmpty) {
-      await tester.tap(find.byIcon(Icons.person_outline));
+      await tester.tap(find.byKey(HomeScreen.accountKey));
       await tester.pumpAndSettle(const Duration(seconds: 2));
       await tester.tap(find.byIcon(Icons.logout));
       await tester.pumpAndSettle(const Duration(seconds: 6));

@@ -1,8 +1,14 @@
+// The framework's bundled Material library is deprecated in favour of package:material_ui.
+// The app moves to it in one change, not a file at a time, so this test uses what the app
+// uses.
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sakhnin_mobile/core/media/remote_image.dart';
 import 'package:sakhnin_mobile/design_system/app_theme.dart';
 import 'package:sakhnin_mobile/design_system/avatar.dart';
+import 'package:sakhnin_mobile/design_system/brand.dart';
 
 /// What an avatar does when there is no photo, which is most of the time.
 ///
@@ -73,14 +79,57 @@ void main() {
       expect(find.text('م'), findsOneWidget);
     });
 
-    testWidgets('shows an icon rather than nothing for an empty name', (
+    testWidgets('shows the club\'s horse rather than nothing for an empty name', (
       tester,
     ) async {
+      // It used to be a grey silhouette. The club asked for its horse wherever something
+      // is empty, and a disc with nobody's initial in it is exactly that.
       await tester.pumpWidget(
         _wrap(const PersonAvatar(name: '   ', photo: null)),
       );
-      expect(find.byIcon(Icons.person_outline), findsOneWidget);
+      expect(find.byType(HorseWatermark), findsOneWidget);
+      expect(find.byIcon(Icons.person_outline), findsNothing);
       expect(find.byType(Text), findsNothing);
+    });
+
+    testWidgets('the fallback is the club\'s colour, not a grey', (
+      tester,
+    ) async {
+      for (final brightness in Brightness.values) {
+        final theme = brightness == Brightness.light
+            ? AppTheme.light(const Locale('ar'))
+            : AppTheme.dark(const Locale('ar'));
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            // Straight to the theme under test, not a crossfade from the last one.
+            themeAnimationDuration: Duration.zero,
+            home: const Scaffold(
+              body: Center(child: PersonAvatar(name: 'Demo', photo: null)),
+            ),
+          ),
+        );
+        final disc =
+            tester
+                    .widget<Container>(
+                      find
+                          .descendant(
+                            of: find.byType(PersonAvatar),
+                            matching: find.byType(Container),
+                          )
+                          .first,
+                    )
+                    .decoration!
+                as BoxDecoration;
+        expect(
+          disc.color,
+          theme.colorScheme.primary.withValues(alpha: 0.12),
+          reason: '$brightness',
+        );
+        // The initial in the page's ink, which reads on the wash in both themes.
+        final initial = tester.widget<Text>(find.text('D'));
+        expect(initial.style?.color, theme.colorScheme.onSurface);
+      }
     });
 
     testWidgets('keeps its size whether or not a photo is present', (

@@ -279,7 +279,7 @@ Four distinct roles, on logically separate databases:
 
 ### 6.3 Object storage and CDN
 
-S3-compatible (MinIO locally, any provider in production). Originals private; derivatives served
+S3-compatible (Silo locally, any provider in production). Originals private; derivatives served
 via CDN. Uploads via pre-signed URLs direct from client to storage — the API never proxies
 media bytes. MIME sniffing, size limits, and malware scanning happen in a worker before an asset
 is marked available. Signed, short-lived URLs for anything non-public.
@@ -444,12 +444,12 @@ source URL and import timestamp, deduplicates, logs failures, and touches only p
 
 ## 10. Environments
 
-| Environment | Purpose                                                     | Data       | Payments      |
-| ----------- | ----------------------------------------------------------- | ---------- | ------------- |
-| Local       | Docker Compose: Postgres, Redis, MinIO, Mailpit, API, admin | Seeded     | Mock provider |
-| Development | Shared integration                                          | Seeded     | Sandbox       |
-| Staging     | Production mirror; release gate                             | Anonymised | Sandbox       |
-| Production  | Live                                                        | Real       | Live          |
+| Environment | Purpose                                                    | Data       | Payments      |
+| ----------- | ---------------------------------------------------------- | ---------- | ------------- |
+| Local       | Docker Compose: Postgres, Redis, Silo, Mailpit, API, admin | Seeded     | Mock provider |
+| Development | Shared integration                                         | Seeded     | Sandbox       |
+| Staging     | Production mirror; release gate                            | Anonymised | Sandbox       |
+| Production  | Live                                                       | Real       | Live          |
 
 Configuration is environment variables only, validated at boot with Zod — the process refuses to
 start on a missing or malformed variable rather than failing at 3 a.m. on match day. Secrets come

@@ -16,6 +16,14 @@
   "sectionTouchTargets": "مناطق اللمس",
   "sectionStates": "الحالات",
   "sectionImagery": "صور النادي",
+  "sectionWorld": "الكشافات والتيفو",
+  "@sectionWorld": {
+    "description": "Design system showcase section title for the Floodlight & Tifo visual world's primitives (lit red field, seat rows, scoreboard figures, tifo card mosaic)"
+  },
+  "showcaseTurnCards": "اقلب البطاقات",
+  "@showcaseTurnCards": {
+    "description": "Design system showcase button that replays the tifo card mosaic turning over to reveal the club's horse"
+  },
   "stateLoading": "جارٍ التحميل",
   "stateEmpty": "لا يوجد محتوى",
   "stateError": "حدث خطأ",
@@ -56,14 +64,119 @@
     }
   },
   "newsTab": "الأخبار",
+  "homeTab": "الرئيسية",
+  "fixturesTab": "المباريات",
+  "videosTab": "فيديو",
+  "videosEmpty": "لا توجد فيديوهات بعد",
+  "@videosEmpty": {
+    "description": "The Videos section when the club has published no videos yet, shown under the club's horse."
+  },
+  "videoPlay": "تشغيل",
+  "@videoPlay": {
+    "description": "The video player's play button, as a tooltip and a screen reader say it."
+  },
+  "videoPause": "إيقاف مؤقت",
+  "@videoPause": {
+    "description": "The video player's pause button, as a tooltip and a screen reader say it."
+  },
+  "videoReplay": "إعادة التشغيل",
+  "@videoReplay": {
+    "description": "The video player's button once a video has finished: plays it again from the start."
+  },
+  "videoSeek": "موضع التشغيل",
+  "@videoSeek": {
+    "description": "The video player's scrubber (the slider that moves through the video), as a screen reader names it."
+  },
+  "videoLoading": "جارٍ تحميل الفيديو",
+  "@videoLoading": {
+    "description": "Announced to screen readers while a video is loading, or waiting for more of it to arrive."
+  },
+  "videoPlaybackError": "تعذّر تشغيل الفيديو الآن. تحقّق من اتصالك ثم أعد المحاولة.",
+  "@videoPlaybackError": {
+    "description": "Shown in place of a video that failed to load or stalled, above a Try again button. Says what happened and what to do."
+  },
+  "videoHours": "{count, plural, =1{ساعة واحدة} =2{ساعتان} few{{count} ساعات} many{{count} ساعة} other{{count} ساعة}}",
+  "@videoHours": {
+    "description": "A number of hours in a video's length, as a screen reader says it; on screen the length shows as 1:05:30. Standalone, so the dual is ساعتان. Digits stay Western.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "videoMinutes": "{count, plural, =1{دقيقة واحدة} =2{دقيقتان} few{{count} دقائق} many{{count} دقيقة} other{{count} دقيقة}}",
+  "@videoMinutes": {
+    "description": "A number of minutes in a video's length, as a screen reader says it; on screen it shows as 10:35. Standalone, so the dual is دقيقتان. Digits stay Western.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "videoSeconds": "{count, plural, =1{ثانية واحدة} =2{ثانيتان} few{{count} ثوانٍ} many{{count} ثانية} other{{count} ثانية}}",
+  "@videoSeconds": {
+    "description": "A number of seconds in a video's length, as a screen reader says it. Standalone, so the dual is ثانيتان. Digits stay Western.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "videoDurationPair": "{first} و{second}",
+  "@videoDurationPair": {
+    "description": "Joins the two units of a spoken video length: '10 minutes, 35 seconds'. Built from videoHours, videoMinutes and videoSeconds, two at most. In Arabic the و attaches to the second unit.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "videoPositionOf": "{elapsed} من {total}",
+  "@videoPositionOf": {
+    "description": "Where playback has got to, as a screen reader says the scrubber's value: '1 minute, 5 seconds of 10 minutes, 35 seconds'.",
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "moreTab": "المزيد",
+  "moreClose": "إغلاق",
+  "settingsTitle": "الإعدادات",
+  "settingsLanguageDevice": "لغة الجهاز",
+  "@settingsLanguageDevice": {
+    "description": "Settings: the language choice that follows the phone's own language. The language it comes to is shown beneath it, in that language's own script."
+  },
+  "settingsAppearance": "المظهر",
+  "@settingsAppearance": {
+    "description": "Settings: heading of the light or dark choice."
+  },
+  "settingsThemeSystem": "حسب الجهاز",
+  "@settingsThemeSystem": {
+    "description": "Settings: follow the phone's own light or dark setting."
+  },
+  "settingsNotificationsSignIn": "سجّل الدخول لاختيار إشعاراتك",
+  "@settingsNotificationsSignIn": {
+    "description": "Settings: shown to a guest under Notifications. Notification choices are kept on an account, so a guest has none to change."
+  },
+  "fanPageTitle": "صفحة الجمهور",
+  "sakhninJuniorTitle": "سخنين جونيور",
+  "sakhninJuniorNotOpenYet": "صفحة سخنين جونيور لم تُفتح بعد",
   "newsEmpty": "لا توجد أخبار بعد",
   "notAvailableInYourLanguage": "غير متوفر بلغتك",
   "coachingStaff": "الجهاز الفني",
   "featured": "مميّز",
   "today": "اليوم",
   "yesterday": "أمس",
-  "daysAgo": "قبل {count} أيام",
+  "daysAgo": "{count, plural, =1{قبل يوم} =2{قبل يومين} few{قبل {count} أيام} many{قبل {count} يومًا} other{قبل {count} يوم}}",
   "@daysAgo": {
+    "description": "How long ago a story was published, from two days back (today and yesterday have their own keys). Plural, so Arabic agrees with the number: يومين, 3–10 أيام, 11–99 يومًا. Digits stay Western.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -86,6 +199,135 @@
   "unitHours": "ساعة",
   "unitMinutes": "دقيقة",
   "unitSeconds": "ثانية",
+  "unitPoints": "نقطة",
+  "@unitPoints": {
+    "description": "The unit after a points balance, as in \"1250 points\"; shown beside a scoreboard figure."
+  },
+  "countdownKickoffIn": "تنطلق المباراة بعد {time}",
+  "@countdownKickoffIn": {
+    "description": "What a screen reader says for the next-match countdown, instead of reading out its figures. time is built from countdownDays, countdownHours and countdownMinutes — two of them at most, joined with countdownPair — or countdownUnderAMinute. English: 'Kick-off in 3 days, 4 hours'.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "countdownDays": "{count, plural, =1{يوم واحد} =2{يومين} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}",
+  "@countdownDays": {
+    "description": "A number of days in the spoken countdown, as it reads after countdownKickoffIn's 'in' (in Arabic after بعد, so the dual is يومين). Digits stay Western.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownHours": "{count, plural, =1{ساعة واحدة} =2{ساعتين} few{{count} ساعات} many{{count} ساعة} other{{count} ساعة}}",
+  "@countdownHours": {
+    "description": "A number of hours in the spoken countdown, as it reads after 'in'. Digits stay Western.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownMinutes": "{count, plural, =1{دقيقة واحدة} =2{دقيقتين} few{{count} دقائق} many{{count} دقيقة} other{{count} دقيقة}}",
+  "@countdownMinutes": {
+    "description": "A number of minutes in the spoken countdown, as it reads after 'in'. Digits stay Western.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownUnderAMinute": "أقل من دقيقة",
+  "@countdownUnderAMinute": {
+    "description": "The spoken countdown in the last minute before kick-off, as it reads after 'in'."
+  },
+  "countdownPair": "{first} و{second}",
+  "@countdownPair": {
+    "description": "Joins the two units of the spoken countdown: '3 days, 4 hours'. In Arabic the و attaches to the second unit.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "actionMatchDetails": "تفاصيل المباراة",
+  "@actionMatchDetails": {
+    "description": "Button on the next-match scoreboard that opens the match's own screen: timeline, lineups and statistics."
+  },
+  "matchLiveMinute": "الدقيقة {minute}",
+  "@matchLiveMinute": {
+    "description": "What a screen reader says for the minute of a match in progress, which shows on screen as 67'.",
+    "placeholders": {
+      "minute": {
+        "type": "int"
+      }
+    }
+  },
+  "scorelineSemantics": "{home} {homeScore}، {away} {awayScore}",
+  "@scorelineSemantics": {
+    "description": "A scoreline as a screen reader says it, always the home team first.",
+    "placeholders": {
+      "home": {
+        "type": "String"
+      },
+      "homeScore": {
+        "type": "int"
+      },
+      "away": {
+        "type": "String"
+      },
+      "awayScore": {
+        "type": "int"
+      }
+    }
+  },
+  "resultWin": "فوز",
+  "@resultWin": {
+    "description": "A win in the club's recent-form strip, as a screen reader says it. On screen the strip shows tableWonShort."
+  },
+  "resultDraw": "تعادل",
+  "@resultDraw": {
+    "description": "A draw in the club's recent-form strip, as a screen reader says it."
+  },
+  "resultLoss": "خسارة",
+  "@resultLoss": {
+    "description": "A defeat in the club's recent-form strip, as a screen reader says it."
+  },
+  "standingsRowSemantics": "{position}. {team}. النقاط {points}. لعب {played}، فاز {won}، تعادل {drawn}، خسر {lost}، فارق الأهداف {difference}.",
+  "@standingsRowSemantics": {
+    "description": "One row of the league table as a screen reader says it, in place of reading the grid cell by cell. difference is signed: +4, -2, 0.",
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "team": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      },
+      "played": {
+        "type": "int"
+      },
+      "won": {
+        "type": "int"
+      },
+      "drawn": {
+        "type": "int"
+      },
+      "lost": {
+        "type": "int"
+      },
+      "difference": {
+        "type": "String"
+      }
+    }
+  },
   "squadTab": "الفريق",
   "squadEmpty": "لا توجد بيانات الفريق",
   "positionGoalkeepers": "حراس المرمى",
@@ -97,6 +339,15 @@
   "statAssists": "تمريرات حاسمة",
   "factAge": "العمر",
   "factHeight": "الطول",
+  "playerHeightCm": "{cm} سم",
+  "@playerHeightCm": {
+    "description": "A player's height in centimetres; the figure stays in Western numerals.",
+    "placeholders": {
+      "cm": {
+        "type": "int"
+      }
+    }
+  },
   "factNationality": "الجنسية",
   "playerStatLine": "{apps} مباراة · {goals} هدف · {assists} تمريرة",
   "@playerStatLine": {
@@ -121,7 +372,7 @@
   "tableLost": "خسر",
   "tableGoalDifference": "الفارق",
   "tablePoints": "نقاط",
-  "tableForm": "آخر ٥",
+  "tableForm": "آخر 5",
   "tablePlayedShort": "ل",
   "tableWonShort": "ف",
   "tableDrawnShort": "ت",
@@ -152,6 +403,61 @@
   "statCorners": "الركنيات",
   "statFouls": "الأخطاء",
   "statOffsides": "تسلل",
+  "statYellowCards": "البطاقات الصفراء",
+  "statRedCards": "البطاقات الحمراء",
+  "matchesSegmentFixtures": "المباريات",
+  "@matchesSegmentFixtures": {
+    "description": "The first segment at the top of the Fixtures section: the next match, the upcoming matches and the results. Short: it shares a segmented control with matchesSegmentStandings."
+  },
+  "matchesSegmentStandings": "الترتيب",
+  "@matchesSegmentStandings": {
+    "description": "The second segment at the top of the Fixtures section, which shows the league table in place."
+  },
+  "matchDetailsTitle": "تفاصيل المباراة",
+  "@matchDetailsTitle": {
+    "description": "The title of one match's own screen."
+  },
+  "tabOverview": "نظرة عامة",
+  "@tabOverview": {
+    "description": "The first segment on a match's screen: the timeline of the match and the lineups."
+  },
+  "tabEvents": "الأحداث",
+  "@tabEvents": {
+    "description": "The third segment on a match's screen: every event of the match as a list."
+  },
+  "timelineKickOff": "صافرة البداية",
+  "@timelineKickOff": {
+    "description": "The marker at the top of a match's timeline, beside the minute 0'."
+  },
+  "statsEmpty": "لا توجد إحصائيات مسجلة",
+  "tableGoals": "الأهداف",
+  "@tableGoals": {
+    "description": "Column head in the league table over goals for and against, shown as 31–12."
+  },
+  "eventTagCard": "بطاقة",
+  "@eventTagCard": {
+    "description": "A short tag at the end of an event row for a yellow or a red card."
+  },
+  "eventTagSub": "تبديل",
+  "@eventTagSub": {
+    "description": "A short tag at the end of an event row for a substitution."
+  },
+  "eventTagVar": "الفار",
+  "@eventTagVar": {
+    "description": "A short tag at the end of an event row for a video review."
+  },
+  "substitutionSemantics": "دخول {on} بدلًا من {off}",
+  "@substitutionSemantics": {
+    "description": "A substitution as a screen reader says it: the player coming on, then the player going off.",
+    "placeholders": {
+      "on": {
+        "type": "String"
+      },
+      "off": {
+        "type": "String"
+      }
+    }
+  },
   "notificationSettings": "الإشعارات",
   "notifyAboutSection": "أعلمني عن",
   "notifyNews": "الأخبار",
@@ -303,6 +609,19 @@
       }
     }
   },
+  "cartLineSize": "المقاس: {size}",
+  "@cartLineSize": {
+    "description": "The size of one line in the bag, under the product's name.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "cartRemoveItem": "إزالة من السلة",
+  "@cartRemoveItem": {
+    "description": "Tooltip of the bag's minus button when one is left: pressing it takes the line out of the bag."
+  },
   "ticketsTitle": "التذاكر",
   "ticketsMatchTickets": "تذاكر المباراة",
   "ticketsNotOnSaleYet": "لم تُطرح تذاكر هذه المباراة للبيع بعد.",
@@ -361,6 +680,10 @@
   "ticketShowAtGate": "اعرض هذا الرمز عند البوابة",
   "ticketCodeRefreshes": "يتجدّد هذا الرمز باستمرار — افتح التطبيق عند وصولك إلى الملعب.",
   "membershipTitle": "العضوية",
+  "membershipCurrentTier": "خطتك الحالية",
+  "@membershipCurrentTier": {
+    "description": "A tag on the membership tier the supporter already holds."
+  },
   "membershipChangeOrRenew": "تغيير العضوية أو تجديدها",
   "membershipErrorLoad": "تعذّر تحميل العضوية.",
   "membershipSignInToJoin": "سجّل الدخول للانضمام.",
@@ -515,5 +838,79 @@
   "pointsReasonPoll": "التصويت في استطلاع",
   "pointsReasonCorrection": "تعديل",
   "lineupCaptainShort": "ك",
-  "resetPasswordPasteHint": "يمكنك لصق الرابط كاملًا إن كان أسهل"
+  "resetPasswordPasteHint": "يمكنك لصق الرابط كاملًا إن كان أسهل",
+  "socialContinueWithApple": "الاستمرار باستخدام Apple",
+  "@socialContinueWithApple": {
+    "description": "Sign in with Apple button title. Apple allows only its own titles, so each language uses Apple's own wording for 'Continue with Apple' (from Apple's localized Sign in with Apple JS buttons). 'Apple' is never translated or transliterated."
+  },
+  "socialContinueWithGoogle": "المتابعة باستخدام حساب Google",
+  "@socialContinueWithGoogle": {
+    "description": "Sign in with Google button title, in Google's own wording for 'Continue with Google' (from Google's localized branding guidelines). 'Google' is never translated or transliterated."
+  },
+  "socialDividerOr": "أو",
+  "@socialDividerOr": {
+    "description": "Short word on the divider between the email form and the Apple and Google buttons"
+  },
+  "socialSignInNotInThisBuild": "تسجيل الدخول باستخدام {provider} غير متاح في هذا الإصدار من التطبيق بعد. يمكنك استخدام بريدك الإلكتروني بدلًا من ذلك.",
+  "@socialSignInNotInThisBuild": {
+    "description": "Shown when a social button is tapped in a build compiled without the Firebase settings. provider is 'Apple' or 'Google'.",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "socialSignInUnavailable": "تسجيل الدخول باستخدام {provider} غير متاح بعد. يمكنك استخدام بريدك الإلكتروني بدلًا من ذلك.",
+  "@socialSignInUnavailable": {
+    "description": "Shown when the server or the provider is not set up for social sign-in yet. Not a fault, and retrying will not help. provider is 'Apple' or 'Google'.",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "socialSignInInvalidToken": "تعذّر التحقق من تسجيل دخولك باستخدام {provider}. حاول مرة أخرى.",
+  "@socialSignInInvalidToken": {
+    "description": "Shown when the server could not verify the sign-in. provider is 'Apple' or 'Google'.",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "socialSignInEmailRequired": "لم يشارك حسابك في {provider} عنوان بريد إلكتروني، ونحتاج إليه لإنشاء حسابك. حاول مرة أخرى واسمح بمشاركته، أو أنشئ حسابًا باستخدام بريدك الإلكتروني.",
+  "@socialSignInEmailRequired": {
+    "description": "Shown when a new account would have no email address because the provider shared none. Any address the provider relays is fine; it is not asking for a personal one. provider is 'Apple' or 'Google'.",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "socialSignInAccountUnavailable": "لا يمكن تسجيل الدخول إلى هذا الحساب. إذا كنت تعتقد أن هذا خطأ، فتواصل مع النادي.",
+  "@socialSignInAccountUnavailable": {
+    "description": "Shown when the account exists but may not sign in (suspended or deleted). Deliberately says no more than that."
+  },
+  "socialSignInDifferentMethod": "عنوان البريد الإلكتروني هذا مرتبط بطريقة تسجيل دخول أخرى. جرّب تلك الطريقة بدلًا من ذلك.",
+  "@socialSignInDifferentMethod": {
+    "description": "Shown when the email address is already used with the other provider"
+  },
+  "socialSignInFailed": "لم يكتمل تسجيل الدخول باستخدام {provider}. حاول مرة أخرى.",
+  "@socialSignInFailed": {
+    "description": "Any other social sign-in failure. provider is 'Apple' or 'Google'.",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "socialSignInTryAgainShortly": "تعذّر إكمال تسجيل الدخول باستخدام {provider} الآن. حاول مرة أخرى بعد قليل.",
+  "@socialSignInTryAgainShortly": {
+    "description": "Shown when the server could not reach the provider for a moment (a temporary outage, not missing configuration). Retrying shortly should work. provider is 'Apple' or 'Google'.",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  }
 }

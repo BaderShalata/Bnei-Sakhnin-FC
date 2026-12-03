@@ -27,9 +27,9 @@ export function isRtl(locale: Locale): boolean {
  * the token value, because a duplicated constant with no check is how brand drift starts.
  *
  * This value was #C8102E until the design tokens landed: an invented colour that was never
- * the club's. The authoritative red is sampled from the crest (DESIGN_SYSTEM.md §1.2).
+ * the club's. It is the club red the club's first app used, RedSakh (tokens `color.red.500`).
  */
-export const BRAND_PRIMARY = '#D80000';
+export const BRAND_PRIMARY = '#C3291C';
 
 export interface RenderedEmail {
   subject: string;

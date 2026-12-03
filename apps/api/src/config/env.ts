@@ -67,7 +67,7 @@ function pointsAtThisMachine(value: string): boolean {
 }
 
 /**
- * The object-storage credentials published in `.env.example` for the local MinIO.
+ * The object-storage credentials published in `.env.example` for the local Silo server.
  *
  * Guarded for the same reason as the JWT placeholder: they are in the repository, so a
  * deployment that copied the example and changed only the endpoint would authenticate to
@@ -85,8 +85,8 @@ const LOCAL_STACK_S3 = ['sakhnin_local', 'sakhnin_local_dev'];
  *   - `CONTENT_IMPORTER_ENABLED=false` **enabled** the importer that
  *     docs/EXISTING_WEBSITE_RELATIONSHIP.md §6 says must never run — and in production it
  *     instead refused to boot, blaming the operator for writing the correct value.
- *   - `S3_FORCE_PATH_STYLE=false`, which is what real AWS S3 needs as opposed to MinIO,
- *     left path style on and would have produced broken URLs on the day of a deploy.
+ *   - `S3_FORCE_PATH_STYLE=false`, which is what real AWS S3 needs as opposed to the local
+ *     Silo, left path style on and would have produced broken URLs on the day of a deploy.
  *
  * An unrecognised value is rejected rather than guessed. Falling back to a default is how
  * a typo silently becomes a setting nobody chose.
@@ -159,7 +159,35 @@ export const envSchema = z
     JWT_ACCESS_TTL: z.string().default('15m'),
     JWT_REFRESH_TTL_DAYS: z.coerce.number().int().positive().default(30),
 
-    /** Object storage (MinIO locally, any S3-compatible provider in deployed environments). */
+    /**
+     * The Firebase project whose ID tokens `POST /auth/social` accepts.
+     *
+     * Firebase Auth survives only as the upstream identity provider for Google and Apple
+     * sign-in (ADR-005): the app signs in with Firebase, and the API exchanges that Firebase
+     * ID token once for its own tokens. The project id is the audience such a token must
+     * name and half of the issuer it must come from, so verification cannot happen without
+     * it.
+     *
+     * Optional, in production too. Without it the endpoint answers SOCIAL_SIGN_IN_UNAVAILABLE
+     * and email sign-in carries on — a provider that is not set up yet is a feature switched
+     * off, not a reason to refuse to boot. An empty value counts as unset, because that is
+     * how `.env.example` ships it.
+     *
+     * Checked for shape, because the likely mistakes are the project *number* or a pasted
+     * URL, and either one would fail every token on an audience mismatch that only the logs
+     * would show.
+     */
+    FIREBASE_PROJECT_ID: z
+      .string()
+      .trim()
+      .optional()
+      .transform((v) => (v ? v : undefined))
+      .refine((v) => v === undefined || /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(v), {
+        message:
+          'FIREBASE_PROJECT_ID must be a Firebase project id such as "sakhnin-fc" (Project settings → General) — not the project number or a URL',
+      }),
+
+    /** Object storage (Silo locally, any S3-compatible provider in deployed environments). */
     S3_ENDPOINT: z.string().url().default('http://localhost:9000'),
     S3_REGION: z.string().default('us-east-1'),
     S3_BUCKET: z.string().default('sakhnin-media'),
@@ -259,7 +287,7 @@ export const envSchema = z
       !LOCAL_STACK_S3.includes(env.S3_ACCESS_KEY) &&
         !LOCAL_STACK_S3.includes(env.S3_SECRET_KEY),
       'S3_ACCESS_KEY',
-      'These are the local MinIO credentials from .env.example, which are published in the repository.',
+      'These are the local object-storage credentials from .env.example, which are published in the repository.',
     );
   });
 

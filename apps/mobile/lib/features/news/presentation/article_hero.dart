@@ -1,8 +1,11 @@
 import 'dart:math' as math;
 
+// The framework's bundled Material library is deprecated in favour of package:material_ui.
+// Every file in the app still imports it, and the move is one app-wide change rather than
+// a file at a time, so this file follows its neighbours.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-import '../../../design_system/app_theme.dart';
 import '../../../design_system/motion.dart';
 import '../data/article.dart';
 import 'generated_cover.dart';
@@ -64,11 +67,10 @@ class ArticleCover extends StatelessWidget {
       );
     }
 
-    final colours = Theme.of(context).extension<SakhninColours>()!;
-    // The shared placeholder wash rather than `surfaceRaised`: in the light theme the card
-    // behind this is already pure white, so a white box while the picture loads is a hole
-    // in the card rather than a picture on its way.
-    final placeholder = Shimmer.baseColorOf(context);
+    // While the picture is on its way, and if it never comes, the story's own generated
+    // cover holds its place: the club's reds and the horse, never a grey box or a
+    // broken-image glyph. The club asked for the horse wherever a picture is missing.
+    final stand = GeneratedCover(seed: id, dimmed: dimmed, fill: true);
 
     final picture = Semantics(
       label: image.altText,
@@ -77,17 +79,25 @@ class ArticleCover extends StatelessWidget {
       child: Image.network(
         image.url,
         fit: BoxFit.cover,
-        loadingBuilder: (context, child, progress) =>
-            progress == null ? child : ColoredBox(color: placeholder),
+        // Faded in over the cover as it arrives; a picture already in the cache is
+        // simply there.
+        frameBuilder: (context, child, frame, synchronous) => synchronous
+            ? child
+            : Stack(
+                fit: StackFit.expand,
+                children: [
+                  stand,
+                  AnimatedOpacity(
+                    opacity: frame == null ? 0 : 1,
+                    duration: Motion.adapt(context, Motion.base),
+                    curve: Motion.enter,
+                    child: child,
+                  ),
+                ],
+              ),
         // A broken image must not take the article down with it. The card still
         // renders with its headline and remains tappable.
-        errorBuilder: (context, error, stack) => ColoredBox(
-          color: placeholder,
-          child: Icon(
-            Icons.image_not_supported_outlined,
-            color: colours.onSurfaceMuted,
-          ),
-        ),
+        errorBuilder: (context, error, stack) => stand,
       ),
     );
 

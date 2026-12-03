@@ -7,7 +7,9 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/brand.dart';
+import '../../../design_system/floodlight.dart';
 import '../../../design_system/motion.dart';
+import '../../../design_system/section_heading.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
@@ -192,7 +194,10 @@ class _MembershipScreenState extends ConsumerState<MembershipScreen> {
     final tierIndexBase = held == null ? 0 : 3;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.membershipTitle)),
+      appBar: AppBar(
+        title: Text(l10n.membershipTitle),
+        flexibleSpace: const LitField(depth: 0.4),
+      ),
       body: ListView(
         padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
         children: [
@@ -207,10 +212,7 @@ class _MembershipScreenState extends ConsumerState<MembershipScreen> {
             const SizedBox(height: SakhninTokens.space6),
             Entrance(
               index: 2,
-              child: Text(
-                l10n.membershipChangeOrRenew,
-                style: theme.textTheme.titleMedium,
-              ),
+              child: SectionHeading(l10n.membershipChangeOrRenew),
             ),
             const SizedBox(height: SakhninTokens.space3),
           ],
@@ -296,6 +298,10 @@ class _MembershipScreenState extends ConsumerState<MembershipScreen> {
 
 /// The card itself: the club's colours, the crest, and the number a supporter is asked for
 /// at the gate.
+///
+/// The screen's one lit field, because the card is what a member came to see. Built in the
+/// field's theme, so the words are its white and its tinted muted tone without this widget
+/// choosing either; the number is a scoreboard figure.
 class _MemberCard extends StatelessWidget {
   const _MemberCard({required this.card});
 
@@ -303,149 +309,131 @@ class _MemberCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return BrandHero(
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: _cardContentHeight),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                const Crest(size: SakhninTokens.iconLg),
-                const SizedBox(width: SakhninTokens.space3),
-                Expanded(
-                  child: Text(
-                    card.tierName,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: SakhninTokens.white,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            Column(
+        child: Builder(
+          builder: (context) {
+            final theme = Theme.of(context);
+            final colours = SakhninColours.of(context);
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                // Laid out left-to-right whatever the app's language is: a card number is a
-                // fixed sequence, and letting the bidi algorithm reorder its groups hands a
-                // supporter a number that is not theirs.
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Text(
-                    card.cardNumber,
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      color: SakhninTokens.white,
-                      // Read out over the phone one group at a time, so the groups are
-                      // spaced apart rather than run together.
-                      letterSpacing: 2,
+                Row(
+                  children: [
+                    const Crest(size: SakhninTokens.iconLg),
+                    const SizedBox(width: SakhninTokens.space3),
+                    Expanded(
+                      child: Text(
+                        card.tierName,
+                        style: theme.textTheme.titleLarge,
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-                const SizedBox(height: SakhninTokens.space1),
-                Text(
-                  // Formatted by MaterialLocalizations and converted to local time first,
-                  // like the wallet does. Assembled as d/m/y it read as December 7th to an
-                  // English supporter, and a UTC expiry could show the day before.
-                  AppLocalizations.of(context)!.membershipValidUntil(
-                    MaterialLocalizations.of(
-                      context,
-                    ).formatMediumDate(card.endsAt.toLocal()),
-                  ),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: SakhninTokens.white.withValues(alpha: 0.82),
-                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Laid out left-to-right whatever the app's language is: a card number
+                    // is a fixed sequence, and letting the bidi algorithm reorder its groups
+                    // hands a supporter a number that is not theirs. Shrunk rather than
+                    // clipped on a narrow phone, because half a card number is no number.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: ScoreboardFigure(card.cardNumber, compact: true),
+                    ),
+                    const SizedBox(height: SakhninTokens.space1),
+                    Text(
+                      // Formatted by MaterialLocalizations and converted to local time
+                      // first, like the wallet does. Assembled as d/m/y it read as December
+                      // 7th to an English supporter, and a UTC expiry could show the day
+                      // before.
+                      AppLocalizations.of(context)!.membershipValidUntil(
+                        MaterialLocalizations.of(
+                          context,
+                        ).formatMediumDate(card.endsAt.toLocal()),
+                      ),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colours.onSurfaceMuted,
+                      ),
+                    ),
+                  ],
                 ),
               ],
-            ),
-          ],
+            );
+          },
         ),
       ),
     );
   }
 }
 
-/// The card's silhouette while it is being fetched, so the page does not jump when it lands.
+/// Lengths on the tifo grid, so every placeholder shape lands on whole cards.
+abstract final class _Cards {
+  static const double pitch = SakhninTokens.tifoTile + SakhninTokens.tifoGutter;
+
+  /// [n] cards side by side, with no gutter after the last.
+  static double span(int n) => n * pitch - SakhninTokens.tifoGutter;
+
+  /// Where the [n]th card starts.
+  static double at(int n) => n * pitch;
+}
+
+/// The card's silhouette while it is being fetched, so the page does not jump when it lands:
+/// the crest's disc and the tier's line at the top, the number and the date at the foot,
+/// each on whole tifo cards.
 class _CardSkeleton extends StatelessWidget {
   const _CardSkeleton();
 
   @override
   Widget build(BuildContext context) {
-    final colours = Theme.of(context).extension<SakhninColours>()!;
+    final blank = Shimmer.baseColorOf(context);
 
-    return Container(
-      height: _cardContentHeight + SakhninTokens.space5 * 2,
-      padding: const EdgeInsetsDirectional.all(SakhninTokens.space5),
-      decoration: BoxDecoration(
-        color: colours.surfaceRaised,
-        border: Border.all(color: colours.border),
-        borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
+    Widget block(
+      int top,
+      int start,
+      int width,
+      int height, {
+      bool disc = false,
+    }) {
+      Widget shape = ColoredBox(color: blank);
+      if (disc) shape = ClipOval(child: shape);
+      return PositionedDirectional(
+        start: _Cards.at(start),
+        top: _Cards.at(top),
+        width: _Cards.span(width),
+        height: _Cards.span(height),
+        child: shape,
+      );
+    }
+
+    return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(SakhninTokens.radiusXl),
       ),
-      child: Shimmer(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: SakhninTokens.iconLg,
-                  height: SakhninTokens.iconLg,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Shimmer.baseColorOf(context),
-                  ),
-                ),
-                const SizedBox(width: SakhninTokens.space3),
-                Expanded(
-                  child: _shimmerBar(
-                    context,
-                    widthFactor: 0.4,
-                    height: SakhninTokens.space4,
-                  ),
-                ),
-              ],
+      child: SizedBox(
+        height: _cardContentHeight + SakhninTokens.space5 * 2,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.all(SakhninTokens.space5),
+          child: Shimmer(
+            child: SizedBox.expand(
+              child: Stack(
+                children: [
+                  block(0, 0, 3, 3, disc: true),
+                  block(1, 4, 10, 1),
+                  block(9, 0, 16, 2),
+                  block(12, 0, 10, 1),
+                ],
+              ),
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _shimmerBar(
-                  context,
-                  widthFactor: 0.7,
-                  height: SakhninTokens.space5,
-                ),
-                const SizedBox(height: SakhninTokens.space2),
-                _shimmerBar(
-                  context,
-                  widthFactor: 0.45,
-                  height: SakhninTokens.space3,
-                ),
-              ],
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
-
-Widget _shimmerBar(
-  BuildContext context, {
-  required double widthFactor,
-  required double height,
-}) => FractionallySizedBox(
-  alignment: AlignmentDirectional.centerStart,
-  widthFactor: widthFactor,
-  child: Container(
-    height: height,
-    decoration: BoxDecoration(
-      color: Shimmer.baseColorOf(context),
-      borderRadius: BorderRadius.circular(SakhninTokens.radiusSm),
-    ),
-  ),
-);
 
 /// The renewal warning. Amber rather than the error red it used to wear: a membership with
 /// three weeks left is a reminder, and dressing it as a failure teaches supporters to
@@ -504,8 +492,8 @@ class _TierCard extends StatelessWidget {
 
   final MembershipTier tier;
 
-  /// The tier the supporter already holds. Marked with the crest red and a tick — not with
-  /// colour alone, which says nothing in direct sun or to a supporter who cannot see it.
+  /// The tier the supporter already holds. Marked with a word — not with a coloured edge,
+  /// which says nothing in direct sun or to a supporter who cannot see the colour.
   final bool current;
 
   /// A payment is being started somewhere on the screen: every button waits.
@@ -519,19 +507,12 @@ class _TierCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colours = theme.extension<SakhninColours>()!;
     final l10n = AppLocalizations.of(context)!;
 
     return Semantics(
       selected: current,
       container: true,
       child: Card(
-        shape: current
-            ? RoundedRectangleBorder(
-                side: BorderSide(color: colours.brandPrimary, width: 2),
-                borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
-              )
-            : null,
         child: Padding(
           padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
           child: Column(
@@ -540,26 +521,23 @@ class _TierCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (current) ...[
-                    Icon(
-                      Icons.check_circle,
-                      size: SakhninTokens.iconSm,
-                      color: colours.brandPrimary,
-                    ),
-                    const SizedBox(width: SakhninTokens.space2),
-                  ],
                   Expanded(
-                    child: Text(tier.name, style: theme.textTheme.titleMedium),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(tier.name, style: theme.textTheme.titleMedium),
+                        if (current) ...[
+                          const SizedBox(height: SakhninTokens.space1),
+                          _CurrentTag(label: l10n.membershipCurrentTier),
+                        ],
+                      ],
+                    ),
                   ),
                   const SizedBox(width: SakhninTokens.space3),
                   // The price sits on the same line as the name in every tier, so the three
-                  // are comparable by running an eye down one column.
-                  Text(
-                    tier.price,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: colours.brandPrimary,
-                    ),
-                  ),
+                  // are comparable by running an eye down one column. A scoreboard figure in
+                  // the page's ink: the red belongs to the card above, not to every price.
+                  Text(tier.price, style: _figures(theme.textTheme.titleLarge)),
                 ],
               ),
               if (tier.description != null) ...[
@@ -567,7 +545,7 @@ class _TierCard extends StatelessWidget {
                 Text(
                   tier.description!,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: colours.onSurfaceMuted,
+                    color: theme.extension<SakhninColours>()!.onSurfaceMuted,
                   ),
                 ),
               ],
@@ -582,10 +560,12 @@ class _TierCard extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // In the page's ink: a tick down every benefit of every tier would
+                        // be the club red spent as decoration.
                         Icon(
                           Icons.check,
                           size: SakhninTokens.iconSm,
-                          color: colours.brandPrimary,
+                          color: theme.colorScheme.onSurface,
                         ),
                         const SizedBox(width: SakhninTokens.space2),
                         Expanded(
@@ -618,4 +598,47 @@ class _TierCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "Your membership", on the tier the supporter holds: the primary's quiet container, cut
+/// like a tifo card.
+class _CurrentTag extends StatelessWidget {
+  const _CurrentTag({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: SakhninTokens.space2,
+        vertical: SakhninTokens.space1 / 2,
+      ),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primaryContainer,
+        borderRadius: BorderRadius.circular(SakhninTokens.radiusSm),
+      ),
+      child: Text(
+        label,
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: theme.colorScheme.onPrimaryContainer,
+        ),
+      ),
+    );
+  }
+}
+
+/// A price as the world sets numerals: the scoreboard's Inter at its heaviest, tabular, at
+/// the size of the text slot it replaces. Inter also carries the shekel sign, which Tajawal
+/// does not.
+TextStyle? _figures(TextStyle? slot) {
+  final board = Scoreboard.compact();
+  return slot?.copyWith(
+    fontFamily: board.fontFamily,
+    fontFamilyFallback: board.fontFamilyFallback,
+    fontWeight: board.fontWeight,
+    fontFeatures: board.fontFeatures,
+    letterSpacing: 0,
+  );
 }

@@ -12,10 +12,15 @@
  * where every article happens to exist in every language never tests what happens when it
  * does not, and Arabic-first publishing is exactly how this club's media actually works.
  *
+ * The DEV DEMO videos are seeded here too, from seed-videos.ts, so the command CI and a
+ * developer already run fills the Videos tab as well.
+ *
  *   npm run db:seed-content -w @sakhnin/api
  */
 import { PrismaClient } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
+
+import { seedVideos } from './seed-videos';
 
 const prisma = new PrismaClient();
 
@@ -267,6 +272,8 @@ async function main(): Promise<void> {
     const langs = (['ar', 'he', 'en'] as const).filter((l) => article[l]).join(', ');
     console.log(`  ${article.slug.padEnd(38)} [${langs}]`);
   }
+
+  await seedVideos(prisma);
 
   console.log('Done.');
 }

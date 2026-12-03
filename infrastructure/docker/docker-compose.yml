@@ -50,20 +50,38 @@ services:
 
   # S3-compatible object storage. Media never touches Firebase Storage — see
   # docs/STORAGE_ASSESSMENT.md for why that stays disabled.
-  minio:
-    image: minio/minio:latest
+  #
+  # Silo is a maintained fork of the MinIO server, published by Pigsty from
+  # github.com/pgsty/silo. MinIO stopped publishing community images and minio/minio has since
+  # gone from Docker Hub and quay.io, so `docker compose up` failed on the pull. Silo keeps
+  # MinIO's S3 API, its MINIO_* settings and its on-disk format, so the API talks to it
+  # unchanged. The admin app uploads from the browser straight to a presigned URL, which works
+  # because the server answers CORS preflights from any origin by default.
+  #
+  # Pinned to an exact release and its digest, so every checkout runs the same server and the
+  # image cannot change underneath the tag. A pin would not have saved minio/minio — that whole
+  # repository was withdrawn — but it does make an upgrade a deliberate edit. Change both
+  # together.
+  #
+  # The data volume keeps its old name on purpose. It holds MinIO-format data, which Silo reads
+  # as-is, so a checkout that already has local media keeps it across the switch.
+  silo:
+    image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z@sha256:c20d112390b9a9ce8c11b8af95ad35bcaa62f4759663c09c936cd8d2b511f329
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: sakhnin_local
       MINIO_ROOT_PASSWORD: sakhnin_local_dev
     ports:
-      - '127.0.0.1:9000:9000'
-      - '127.0.0.1:9001:9001'
+      - '127.0.0.1:9000:9000' # S3 API
+      - '127.0.0.1:9001:9001' # web console
     volumes:
       - minio_data:/data
     healthcheck:
-      test: ['CMD', 'mc', 'ready', 'local']
+      # `cluster` rather than `ready`: the readiness endpoint answers 200 before storage has
+      # finished starting, while this one fails until the drive, IAM and bucket metadata are
+      # all up. On a single node it depends on nothing but this container.
+      test: ['CMD', 'silo', 'healthcheck', 'cluster']
       interval: 10s
       timeout: 5s
       retries: 10

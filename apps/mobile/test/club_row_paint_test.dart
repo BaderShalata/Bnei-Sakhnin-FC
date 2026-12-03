@@ -1,3 +1,8 @@
+// The framework's bundled Material and its localizations are deprecated in favour of
+// package:material_ui. The app moves to it in one change, not a file at a time, so this
+// test uses what the app uses.
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +16,6 @@ import 'package:sakhnin_mobile/features/matches/data/standing.dart';
 import 'package:sakhnin_mobile/design_system/app_theme.dart';
 import 'package:sakhnin_mobile/features/matches/presentation/matches_screen.dart';
 import 'package:sakhnin_mobile/l10n/app_localizations.dart';
-import 'package:sakhnin_mobile/main.dart';
 
 /// A club row must survive being painted.
 ///
@@ -88,7 +92,9 @@ void main() {
         ],
         child: MaterialApp(
           locale: const Locale('ar'),
-          supportedLocales: supportedLocales,
+          // The generated list rather than main.dart's, so this file does not compile the
+          // whole app to test one screen.
+          supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [
             AppLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,
@@ -108,10 +114,18 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
 
-    // Both rows on screen — the club-marked one and the plain one — and no paint
+    // Every card on screen — the club-marked ones and the plain one — and no paint
     // exception pending. `takeException` is the assertion that actually guards the
     // border-versus-radius rule; the finders guard against passing vacuously.
-    expect(find.text('sakhnin — visitors'), findsWidgets);
+    //
+    // A fixture is a red card with each team's name on its own pill under its crest,
+    // never one "sakhnin — visitors" string: three cards put each name on screen three
+    // times.
+    expect(find.text('sakhnin'), findsNWidgets(3));
+    expect(find.text('visitors'), findsNWidgets(3));
+    // The result keeps its score, as two figures beside their teams.
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

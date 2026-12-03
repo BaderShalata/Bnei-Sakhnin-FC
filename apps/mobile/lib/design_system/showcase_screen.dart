@@ -6,6 +6,9 @@ import '../l10n/app_localizations.dart';
 import '../main.dart';
 import 'app_theme.dart';
 import 'brand.dart';
+import 'floodlight.dart';
+import 'motion.dart';
+import 'section_heading.dart';
 import 'state_views.dart';
 
 /// The design-system showcase.
@@ -40,9 +43,13 @@ class ShowcaseScreen extends ConsumerWidget {
               spacing: SakhninTokens.space2,
               runSpacing: SakhninTokens.space2,
               children: [
-                _Swatch('red.500', SakhninTokens.red500, 'crest'),
+                _Swatch('red.500', SakhninTokens.red500, 'club red'),
                 _Swatch('red.400', SakhninTokens.red400, 'dark theme'),
                 _Swatch('red.600', SakhninTokens.red600, 'AAA on white'),
+                _Swatch('field.top', colours.fieldTop, 'lacquer'),
+                _Swatch('field.bottom', colours.fieldBottom, 'deep end'),
+                _Swatch('stand.page', colours.page, 'the stand'),
+                _Swatch('rail', colours.railSurface, ''),
                 _Swatch('success', colours.success, ''),
                 _Swatch('warning', colours.warning, ''),
                 _Swatch('danger', theme.colorScheme.error, ''),
@@ -50,6 +57,11 @@ class ShowcaseScreen extends ConsumerWidget {
               ],
             ),
           ),
+
+          // The world's own primitives, in both themes and all three languages like
+          // everything else here. Nothing in this section loops, so the screen still
+          // settles; the looping loaders live with the states at the end.
+          _Section(title: l10n.sectionWorld, child: const _WorldDemo()),
 
           _Section(
             title: l10n.sectionImagery,
@@ -227,6 +239,10 @@ class ShowcaseScreen extends ConsumerWidget {
               children: [
                 const LoadingView(),
                 const SizedBox(height: SakhninTokens.space3),
+                // The skeleton beside the loader: cards cut from the placeholder, a quiet
+                // wave of lit cards stepping across.
+                const SkeletonCard(),
+                const SizedBox(height: SakhninTokens.space3),
                 const EmptyView(),
                 const SizedBox(height: SakhninTokens.space3),
                 ErrorView(onRetry: () {}),
@@ -285,6 +301,279 @@ class _Switchers extends ConsumerWidget {
           selected: {mode == ThemeMode.system ? ThemeMode.light : mode},
           onSelectionChanged: (s) =>
               ref.read(themeModeProvider.notifier).state = s.first,
+        ),
+      ],
+    );
+  }
+}
+
+/// Floodlight & Tifo, primitive by primitive: the lit header with the scoreboard on it,
+/// buttons on the field and on the stand, seat rows, and a tifo of the horse that turns —
+/// and kicks — on demand.
+class _WorldDemo extends StatefulWidget {
+  const _WorldDemo();
+
+  @override
+  State<_WorldDemo> createState() => _WorldDemoState();
+}
+
+class _WorldDemoState extends State<_WorldDemo>
+    with SingleTickerProviderStateMixin {
+  /// Small enough to fit a 320-point phone inside the showcase's padding.
+  static const _grid = TifoGrid(columns: 24, rows: 15);
+
+  /// Starts finished, so the horse is on show; the button plays the turn from blank.
+  late final AnimationController _turn = AnimationController(
+    vsync: this,
+    duration: Motion.introShort,
+    value: 1,
+  );
+
+  /// The leg holds while the cards turn, swings through as the last of them land, and
+  /// comes back down: the kick, as a group transform on the leg's cards.
+  late final Animation<double> _kick = TweenSequence<double>([
+    TweenSequenceItem(tween: ConstantTween<double>(0), weight: 55),
+    TweenSequenceItem(
+      tween: Tween<double>(
+        begin: 0,
+        end: -0.55,
+      ).chain(CurveTween(curve: Curves.easeOutCubic)),
+      weight: 20,
+    ),
+    TweenSequenceItem(
+      tween: Tween<double>(
+        begin: -0.55,
+        end: 0,
+      ).chain(CurveTween(curve: Curves.easeInOutCubic)),
+      weight: 25,
+    ),
+  ]).animate(_turn);
+
+  late final Future<TifoSilhouette> _horse = TifoSilhouette.fromAsset(
+    BrandAsset.horse,
+    columns: _grid.columns,
+    rows: _grid.rows,
+    region: Rect.fromLTWH(1, 1, _grid.columns - 2.0, _grid.rows - 2.0),
+  );
+
+  @override
+  void dispose() {
+    _turn.dispose();
+    super.dispose();
+  }
+
+  void _play() {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _turn.value = 1;
+    } else {
+      _turn.forward(from: 0);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colours = theme.extension<SakhninColours>()!;
+    final xl = BorderRadius.circular(SakhninTokens.radiusXl);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'LitField — header, scoreboard',
+          style: theme.textTheme.labelMedium,
+        ),
+        const SizedBox(height: SakhninTokens.space2),
+        LitField(
+          borderRadius: xl,
+          seatRows: true,
+          padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+          child: Builder(
+            // Built inside the field, so it reads the field's theme: white text, white
+            // icons, a white-card button.
+            builder: (context) {
+              final field = Theme.of(context);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const Crest(size: 32),
+                      const SizedBox(width: SakhninTokens.space2),
+                      Expanded(
+                        child: Text(
+                          l10n.appTitle,
+                          style: field.textTheme.headlineMedium,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const Icon(Icons.account_circle_outlined),
+                    ],
+                  ),
+                  const SizedBox(height: SakhninTokens.space6),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      children: [
+                        for (final (value, unit) in [
+                          ('02', l10n.unitDays),
+                          ('14', l10n.unitHours),
+                          ('37', l10n.unitMinutes),
+                        ])
+                          Padding(
+                            padding: const EdgeInsetsDirectional.symmetric(
+                              horizontal: SakhninTokens.space3,
+                            ),
+                            child: Column(
+                              children: [
+                                ScoreboardFigure(value),
+                                Text(
+                                  unit,
+                                  style: field.textTheme.labelMedium?.copyWith(
+                                    color: SakhninColours.of(
+                                      context,
+                                    ).onSurfaceMuted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: SakhninTokens.space4),
+                  FilledButton.icon(
+                    onPressed: () {},
+                    icon: const Icon(Icons.confirmation_number_outlined),
+                    label: Text(l10n.actionBuyTickets),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: SakhninTokens.space4),
+        Text('Buttons on the stand', style: theme.textTheme.labelMedium),
+        const SizedBox(height: SakhninTokens.space2),
+        Wrap(
+          spacing: SakhninTokens.space2,
+          runSpacing: SakhninTokens.space2,
+          children: [
+            FilledButton(onPressed: () {}, child: Text(l10n.actionSignIn)),
+            OutlinedButton(onPressed: () {}, child: Text(l10n.actionRetry)),
+            TextButton(onPressed: () {}, child: Text(l10n.actionRetry)),
+            FilledButton(onPressed: null, child: Text(l10n.actionSignIn)),
+          ],
+        ),
+        const SizedBox(height: SakhninTokens.space4),
+        Text('SectionHeading, SeatRows', style: theme.textTheme.labelMedium),
+        const SizedBox(height: SakhninTokens.space2),
+        SectionHeading(l10n.sectionFixtures, trailing: '2026/27'),
+        const SizedBox(height: SakhninTokens.space2),
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: SeatRows(
+            // The breaks start where the words do, past the icons.
+            indent: SakhninTokens.space4 * 2 + SakhninTokens.iconMd,
+            children: [
+              for (final (icon, label) in [
+                (Icons.confirmation_number_outlined, l10n.ticketsMyTickets),
+                (Icons.card_membership_outlined, l10n.membershipTitle),
+                (Icons.notifications_outlined, l10n.notificationSettings),
+              ])
+                ListTile(
+                  leading: Icon(icon),
+                  title: Text(label),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {},
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: SakhninTokens.space4),
+        Text('Scoreboard.compact', style: theme.textTheme.labelMedium),
+        const SizedBox(height: SakhninTokens.space2),
+        // A scoreline is the home figure beside the home side and the away figure beside
+        // the away side, as separate widgets, so it mirrors with the teams.
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ScoreboardFigure('2', compact: true, colour: colours.brandPrimary),
+            Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: SakhninTokens.space3,
+              ),
+              child: ScoreboardFigure(
+                '–',
+                compact: true,
+                colour: colours.border,
+              ),
+            ),
+            const ScoreboardFigure('1', compact: true),
+          ],
+        ),
+        const SizedBox(height: SakhninTokens.space4),
+        Text('TifoMosaic — horse, kick', style: theme.textTheme.labelMedium),
+        const SizedBox(height: SakhninTokens.space2),
+        LitField(
+          borderRadius: xl,
+          padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+          child: Center(
+            child: FutureBuilder<TifoSilhouette>(
+              future: _horse,
+              builder: (context, snapshot) {
+                var pattern = TifoPattern(_grid);
+                final motions = <int, TifoMotion>{};
+                final horse = snapshot.data;
+                final bounds = horse?.bounds();
+                if (horse != null && bounds != null) {
+                  // The raised foreleg, as a share of the horse's own bounds, turning
+                  // about the shoulder. Card space is never mirrored, so neither is this.
+                  final leg = Rect.fromLTRB(
+                    bounds.left + bounds.width * 0.17,
+                    bounds.top + bounds.height * 0.55,
+                    bounds.left + bounds.width * 0.40,
+                    bounds.bottom,
+                  );
+                  pattern = pattern
+                      .withBack(horse, face: 1)
+                      .withGroup(1, horse.within(leg));
+                  motions[1] = TifoMotion(
+                    pivot: Offset(
+                      bounds.left + bounds.width * 0.32,
+                      bounds.top + bounds.height * 0.56,
+                    ),
+                    angle: _kick,
+                  );
+                }
+                return FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: TifoMosaic(
+                    pattern: pattern,
+                    palette: [
+                      colours.onField.withValues(alpha: 0.14),
+                      colours.onField,
+                    ],
+                    progress: _turn,
+                    flash: colours.beam,
+                    motions: motions,
+                    semanticLabel: l10n.appTitle,
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+        const SizedBox(height: SakhninTokens.space2),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: OutlinedButton.icon(
+            onPressed: _play,
+            icon: const Icon(Icons.replay),
+            label: Text(l10n.showcaseTurnCards),
+          ),
         ),
       ],
     );

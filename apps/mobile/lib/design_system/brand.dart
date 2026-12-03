@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
+import 'app_theme.dart';
+import 'floodlight.dart';
+
 /// The club's own imagery.
 ///
 /// The design system is unambiguous about this — the crest is the "primary source" for the
@@ -90,7 +93,7 @@ class PhotoBackdrop extends StatelessWidget {
   );
 }
 
-/// `gradient.brand` from the tokens — `#D80000 → #8F0000` at 135°.
+/// `gradient.brand` from the tokens — the club red `#C3291C → #821A14` at 135°.
 ///
 /// Specified for "primary buttons, hero overlays" and used, until now, for neither. The
 /// angle is not decoration: on a hero the darker stop lands bottom-right, which is where
@@ -99,10 +102,13 @@ class PhotoBackdrop extends StatelessWidget {
 /// top-left it put the palest stop beneath an Arabic headline — which starts at the
 /// opposite edge — on every screen that uses this: the points balance, the membership
 /// card, the ticket hero and the poll banner.
+///
+/// A flat gradient is the old world's brand surface; a surface that should look lit is a
+/// [LitField]. This stays for the call sites that paint it into their own decorations.
 const brandGradient = LinearGradient(
   begin: AlignmentDirectional.topStart,
   end: AlignmentDirectional.bottomEnd,
-  colors: [Color(0xFFD80000), Color(0xFF8F0000)],
+  colors: [SakhninTokens.red500, SakhninTokens.red700],
 );
 
 /// The crest, sized for a title bar.
@@ -195,6 +201,9 @@ class HorseWatermark extends StatelessWidget {
 /// was rebuilt to paint white-on-translucent-white over the gradient, about 4.35:1, while the
 /// test went on measuring a private copy that still passed. One widget, so that cannot happen
 /// twice. Solid white with the brand red on top clears AA comfortably against the gradient.
+///
+/// Cut like a tifo card — a small rounded tile, not a pill — because it is held up on the
+/// lit field the way a card is held up in the stand.
 class FeaturedBadge extends StatelessWidget {
   const FeaturedBadge({super.key, required this.label});
 
@@ -202,7 +211,7 @@ class FeaturedBadge extends StatelessWidget {
 
   /// The pair the contrast test measures.
   static const background = SakhninTokens.white;
-  static const foreground = Color(0xFFB00000);
+  static const foreground = SakhninTokens.red600;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -212,13 +221,14 @@ class FeaturedBadge extends StatelessWidget {
     ),
     decoration: BoxDecoration(
       color: background,
-      borderRadius: BorderRadius.circular(SakhninTokens.radiusFull),
+      borderRadius: BorderRadius.circular(SakhninTokens.radiusSm),
     ),
     child: Text(
       label,
-      style: Theme.of(
-        context,
-      ).textTheme.labelSmall?.copyWith(color: foreground),
+      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+        color: foreground,
+        fontWeight: FontWeight.w700,
+      ),
     ),
   );
 }
@@ -226,8 +236,12 @@ class FeaturedBadge extends StatelessWidget {
 /// A surface carrying the club's colours, for the one thing on a screen that matters most.
 ///
 /// Used for the next match and the lead article. Restraint is the whole point — a feed where
-/// every card is a hero has no hero, and the brand gradient stops meaning "this one" the
-/// moment it is applied to everything.
+/// every card is a hero has no hero, and the lit field stops meaning "this one" the moment
+/// it is applied to everything.
+///
+/// It is a [LitField] cut as a card: the lacquer, the floodlight sheen, and the field's own
+/// theme for whatever sits on it, so a feature's text and buttons inside a hero are legible
+/// without each call site choosing white.
 class BrandHero extends StatelessWidget {
   const BrandHero({
     super.key,
@@ -242,41 +256,44 @@ class BrandHero extends StatelessWidget {
   final VoidCallback? onTap;
 
   /// A [BrandAsset] photograph behind the content. When set, the photo (scrimmed toward
-  /// the brand reds) replaces the horse watermark — a real picture and a watermark
+  /// the field's reds) replaces the horse watermark — a real picture and a watermark
   /// stacked on one card compete rather than compose.
   final String? image;
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          child: Ink(
-            height: height,
-            decoration: const BoxDecoration(gradient: brandGradient),
+    final colours = Theme.of(context).extension<SakhninColours>()!;
+    return SizedBox(
+      height: height,
+      child: LitField(
+        borderRadius: BorderRadius.circular(SakhninTokens.radiusXl),
+        // The sheen goes over the photograph rather than under it, below.
+        sheen: image == null,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
             child: Stack(
               children: [
-                if (image != null)
+                if (image != null) ...[
                   Positioned.fill(
                     child: PhotoBackdrop(
                       asset: image!,
-                      // Toward the same reds the gradient underneath is made of, so the
-                      // card stays unmistakably a brand surface with the photo showing
-                      // through it — the darker stop at the bottom, where the text sits.
-                      scrimTop: SakhninTokens.red500.withValues(alpha: 0.72),
-                      scrimBottom: SakhninTokens.red700.withValues(alpha: 0.88),
+                      // Toward the field's own reds, so the card stays unmistakably a
+                      // brand surface with the photo showing through it — the deep end at
+                      // the bottom, where the text sits.
+                      scrimTop: colours.fieldTop.withValues(alpha: 0.72),
+                      scrimBottom: colours.fieldBottom.withValues(alpha: 0.9),
                     ),
-                  )
-                else
+                  ),
+                  const Positioned.fill(child: FloodlightSheen()),
+                ] else
                   const Positioned.fill(
-                    // White, and stronger than the default: it is the only texture on an
-                    // otherwise flat gradient, and it has to survive being 200 pixels wide
-                    // behind a headline without competing with it.
+                    // White, and stronger than the default: it is the only texture on the
+                    // lacquer, and it has to survive being 200 pixels wide behind a
+                    // headline without competing with it.
                     child: HorseWatermark(
-                      opacity: 0.16,
+                      opacity: 0.14,
                       size: 240,
                       tint: Colors.white,
                     ),

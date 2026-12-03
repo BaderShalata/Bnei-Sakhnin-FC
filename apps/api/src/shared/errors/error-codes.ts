@@ -25,6 +25,30 @@ export const ErrorCode = {
    * file was broken.
    */
   SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
+  /**
+   * Google and Apple sign-in on a server with no Firebase project configured.
+   *
+   * Its own code rather than SERVICE_UNAVAILABLE because nothing is down and retrying will
+   * not help: this way in is simply not switched on here, and the honest thing for the app
+   * to say is "use your email address", not "try again".
+   */
+  SOCIAL_SIGN_IN_UNAVAILABLE: 'SOCIAL_SIGN_IN_UNAVAILABLE',
+  /**
+   * A Firebase ID token that did not verify — a bad signature, another project's token, an
+   * expired one, or one from a provider this API does not accept.
+   *
+   * One code for every reason. The caller can do the same thing about all of them, which is
+   * sign in with the provider again, and the specific reason is logged server-side, where it
+   * helps somebody, rather than handed to whoever sent the token.
+   */
+  INVALID_SOCIAL_TOKEN: 'INVALID_SOCIAL_TOKEN',
+  /**
+   * A social sign-in that would create an account with no way to reach its owner: the
+   * provider shared no verified email address and no phone number. The database refuses
+   * such an account outright (`chk_users_has_identifier`); this says why, in a form the app
+   * can act on.
+   */
+  SOCIAL_EMAIL_REQUIRED: 'SOCIAL_EMAIL_REQUIRED',
   INTERNAL_ERROR: 'INTERNAL_ERROR',
 } as const;
 
@@ -41,6 +65,9 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
   PAYMENT_FAILED: 402,
   RATE_LIMITED: 429,
   SERVICE_UNAVAILABLE: 503,
+  SOCIAL_SIGN_IN_UNAVAILABLE: 503,
+  INVALID_SOCIAL_TOKEN: 401,
+  SOCIAL_EMAIL_REQUIRED: 422,
   INTERNAL_ERROR: 500,
 };
 

@@ -1,106 +1,173 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
+// The supporter app's shell: the lit header and the red bar around the four sections and
+// the More sheet, as the club's first app laid them out.
+//
+// For whoever builds on the shell — the launch intro, the sections, the sweeps:
+//
+// * The intro lands its crest on [HeaderCrest], the crest beside the wordmark. It flies
+//   under the Hero tag [HeaderCrest.heroTag] ('shell.header.crest') at [HeaderCrest.size]
+//   points; for an intro drawn in an overlay rather than a route, [HomeScreen.crestKey]
+//   puts a key of the caller's own (a GlobalKey) on it, to read where it sits on screen.
+//   It is the real crest image: never tiles, never recoloured, never mirrored.
+// * The header is `LitField(depth: 0)`: the lacquer's top colour, SakhninColours.fieldTop,
+//   all the way to its bottom edge, under the floodlight sheen (which fades out inside the
+//   bar).
+// * The bar is the header's twin: the same `LitField(depth: 0)`, so top and bottom are one
+//   red. Sections need no bottom inset for it. It is the Scaffold's bottomNavigationBar
+//   without extendBody, so the body ends above it (the bar's height plus the bottom safe
+//   area) whatever padding a section's list uses, and a section's snackbars and floating
+//   buttons float above it.
+// * Keys that hold in every language and whichever seat is lit: [HomeScreen.accountKey]
+//   on the avatar, [HomeScreen.searchKey] on search, [HomeScreen.bagKey] on the bag,
+//   [ShellSection.seatKey] on each section's seat and [HomeScreen.moreKey] on More.
+
+// The framework's bundled Material library is deprecated in favour of package:material_ui.
+// Every file in the app still imports it, and the move is one app-wide change rather than
+// a file at a time, so this file follows its neighbours (as floodlight.dart does).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/brand.dart';
-import '../../../design_system/motion.dart';
-import '../../../design_system/showcase_screen.dart';
+import '../../../design_system/floodlight.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
-import '../../engagement/presentation/points_screen.dart';
-import '../../membership/presentation/membership_screen.dart';
-import '../../tickets/presentation/wallet_screen.dart';
 import '../../matches/presentation/matches_screen.dart';
-import '../../community/presentation/appeals_screen.dart';
-import '../../community/presentation/community_screen.dart';
 import '../../news/presentation/news_feed_screen.dart';
-import '../../shop/presentation/shop_screen.dart';
 import '../../search/presentation/search_screen.dart';
-import '../../squad/presentation/followed_players_screen.dart';
-import '../../settings/presentation/notification_settings_screen.dart';
-import '../../squad/presentation/squad_screen.dart';
+import '../../shop/presentation/cart_screen.dart';
+import '../../shop/presentation/shop_screen.dart';
+import '../../videos/presentation/videos_screen.dart';
+import 'account_screen.dart';
+import 'more_sheet.dart';
+import 'stand_rail.dart';
 
-/// The supporter app shell.
+/// The four sections of the app, in the order the bar seats them from the reading start,
+/// as the club's first app had them: Home, Fixtures, Videos, Shop — and then More, which
+/// is not a section but the sheet of everything else.
+enum ShellSection {
+  home(Icons.home_outlined, Icons.home_rounded),
+  fixtures(Icons.sports_soccer_outlined, Icons.sports_soccer),
+  videos(Icons.videocam_outlined, Icons.videocam_rounded),
+  shop(Icons.shopping_basket_outlined, Icons.shopping_basket_rounded);
+
+  const ShellSection(this.icon, this.selectedIcon);
+
+  final IconData icon;
+  final IconData selectedIcon;
+
+  /// On the seat's touch target: a test or a screenshot sweep finds the seat by this in
+  /// any language, lit or not.
+  ValueKey<String> get seatKey => ValueKey<String>('shell.seat.$name');
+
+  String label(AppLocalizations l10n) => switch (this) {
+    home => l10n.homeTab,
+    fixtures => l10n.fixturesTab,
+    videos => l10n.videosTab,
+    // The shop's own title, not a second key saying the same word in a different place.
+    shop => l10n.shopTitle,
+  };
+
+  Widget view() => switch (this) {
+    home => const NewsFeedScreen(),
+    fixtures => const MatchesScreen(),
+    videos => const VideosScreen(),
+    shop => const ShopScreen(),
+  };
+}
+
+/// The supporter app shell: the club under lights at the top, its red bar at the bottom.
 ///
-/// News is the first tab because it is the reason most supporters open the app between
-/// match days. The remaining sections arrive in later phases; rather than showing empty
-/// tabs that look broken, only what exists is offered.
+/// The header is the lit red field in both themes — the crest beside the wordmark, then
+/// search, the bag and the supporter's avatar at the end, each in the white ring the
+/// club's first app drew round them. The avatar opens the profile; the bag opens the
+/// basket. The bar is the [StandRail]; its last seat, More, opens the [MoreSheet].
+///
+/// Only the chosen section's screen is built: a section opens fresh each time it is
+/// chosen, and nobody's data is fetched for a section that was never opened.
 class HomeScreen extends ConsumerStatefulWidget {
-  const HomeScreen({super.key, this.onSignIn});
+  const HomeScreen({
+    super.key,
+    this.onSignIn,
+    this.crestKey,
+    @visibleForTesting this.sectionView,
+  });
 
+  /// The way back to signing in while a guest is browsing. The profile and the More
+  /// sheet's account-bound rows offer it.
   final VoidCallback? onSignIn;
+
+  /// A key of the caller's own for the header crest — a GlobalKey, for a launch intro that
+  /// needs to know where on screen its crest lands.
+  final Key? crestKey;
+
+  /// Builds a section's screen in place of the real one, so a test can exercise the shell
+  /// without four screens' worth of network. Null in the app.
+  final Widget Function(ShellSection section)? sectionView;
+
+  /// The avatar at the header's end, which opens the profile.
+  static const accountKey = ValueKey<String>('shell.account');
+
+  /// Search, the first of the header's buttons.
+  static const searchKey = ValueKey<String>('shell.search');
+
+  /// The bag, between search and the avatar.
+  static const bagKey = ValueKey<String>('shell.bag');
+
+  /// The More seat at the end of the bar.
+  static const moreKey = ValueKey<String>('shell.seat.more');
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  int _index = 0;
+  ShellSection _section = ShellSection.home;
+
+  void _push(Widget screen) => Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => screen));
+
+  void _openBag() => _push(const CartScreen());
+
+  void _openMore(bool signedIn) => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: Colors.transparent,
+    barrierColor: const Color(0x66000000),
+    builder: (_) => MoreSheet(signedIn: signedIn, onSignIn: widget.onSignIn),
+  );
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-
-    final tabs = <({IconData icon, String label, Widget view})>[
-      (
-        icon: Icons.article_outlined,
-        label: l10n.newsTab,
-        view: const NewsFeedScreen(),
-      ),
-      (
-        icon: Icons.sports_soccer_outlined,
-        label: l10n.matchesTab,
-        view: const MatchesScreen(),
-      ),
-      (
-        icon: Icons.groups_outlined,
-        label: l10n.squadTab,
-        view: const SquadScreen(),
-      ),
-      (
-        icon: Icons.forum_outlined,
-        // "Fans", not "Community". Six destinations leaves roughly sixty points per label on
-        // a 6.1-inch phone, and "Community" wrapped onto two lines — which pushed the row
-        // taller than its neighbours and read as a rendering fault. It is also the shorter,
-        // warmer word for what these people are. Each translation is held to the same
-        // measure: «الجمهور», "אוהדים".
-        label: l10n.fansTab,
-        view: const CommunityScreen(),
-      ),
-      (
-        icon: Icons.shopping_bag_outlined,
-        // The shop's own title, not a second key saying the same word in a different place.
-        label: l10n.shopTitle,
-        view: const ShopScreen(),
-      ),
-      (
-        icon: Icons.person_outline,
-        label: l10n.accountTab,
-        view: _AccountView(onSignIn: widget.onSignIn),
-      ),
-    ];
+    final auth = ref.watch(authControllerProvider);
+    final user = auth is AuthSignedIn ? auth.user : null;
+    final signedIn = user != null;
+    // What is in the bag, for its badge. A guest has a bag too: the basket lives on the
+    // device until they sign in, when it is merged into their account's.
+    final inBag = ref.watch(cartProvider).valueOrNull?.itemCount ?? 0;
+    const sections = ShellSection.values;
 
     return Scaffold(
       appBar: AppBar(
-        // The bar deepens toward its bottom edge instead of sitting as one flat block of
-        // red — the same cut of the brand gradient the lead story carries, so the top of
-        // the app and the top story agree with each other. Vertical, so there is nothing
-        // to mirror. In dark mode the bar is a raised surface rather than the club red,
-        // and a red band there would float above a near-black page.
-        flexibleSpace: const _AppBarBackdrop(),
+        automaticallyImplyLeading: false,
+        // The floodlight sheen from the top-start corner and, at night, the faint shaft of
+        // the light: the club's red lit rather than painted flat.
+        flexibleSpace: const LitField(depth: 0),
+        titleSpacing: SakhninTokens.space4,
         // The crest beside the name, not instead of it. A crest alone is recognisable to
         // supporters who already know the club and meaningless to anyone else, and the
         // wordmark is what tells a new user which app they have opened.
         title: Row(
           children: [
-            const Crest(size: 30),
+            HeaderCrest(key: widget.crestKey),
             const SizedBox(width: SakhninTokens.space2),
             // Shrunk to fit rather than allowed to run past the toolbar: on a 320-point
             // phone the wordmark at headline size is wider than the slot the toolbar
-            // gives it, which striped the top of the app in English. Scaling down keeps
-            // the whole name; ellipsising the club's name would not be an improvement.
+            // gives it. Scaling down keeps the whole name.
             Flexible(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -110,265 +177,170 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ],
         ),
+        actionsPadding: const EdgeInsetsDirectional.only(
+          end: SakhninTokens.space2,
+        ),
         actions: [
-          IconButton(
+          HeaderButton(
+            key: HomeScreen.searchKey,
             tooltip: l10n.searchTitle,
-            icon: const Icon(Icons.search),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const SearchScreen()),
-            ),
+            icon: Icons.search_rounded,
+            onPressed: () => _push(const SearchScreen()),
+          ),
+          HeaderButton(
+            key: HomeScreen.bagKey,
+            tooltip: l10n.cartTitle,
+            icon: Icons.shopping_bag_outlined,
+            badge: inBag,
+            onPressed: _openBag,
+          ),
+          AccountButton(
+            key: HomeScreen.accountKey,
+            user: user,
+            onPressed: () => _push(AccountScreen(onSignIn: widget.onSignIn)),
           ),
         ],
       ),
-      body: tabs[_index].view,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
+      body: KeyedSubtree(
+        key: ValueKey<ShellSection>(_section),
+        child: widget.sectionView?.call(_section) ?? _section.view(),
+      ),
+      bottomNavigationBar: StandRail(
         destinations: [
-          for (final tab in tabs)
-            NavigationDestination(icon: Icon(tab.icon), label: tab.label),
+          for (final section in sections)
+            StandRailDestination(
+              key: section.seatKey,
+              icon: section.icon,
+              selectedIcon: section.selectedIcon,
+              label: section.label(l10n),
+            ),
+          StandRailDestination(
+            key: HomeScreen.moreKey,
+            icon: Icons.add_circle_outline_rounded,
+            selectedIcon: Icons.add_circle_rounded,
+            label: l10n.moreTab,
+            opensMenu: true,
+          ),
         ],
+        selectedIndex: _section.index,
+        onSelected: (index) {
+          if (index >= sections.length) {
+            _openMore(signedIn);
+            return;
+          }
+          setState(() => _section = sections[index]);
+        },
       ),
     );
   }
 }
 
-/// The depth behind the app bar's title, in the theme that has a club colour to give it.
-class _AppBarBackdrop extends StatelessWidget {
-  const _AppBarBackdrop();
+/// One of the header's round buttons: an icon in a white ring on the red, as the club's
+/// first app drew them, with a count on it when [badge] is above zero.
+class HeaderButton extends StatelessWidget {
+  const HeaderButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.badge = 0,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+  final int badge;
+
+  /// The ring's diameter, inside a full touch target.
+  static const double ring = 38;
 
   @override
   Widget build(BuildContext context) {
-    if (Theme.of(context).brightness == Brightness.dark) {
-      return const SizedBox.shrink();
-    }
-    return const DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [SakhninTokens.red700, SakhninTokens.red800],
-        ),
-      ),
-    );
-  }
-}
-
-class _AccountView extends ConsumerWidget {
-  const _AccountView({required this.onSignIn});
-
-  final VoidCallback? onSignIn;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final colours = theme.extension<SakhninColours>()!;
-    final state = ref.watch(authControllerProvider);
-    final user = state is AuthSignedIn ? state.user : null;
-    if (onSignIn != null && user == null) {
-      return Center(
-        child: FilledButton(
-          onPressed: onSignIn,
-          child: Text(l10n.actionSignIn),
-        ),
-      );
-    }
-
-    return ListView(
-      padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
-      children: [
-        Entrance(
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // The crest, not a generic avatar glyph: there is no photo and no display
-                  // name to draw an initial from, and a grey silhouette says nothing that
-                  // the club's own mark does not say better.
-                  const Crest(size: 40),
-                  const SizedBox(width: SakhninTokens.space3),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // The person, not the connection state. "Signed in — your account
-                        // is connected to the server" was Phase 1 scaffolding copy, and a
-                        // card that greets a supporter with their own UUID reads as a
-                        // debug build. Name first, address underneath; the title key
-                        // stays as the fallback for an account with no display name.
-                        Text(
-                          user?.displayName ?? l10n.homeSignedInTitle,
-                          style: theme.textTheme.titleLarge,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        if (user != null) ...[
-                          const SizedBox(height: SakhninTokens.space1),
-                          Text(
-                            user.email,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: colours.onSurfaceMuted,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: SakhninTokens.space4),
-        // One grouped surface instead of a stack of outlined buttons. Seven identical
-        // pills read as seven equally weighted decisions; a list of rows reads as a place
-        // to go, which is what these are.
-        Entrance(
-          index: 1,
-          child: Card(
-            clipBehavior: Clip.antiAlias,
-            child: Column(
+    final colours = SakhninColours.of(context);
+    final onField = colours.onField;
+    final count = badge > 99 ? '99+' : '$badge';
+    return Semantics(
+      button: true,
+      label: badge > 0 ? '$tooltip, $count' : tooltip,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: tooltip,
+        child: SizedBox.square(
+          dimension: SakhninTokens.touchTargetMinimum,
+          child: Center(
+            child: Stack(
+              clipBehavior: Clip.none,
               children: [
-                // First of the account actions: points are the thing a supporter comes
-                // back to check, and burying them under settings is how a loyalty scheme
-                // goes unnoticed.
-                _AccountRow(
-                  icon: Icons.emoji_events_outlined,
-                  label: l10n.pointsAndLeaderboard,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const PointsScreen(),
+                Material(
+                  type: MaterialType.transparency,
+                  shape: CircleBorder(
+                    side: BorderSide(
+                      color: onField.withValues(alpha: 0.9),
+                      width: 1.6,
+                    ),
+                  ),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: onPressed,
+                    splashColor: onField.withValues(alpha: 0.16),
+                    highlightColor: onField.withValues(alpha: 0.08),
+                    child: SizedBox.square(
+                      dimension: ring,
+                      child: Icon(icon, size: 21, color: onField),
                     ),
                   ),
                 ),
-                const Divider(),
-                // Above tickets, because a membership changes what a ticket costs and when
-                // it can be bought — somebody deciding about tickets should see it first.
-                _AccountRow(
-                  icon: Icons.card_membership_outlined,
-                  label: l10n.membershipTitle,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const MembershipScreen(),
-                    ),
-                  ),
-                ),
-                const Divider(),
-                _AccountRow(
-                  icon: Icons.confirmation_number_outlined,
-                  label: l10n.ticketsMyTickets,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const WalletScreen(),
-                    ),
-                  ),
-                ),
-                const Divider(),
-                _AccountRow(
-                  icon: Icons.star_outline,
-                  label: l10n.followedPlayers,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const FollowedPlayersScreen(),
-                    ),
-                  ),
-                ),
-                const Divider(),
-                _AccountRow(
-                  icon: Icons.notifications_outlined,
-                  label: l10n.notificationSettings,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const NotificationSettingsScreen(),
-                    ),
-                  ),
-                ),
-                const Divider(),
-                // The screen decides for itself whether the community is switched on — a
-                // 404 reads as "not launched yet", the same as the feed — so this row is
-                // always present rather than gated on a flag the app does not hold. A
-                // supporter who was moderated needs the route to exist.
-                _AccountRow(
-                  icon: Icons.gavel_outlined,
-                  label: l10n.appealsTitle,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const AppealsScreen(),
-                    ),
-                  ),
-                ),
-                // Debug builds only. The showcase is how a design review happens without
-                // installing the toolchain — a tool for the people building the app, not
-                // a destination for a supporter, to whom a "Design system" row reads as
-                // something left switched on by accident.
-                if (kDebugMode) ...[
-                  const Divider(),
-                  _AccountRow(
-                    icon: Icons.palette_outlined,
-                    label: l10n.designSystemTitle,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const ShowcaseScreen(),
+                if (badge > 0)
+                  PositionedDirectional(
+                    top: -3,
+                    end: -4,
+                    child: IgnorePointer(
+                      child: Container(
+                        constraints: const BoxConstraints(minWidth: 18),
+                        height: 18,
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: onField,
+                          borderRadius: BorderRadius.circular(9),
+                          border: Border.all(color: colours.fieldTop, width: 1.5),
+                        ),
+                        child: Text(
+                          count,
+                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: colours.fieldTop,
+                            fontWeight: FontWeight.w800,
+                            height: 1,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ],
               ],
             ),
           ),
         ),
-        const SizedBox(height: SakhninTokens.space4),
-        // Left outside the group, and still a button: signing out is the one thing here
-        // that undoes something rather than going somewhere.
-        Entrance(
-          index: 2,
-          child: OutlinedButton.icon(
-            icon: const Icon(Icons.logout),
-            label: Text(l10n.actionSignOut),
-            onPressed: () =>
-                ref.read(authControllerProvider.notifier).signOut(),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
 
-/// A row in the account list: an icon, a destination, and the chevron that says so.
-class _AccountRow extends StatelessWidget {
-  const _AccountRow({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
+/// The crest in the shell's header, where the launch intro's crest comes to rest.
+///
+/// Public so the intro can name its landing place: the Hero [heroTag] for an intro played
+/// as a route, [size] to arrive at the right scale. One per shell; nothing else in the app
+/// may carry the tag.
+class HeaderCrest extends StatelessWidget {
+  const HeaderCrest({super.key});
 
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
+  /// The Hero tag the intro's crest flies to.
+  static const heroTag = 'shell.header.crest';
+
+  /// The crest's size in the header, in points: the toolbar's height less a spacing step
+  /// above and below.
+  static const double size = kToolbarHeight - SakhninTokens.space6;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colours = theme.extension<SakhninColours>()!;
-
-    return Pressable(
-      child: ListTile(
-        onTap: onTap,
-        leading: Icon(icon, color: theme.colorScheme.primary),
-        title: Text(label, style: theme.textTheme.bodyLarge),
-        // `chevron_right` carries `matchTextDirection`, so it turns around in Arabic on
-        // its own — pointing at the edge the row actually leads towards.
-        trailing: Icon(
-          Icons.chevron_right,
-          size: SakhninTokens.iconSm,
-          color: colours.onSurfaceMuted,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      const Hero(tag: heroTag, child: Crest(size: size));
 }

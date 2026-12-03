@@ -54,6 +54,32 @@ export class LoginDto {
   password!: string;
 }
 
+/**
+ * Signing in with Google or Apple.
+ *
+ * The token is the **Firebase** ID token — `getIdToken()` on the signed-in Firebase user — not
+ * the Google or Apple token underneath it. Firebase has already checked those, Apple's nonce
+ * included, before it mints this one; what the API verifies is Firebase's signature.
+ */
+export class SocialSignInDto {
+  @ApiProperty({ description: 'The Firebase ID token of the signed-in Firebase user' })
+  @IsString()
+  @IsNotEmpty()
+  // Firebase ID tokens run to a kilobyte or two. The cap is so a megabyte of junk is refused
+  // by validation rather than base64-decoded and parsed.
+  @MaxLength(8192)
+  idToken!: string;
+
+  @ApiPropertyOptional({
+    enum: ['ar', 'he', 'en'],
+    default: 'ar',
+    description: 'Used only when this sign-in creates the account',
+  })
+  @IsOptional()
+  @IsIn(['ar', 'he', 'en'])
+  locale?: 'ar' | 'he' | 'en';
+}
+
 export class VerifyEmailDto {
   @ApiProperty({ description: 'The token from the verification email' })
   @IsString()

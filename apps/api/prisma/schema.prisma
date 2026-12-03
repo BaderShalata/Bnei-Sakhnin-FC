@@ -614,6 +614,66 @@ model ArticleTranslation {
 }
 
 // ---------------------------------------------------------------------------
+// Videos
+//
+// The club's first app had a Videos tab. Videos follow the articles: text translated in
+// its own table, the thumbnail a media asset, published or draft. The video itself is a
+// URL rather than a media asset, because the upload pipeline accepts images only and a
+// stream is served by whoever hosts it.
+// ---------------------------------------------------------------------------
+
+enum VideoStatus {
+  draft
+  published
+}
+
+model Video {
+  id String @id @db.Uuid
+
+  status      VideoStatus @default(draft)
+  /// A published video with a future date stays hidden until then, as an article does.
+  publishedAt DateTime?   @map("published_at") @db.Timestamptz(3)
+
+  /// An MP4 file or an HLS playlist. HTTPS only, enforced by a CHECK: the app plays it
+  /// natively, and Android refuses cleartext media in a release build.
+  sourceUrl String @map("source_url") @db.VarChar(2048)
+
+  /// References a media asset, like an article's cover, rather than storing a URL. Null
+  /// is normal: the app shows the club's horse when a video has no picture.
+  thumbnailImageId String? @map("thumbnail_image_id") @db.Uuid
+
+  /// Shown on the card before anything has loaded, so it is stored rather than probed.
+  durationSeconds Int @map("duration_seconds")
+
+  isFeatured Boolean @default(false) @map("is_featured")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  translations VideoTranslation[]
+
+  // The list query is always "published, newest first", as it is for articles.
+  @@index([status, publishedAt(sort: Desc)])
+  @@map("videos")
+}
+
+model VideoTranslation {
+  videoId String @map("video_id") @db.Uuid
+  locale  String @db.VarChar(5)
+
+  title       String  @db.VarChar(200)
+  description String? @db.VarChar(1000)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  video Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@id([videoId, locale])
+  @@map("video_translations")
+}
+
+// ---------------------------------------------------------------------------
 // Football
 // ---------------------------------------------------------------------------
 

@@ -124,6 +124,38 @@ function buildDart() {
     );
   }
 
+  // Elevation is a shadow by day and a surface tone at night. The shadows are parsed out of
+  // their CSS form into dart:ui Shadows (the generated file depends on nothing else); a
+  // night value that names another surface rather than a colour has nothing to emit.
+  lines.push('', '  // ---- Elevation ----');
+  for (const [key, node] of Object.entries(tokens.elevation)) {
+    if (key.startsWith('$')) continue;
+    const shadows = parseShadows(node.$value.light);
+    lines.push(
+      `  static const List<Shadow> elevation${cap(camel(key)).replace(/^S(?=\d)/, '')}Light = <Shadow>[${shadows.join(', ')}];`,
+    );
+    if (/^#[0-9a-f]{6}$/i.test(node.$value.dark)) {
+      lines.push(
+        `  static const Color elevation${cap(camel(key)).replace(/^S(?=\d)/, '')}Dark = Color(${hexToDart(node.$value.dark)});`,
+      );
+    }
+  }
+
+  lines.push('', '  // ---- Opacity ----');
+  for (const [path, value] of collect(tokens.opacity)) {
+    lines.push(`  static const double opacity${cap(camel(path.join('-')))} = ${Number(value)};`);
+  }
+
+  lines.push('', '  // ---- Tifo mosaic ----');
+  for (const [path, value] of collect(tokens.tifo)) {
+    lines.push(`  static const double tifo${cap(camel(path.join('-')))} = ${Number(value)};`);
+  }
+
+  lines.push('', '  // ---- Stand rail ----');
+  for (const [path, value] of collect(tokens.rail)) {
+    lines.push(`  static const double rail${cap(camel(path.join('-')))} = ${Number(value)};`);
+  }
+
   lines.push('', '  // ---- Type scale ----');
   for (const [path, value] of collect(tokens.font.scale)) {
     const n = cap(camel(path.join('-')));
@@ -159,6 +191,28 @@ function buildDart() {
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
+/**
+ * "0 8px 24px rgba(18,18,20,0.12)" -> Dart `Shadow(...)` source, one per comma-separated
+ * layer; "none" -> no layers. Anything else fails the build: a shadow the generator cannot
+ * read must not silently become no shadow on one platform.
+ */
+function parseShadows(css) {
+  if (css === 'none') return [];
+  const layer = /(-?\d+(?:\.\d+)?)(?:px)?\s+(-?\d+(?:\.\d+)?)(?:px)?\s+(\d+(?:\.\d+)?)(?:px)?\s+rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/g;
+  const out = [];
+  for (const m of css.matchAll(layer)) {
+    const [, x, y, blur, r, g, b, a] = m;
+    const argb = [Math.round(Number(a) * 255), Number(r), Number(g), Number(b)]
+      .map((n) => n.toString(16).padStart(2, '0').toUpperCase())
+      .join('');
+    out.push(
+      `Shadow(color: Color(0x${argb}), offset: Offset(${Number(x)}, ${Number(y)}), blurRadius: ${Number(blur)})`,
+    );
+  }
+  if (out.length === 0) throw new Error(`Unreadable elevation shadow: ${css}`);
+  return out;
+}
+
 // ---------------------------------------------------------------------------
 // CSS (admin dashboard)
 // ---------------------------------------------------------------------------
@@ -173,7 +227,7 @@ function buildCss() {
   }
 
   // Theme-varying colours resolve per theme rather than being duplicated at call sites.
-  for (const group of ['semantic', 'surface', 'form', 'brand', 'card']) {
+  for (const group of ['semantic', 'surface', 'form', 'brand', 'card', 'stand', 'field']) {
     for (const [key, node] of Object.entries(tokens.color[group] ?? {})) {
       if (key.startsWith('$')) continue;
       if (node.light?.$value) {
@@ -219,6 +273,22 @@ function buildCss() {
     if (key.startsWith('$')) continue;
     light.push(`  --elevation-${key}: ${node.$value.light};`);
   }
+
+  // Opacities follow the colours: a light/dark pair resolves per theme like one.
+  for (const [key, node] of Object.entries(tokens.opacity ?? {})) {
+    if (key.startsWith('$')) continue;
+    if ('$value' in node) {
+      light.push(`  --opacity-${key}: ${node.$value};`);
+    } else {
+      light.push(`  --opacity-${key}: ${node.light.$value};`);
+      dark.push(`    --opacity-${key}: ${node.dark.$value};`);
+    }
+  }
+  for (const [path, value] of collect(tokens.tifo))
+    light.push(`  --tifo-${path.join('-')}: ${value}px;`);
+  // The rail's elevation is a step on the elevation scale, not a length.
+  for (const [path, value] of collect(tokens.rail))
+    light.push(`  --rail-${path.join('-')}: ${path.at(-1) === 'elevation' ? value : `${value}px`};`);
 
   return [
     banner('/*') + ' */',

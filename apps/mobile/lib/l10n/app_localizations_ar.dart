@@ -39,6 +39,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sectionImagery => 'صور النادي';
 
   @override
+  String get sectionWorld => 'الكشافات والتيفو';
+
+  @override
+  String get showcaseTurnCards => 'اقلب البطاقات';
+
+  @override
   String get stateLoading => 'جارٍ التحميل';
 
   @override
@@ -133,6 +139,119 @@ class AppLocalizationsAr extends AppLocalizations {
   String get newsTab => 'الأخبار';
 
   @override
+  String get homeTab => 'الرئيسية';
+
+  @override
+  String get fixturesTab => 'المباريات';
+
+  @override
+  String get videosTab => 'فيديو';
+
+  @override
+  String get videosEmpty => 'لا توجد فيديوهات بعد';
+
+  @override
+  String get videoPlay => 'تشغيل';
+
+  @override
+  String get videoPause => 'إيقاف مؤقت';
+
+  @override
+  String get videoReplay => 'إعادة التشغيل';
+
+  @override
+  String get videoSeek => 'موضع التشغيل';
+
+  @override
+  String get videoLoading => 'جارٍ تحميل الفيديو';
+
+  @override
+  String get videoPlaybackError =>
+      'تعذّر تشغيل الفيديو الآن. تحقّق من اتصالك ثم أعد المحاولة.';
+
+  @override
+  String videoHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ساعة',
+      many: '$count ساعة',
+      few: '$count ساعات',
+      two: 'ساعتان',
+      one: 'ساعة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ثانية',
+      many: '$count ثانية',
+      few: '$count ثوانٍ',
+      two: 'ثانيتان',
+      one: 'ثانية واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoDurationPair(String first, String second) {
+    return '$first و$second';
+  }
+
+  @override
+  String videoPositionOf(String elapsed, String total) {
+    return '$elapsed من $total';
+  }
+
+  @override
+  String get moreTab => 'المزيد';
+
+  @override
+  String get moreClose => 'إغلاق';
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get settingsLanguageDevice => 'لغة الجهاز';
+
+  @override
+  String get settingsAppearance => 'المظهر';
+
+  @override
+  String get settingsThemeSystem => 'حسب الجهاز';
+
+  @override
+  String get settingsNotificationsSignIn => 'سجّل الدخول لاختيار إشعاراتك';
+
+  @override
+  String get fanPageTitle => 'صفحة الجمهور';
+
+  @override
+  String get sakhninJuniorTitle => 'سخنين جونيور';
+
+  @override
+  String get sakhninJuniorNotOpenYet => 'صفحة سخنين جونيور لم تُفتح بعد';
+
+  @override
   String get newsEmpty => 'لا توجد أخبار بعد';
 
   @override
@@ -152,7 +271,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String daysAgo(int count) {
-    return 'قبل $count أيام';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count يوم',
+      many: 'قبل $count يومًا',
+      few: 'قبل $count أيام',
+      two: 'قبل يومين',
+      one: 'قبل يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -204,6 +332,105 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unitSeconds => 'ثانية';
 
   @override
+  String get unitPoints => 'نقطة';
+
+  @override
+  String countdownKickoffIn(String time) {
+    return 'تنطلق المباراة بعد $time';
+  }
+
+  @override
+  String countdownDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ساعة',
+      many: '$count ساعة',
+      few: '$count ساعات',
+      two: 'ساعتين',
+      one: 'ساعة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقائق',
+      two: 'دقيقتين',
+      one: 'دقيقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get countdownUnderAMinute => 'أقل من دقيقة';
+
+  @override
+  String countdownPair(String first, String second) {
+    return '$first و$second';
+  }
+
+  @override
+  String get actionMatchDetails => 'تفاصيل المباراة';
+
+  @override
+  String matchLiveMinute(int minute) {
+    return 'الدقيقة $minute';
+  }
+
+  @override
+  String scorelineSemantics(
+    String home,
+    int homeScore,
+    String away,
+    int awayScore,
+  ) {
+    return '$home $homeScore، $away $awayScore';
+  }
+
+  @override
+  String get resultWin => 'فوز';
+
+  @override
+  String get resultDraw => 'تعادل';
+
+  @override
+  String get resultLoss => 'خسارة';
+
+  @override
+  String standingsRowSemantics(
+    int position,
+    String team,
+    int points,
+    int played,
+    int won,
+    int drawn,
+    int lost,
+    String difference,
+  ) {
+    return '$position. $team. النقاط $points. لعب $played، فاز $won، تعادل $drawn، خسر $lost، فارق الأهداف $difference.';
+  }
+
+  @override
   String get squadTab => 'الفريق';
 
   @override
@@ -235,6 +462,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get factHeight => 'الطول';
+
+  @override
+  String playerHeightCm(int cm) {
+    return '$cm سم';
+  }
 
   @override
   String get factNationality => 'الجنسية';
@@ -272,7 +504,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tablePoints => 'نقاط';
 
   @override
-  String get tableForm => 'آخر ٥';
+  String get tableForm => 'آخر 5';
 
   @override
   String get tablePlayedShort => 'ل';
@@ -363,6 +595,50 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get statOffsides => 'تسلل';
+
+  @override
+  String get statYellowCards => 'البطاقات الصفراء';
+
+  @override
+  String get statRedCards => 'البطاقات الحمراء';
+
+  @override
+  String get matchesSegmentFixtures => 'المباريات';
+
+  @override
+  String get matchesSegmentStandings => 'الترتيب';
+
+  @override
+  String get matchDetailsTitle => 'تفاصيل المباراة';
+
+  @override
+  String get tabOverview => 'نظرة عامة';
+
+  @override
+  String get tabEvents => 'الأحداث';
+
+  @override
+  String get timelineKickOff => 'صافرة البداية';
+
+  @override
+  String get statsEmpty => 'لا توجد إحصائيات مسجلة';
+
+  @override
+  String get tableGoals => 'الأهداف';
+
+  @override
+  String get eventTagCard => 'بطاقة';
+
+  @override
+  String get eventTagSub => 'تبديل';
+
+  @override
+  String get eventTagVar => 'الفار';
+
+  @override
+  String substitutionSemantics(String on, String off) {
+    return 'دخول $on بدلًا من $off';
+  }
 
   @override
   String get notificationSettings => 'الإشعارات';
@@ -647,6 +923,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String cartLineSize(String size) {
+    return 'المقاس: $size';
+  }
+
+  @override
+  String get cartRemoveItem => 'إزالة من السلة';
+
+  @override
   String get ticketsTitle => 'التذاكر';
 
   @override
@@ -769,6 +1053,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get membershipTitle => 'العضوية';
+
+  @override
+  String get membershipCurrentTier => 'خطتك الحالية';
 
   @override
   String get membershipChangeOrRenew => 'تغيير العضوية أو تجديدها';
@@ -1000,4 +1287,51 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get resetPasswordPasteHint => 'يمكنك لصق الرابط كاملًا إن كان أسهل';
+
+  @override
+  String get socialContinueWithApple => 'الاستمرار باستخدام Apple';
+
+  @override
+  String get socialContinueWithGoogle => 'المتابعة باستخدام حساب Google';
+
+  @override
+  String get socialDividerOr => 'أو';
+
+  @override
+  String socialSignInNotInThisBuild(String provider) {
+    return 'تسجيل الدخول باستخدام $provider غير متاح في هذا الإصدار من التطبيق بعد. يمكنك استخدام بريدك الإلكتروني بدلًا من ذلك.';
+  }
+
+  @override
+  String socialSignInUnavailable(String provider) {
+    return 'تسجيل الدخول باستخدام $provider غير متاح بعد. يمكنك استخدام بريدك الإلكتروني بدلًا من ذلك.';
+  }
+
+  @override
+  String socialSignInInvalidToken(String provider) {
+    return 'تعذّر التحقق من تسجيل دخولك باستخدام $provider. حاول مرة أخرى.';
+  }
+
+  @override
+  String socialSignInEmailRequired(String provider) {
+    return 'لم يشارك حسابك في $provider عنوان بريد إلكتروني، ونحتاج إليه لإنشاء حسابك. حاول مرة أخرى واسمح بمشاركته، أو أنشئ حسابًا باستخدام بريدك الإلكتروني.';
+  }
+
+  @override
+  String get socialSignInAccountUnavailable =>
+      'لا يمكن تسجيل الدخول إلى هذا الحساب. إذا كنت تعتقد أن هذا خطأ، فتواصل مع النادي.';
+
+  @override
+  String get socialSignInDifferentMethod =>
+      'عنوان البريد الإلكتروني هذا مرتبط بطريقة تسجيل دخول أخرى. جرّب تلك الطريقة بدلًا من ذلك.';
+
+  @override
+  String socialSignInFailed(String provider) {
+    return 'لم يكتمل تسجيل الدخول باستخدام $provider. حاول مرة أخرى.';
+  }
+
+  @override
+  String socialSignInTryAgainShortly(String provider) {
+    return 'تعذّر إكمال تسجيل الدخول باستخدام $provider الآن. حاول مرة أخرى بعد قليل.';
+  }
 }

@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:sakhnin_mobile/design_system/motion.dart';
 import 'package:sakhnin_mobile/features/home/presentation/home_screen.dart';
+import 'package:sakhnin_mobile/features/home/presentation/more_sheet.dart';
+import 'package:sakhnin_mobile/features/matches/presentation/match_detail_screen.dart';
 import 'package:sakhnin_mobile/main.dart' as app;
 
 /// The screens the ten-shot sweep never reaches: everything phases 4–7 added.
@@ -93,7 +95,8 @@ void main() {
     expect(find.byType(HomeScreen), findsOneWidget);
 
     // ---- Account: points, membership, wallet ------------------------------------
-    await tester.tap(find.byIcon(Icons.person_outline));
+    // The account is a pushed screen behind the avatar in the header, not a tab.
+    await tester.tap(find.byKey(HomeScreen.accountKey));
     await settle(tester, 2);
 
     await scrollTo(tester, find.byIcon(Icons.emoji_events_outlined));
@@ -113,9 +116,11 @@ void main() {
     await settle(tester, 5);
     await binding.takeScreenshot('$locale-22-wallet');
     await goBack(tester);
+    // Off the account screen too, back to the shell and its rail.
+    await goBack(tester);
 
-    // ---- Matches: ticket purchase entry, then a match detail --------------------
-    await tester.tap(find.byIcon(Icons.sports_soccer_outlined));
+    // ---- Fixtures: ticket purchase entry, then a match detail -------------------
+    await tester.tap(find.byKey(ShellSection.fixtures.seatKey));
     await settle(tester, 5);
 
     // The buy-tickets button sits under the next-match card at the top.
@@ -135,18 +140,16 @@ void main() {
     await settle(tester, 6);
     await binding.takeScreenshot('$locale-24-match-detail');
 
-    // Every tab the match offers; a finished seeded match has all three.
-    final tabs = find.byType(Tab);
-    final tabCount = tabs.evaluate().length;
-    for (var i = 1; i < tabCount; i++) {
-      await tester.tap(tabs.at(i));
+    // Every part of the match: Overview is open; then Stats and Events.
+    for (final tab in MatchDetailTab.values.skip(1)) {
+      await tester.tap(find.byKey(tab.segmentKey));
       await settle(tester, 3);
-      await binding.takeScreenshot('$locale-24-match-detail-tab$i');
+      await binding.takeScreenshot('$locale-24-match-detail-${tab.name}');
     }
     await goBack(tester);
 
     // ---- Shop: product, size picked, cart with something in it ------------------
-    await tester.tap(find.byIcon(Icons.shopping_bag_outlined));
+    await tester.tap(find.byKey(ShellSection.shop.seatKey));
     await settle(tester, 5);
 
     await tester.tap(find.byType(Card).first);
@@ -175,16 +178,16 @@ void main() {
     // other is how this sweep found the unmounted-context crash in the first place.
     await settle(tester, 5);
 
-    final cartFab = find.byType(FloatingActionButton);
-    if (cartFab.evaluate().isNotEmpty) {
-      await tester.tap(cartFab);
-      await settle(tester, 5);
-      await binding.takeScreenshot('$locale-27-cart');
-      await goBack(tester);
-    }
+    // The basket, from the bag in the header.
+    await tester.tap(find.byKey(HomeScreen.bagKey));
+    await settle(tester, 5);
+    await binding.takeScreenshot('$locale-27-cart');
+    await goBack(tester);
 
-    // ---- Fans tab, in whatever state the flag allows -----------------------------
-    await tester.tap(find.byIcon(Icons.forum_outlined));
+    // ---- The Fan Page, from More, in whatever state the flag allows -------------
+    await tester.tap(find.byKey(HomeScreen.moreKey));
+    await settle(tester, 2);
+    await tester.tap(find.byKey(MoreSheet.fanPageKey));
     await settle(tester, 5);
     await binding.takeScreenshot('$locale-28-fans');
 

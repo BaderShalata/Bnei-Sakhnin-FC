@@ -1,4 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Declared here, not only in the debug and profile manifests: a release build would
+         otherwise get it only by way of Firebase's libraries, which nothing else may come
+         to depend on. The API and the Videos tab's streams (video_player, ExoPlayer) both
+         need it. HTTPS only, so no cleartext rule is relaxed for the streams. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="sakhnin_mobile"
         android:name="${applicationName}"

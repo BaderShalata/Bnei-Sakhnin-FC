@@ -10,6 +10,7 @@ import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/action_feedback.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/brand.dart';
+import '../../../design_system/floodlight.dart';
 import '../../../design_system/motion.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
@@ -161,11 +162,13 @@ class _BuyTicketsScreenState extends ConsumerState<BuyTicketsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.ticketsTitle)),
+      appBar: AppBar(
+        title: Text(l10n.ticketsTitle),
+        flexibleSpace: const LitField(depth: 0.4),
+      ),
       body: Builder(
         builder: (context) {
           if (_loading) return const _BuyTicketsSkeleton();
@@ -197,45 +200,51 @@ class _BuyTicketsScreenState extends ConsumerState<BuyTicketsScreen> {
                 child: BrandHero(
                   // The ticket is for a seat at the Doha — show the ground itself.
                   image: BrandAsset.stadium,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.ticketsMatchTickets,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.82),
-                        ),
-                      ),
-                      const SizedBox(height: SakhninTokens.space1),
-                      Text(
-                        widget.matchLabel,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: Colors.white,
-                        ),
-                      ),
-                    ],
+                  // The match is the heading, and it speaks for itself: the bar above already
+                  // says these are tickets, so a label over it would only repeat that.
+                  child: Builder(
+                    // Built inside the field, so the heading takes the field's white.
+                    builder: (context) => Text(
+                      widget.matchLabel,
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
                   ),
                 ),
               ),
               const SizedBox(height: SakhninTokens.space5),
 
-              for (final (index, type) in _types.indexed)
-                Entrance(
-                  // Offset by one so the bands cascade in behind the hero rather than with it.
-                  index: index + 1,
-                  child: _TicketOptionTile(
-                    type: type,
-                    selected: _selectedId == type.id,
-                    // A live hold froze the choice already; the rows stay as the record of
-                    // what was chosen rather than pretending it can still be changed.
-                    onTap: type.onSale && hold == null
-                        ? () => setState(() {
-                            _selectedId = type.id;
-                            _quantity = 1;
-                          })
-                        : null,
-                  ),
+              // One choice, so one surface: the bands are seat rows on a single card rather
+              // than a stack of separately bordered tiles.
+              Card(
+                clipBehavior: Clip.antiAlias,
+                child: SeatRows(
+                  indent:
+                      SakhninTokens.space4 +
+                      SakhninTokens.iconMd +
+                      SakhninTokens.space3,
+                  children: [
+                    for (final (index, type) in _types.indexed)
+                      Entrance(
+                        // Offset by one so the bands cascade in behind the hero rather
+                        // than with it.
+                        index: index + 1,
+                        child: _TicketOptionTile(
+                          type: type,
+                          selected: _selectedId == type.id,
+                          // A live hold froze the choice already; the rows stay as the
+                          // record of what was chosen rather than pretending it can still
+                          // be changed.
+                          onTap: type.onSale && hold == null
+                              ? () => setState(() {
+                                  _selectedId = type.id;
+                                  _quantity = 1;
+                                })
+                              : null,
+                        ),
+                      ),
+                  ],
                 ),
+              ),
 
               if (selected != null && hold == null) ...[
                 const SizedBox(height: SakhninTokens.space4),
@@ -302,7 +311,7 @@ class _BuyTicketsScreenState extends ConsumerState<BuyTicketsScreen> {
   }
 }
 
-/// The page's silhouette while availability is in flight: hero, then the bands.
+/// The page's silhouette while availability is in flight: hero, then the card of bands.
 ///
 /// Sized to what actually arrives, so the swap to real content does not move the rows the
 /// supporter has already started reading.
@@ -311,26 +320,32 @@ class _BuyTicketsSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
-      children: const [
-        Entrance(child: SkeletonCard(height: 104)),
-        SizedBox(height: SakhninTokens.space5),
-        SkeletonList(
-          items: 3,
-          itemHeight: 76,
-          padding: EdgeInsetsDirectional.zero,
+    final l10n = AppLocalizations.of(context)!;
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: l10n.stateLoading,
+      child: ExcludeSemantics(
+        child: ListView(
+          padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+          physics: const NeverScrollableScrollPhysics(),
+          children: const [
+            Entrance(child: SkeletonCard(height: 104)),
+            SizedBox(height: SakhninTokens.space5),
+            Entrance(index: 1, child: SkeletonCard(height: 228)),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
 
 /// One band on sale: what it is called, how many are left, what it costs.
 ///
-/// The state of the choice is carried three ways — the check mark, the red edge and the
-/// tinted fill — because a single one of them is not enough on a phone in sunlight, and
-/// colour alone is not enough for a supporter who cannot distinguish it.
+/// A seat row on the bands' card. The state of the choice is carried three ways — the check
+/// mark, the tinted fill and the selected flag a screen reader announces — because colour
+/// alone is not enough for a supporter who cannot distinguish it, and a single cue is not
+/// enough on a phone in sunlight.
 class _TicketOptionTile extends StatelessWidget {
   const _TicketOptionTile({
     required this.type,
@@ -349,85 +364,87 @@ class _TicketOptionTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final muted = !type.onSale;
 
-    final tile = Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
-        child: Ink(
-          decoration: BoxDecoration(
-            color: selected
-                ? Color.alphaBlend(
-                    colours.brandPrimary.withValues(alpha: 0.06),
-                    colours.surfaceRaised,
-                  )
-                : colours.surfaceRaised,
-            // The same width whether or not this row is the chosen one: a border that
-            // thickens on selection shifts every row below it by two pixels, which reads
-            // as the list twitching each time a thumb lands.
-            border: Border.all(
-              color: selected ? colours.brandPrimary : colours.border,
-              width: 2,
-            ),
-            borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
-          ),
-          child: Padding(
-            padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
-            child: Row(
-              children: [
-                Icon(
-                  selected ? Icons.check_circle : Icons.circle_outlined,
-                  size: SakhninTokens.iconMd,
-                  color: selected ? colours.brandPrimary : colours.border,
-                ),
-                const SizedBox(width: SakhninTokens.space3),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        type.name,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: muted ? colours.onSurfaceMuted : null,
-                        ),
+    final tile = InkWell(
+      onTap: onTap,
+      child: Ink(
+        color: selected
+            ? Color.alphaBlend(
+                theme.colorScheme.primary.withValues(alpha: 0.06),
+                colours.surfaceRaised,
+              )
+            : colours.surfaceRaised,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+          child: Row(
+            children: [
+              Icon(
+                selected ? Icons.check_circle : Icons.circle_outlined,
+                size: SakhninTokens.iconMd,
+                // The unchosen ring in the outline colour, which clears 3:1: the hairline
+                // tone it used to wear all but vanished on the white card.
+                color: selected
+                    ? theme.colorScheme.primary
+                    : muted
+                    ? colours.border
+                    : theme.colorScheme.outline,
+              ),
+              const SizedBox(width: SakhninTokens.space3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      type.name,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: muted ? colours.onSurfaceMuted : null,
                       ),
-                      const SizedBox(height: SakhninTokens.space1),
-                      Text(
-                        type.onSale
-                            ? l10n.ticketAvailableCount(type.available)
-                            : l10n.ticketNotOnSale,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: colours.onSurfaceMuted,
-                        ),
+                    ),
+                    const SizedBox(height: SakhninTokens.space1),
+                    Text(
+                      type.onSale
+                          ? l10n.ticketAvailableCount(type.available)
+                          : l10n.ticketNotOnSale,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: colours.onSurfaceMuted,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: SakhninTokens.space3),
-                Text(
-                  formatPrice(type.priceMinor, type.currency),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: muted ? colours.onSurfaceMuted : null,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(width: SakhninTokens.space3),
+              Text(
+                formatPrice(type.priceMinor, type.currency),
+                style: _figures(
+                  theme.textTheme.titleMedium,
+                )?.copyWith(color: muted ? colours.onSurfaceMuted : null),
+              ),
+            ],
           ),
         ),
       ),
     );
 
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(bottom: SakhninTokens.space2),
-      child: Semantics(
-        selected: selected,
-        // Press feedback only where there is something to press: a row that shrinks under
-        // a thumb and then does nothing promises a tap it will not honour.
-        child: onTap == null ? tile : Pressable(child: tile),
-      ),
+    return Semantics(
+      selected: selected,
+      // Press feedback only where there is something to press: a row that shrinks under a
+      // thumb and then does nothing promises a tap it will not honour.
+      child: onTap == null ? tile : Pressable(child: tile),
     );
   }
+}
+
+/// A price or a count as the world sets numerals: the scoreboard's Inter at its heaviest,
+/// tabular, at the size of the text slot it replaces. Inter also carries the shekel sign,
+/// which Tajawal does not.
+TextStyle? _figures(TextStyle? slot) {
+  final board = Scoreboard.compact();
+  return slot?.copyWith(
+    fontFamily: board.fontFamily,
+    fontFamilyFallback: board.fontFamilyFallback,
+    fontWeight: board.fontWeight,
+    fontFeatures: board.fontFeatures,
+    letterSpacing: 0,
+  );
 }
 
 /// How many tickets, as a stepper with real touch targets.
@@ -449,16 +466,18 @@ class _QuantityRow extends StatelessWidget {
 
     return Row(
       children: [
-        Text(
-          AppLocalizations.of(context)!.ticketHowMany,
-          style: theme.textTheme.bodyLarge,
+        Expanded(
+          child: Text(
+            AppLocalizations.of(context)!.ticketHowMany,
+            style: theme.textTheme.bodyLarge,
+          ),
         ),
-        const Spacer(),
         Container(
           decoration: BoxDecoration(
             color: colours.surfaceRaised,
             border: Border.all(color: colours.border),
-            borderRadius: BorderRadius.circular(SakhninTokens.radiusFull),
+            // The radius of the buttons and fields around it: one family of controls.
+            borderRadius: BorderRadius.circular(SakhninTokens.radiusMd),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -470,13 +489,10 @@ class _QuantityRow extends StatelessWidget {
               // Fixed width, so the two buttons hold still as the count crosses from one
               // digit to two.
               SizedBox(
-                width: SakhninTokens.space6,
-                child: Text(
-                  '$quantity',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+                width: SakhninTokens.space10,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: ScoreboardFigure('$quantity', compact: true),
                 ),
               ),
               IconButton(
@@ -509,46 +525,44 @@ class _PriceSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colours = theme.extension<SakhninColours>()!;
-    final numerals = theme.textTheme.bodyMedium?.copyWith(
-      color: colours.onSurfaceMuted,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
+    final numerals = _figures(
+      theme.textTheme.bodyMedium,
+    )?.copyWith(color: colours.onSurfaceMuted);
 
-    return Container(
-      padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
-      decoration: BoxDecoration(
-        color: colours.surfaceRaised,
-        border: Border.all(color: colours.border),
-        borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
-      ),
-      child: Row(
-        children: [
-          Text('$quantity', style: numerals),
-          Padding(
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: SakhninTokens.space2,
+    return Card(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+        child: Row(
+          children: [
+            Text('$quantity', style: numerals),
+            Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: SakhninTokens.space2,
+              ),
+              child: Text('×', style: numerals),
             ),
-            child: Text('×', style: numerals),
-          ),
-          Expanded(
-            child: Text(
-              formatPrice(type.priceMinor, type.currency),
-              style: numerals,
+            Expanded(
+              child: Text(
+                formatPrice(type.priceMinor, type.currency),
+                style: numerals,
+              ),
             ),
-          ),
-          Text(
-            formatPrice(type.priceMinor * quantity, type.currency),
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontFeatures: const [FontFeature.tabularFigures()],
+            Text(
+              formatPrice(type.priceMinor * quantity, type.currency),
+              style: Scoreboard.compact(colour: theme.colorScheme.onSurface),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
 /// The held reservation: the deadline, the total, and the way to pay it.
+///
+/// A themed card rather than a second lit field: the match hero at the top is this screen's
+/// field, and two would cancel each other out. The total is a scoreboard figure and the pay
+/// button the lacquered primary, which is emphasis enough.
 class _HoldPanel extends StatelessWidget {
   const _HoldPanel({
     required this.hold,
@@ -567,42 +581,39 @@ class _HoldPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colours = theme.extension<SakhninColours>()!;
     final l10n = AppLocalizations.of(context)!;
 
-    return Container(
-      padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
-      decoration: BoxDecoration(
-        color: colours.surfaceRaised,
-        border: Border.all(color: colours.brandPrimary, width: 2),
-        borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.ticketReservedForYou, style: theme.textTheme.titleMedium),
-          const SizedBox(height: SakhninTokens.space3),
-          // The deadline in plain words. A countdown that runs out silently is how a
-          // supporter loses a seat without noticing.
-          _HoldCountdown(expiresAt: hold.expiresAt, onExpired: onExpired),
-          const SizedBox(height: SakhninTokens.space4),
-          Text(
-            formatPrice(hold.totalMinor, currency),
-            style: theme.textTheme.headlineMedium?.copyWith(
-              fontFeatures: const [FontFeature.tabularFigures()],
+    return Card(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.ticketReservedForYou,
+              style: theme.textTheme.headlineSmall,
             ),
-          ),
-          const SizedBox(height: SakhninTokens.space3),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              onPressed: working ? null : onPay,
-              child: Text(
-                working ? l10n.ticketStartingPayment : l10n.actionPay,
+            const SizedBox(height: SakhninTokens.space3),
+            // The deadline in plain words. A countdown that runs out silently is how a
+            // supporter loses a seat without noticing.
+            _HoldCountdown(expiresAt: hold.expiresAt, onExpired: onExpired),
+            const SizedBox(height: SakhninTokens.space4),
+            Text(
+              formatPrice(hold.totalMinor, currency),
+              style: Scoreboard.compact(colour: theme.colorScheme.onSurface),
+            ),
+            const SizedBox(height: SakhninTokens.space4),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: working ? null : onPay,
+                child: Text(
+                  working ? l10n.ticketStartingPayment : l10n.actionPay,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

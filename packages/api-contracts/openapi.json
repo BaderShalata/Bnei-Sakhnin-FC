@@ -281,6 +281,39 @@
         ]
       }
     },
+    "/auth/social": {
+      "post": {
+        "description": "Exchanges a Firebase ID token, once, for the same token pair POST /auth/login returns. Creates the account on first use, or links the provider to an existing account whose address the provider has verified. SOCIAL_SIGN_IN_UNAVAILABLE (503) when no Firebase project is configured; INVALID_SOCIAL_TOKEN (401) for a token that does not verify; SOCIAL_EMAIL_REQUIRED (422) when a new account would have neither an email address nor a phone number; AUTHENTICATION_REQUIRED (401) for a suspended or deleted account, as login answers.",
+        "operationId": "AuthController_socialSignIn",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SocialSignInDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sign in with Google or Apple",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/auth/refresh": {
       "post": {
         "description": "Rotates the token. Presenting an already-rotated token revokes every session in its family, on the assumption that it was stolen.",
@@ -664,6 +697,85 @@
         "summary": "Publish, schedule, unpublish, or archive",
         "tags": [
           "admin/content"
+        ]
+      }
+    },
+    "/videos": {
+      "get": {
+        "description": "Cursor-paginated, like the articles: a video published mid-scroll must not repeat one the supporter has already passed.",
+        "operationId": "VideosController_list",
+        "parameters": [
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoPageDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Published videos, newest first",
+        "tags": [
+          "videos"
+        ]
+      }
+    },
+    "/videos/{id}": {
+      "get": {
+        "operationId": "VideosController_byId",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accept-language",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A single published video",
+        "tags": [
+          "videos"
         ]
       }
     },
@@ -5096,6 +5208,28 @@
           "password"
         ]
       },
+      "SocialSignInDto": {
+        "type": "object",
+        "properties": {
+          "idToken": {
+            "type": "string",
+            "description": "The Firebase ID token of the signed-in Firebase user"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ar",
+              "he",
+              "en"
+            ],
+            "default": "ar",
+            "description": "Used only when this sign-in creates the account"
+          }
+        },
+        "required": [
+          "idToken"
+        ]
+      },
       "RefreshDto": {
         "type": "object",
         "properties": {
@@ -5540,6 +5674,96 @@
         },
         "required": [
           "status"
+        ]
+      },
+      "VideoThumbnailDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "altText": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "url",
+          "altText"
+        ]
+      },
+      "VideoDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceUrl": {
+            "type": "string",
+            "description": "HTTPS address of an MP4 file or an HLS playlist"
+          },
+          "thumbnail": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VideoThumbnailDto"
+              }
+            ]
+          },
+          "durationSeconds": {
+            "type": "number"
+          },
+          "publishedAt": {
+            "type": "string"
+          },
+          "isFeatured": {
+            "type": "boolean"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "isFallbackLocale": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "sourceUrl",
+          "thumbnail",
+          "durationSeconds",
+          "publishedAt",
+          "isFeatured",
+          "locale",
+          "isFallbackLocale"
+        ]
+      },
+      "VideoPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VideoDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
         ]
       },
       "MatchTeamDto": {
