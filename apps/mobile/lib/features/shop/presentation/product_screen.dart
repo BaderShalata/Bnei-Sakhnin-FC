@@ -1,16 +1,25 @@
+import 'dart:math' as math;
+
+// The framework's bundled Material library is deprecated in favour of package:material_ui.
+// Every file in the app still imports it, and the move is one app-wide change rather than
+// a file at a time, so this file follows its neighbours.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
 import '../../../core/api/api_exception.dart';
+import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
-import '../../../design_system/brand.dart';
+import '../../../design_system/floodlight.dart';
 import '../../../design_system/motion.dart';
+import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/shop_models.dart';
 import '../data/shop_repository.dart';
 import 'cart_screen.dart';
-import 'shop_screen.dart' show cartProvider;
+import 'shop_screen.dart'
+    show ProductName, ProductPicture, cartProvider, priceFigures;
 
 final _productProvider = FutureProvider.autoDispose.family<Product, String>((
   ref,
@@ -19,7 +28,19 @@ final _productProvider = FutureProvider.autoDispose.family<Product, String>((
   return ref.watch(shopRepositoryProvider).product(slug, 'ar');
 });
 
-/// One product, and the decision to buy it.
+/// The full-width pill the club's first app used for the action a screen is for.
+///
+/// The theme's lacquer still paints it; the button clips that lacquer to the pill, since
+/// the theme draws it with the radius of an ordinary button.
+final ButtonStyle _pill = FilledButton.styleFrom(
+  shape: const StadiumBorder(),
+  minimumSize: const Size.fromHeight(
+    SakhninTokens.touchTargetMinimum + SakhninTokens.space1,
+  ),
+);
+
+/// One product, and the decision to buy it: the picture on white, the name, the price in
+/// the club's red, the sizes, and "Add to bag".
 ///
 /// Sizes are laid out as choices rather than hidden in a dropdown, and a size with none left
 /// stays visible but unselectable. Removing it entirely is worse: a supporter who wears large
@@ -45,8 +66,8 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
     });
     try {
       await ref.read(shopRepositoryProvider).add(variant.id, 1, 'ar');
-      // The badge on the shop screen reads from this, so it has to be refreshed here rather
-      // than left to go stale until the next visit.
+      // The bag's count in the header reads from this, so it has to be refreshed here
+      // rather than left to go stale until the next visit.
       ref.invalidate(cartProvider);
       // And the product itself: adding one changes what is left, which is on this screen.
       ref.invalidate(_productProvider(widget.slug));
@@ -56,7 +77,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
       // screen, and a supporter who adds a shirt, taps back, and then taps the action
       // was reaching through an unmounted State's context — a crash, found by driving
       // exactly that sequence. The navigator itself survives the pop, and opening the
-      // cart from wherever they are now is precisely what the action promises.
+      // bag from wherever they are now is precisely what the action promises.
       final navigator = Navigator.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -83,52 +104,93 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
   Widget build(BuildContext context) {
     final product = ref.watch(_productProvider(widget.slug));
     final theme = Theme.of(context);
-    final colours = theme.extension<SakhninColours>()!;
+    final colours = SakhninColours.of(context);
     final reduced = MediaQuery.disableAnimationsOf(context);
     final l10n = AppLocalizations.of(context)!;
+    final safe = MediaQuery.paddingOf(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(product.valueOrNull?.name ?? l10n.shopTitle)),
+      appBar: AppBar(
+        // The shop, not the product: the name is the page's own headline a little lower,
+        // and a bar repeating it would say it twice on the first screen.
+        title: Text(l10n.shopTitle),
+        flexibleSpace: const LitField(depth: 0.4),
+      ),
       body: product.when(
         loading: () => const _ProductSkeleton(),
-        error: (error, _) => _ProductError(
-          error: error,
-          onRetry: () => ref.invalidate(_productProvider(widget.slug)),
+        error: (error, _) => Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+            child: error is ApiException && error.code == ApiErrorCode.offline
+                ? OfflineView(
+                    onRetry: () =>
+                        ref.invalidate(_productProvider(widget.slug)),
+                  )
+                : ErrorView(
+                    onRetry: () =>
+                        ref.invalidate(_productProvider(widget.slug)),
+                    message: error is ApiException
+                        ? error.localizedMessage(context)
+                        : l10n.shopErrorProduct,
+                  ),
+          ),
         ),
         data: (p) {
           final selected = p.variants
               .where((v) => v.id == _variantId)
               .firstOrNull;
+          final price = selected?.price ?? p.fromPrice;
 
           return ListView(
-            // No side padding on the list itself: the photograph runs to both edges, and the
+            // No side padding on the list itself: the picture runs to both edges, and the
             // words below it carry their own margin. A product page whose picture is inset
             // like a paragraph reads as a form with an illustration attached.
-            padding: const EdgeInsetsDirectional.only(
-              bottom: SakhninTokens.space8,
+            padding: EdgeInsetsDirectional.only(
+              bottom: SakhninTokens.space8 + safe.bottom,
             ),
             children: [
-              Entrance(child: _ProductImage(product: p)),
+              Entrance(
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: ProductPicture(
+                    image: p.image,
+                    soldOut: !p.inStock,
+                    inset: SakhninTokens.space6,
+                  ),
+                ),
+              ),
               Padding(
-                padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  SakhninTokens.space4,
+                  SakhninTokens.space5,
+                  SakhninTokens.space4,
+                  0,
+                ),
                 child: Entrance(
                   index: 1,
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(p.name, style: theme.textTheme.headlineSmall),
+                      ProductName(
+                        p.name,
+                        style: theme.textTheme.headlineMedium,
+                      ),
                       const SizedBox(height: SakhninTokens.space2),
-                      // The price is the answer to the question that brought somebody here,
-                      // and it changes as sizes are picked — so it moves when it changes.
-                      AnimatedSwitcher(
-                        duration: reduced ? Duration.zero : Motion.base,
-                        switchInCurve: Motion.enter,
-                        switchOutCurve: Motion.standard,
-                        child: Text(
-                          selected?.price ?? p.fromPrice,
-                          key: ValueKey(selected?.price ?? p.fromPrice),
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            color: colours.brandPrimary,
+                      // The answer to the question that brought somebody here, in the
+                      // club's red; and it changes as sizes are picked, so it moves when
+                      // it changes.
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: AnimatedSwitcher(
+                          duration: reduced ? Duration.zero : Motion.base,
+                          switchInCurve: Motion.enter,
+                          switchOutCurve: Motion.standard,
+                          child: Text(
+                            price,
+                            key: ValueKey(price),
+                            style: priceFigures(
+                              theme.textTheme.headlineSmall,
+                            )?.copyWith(color: theme.colorScheme.primary),
                           ),
                         ),
                       ),
@@ -136,7 +198,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                         const SizedBox(height: SakhninTokens.space3),
                         Text(p.description!, style: theme.textTheme.bodyMedium),
                       ],
-                      const SizedBox(height: SakhninTokens.space5),
+                      const SizedBox(height: SakhninTokens.space6),
                       Text(
                         l10n.shopSizeLabel,
                         style: theme.textTheme.titleSmall,
@@ -147,12 +209,12 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                         runSpacing: SakhninTokens.space2,
                         children: [
                           for (final v in p.variants)
-                            _SizeOption(
+                            _SizeChip(
                               variant: v,
                               selected: v.id == _variantId,
                               // Visible but unselectable. A supporter who wears large and
                               // cannot find large assumes the app is broken; one who sees
-                              // "L — sold out" learns something true.
+                              // large struck out learns something true.
                               onTap: v.inStock
                                   ? () => setState(() => _variantId = v.id)
                                   : null,
@@ -167,17 +229,13 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                         const SizedBox(height: SakhninTokens.space3),
                         _ErrorNote(message: _error!),
                       ],
-                      const SizedBox(height: SakhninTokens.space5),
+                      const SizedBox(height: SakhninTokens.space6),
                       FilledButton(
+                        style: _pill,
+                        clipBehavior: Clip.antiAlias,
                         onPressed: selected == null || _adding
                             ? null
                             : () => _add(selected),
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(
-                            SakhninTokens.touchTargetMinimum,
-                          ),
-                          textStyle: theme.textTheme.titleMedium,
-                        ),
                         child: Text(
                           !p.inStock
                               ? l10n.shopSoldOut
@@ -191,6 +249,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                       const SizedBox(height: SakhninTokens.space4),
                       Text(
                         l10n.shopCollectionNotice,
+                        textAlign: TextAlign.center,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colours.onSurfaceMuted,
                         ),
@@ -207,84 +266,15 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
   }
 }
 
-/// The photograph, edge to edge, with the one fact that overrides it.
-class _ProductImage extends StatelessWidget {
-  const _ProductImage({required this.product});
-
-  final Product product;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return AspectRatio(
-      aspectRatio: 1,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          switch (product.image) {
-            final image? => Semantics(
-              label: image.altText,
-              image: true,
-              excludeSemantics: image.altText == null,
-              child: Image.network(
-                image.url,
-                fit: BoxFit.cover,
-                // A broken photograph must not take the product page down with it —
-                // the name, the price and the sizes are what somebody came for.
-                errorBuilder: (context, error, stack) => const _NoPhoto(),
-              ),
-            ),
-            null => const _NoPhoto(),
-          },
-          if (!product.inStock)
-            PositionedDirectional(
-              start: 0,
-              end: 0,
-              bottom: 0,
-              child: Container(
-                // A scrim over a photograph, so it stays dark in both themes.
-                color: SakhninTokens.ink900.withValues(alpha: 0.6),
-                padding: const EdgeInsetsDirectional.symmetric(
-                  vertical: SakhninTokens.space2,
-                ),
-                child: Text(
-                  AppLocalizations.of(context)!.shopSoldOut,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: SakhninTokens.white,
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The horse rather than a grey box: the difference between "not photographed yet" and
-/// "broken".
-class _NoPhoto extends StatelessWidget {
-  const _NoPhoto();
-
-  @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: Theme.of(context).colorScheme.surfaceContainerHighest,
-    child: const HorseWatermark(
-      opacity: 0.18,
-      size: 200,
-      alignment: Alignment.center,
-    ),
-  );
-}
-
-/// One size, as a target big enough to hit while standing up.
+/// One size: a quiet grey chip, the club's red once chosen, an outline struck through once
+/// gone.
 ///
 /// A full touch target rather than a compact chip: sizes are the only choice on this screen
-/// and the whole purchase stops at them.
-class _SizeOption extends StatelessWidget {
-  const _SizeOption({
+/// and the whole purchase stops at them. Rounded like the first app's, and filled with the
+/// theme's primary pair when chosen, so the label clears 4.5:1 in both themes (white on
+/// red by day; at night white on the lighter red would not, and the pair's deep red does).
+class _SizeChip extends StatelessWidget {
+  const _SizeChip({
     required this.variant,
     required this.selected,
     required this.onTap,
@@ -297,61 +287,69 @@ class _SizeOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colours = theme.extension<SakhninColours>()!;
+    final scheme = theme.colorScheme;
+    final colours = SakhninColours.of(context);
     final reduced = MediaQuery.disableAnimationsOf(context);
     final soldOut = !variant.inStock;
 
-    final foreground = selected
-        ? colours.brandOnPrimary
+    final fill = selected
+        ? scheme.primary
+        : soldOut
+        ? Colors.transparent
+        : scheme.surfaceContainerHighest;
+    final ink = selected
+        ? scheme.onPrimary
         : soldOut
         ? colours.onSurfaceMuted
-        : theme.colorScheme.onSurface;
-
+        : scheme.onSurface;
     final radius = BorderRadius.circular(SakhninTokens.radiusMd);
 
-    return Pressable(
-      child: Semantics(
-        selected: selected,
-        child: AnimatedContainer(
-          duration: reduced ? Duration.zero : Motion.fast,
-          curve: Motion.standard,
-          decoration: BoxDecoration(
-            color: selected ? colours.brandPrimary : colours.surfaceRaised,
-            border: Border.all(
-              color: selected ? colours.brandPrimary : colours.border,
-              // Constant width, colour alone varying. A border is laid out inside the box,
-              // so thickening it on selection grew the chip by two pixels in each axis and
-              // reflowed the whole Wrap under the thumb that had just tapped it. The fill
-              // and the tick already carry the choice without relying on colour.
-              width: 2,
-            ),
-            borderRadius: radius,
+    final chip = Semantics(
+      selected: selected,
+      child: AnimatedContainer(
+        duration: reduced ? Duration.zero : Motion.fast,
+        curve: Motion.standard,
+        decoration: BoxDecoration(
+          color: fill,
+          // A rule only on a size that has gone, keeping its place in the row. Constant
+          // width in every state, colour alone varying: a border is laid out inside the
+          // box, so one that thickened on selection would grow the chip under the thumb
+          // that had just tapped it and reflow the whole row.
+          border: Border.all(
+            color: soldOut ? colours.border : Colors.transparent,
           ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: radius,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minWidth: SakhninTokens.touchTargetMinimum,
-                  minHeight: SakhninTokens.touchTargetMinimum,
+          borderRadius: radius,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: radius,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minWidth:
+                    SakhninTokens.touchTargetMinimum + SakhninTokens.space2,
+                minHeight: SakhninTokens.touchTargetMinimum,
+              ),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: SakhninTokens.space4,
                 ),
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: SakhninTokens.space4,
-                  ),
-                  child: Center(
-                    widthFactor: 1,
-                    child: Text(
-                      soldOut
-                          ? AppLocalizations.of(
-                              context,
-                            )!.shopVariantSoldOut(variant.label)
-                          : variant.label,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: foreground,
-                      ),
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(
+                    variant.label,
+                    // Struck through to the eye; in words to a screen reader, which says
+                    // "L — sold out" rather than reading a decoration it cannot see.
+                    semanticsLabel: soldOut
+                        ? AppLocalizations.of(
+                            context,
+                          )!.shopVariantSoldOut(variant.label)
+                        : null,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: ink,
+                      decoration: soldOut ? TextDecoration.lineThrough : null,
+                      decorationColor: ink,
                     ),
                   ),
                 ),
@@ -361,6 +359,8 @@ class _SizeOption extends StatelessWidget {
         ),
       ),
     );
+
+    return onTap == null ? chip : Pressable(child: chip);
   }
 }
 
@@ -372,7 +372,7 @@ class _LowStock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colours = theme.extension<SakhninColours>()!;
+    final colours = SakhninColours.of(context);
 
     return Row(
       children: [
@@ -403,43 +403,66 @@ class _ErrorNote extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Entrance(
-      child: Container(
-        padding: const EdgeInsetsDirectional.all(SakhninTokens.space3),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.errorContainer,
-          borderRadius: BorderRadius.circular(SakhninTokens.radiusMd),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              Icons.error_outline,
-              size: SakhninTokens.iconSm,
-              color: theme.colorScheme.onErrorContainer,
-            ),
-            const SizedBox(width: SakhninTokens.space3),
-            Expanded(
-              child: Text(
-                message,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onErrorContainer,
+      child: Semantics(
+        // Announced as it arrives: it answers the tap that was just made.
+        liveRegion: true,
+        child: Container(
+          padding: const EdgeInsetsDirectional.all(SakhninTokens.space3),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.errorContainer,
+            borderRadius: BorderRadius.circular(SakhninTokens.radiusMd),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.error_outline,
+                size: SakhninTokens.iconSm,
+                color: theme.colorScheme.onErrorContainer,
+              ),
+              const SizedBox(width: SakhninTokens.space3),
+              Expanded(
+                child: Text(
+                  message,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onErrorContainer,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// The page before the product arrives: the square the photograph will fill, then the shapes
-/// of the name, the price and the sizes.
+/// The page before the product arrives: the square the picture will fill, then the shapes
+/// of the name, the price, the sizes and the button.
+///
+/// Laid on the tifo grid like every skeleton in this world — the picture a panel of whole
+/// cards, each bar one card row tall and starting on a row, each size a block of four by
+/// four — so the mask never cuts a sliver of a card.
 class _ProductSkeleton extends StatelessWidget {
   const _ProductSkeleton();
+
+  static const _pitch = SakhninTokens.tifoTile + SakhninTokens.tifoGutter;
+
+  static double _span(int cards) => cards * _pitch - SakhninTokens.tifoGutter;
+
+  static double _wholeCards(double extent) => _span(
+    math.max(1, ((extent + SakhninTokens.tifoGutter) / _pitch).floor()),
+  );
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final blank = Shimmer.baseColorOf(context);
+
+    Widget block(double width, double height) => SizedBox(
+      width: width,
+      height: height,
+      child: ColoredBox(color: blank),
+    );
 
     return Semantics(
       container: true,
@@ -450,115 +473,64 @@ class _ProductSkeleton extends StatelessWidget {
         // viewport, and a placeholder that reports an overflow is worse than none.
         child: SingleChildScrollView(
           physics: const NeverScrollableScrollPhysics(),
-          child: Shimmer(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AspectRatio(
-                  aspectRatio: 1,
-                  child: ColoredBox(color: Shimmer.baseColorOf(context)),
-                ),
-                Padding(
-                  padding: const EdgeInsetsDirectional.all(
-                    SakhninTokens.space4,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth;
+              final text = width - SakhninTokens.space4 * 2;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox.square(
+                    dimension: width,
+                    child: Center(
+                      child: Shimmer(
+                        child: block(
+                          _wholeCards(width * 0.7),
+                          _wholeCards(width * 0.7),
+                        ),
+                      ),
+                    ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _bar(
-                        context,
-                        widthFactor: 0.7,
-                        height: SakhninTokens.space5,
-                      ),
-                      const SizedBox(height: SakhninTokens.space3),
-                      _bar(
-                        context,
-                        widthFactor: 0.3,
-                        height: SakhninTokens.space4,
-                      ),
-                      const SizedBox(height: SakhninTokens.space5),
-                      Row(
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      SakhninTokens.space4,
+                      SakhninTokens.space5,
+                      SakhninTokens.space4,
+                      0,
+                    ),
+                    child: Shimmer(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          for (var i = 0; i < 4; i++) ...[
-                            if (i > 0)
-                              const SizedBox(width: SakhninTokens.space2),
-                            Container(
-                              width: SakhninTokens.touchTargetMinimum,
-                              height: SakhninTokens.touchTargetMinimum,
-                              decoration: BoxDecoration(
-                                color: Shimmer.baseColorOf(context),
-                                borderRadius: BorderRadius.circular(
-                                  SakhninTokens.radiusMd,
-                                ),
-                              ),
-                            ),
-                          ],
+                          block(_wholeCards(text * 0.7), _span(2)),
+                          SizedBox(height: _pitch + SakhninTokens.tifoGutter),
+                          block(_wholeCards(text * 0.3), _span(2)),
+                          SizedBox(
+                            height: _pitch * 2 + SakhninTokens.tifoGutter,
+                          ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (var i = 0; i < 4; i++) ...[
+                                if (i > 0)
+                                  const SizedBox(
+                                    width: _pitch + SakhninTokens.tifoGutter,
+                                  ),
+                                block(_span(4), _span(4)),
+                              ],
+                            ],
+                          ),
+                          SizedBox(
+                            height: _pitch * 2 + SakhninTokens.tifoGutter,
+                          ),
+                          block(_wholeCards(text), _span(4)),
                         ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _bar(
-    BuildContext context, {
-    required double widthFactor,
-    required double height,
-  }) => FractionallySizedBox(
-    alignment: AlignmentDirectional.centerStart,
-    widthFactor: widthFactor,
-    child: Container(
-      height: height,
-      decoration: BoxDecoration(
-        color: Shimmer.baseColorOf(context),
-        borderRadius: BorderRadius.circular(SakhninTokens.radiusSm),
-      ),
-    ),
-  );
-}
-
-class _ProductError extends StatelessWidget {
-  const _ProductError({required this.error, required this.onRetry});
-
-  final Object error;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final offline =
-        error is ApiException &&
-        (error as ApiException).code == ApiErrorCode.offline;
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(SakhninTokens.space6),
-        child: Entrance(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                offline ? Icons.wifi_off : Icons.error_outline,
-                size: SakhninTokens.iconLg,
-              ),
-              const SizedBox(height: SakhninTokens.space3),
-              Text(
-                offline
-                    ? l10n.errorOffline
-                    : error is ApiException
-                    ? (error as ApiException).message
-                    : l10n.shopErrorProduct,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: SakhninTokens.space4),
-              FilledButton(onPressed: onRetry, child: Text(l10n.actionRetry)),
-            ],
+                ],
+              );
+            },
           ),
         ),
       ),

@@ -1,7 +1,11 @@
+// The framework's bundled Material library is deprecated in favour of package:material_ui.
+// Every file in the app still imports it, and the move is one app-wide change rather than
+// a file at a time, so this file follows its neighbours.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../core/media/remote_image.dart';
-import 'app_theme.dart';
+import 'brand.dart';
 
 /// A circular photo of a person, with a fallback that is never a broken image.
 ///
@@ -9,6 +13,10 @@ import 'app_theme.dart';
 /// to load, and no photo at all. All three render the same size, so a list of players does
 /// not reflow as images arrive — on a scrolling squad that would move whatever the
 /// supporter was about to tap.
+///
+/// Without a photo the disc is the club's quiet red, never a grey placeholder: the person's
+/// initial on it, or — with no name either — the club's horse, as the club asked for
+/// wherever something is empty.
 class PersonAvatar extends StatelessWidget {
   const PersonAvatar({
     super.key,
@@ -40,6 +48,17 @@ class PersonAvatar extends StatelessWidget {
   }
 }
 
+/// The fill of a disc with no photograph in it: the theme's primary as a 12% wash.
+///
+/// A wash rather than a solid colour, so it separates from whatever it sits on — the white
+/// card by day (a `surfaceRaised` fill was invisible there, and the initial floated with no
+/// container, which reads as a layout bug), stand black at night, the tinted row of the
+/// leaderboard's own entry. And the primary rather than the muted grey it used to be: the
+/// club asked for its own colours wherever an image is missing, never a grey box. On a lit
+/// field the theme's primary is the field's white, so there it is a lighter red.
+Color _wash(ThemeData theme) =>
+    theme.colorScheme.primary.withValues(alpha: 0.12);
+
 class _Initial extends StatelessWidget {
   const _Initial({required this.name, required this.size});
 
@@ -49,36 +68,28 @@ class _Initial extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colours = theme.extension<SakhninColours>()!;
     final trimmed = name.trim();
 
     return Container(
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        // A wash of the muted foreground rather than `surfaceRaised`. In the light theme
-        // `surfaceRaised` is pure white and so is the card behind it, so a circle filled
-        // with it is invisible and the initial appears to float with no container —
-        // which reads as a layout bug rather than as a missing photo. Caught by looking
-        // at the first screenshot of this.
-        //
-        // Muted grey at 12% always moves the surface toward mid-grey, so it separates
-        // from white and from near-black alike. `border` alone would not: it is a
-        // hairline divider tone, 1.18:1 on the light surface.
-        color: colours.onSurfaceMuted.withValues(alpha: 0.12),
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: _wash(theme), shape: BoxShape.circle),
       child: trimmed.isEmpty
-          ? Icon(
-              Icons.person_outline,
-              size: size * 0.5,
-              color: colours.onSurfaceMuted,
+          // Nobody to draw an initial for: the horse, in the primary, which on a field is
+          // the field's white. Excluded from semantics by the watermark itself.
+          ? HorseWatermark(
+              opacity: 1,
+              size: size * 0.62,
+              alignment: Alignment.center,
+              tint: theme.colorScheme.primary.withValues(alpha: 0.6),
             )
           : Text(
               // characters, not [0]: an Arabic or Hebrew letter can be more than one code
               // unit, and slicing by index would render half a glyph.
               trimmed.characters.first,
+              // The page's ink, not the red: it reads on the wash over white, over stand
+              // black and, as the field's white, over a field — where the red would not.
               style: theme.textTheme.titleMedium?.copyWith(
-                color: colours.onSurfaceMuted,
+                color: theme.colorScheme.onSurface,
               ),
             ),
     );
@@ -95,7 +106,7 @@ class _Photo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colours = Theme.of(context).extension<SakhninColours>()!;
+    final theme = Theme.of(context);
 
     final picture = Image.network(
       image.url,
@@ -109,7 +120,7 @@ class _Photo extends StatelessWidget {
           ? child
           : DecoratedBox(
               decoration: BoxDecoration(
-                color: colours.onSurfaceMuted.withValues(alpha: 0.12),
+                color: _wash(theme),
                 shape: BoxShape.circle,
               ),
               child: SizedBox(width: size, height: size),

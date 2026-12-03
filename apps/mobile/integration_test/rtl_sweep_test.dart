@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:sakhnin_mobile/features/home/presentation/home_screen.dart';
+import 'package:sakhnin_mobile/features/home/presentation/more_sheet.dart';
+import 'package:sakhnin_mobile/features/matches/presentation/matches_screen.dart';
 import 'package:sakhnin_mobile/main.dart' as app;
 
 /// Every screen, in one language, captured for inspection.
@@ -61,8 +63,9 @@ void main() {
     await settle(tester, 5);
 
     // Always begin signed out, so the sign-in screen is captured in this locale too.
+    // Sign-out lives on the account screen, opened from the avatar in the header.
     if (find.byType(HomeScreen).evaluate().isNotEmpty) {
-      await tester.tap(find.byIcon(Icons.person_outline));
+      await tester.tap(find.byKey(HomeScreen.accountKey));
       await settle(tester, 2);
       await tester.tap(find.byIcon(Icons.logout));
       await settle(tester, 6);
@@ -86,28 +89,22 @@ void main() {
     await binding.takeScreenshot('$locale-03-article');
     await goBack(tester);
 
-    // Matches, then the league table.
-    await tester.tap(find.byIcon(Icons.sports_soccer_outlined));
+    // Fixtures, then the league table beside them.
+    await tester.tap(find.byKey(ShellSection.fixtures.seatKey));
     await settle(tester, 5);
     await binding.takeScreenshot('$locale-04-matches');
 
-    // Scrolled to, not assumed visible. The screen's ListView builds lazily, and the
-    // man-of-the-match poll above the standings button is tall enough on a seeded match
-    // day to push it off screen — which is exactly what a supporter's thumb solves and a
-    // bare finder does not. This step failed for six days before anyone re-ran the sweep.
-    await tester.scrollUntilVisible(
-      find.byIcon(Icons.table_chart_outlined),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await settle(tester, 1);
-    await tester.tap(find.byIcon(Icons.table_chart_outlined));
+    // The table is the Standings half of the same screen, not a page of its own.
+    await tester.tap(find.byKey(MatchesView.standings.segmentKey));
     await settle(tester, 5);
     await binding.takeScreenshot('$locale-05-standings');
-    await goBack(tester);
+    await tester.tap(find.byKey(MatchesView.fixtures.segmentKey));
+    await settle(tester, 2);
 
-    // Squad, then a player.
-    await tester.tap(find.byIcon(Icons.groups_outlined));
+    // Squad, from More, then a player.
+    await tester.tap(find.byKey(HomeScreen.moreKey));
+    await settle(tester, 2);
+    await tester.tap(find.byKey(MoreSheet.squadKey));
     await settle(tester, 5);
     await binding.takeScreenshot('$locale-06-squad');
 
@@ -115,9 +112,11 @@ void main() {
     await settle(tester, 6);
     await binding.takeScreenshot('$locale-07-player');
     await goBack(tester);
+    // Off the squad page too, back to the shell.
+    await goBack(tester);
 
     // Search.
-    await tester.tap(find.byIcon(Icons.search));
+    await tester.tap(find.byKey(HomeScreen.searchKey));
     await settle(tester, 2);
     await tester.enterText(find.byType(TextField).first, 'a');
     await tester.enterText(find.byType(TextField).first, 'سخنين');
@@ -125,8 +124,8 @@ void main() {
     await binding.takeScreenshot('$locale-08-search');
     await goBack(tester);
 
-    // Notification settings, from Account.
-    await tester.tap(find.byIcon(Icons.person_outline));
+    // Notification settings, from the account screen behind the header's avatar.
+    await tester.tap(find.byKey(HomeScreen.accountKey));
     await settle(tester, 2);
     await binding.takeScreenshot('$locale-09-account');
     // Same lazy-list rule as the standings button: the account list has grown rows

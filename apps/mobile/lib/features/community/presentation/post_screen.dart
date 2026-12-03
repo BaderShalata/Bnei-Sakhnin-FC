@@ -6,7 +6,9 @@ import '../../../core/api/api_exception.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/avatar.dart';
 import '../../../design_system/brand.dart';
+import '../../../design_system/floodlight.dart';
 import '../../../design_system/motion.dart';
+import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
 import '../data/community_models.dart';
@@ -19,6 +21,12 @@ final _postProvider = FutureProvider.autoDispose.family<PostDetail, String>((
 ) {
   return ref.watch(communityRepositoryProvider).post(id);
 });
+
+/// A comment's avatar: smaller than the post's, so the thread reads as answers to it.
+const _commentAvatarSize = SakhninTokens.space8;
+
+/// How far a reply sits in from the comment it answers.
+const _replyIndent = SakhninTokens.space10;
 
 /// One post, its comments, and the things a supporter can do about it.
 ///
@@ -72,7 +80,7 @@ class _PostScreenState extends ConsumerState<PostScreen> {
       _comment.clear();
       _stopReplying();
       ref.invalidate(_postProvider(widget.postId));
-      // The comment count on the feed card is now wrong. Refreshing it here means going back
+      // The comment count on the feed is now wrong. Refreshing it here means going back
       // does not show a number that contradicts the screen just left.
       ref.invalidate(communityFeedProvider);
     } on ApiException catch (e) {
@@ -105,14 +113,20 @@ class _PostScreenState extends ConsumerState<PostScreen> {
               ),
               child: Text(
                 l10n.postReportWhy,
-                style: Theme.of(context).textTheme.titleMedium,
+                style: Theme.of(context).textTheme.headlineSmall,
               ),
             ),
-            for (final reason in ReportReason.values)
-              ListTile(
-                title: Text(reason.label(l10n)),
-                onTap: () => Navigator.of(context).pop(reason),
-              ),
+            SeatRows(
+              indent: SakhninTokens.space4,
+              endIndent: SakhninTokens.space4,
+              children: [
+                for (final reason in ReportReason.values)
+                  ListTile(
+                    title: Text(reason.label(l10n)),
+                    onTap: () => Navigator.of(context).pop(reason),
+                  ),
+              ],
+            ),
           ],
         ),
       ),
@@ -182,7 +196,10 @@ class _PostScreenState extends ConsumerState<PostScreen> {
     final signedIn = ref.watch(authControllerProvider) is AuthSignedIn;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.postTitle)),
+      appBar: AppBar(
+        title: Text(l10n.postTitle),
+        flexibleSpace: const LitField(depth: 0.4),
+      ),
       body: detail.when(
         loading: () => const _PostSkeleton(),
         error: (error, _) => _PostError(
@@ -193,7 +210,9 @@ class _PostScreenState extends ConsumerState<PostScreen> {
           children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+                padding: const EdgeInsetsDirectional.symmetric(
+                  vertical: SakhninTokens.space4,
+                ),
                 children: [
                   if (data.hidden)
                     // Only the author ever sees this. Making a hidden post vanish teaches
@@ -211,7 +230,17 @@ class _PostScreenState extends ConsumerState<PostScreen> {
                       ),
                     ),
                   ),
-                  const Divider(height: SakhninTokens.space8),
+                  // The post and its thread are two rows of the stand: a full break between
+                  // them, the comments' own breaks starting at their words.
+                  const Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      SakhninTokens.space4,
+                      SakhninTokens.space5,
+                      SakhninTokens.space4,
+                      SakhninTokens.space2,
+                    ),
+                    child: SeatRowDivider(),
+                  ),
                   if (data.comments.isEmpty)
                     const _NoComments()
                   else
@@ -221,6 +250,7 @@ class _PostScreenState extends ConsumerState<PostScreen> {
                         index: i + 2,
                         child: _CommentTile(
                           comment: comment,
+                          divided: i > 0,
                           replying: _replyingTo == comment.id,
                           onReply: signedIn && !comment.isReply
                               ? () => _replyTo(comment)
@@ -262,7 +292,12 @@ class _HiddenNotice extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Container(
-      margin: const EdgeInsetsDirectional.only(bottom: SakhninTokens.space4),
+      margin: const EdgeInsetsDirectional.fromSTEB(
+        SakhninTokens.space4,
+        0,
+        SakhninTokens.space4,
+        SakhninTokens.space4,
+      ),
       padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
       decoration: BoxDecoration(
         color: theme.colorScheme.errorContainer,
@@ -292,6 +327,35 @@ class _HiddenNotice extends StatelessWidget {
   }
 }
 
+/// "Club", on the club's own posts: a word, not a coloured tick, so an announcement can be
+/// told from an opinion by a supporter who cannot see the colour. Cut like a tifo card.
+class _ClubBadge extends StatelessWidget {
+  const _ClubBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colours = theme.extension<SakhninColours>()!;
+    return Container(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: SakhninTokens.space2,
+        vertical: SakhninTokens.space1 / 2,
+      ),
+      decoration: BoxDecoration(
+        color: colours.brandPrimary,
+        borderRadius: BorderRadius.circular(SakhninTokens.radiusSm),
+      ),
+      child: Text(
+        AppLocalizations.of(context)!.postClubBadge,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: colours.brandOnPrimary,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
 /// The post itself: who wrote it, whether the club wrote it, and what it says.
 class _PostBody extends StatelessWidget {
   const _PostBody({
@@ -310,86 +374,71 @@ class _PostBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final colours = theme.extension<SakhninColours>()!;
     final authorName = post.displayAuthorName(l10n);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            PersonAvatar(name: authorName, size: SakhninTokens.space10),
-            const SizedBox(width: SakhninTokens.space3),
-            Expanded(
-              child: Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      authorName,
-                      style: theme.textTheme.titleMedium,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (post.isOfficial) ...[
-                    const SizedBox(width: SakhninTokens.space2),
-                    // A badge with a word in it, not a coloured tick: an announcement has to
-                    // be tellable from an opinion by a supporter who cannot see the colour.
-                    Container(
-                      padding: const EdgeInsetsDirectional.symmetric(
-                        horizontal: SakhninTokens.space2,
-                        vertical: SakhninTokens.space1 / 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colours.brandPrimary,
-                        borderRadius: BorderRadius.circular(
-                          SakhninTokens.radiusSm,
-                        ),
-                      ),
+    return Padding(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: SakhninTokens.space4,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              PersonAvatar(name: authorName, size: SakhninTokens.space10),
+              const SizedBox(width: SakhninTokens.space3),
+              Expanded(
+                child: Row(
+                  children: [
+                    Flexible(
                       child: Text(
-                        l10n.postClubBadge,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: colours.brandOnPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        authorName,
+                        style: theme.textTheme.titleMedium,
+                        overflow: TextOverflow.ellipsis,
                       ),
+                    ),
+                    if (post.isOfficial) ...[
+                      const SizedBox(width: SakhninTokens.space2),
+                      const _ClubBadge(),
+                    ],
+                  ],
+                ),
+              ),
+              if (canModerate)
+                PopupMenuButton<String>(
+                  tooltip: l10n.actionMore,
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: 'report',
+                      child: Text(l10n.postActionReport),
+                    ),
+                    PopupMenuItem(
+                      value: 'block',
+                      child: Text(l10n.postActionBlockSupporter),
                     ),
                   ],
-                ],
-              ),
-            ),
-            if (canModerate)
-              PopupMenuButton<String>(
-                tooltip: l10n.actionMore,
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    value: 'report',
-                    child: Text(l10n.postActionReport),
-                  ),
-                  PopupMenuItem(
-                    value: 'block',
-                    child: Text(l10n.postActionBlockSupporter),
-                  ),
-                ],
-                onSelected: (value) =>
-                    value == 'report' ? onReport() : onBlock(),
-              ),
-          ],
-        ),
-        const SizedBox(height: SakhninTokens.space3),
-        Text(post.body, style: theme.textTheme.bodyLarge),
-      ],
+                  onSelected: (value) =>
+                      value == 'report' ? onReport() : onBlock(),
+                ),
+            ],
+          ),
+          const SizedBox(height: SakhninTokens.space3),
+          Text(post.body, style: theme.textTheme.bodyLarge),
+        ],
+      ),
     );
   }
 }
 
 /// One comment in the thread.
 ///
-/// The whole tile starts a reply, not only the button: on a thread the reply target is the
+/// The whole row starts a reply, not only the button: on a thread the reply target is the
 /// comment a thumb is already resting on. The button stays because a tappable surface with no
 /// label is one nobody discovers.
 class _CommentTile extends StatelessWidget {
   const _CommentTile({
     required this.comment,
+    required this.divided,
     required this.replying,
     required this.onReply,
     required this.onReport,
@@ -397,7 +446,11 @@ class _CommentTile extends StatelessWidget {
 
   final CommunityComment comment;
 
-  /// True while the composer is aimed at this comment — the tile carries the mark so the
+  /// Whether a seat-row break sits above it. It travels with the comment so the two arrive
+  /// together.
+  final bool divided;
+
+  /// True while the composer is aimed at this comment — the row carries the mark so the
   /// "Replying to…" line at the bottom of the screen has something to point at.
   final bool replying;
 
@@ -408,32 +461,40 @@ class _CommentTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final colours = theme.extension<SakhninColours>()!;
     final reduced = MediaQuery.disableAnimationsOf(context);
-    final radius = BorderRadius.circular(SakhninTokens.radiusLg);
+    final radius = BorderRadius.circular(SakhninTokens.radiusMd);
     final authorName = comment.displayAuthorName(l10n);
+    // Replies indented once, and only once — the API refuses a second level, so the
+    // layout cannot be asked to render one.
+    final indent = comment.isReply ? _replyIndent : 0.0;
 
-    final tile = AnimatedContainer(
+    final row = AnimatedContainer(
       duration: reduced ? Duration.zero : Motion.fast,
       curve: Motion.standard,
+      // The comment being answered is filled with the primary's quiet container: a fill,
+      // not a coloured edge, and the composer names it in words as well.
       decoration: BoxDecoration(
-        color: colours.surfaceRaised,
-        border: Border.all(
-          color: replying ? colours.brandPrimary : colours.border,
-        ),
+        color: replying
+            ? theme.colorScheme.primaryContainer
+            : theme.colorScheme.primaryContainer.withValues(alpha: 0),
         borderRadius: radius,
       ),
       child: Material(
-        color: Colors.transparent,
+        type: MaterialType.transparency,
         child: InkWell(
           onTap: onReply,
           borderRadius: radius,
           child: Padding(
-            padding: const EdgeInsetsDirectional.all(SakhninTokens.space3),
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              SakhninTokens.space3,
+              SakhninTokens.space3,
+              SakhninTokens.space1,
+              SakhninTokens.space1,
+            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                PersonAvatar(name: authorName, size: SakhninTokens.space8),
+                PersonAvatar(name: authorName, size: _commentAvatarSize),
                 const SizedBox(width: SakhninTokens.space3),
                 Expanded(
                   child: Column(
@@ -454,7 +515,6 @@ class _CommentTile extends StatelessWidget {
                                 Icons.flag_outlined,
                                 size: SakhninTokens.iconXs,
                               ),
-                              visualDensity: VisualDensity.compact,
                               tooltip: l10n.postActionReport,
                               onPressed: onReport,
                             ),
@@ -467,14 +527,15 @@ class _CommentTile extends StatelessWidget {
                           child: TextButton(
                             onPressed: onReply,
                             style: TextButton.styleFrom(
-                              visualDensity: VisualDensity.compact,
                               padding: const EdgeInsetsDirectional.symmetric(
                                 horizontal: SakhninTokens.space2,
                               ),
                             ),
                             child: Text(l10n.postActionReply),
                           ),
-                        ),
+                        )
+                      else
+                        const SizedBox(height: SakhninTokens.space2),
                     ],
                   ),
                 ),
@@ -487,14 +548,27 @@ class _CommentTile extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsetsDirectional.only(
-        // Replies indented once, and only once — the API refuses a second level, so the
-        // layout cannot be asked to render one.
-        start: comment.isReply ? SakhninTokens.space6 : 0,
-        bottom: SakhninTokens.space2,
+        start: SakhninTokens.space1 + indent,
+        end: SakhninTokens.space1,
       ),
-      // Press feedback only where a press does something: a reply that cannot be replied to
-      // must not shrink under a thumb as though it could.
-      child: onReply == null ? tile : Pressable(child: tile),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (divided)
+            const SeatRowDivider(
+              // From where the words start, past the avatar, so the thread reads as one
+              // column of voices rather than a stack of boxes.
+              indent:
+                  SakhninTokens.space3 +
+                  _commentAvatarSize +
+                  SakhninTokens.space3,
+              endIndent: SakhninTokens.space3,
+            ),
+          // Press feedback only where a press does something: a reply that cannot be
+          // replied to must not shrink under a thumb as though it could.
+          if (onReply == null) row else Pressable(child: row),
+        ],
+      ),
     );
   }
 }
@@ -566,7 +640,6 @@ class _Composer extends StatelessWidget {
                             Icons.close,
                             size: SakhninTokens.iconXs,
                           ),
-                          visualDensity: VisualDensity.compact,
                           tooltip: l10n.postActionStopReplying,
                           onPressed: onCancelReply,
                         ),
@@ -578,18 +651,13 @@ class _Composer extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Expanded(
+                    // The theme's own field, as everywhere else in the app: a composer
+                    // that invents its own pill is a second form-control vocabulary.
                     child: TextField(
                       controller: controller,
                       decoration: InputDecoration(
                         hintText: l10n.postCommentHint,
                         isDense: true,
-                        filled: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            SakhninTokens.radiusXl,
-                          ),
-                          borderSide: BorderSide.none,
-                        ),
                         contentPadding: const EdgeInsetsDirectional.symmetric(
                           horizontal: SakhninTokens.space4,
                           vertical: SakhninTokens.space3,
@@ -634,6 +702,7 @@ class _NoComments extends StatelessWidget {
     return Padding(
       padding: const EdgeInsetsDirectional.symmetric(
         vertical: SakhninTokens.space6,
+        horizontal: SakhninTokens.space4,
       ),
       child: Column(
         children: [
@@ -689,6 +758,7 @@ class _PostSkeleton extends StatelessWidget {
   }
 }
 
+/// Offline, gone, or broken — each with the one way forward that makes sense for it.
 class _PostError extends StatelessWidget {
   const _PostError({required this.error, required this.onRetry});
 
@@ -699,38 +769,17 @@ class _PostError extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final code = error is ApiException ? (error as ApiException).code : null;
-    final offline = code == ApiErrorCode.offline;
-    final gone = code == ApiErrorCode.notFound;
 
     return Center(
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(SakhninTokens.space6),
-        child: Entrance(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                offline ? Icons.wifi_off : Icons.error_outline,
-                size: SakhninTokens.iconLg,
-              ),
-              const SizedBox(height: SakhninTokens.space3),
-              Text(
-                offline
-                    ? l10n.errorOffline
-                    : gone
-                    // A deleted or hidden post is not a fault, and saying "could not be
-                    // loaded" sends a supporter to try again at something that is gone.
-                    ? l10n.postGone
-                    : l10n.postErrorLoad,
-                textAlign: TextAlign.center,
-              ),
-              if (!gone) ...[
-                const SizedBox(height: SakhninTokens.space4),
-                FilledButton(onPressed: onRetry, child: Text(l10n.actionRetry)),
-              ],
-            ],
-          ),
-        ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+        child: switch (code) {
+          ApiErrorCode.offline => OfflineView(onRetry: onRetry),
+          // A deleted or hidden post is not a fault, and saying "could not be loaded" sends
+          // a supporter to try again at something that is gone — so there is no retry.
+          ApiErrorCode.notFound => EmptyView(message: l10n.postGone),
+          _ => ErrorView(onRetry: onRetry, message: l10n.postErrorLoad),
+        },
       ),
     );
   }

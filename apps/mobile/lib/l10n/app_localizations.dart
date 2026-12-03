@@ -160,6 +160,18 @@ abstract class AppLocalizations {
   /// **'صور النادي'**
   String get sectionImagery;
 
+  /// Design system showcase section title for the Floodlight & Tifo visual world's primitives (lit red field, seat rows, scoreboard figures, tifo card mosaic)
+  ///
+  /// In ar, this message translates to:
+  /// **'الكشافات والتيفو'**
+  String get sectionWorld;
+
+  /// Design system showcase button that replays the tifo card mosaic turning over to reveal the club's horse
+  ///
+  /// In ar, this message translates to:
+  /// **'اقلب البطاقات'**
+  String get showcaseTurnCards;
+
   /// No description provided for @stateLoading.
   ///
   /// In ar, this message translates to:
@@ -340,6 +352,156 @@ abstract class AppLocalizations {
   /// **'الأخبار'**
   String get newsTab;
 
+  /// No description provided for @homeTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرئيسية'**
+  String get homeTab;
+
+  /// No description provided for @fixturesTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'المباريات'**
+  String get fixturesTab;
+
+  /// No description provided for @videosTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيديو'**
+  String get videosTab;
+
+  /// The Videos section when the club has published no videos yet, shown under the club's horse.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فيديوهات بعد'**
+  String get videosEmpty;
+
+  /// The video player's play button, as a tooltip and a screen reader say it.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل'**
+  String get videoPlay;
+
+  /// The video player's pause button, as a tooltip and a screen reader say it.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف مؤقت'**
+  String get videoPause;
+
+  /// The video player's button once a video has finished: plays it again from the start.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة التشغيل'**
+  String get videoReplay;
+
+  /// The video player's scrubber (the slider that moves through the video), as a screen reader names it.
+  ///
+  /// In ar, this message translates to:
+  /// **'موضع التشغيل'**
+  String get videoSeek;
+
+  /// Announced to screen readers while a video is loading, or waiting for more of it to arrive.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تحميل الفيديو'**
+  String get videoLoading;
+
+  /// Shown in place of a video that failed to load or stalled, above a Try again button. Says what happened and what to do.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تشغيل الفيديو الآن. تحقّق من اتصالك ثم أعد المحاولة.'**
+  String get videoPlaybackError;
+
+  /// A number of hours in a video's length, as a screen reader says it; on screen the length shows as 1:05:30. Standalone, so the dual is ساعتان. Digits stay Western.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{ساعة واحدة} =2{ساعتان} few{{count} ساعات} many{{count} ساعة} other{{count} ساعة}}'**
+  String videoHours(int count);
+
+  /// A number of minutes in a video's length, as a screen reader says it; on screen it shows as 10:35. Standalone, so the dual is دقيقتان. Digits stay Western.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{دقيقة واحدة} =2{دقيقتان} few{{count} دقائق} many{{count} دقيقة} other{{count} دقيقة}}'**
+  String videoMinutes(int count);
+
+  /// A number of seconds in a video's length, as a screen reader says it. Standalone, so the dual is ثانيتان. Digits stay Western.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{ثانية واحدة} =2{ثانيتان} few{{count} ثوانٍ} many{{count} ثانية} other{{count} ثانية}}'**
+  String videoSeconds(int count);
+
+  /// Joins the two units of a spoken video length: '10 minutes, 35 seconds'. Built from videoHours, videoMinutes and videoSeconds, two at most. In Arabic the و attaches to the second unit.
+  ///
+  /// In ar, this message translates to:
+  /// **'{first} و{second}'**
+  String videoDurationPair(String first, String second);
+
+  /// Where playback has got to, as a screen reader says the scrubber's value: '1 minute, 5 seconds of 10 minutes, 35 seconds'.
+  ///
+  /// In ar, this message translates to:
+  /// **'{elapsed} من {total}'**
+  String videoPositionOf(String elapsed, String total);
+
+  /// No description provided for @moreTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get moreTab;
+
+  /// No description provided for @moreClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق'**
+  String get moreClose;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get settingsTitle;
+
+  /// Settings: the language choice that follows the phone's own language. The language it comes to is shown beneath it, in that language's own script.
+  ///
+  /// In ar, this message translates to:
+  /// **'لغة الجهاز'**
+  String get settingsLanguageDevice;
+
+  /// Settings: heading of the light or dark choice.
+  ///
+  /// In ar, this message translates to:
+  /// **'المظهر'**
+  String get settingsAppearance;
+
+  /// Settings: follow the phone's own light or dark setting.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب الجهاز'**
+  String get settingsThemeSystem;
+
+  /// Settings: shown to a guest under Notifications. Notification choices are kept on an account, so a guest has none to change.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول لاختيار إشعاراتك'**
+  String get settingsNotificationsSignIn;
+
+  /// No description provided for @fanPageTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة الجمهور'**
+  String get fanPageTitle;
+
+  /// No description provided for @sakhninJuniorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سخنين جونيور'**
+  String get sakhninJuniorTitle;
+
+  /// No description provided for @sakhninJuniorNotOpenYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة سخنين جونيور لم تُفتح بعد'**
+  String get sakhninJuniorNotOpenYet;
+
   /// No description provided for @newsEmpty.
   ///
   /// In ar, this message translates to:
@@ -376,10 +538,10 @@ abstract class AppLocalizations {
   /// **'أمس'**
   String get yesterday;
 
-  /// No description provided for @daysAgo.
+  /// How long ago a story was published, from two days back (today and yesterday have their own keys). Plural, so Arabic agrees with the number: يومين, 3–10 أيام, 11–99 يومًا. Digits stay Western.
   ///
   /// In ar, this message translates to:
-  /// **'قبل {count} أيام'**
+  /// **'{count, plural, =1{قبل يوم} =2{قبل يومين} few{قبل {count} أيام} many{قبل {count} يومًا} other{قبل {count} يوم}}'**
   String daysAgo(int count);
 
   /// No description provided for @accountTab.
@@ -478,6 +640,104 @@ abstract class AppLocalizations {
   /// **'ثانية'**
   String get unitSeconds;
 
+  /// The unit after a points balance, as in "1250 points"; shown beside a scoreboard figure.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقطة'**
+  String get unitPoints;
+
+  /// What a screen reader says for the next-match countdown, instead of reading out its figures. time is built from countdownDays, countdownHours and countdownMinutes — two of them at most, joined with countdownPair — or countdownUnderAMinute. English: 'Kick-off in 3 days, 4 hours'.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنطلق المباراة بعد {time}'**
+  String countdownKickoffIn(String time);
+
+  /// A number of days in the spoken countdown, as it reads after countdownKickoffIn's 'in' (in Arabic after بعد, so the dual is يومين). Digits stay Western.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{يوم واحد} =2{يومين} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}'**
+  String countdownDays(int count);
+
+  /// A number of hours in the spoken countdown, as it reads after 'in'. Digits stay Western.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{ساعة واحدة} =2{ساعتين} few{{count} ساعات} many{{count} ساعة} other{{count} ساعة}}'**
+  String countdownHours(int count);
+
+  /// A number of minutes in the spoken countdown, as it reads after 'in'. Digits stay Western.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{دقيقة واحدة} =2{دقيقتين} few{{count} دقائق} many{{count} دقيقة} other{{count} دقيقة}}'**
+  String countdownMinutes(int count);
+
+  /// The spoken countdown in the last minute before kick-off, as it reads after 'in'.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل من دقيقة'**
+  String get countdownUnderAMinute;
+
+  /// Joins the two units of the spoken countdown: '3 days, 4 hours'. In Arabic the و attaches to the second unit.
+  ///
+  /// In ar, this message translates to:
+  /// **'{first} و{second}'**
+  String countdownPair(String first, String second);
+
+  /// Button on the next-match scoreboard that opens the match's own screen: timeline, lineups and statistics.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل المباراة'**
+  String get actionMatchDetails;
+
+  /// What a screen reader says for the minute of a match in progress, which shows on screen as 67'.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدقيقة {minute}'**
+  String matchLiveMinute(int minute);
+
+  /// A scoreline as a screen reader says it, always the home team first.
+  ///
+  /// In ar, this message translates to:
+  /// **'{home} {homeScore}، {away} {awayScore}'**
+  String scorelineSemantics(
+    String home,
+    int homeScore,
+    String away,
+    int awayScore,
+  );
+
+  /// A win in the club's recent-form strip, as a screen reader says it. On screen the strip shows tableWonShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'فوز'**
+  String get resultWin;
+
+  /// A draw in the club's recent-form strip, as a screen reader says it.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعادل'**
+  String get resultDraw;
+
+  /// A defeat in the club's recent-form strip, as a screen reader says it.
+  ///
+  /// In ar, this message translates to:
+  /// **'خسارة'**
+  String get resultLoss;
+
+  /// One row of the league table as a screen reader says it, in place of reading the grid cell by cell. difference is signed: +4, -2, 0.
+  ///
+  /// In ar, this message translates to:
+  /// **'{position}. {team}. النقاط {points}. لعب {played}، فاز {won}، تعادل {drawn}، خسر {lost}، فارق الأهداف {difference}.'**
+  String standingsRowSemantics(
+    int position,
+    String team,
+    int points,
+    int played,
+    int won,
+    int drawn,
+    int lost,
+    String difference,
+  );
+
   /// No description provided for @squadTab.
   ///
   /// In ar, this message translates to:
@@ -543,6 +803,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الطول'**
   String get factHeight;
+
+  /// A player's height in centimetres; the figure stays in Western numerals.
+  ///
+  /// In ar, this message translates to:
+  /// **'{cm} سم'**
+  String playerHeightCm(int cm);
 
   /// No description provided for @factNationality.
   ///
@@ -613,7 +879,7 @@ abstract class AppLocalizations {
   /// No description provided for @tableForm.
   ///
   /// In ar, this message translates to:
-  /// **'آخر ٥'**
+  /// **'آخر 5'**
   String get tableForm;
 
   /// No description provided for @tablePlayedShort.
@@ -795,6 +1061,90 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تسلل'**
   String get statOffsides;
+
+  /// No description provided for @statYellowCards.
+  ///
+  /// In ar, this message translates to:
+  /// **'البطاقات الصفراء'**
+  String get statYellowCards;
+
+  /// No description provided for @statRedCards.
+  ///
+  /// In ar, this message translates to:
+  /// **'البطاقات الحمراء'**
+  String get statRedCards;
+
+  /// The first segment at the top of the Fixtures section: the next match, the upcoming matches and the results. Short: it shares a segmented control with matchesSegmentStandings.
+  ///
+  /// In ar, this message translates to:
+  /// **'المباريات'**
+  String get matchesSegmentFixtures;
+
+  /// The second segment at the top of the Fixtures section, which shows the league table in place.
+  ///
+  /// In ar, this message translates to:
+  /// **'الترتيب'**
+  String get matchesSegmentStandings;
+
+  /// The title of one match's own screen.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل المباراة'**
+  String get matchDetailsTitle;
+
+  /// The first segment on a match's screen: the timeline of the match and the lineups.
+  ///
+  /// In ar, this message translates to:
+  /// **'نظرة عامة'**
+  String get tabOverview;
+
+  /// The third segment on a match's screen: every event of the match as a list.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحداث'**
+  String get tabEvents;
+
+  /// The marker at the top of a match's timeline, beside the minute 0'.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافرة البداية'**
+  String get timelineKickOff;
+
+  /// No description provided for @statsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد إحصائيات مسجلة'**
+  String get statsEmpty;
+
+  /// Column head in the league table over goals for and against, shown as 31–12.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأهداف'**
+  String get tableGoals;
+
+  /// A short tag at the end of an event row for a yellow or a red card.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطاقة'**
+  String get eventTagCard;
+
+  /// A short tag at the end of an event row for a substitution.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبديل'**
+  String get eventTagSub;
+
+  /// A short tag at the end of an event row for a video review.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفار'**
+  String get eventTagVar;
+
+  /// A substitution as a screen reader says it: the player coming on, then the player going off.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخول {on} بدلًا من {off}'**
+  String substitutionSemantics(String on, String off);
 
   /// No description provided for @notificationSettings.
   ///
@@ -1306,6 +1656,18 @@ abstract class AppLocalizations {
   /// **'اذكر …{reference} عند الاستلام.'**
   String cartQuoteReference(String reference);
 
+  /// The size of one line in the bag, under the product's name.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقاس: {size}'**
+  String cartLineSize(String size);
+
+  /// Tooltip of the bag's minus button when one is left: pressing it takes the line out of the bag.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة من السلة'**
+  String get cartRemoveItem;
+
   /// No description provided for @ticketsTitle.
   ///
   /// In ar, this message translates to:
@@ -1527,6 +1889,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'العضوية'**
   String get membershipTitle;
+
+  /// A tag on the membership tier the supporter already holds.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطتك الحالية'**
+  String get membershipCurrentTier;
 
   /// No description provided for @membershipChangeOrRenew.
   ///
@@ -1935,6 +2303,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يمكنك لصق الرابط كاملًا إن كان أسهل'**
   String get resetPasswordPasteHint;
+
+  /// Sign in with Apple button title. Apple allows only its own titles, so each language uses Apple's own wording for 'Continue with Apple' (from Apple's localized Sign in with Apple JS buttons). 'Apple' is never translated or transliterated.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستمرار باستخدام Apple'**
+  String get socialContinueWithApple;
+
+  /// Sign in with Google button title, in Google's own wording for 'Continue with Google' (from Google's localized branding guidelines). 'Google' is never translated or transliterated.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتابعة باستخدام حساب Google'**
+  String get socialContinueWithGoogle;
+
+  /// Short word on the divider between the email form and the Apple and Google buttons
+  ///
+  /// In ar, this message translates to:
+  /// **'أو'**
+  String get socialDividerOr;
+
+  /// Shown when a social button is tapped in a build compiled without the Firebase settings. provider is 'Apple' or 'Google'.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول باستخدام {provider} غير متاح في هذا الإصدار من التطبيق بعد. يمكنك استخدام بريدك الإلكتروني بدلًا من ذلك.'**
+  String socialSignInNotInThisBuild(String provider);
+
+  /// Shown when the server or the provider is not set up for social sign-in yet. Not a fault, and retrying will not help. provider is 'Apple' or 'Google'.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول باستخدام {provider} غير متاح بعد. يمكنك استخدام بريدك الإلكتروني بدلًا من ذلك.'**
+  String socialSignInUnavailable(String provider);
+
+  /// Shown when the server could not verify the sign-in. provider is 'Apple' or 'Google'.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر التحقق من تسجيل دخولك باستخدام {provider}. حاول مرة أخرى.'**
+  String socialSignInInvalidToken(String provider);
+
+  /// Shown when a new account would have no email address because the provider shared none. Any address the provider relays is fine; it is not asking for a personal one. provider is 'Apple' or 'Google'.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يشارك حسابك في {provider} عنوان بريد إلكتروني، ونحتاج إليه لإنشاء حسابك. حاول مرة أخرى واسمح بمشاركته، أو أنشئ حسابًا باستخدام بريدك الإلكتروني.'**
+  String socialSignInEmailRequired(String provider);
+
+  /// Shown when the account exists but may not sign in (suspended or deleted). Deliberately says no more than that.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن تسجيل الدخول إلى هذا الحساب. إذا كنت تعتقد أن هذا خطأ، فتواصل مع النادي.'**
+  String get socialSignInAccountUnavailable;
+
+  /// Shown when the email address is already used with the other provider
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان البريد الإلكتروني هذا مرتبط بطريقة تسجيل دخول أخرى. جرّب تلك الطريقة بدلًا من ذلك.'**
+  String get socialSignInDifferentMethod;
+
+  /// Any other social sign-in failure. provider is 'Apple' or 'Google'.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يكتمل تسجيل الدخول باستخدام {provider}. حاول مرة أخرى.'**
+  String socialSignInFailed(String provider);
+
+  /// Shown when the server could not reach the provider for a moment (a temporary outage, not missing configuration). Retrying shortly should work. provider is 'Apple' or 'Google'.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إكمال تسجيل الدخول باستخدام {provider} الآن. حاول مرة أخرى بعد قليل.'**
+  String socialSignInTryAgainShortly(String provider);
 }
 
 class _AppLocalizationsDelegate

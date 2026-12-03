@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The page the intro plays on: the launch window and the intro's first frame are this
+         colour, so the system splash runs on into the show without a flash. White by day,
+         as the club's first app's launch screen was. Keep in step with
+         IntroPalette.groundFor in lib/features/intro/intro_scene.dart. -->
+    <color name="launch_ground">#FFFFFFFF</color>
+</resources>

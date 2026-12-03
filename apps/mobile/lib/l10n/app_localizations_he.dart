@@ -39,6 +39,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get sectionImagery => 'תמונות המועדון';
 
   @override
+  String get sectionWorld => 'זרקורים וטיפו';
+
+  @override
+  String get showcaseTurnCards => 'הפכו את הכרטיסים';
+
+  @override
   String get stateLoading => 'טוען';
 
   @override
@@ -132,6 +138,113 @@ class AppLocalizationsHe extends AppLocalizations {
   String get newsTab => 'חדשות';
 
   @override
+  String get homeTab => 'בית';
+
+  @override
+  String get fixturesTab => 'משחקים';
+
+  @override
+  String get videosTab => 'וידאו';
+
+  @override
+  String get videosEmpty => 'אין סרטונים עדיין';
+
+  @override
+  String get videoPlay => 'הפעלה';
+
+  @override
+  String get videoPause => 'השהיה';
+
+  @override
+  String get videoReplay => 'הפעלה מחדש';
+
+  @override
+  String get videoSeek => 'מיקום בסרטון';
+
+  @override
+  String get videoLoading => 'הסרטון נטען';
+
+  @override
+  String get videoPlaybackError =>
+      'לא ניתן להפעיל את הסרטון כרגע. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String videoHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count שעות',
+      two: 'שעתיים',
+      one: 'שעה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count דקות',
+      two: 'שתי דקות',
+      one: 'דקה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count שניות',
+      two: 'שתי שניות',
+      one: 'שנייה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoDurationPair(String first, String second) {
+    return '$first, $second';
+  }
+
+  @override
+  String videoPositionOf(String elapsed, String total) {
+    return '$elapsed מתוך $total';
+  }
+
+  @override
+  String get moreTab => 'עוד';
+
+  @override
+  String get moreClose => 'סגירה';
+
+  @override
+  String get settingsTitle => 'הגדרות';
+
+  @override
+  String get settingsLanguageDevice => 'שפת המכשיר';
+
+  @override
+  String get settingsAppearance => 'מראה';
+
+  @override
+  String get settingsThemeSystem => 'לפי המכשיר';
+
+  @override
+  String get settingsNotificationsSignIn => 'התחברו כדי לבחור התראות';
+
+  @override
+  String get fanPageTitle => 'דף האוהדים';
+
+  @override
+  String get sakhninJuniorTitle => 'סכנין ג׳וניור';
+
+  @override
+  String get sakhninJuniorNotOpenYet => 'סכנין ג׳וניור עדיין לא נפתח';
+
+  @override
   String get newsEmpty => 'אין חדשות עדיין';
 
   @override
@@ -151,7 +264,14 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String daysAgo(int count) {
-    return 'לפני $count ימים';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפני $count ימים',
+      two: 'לפני יומיים',
+      one: 'לפני יום',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -203,6 +323,98 @@ class AppLocalizationsHe extends AppLocalizations {
   String get unitSeconds => 'שניות';
 
   @override
+  String get unitPoints => 'נקודות';
+
+  @override
+  String countdownKickoffIn(String time) {
+    return 'שריקת הפתיחה בעוד $time';
+  }
+
+  @override
+  String countdownDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ימים',
+      two: 'יומיים',
+      one: 'יום אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count שעות',
+      two: 'שעתיים',
+      one: 'שעה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count דקות',
+      one: 'דקה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get countdownUnderAMinute => 'פחות מדקה';
+
+  @override
+  String countdownPair(String first, String second) {
+    return '$first, $second';
+  }
+
+  @override
+  String get actionMatchDetails => 'פרטי המשחק';
+
+  @override
+  String matchLiveMinute(int minute) {
+    return 'דקה $minute';
+  }
+
+  @override
+  String scorelineSemantics(
+    String home,
+    int homeScore,
+    String away,
+    int awayScore,
+  ) {
+    return '$home $homeScore, $away $awayScore';
+  }
+
+  @override
+  String get resultWin => 'ניצחון';
+
+  @override
+  String get resultDraw => 'תיקו';
+
+  @override
+  String get resultLoss => 'הפסד';
+
+  @override
+  String standingsRowSemantics(
+    int position,
+    String team,
+    int points,
+    int played,
+    int won,
+    int drawn,
+    int lost,
+    String difference,
+  ) {
+    return '$position. $team. נקודות: $points. משחקים $played, ניצחונות $won, תיקו $drawn, הפסדים $lost, הפרש שערים $difference.';
+  }
+
+  @override
   String get squadTab => 'הסגל';
 
   @override
@@ -234,6 +446,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get factHeight => 'גובה';
+
+  @override
+  String playerHeightCm(int cm) {
+    return '$cm ס״מ';
+  }
 
   @override
   String get factNationality => 'לאום';
@@ -362,6 +579,50 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get statOffsides => 'נבדלים';
+
+  @override
+  String get statYellowCards => 'כרטיסים צהובים';
+
+  @override
+  String get statRedCards => 'כרטיסים אדומים';
+
+  @override
+  String get matchesSegmentFixtures => 'משחקים';
+
+  @override
+  String get matchesSegmentStandings => 'טבלה';
+
+  @override
+  String get matchDetailsTitle => 'פרטי המשחק';
+
+  @override
+  String get tabOverview => 'סקירה';
+
+  @override
+  String get tabEvents => 'אירועים';
+
+  @override
+  String get timelineKickOff => 'שריקת הפתיחה';
+
+  @override
+  String get statsEmpty => 'לא נרשמו נתונים סטטיסטיים';
+
+  @override
+  String get tableGoals => 'שערים';
+
+  @override
+  String get eventTagCard => 'כרטיס';
+
+  @override
+  String get eventTagSub => 'חילוף';
+
+  @override
+  String get eventTagVar => 'VAR';
+
+  @override
+  String substitutionSemantics(String on, String off) {
+    return '$on נכנס במקום $off';
+  }
 
   @override
   String get notificationSettings => 'התראות';
@@ -642,6 +903,14 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String cartLineSize(String size) {
+    return 'מידה: $size';
+  }
+
+  @override
+  String get cartRemoveItem => 'הסרה מהסל';
+
+  @override
   String get ticketsTitle => 'כרטיסים';
 
   @override
@@ -761,6 +1030,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get membershipTitle => 'מנוי';
+
+  @override
+  String get membershipCurrentTier => 'המסלול שלך';
 
   @override
   String get membershipChangeOrRenew => 'שינוי או חידוש';
@@ -992,4 +1264,51 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get resetPasswordPasteHint =>
       'אפשר להדביק את הקישור המלא, אם זה נוח יותר';
+
+  @override
+  String get socialContinueWithApple => 'המשך עם Apple';
+
+  @override
+  String get socialContinueWithGoogle => 'המשך באמצעות חשבון Google';
+
+  @override
+  String get socialDividerOr => 'או';
+
+  @override
+  String socialSignInNotInThisBuild(String provider) {
+    return 'התחברות באמצעות $provider עדיין לא זמינה בגרסה הזו של האפליקציה. אפשר להתחבר עם כתובת הדוא״ל במקום.';
+  }
+
+  @override
+  String socialSignInUnavailable(String provider) {
+    return 'התחברות באמצעות $provider עדיין לא זמינה. אפשר להתחבר עם כתובת הדוא״ל במקום.';
+  }
+
+  @override
+  String socialSignInInvalidToken(String provider) {
+    return 'לא הצלחנו לאמת את ההתחברות באמצעות $provider. נסו שוב.';
+  }
+
+  @override
+  String socialSignInEmailRequired(String provider) {
+    return 'חשבון ה-$provider שלכם לא שיתף כתובת דוא״ל, ואנחנו צריכים אותה כדי ליצור את החשבון. נסו שוב ואשרו את שיתוף הכתובת, או הירשמו עם כתובת הדוא״ל.';
+  }
+
+  @override
+  String get socialSignInAccountUnavailable =>
+      'אי אפשר להתחבר לחשבון הזה. אם נראה לכם שזו טעות, פנו למועדון.';
+
+  @override
+  String get socialSignInDifferentMethod =>
+      'כתובת הדוא״ל הזו כבר משויכת לשיטת התחברות אחרת. נסו להתחבר בשיטה ההיא.';
+
+  @override
+  String socialSignInFailed(String provider) {
+    return 'ההתחברות באמצעות $provider לא הושלמה. נסו שוב.';
+  }
+
+  @override
+  String socialSignInTryAgainShortly(String provider) {
+    return 'לא הצלחנו להשלים את ההתחברות באמצעות $provider כרגע. נסו שוב בעוד רגע.';
+  }
 }

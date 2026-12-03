@@ -5,7 +5,9 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
+import '../../../design_system/floodlight.dart';
 import '../../../design_system/motion.dart';
+import '../../../design_system/section_heading.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
@@ -118,7 +120,10 @@ class _NotificationSettingsScreenState
     final colours = theme.extension<SakhninColours>()!;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.notificationSettings)),
+      appBar: AppBar(
+        title: Text(l10n.notificationSettings),
+        flexibleSpace: const LitField(depth: 0.4),
+      ),
       body: Builder(
         builder: (context) {
           if (_loading) {
@@ -204,9 +209,6 @@ class _NotificationSettingsScreenState
                 title: l10n.quietHoursSection,
                 children: [
                   ListTile(
-                    contentPadding: const EdgeInsetsDirectional.symmetric(
-                      horizontal: SakhninTokens.space4,
-                    ),
                     leading: Icon(
                       Icons.bedtime_outlined,
                       color: colours.onSurfaceMuted,
@@ -233,12 +235,16 @@ class _NotificationSettingsScreenState
   }
 }
 
-/// A titled group of rows on one raised panel.
+/// A titled group of rows on one card, divided as seat rows.
 ///
 /// The rows used to run down the page as one undifferentiated column with headings floating
 /// between them, so "Offers and promotions" sat visually inside the same block as the match
 /// alerts. Grouping is the whole information design of a settings screen: which switches
 /// belong together, and which one is the marketing consent.
+///
+/// The heading is the app's shared one, its seat-row rule running to the edge, and the
+/// group is the theme's own card: the same grouped surface as the account list, rather than
+/// a panel with an outline and a fill of its own that nothing else in the app uses.
 class _Section extends StatelessWidget {
   const _Section({
     required this.title,
@@ -255,7 +261,7 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colours = theme.extension<SakhninColours>()!;
+    final colours = SakhninColours.of(context);
     final description = this.description;
 
     return Entrance(
@@ -263,57 +269,32 @@ class _Section extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsetsDirectional.only(bottom: SakhninTokens.space6),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              // Indented to the panel's own text, so the heading sits over its column.
-              padding: const EdgeInsetsDirectional.only(
-                start: SakhninTokens.space4,
-                end: SakhninTokens.space4,
-                bottom: SakhninTokens.space2,
+            SectionHeading(title),
+            if (description != null) ...[
+              const SizedBox(height: SakhninTokens.space1),
+              Text(
+                description,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colours.onSurfaceMuted,
+                ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: theme.textTheme.titleMedium),
-                  if (description != null) ...[
-                    const SizedBox(height: SakhninTokens.space1),
-                    Text(
-                      description,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colours.onSurfaceMuted,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            // A Material, not a decorated Container: a ListTile paints its tap splash on
-            // the nearest Material ancestor, and an opaque Container in between leaves
-            // the rows with working switches and no visible press at all. The shape
-            // carries the border, and the clip keeps the first and last rows' splashes
-            // inside the rounded corners rather than painting over them.
-            Material(
-              color: colours.surfaceRaised,
-              shape: RoundedRectangleBorder(
-                side: BorderSide(color: colours.border),
-                borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
-              ),
+            ],
+            const SizedBox(height: SakhninTokens.space3),
+            // A Card is a Material, so each row's press splash has somewhere to paint (an
+            // opaque Container in between would leave working switches with no visible
+            // press), and the clip keeps the first and last rows' splashes inside its
+            // rounded corners.
+            Card(
+              margin: EdgeInsets.zero,
               clipBehavior: Clip.antiAlias,
-              child: Column(
-                children: [
-                  for (final (i, row) in children.indexed) ...[
-                    if (i > 0)
-                      // Indented past the label so the rows read as one group rather than
-                      // as separate boxes. `Divider` resolves its indents directionally.
-                      const Divider(
-                        height: 1,
-                        indent: SakhninTokens.space4,
-                        endIndent: SakhninTokens.space4,
-                      ),
-                    row,
-                  ],
-                ],
+              child: SeatRows(
+                // From where the words start, so the rows read as one group rather than as
+                // separate boxes.
+                indent: SakhninTokens.space4,
+                endIndent: SakhninTokens.space4,
+                children: children,
               ),
             ),
           ],
@@ -384,9 +365,6 @@ class _Toggle extends StatelessWidget {
       title: Text(label, style: Theme.of(context).textTheme.bodyLarge),
       value: value,
       onChanged: onChanged,
-      contentPadding: const EdgeInsetsDirectional.symmetric(
-        horizontal: SakhninTokens.space4,
-      ),
       // The whole row is the target, not just the switch.
       dense: false,
     );

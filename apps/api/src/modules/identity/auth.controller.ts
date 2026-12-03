@@ -12,6 +12,7 @@ import type { Request } from 'express';
 import { Public, CurrentUser, type AuthenticatedUser } from '@/shared/authz/authz.decorators';
 import { AuthService } from './auth.service';
 import { PasswordResetService } from './password-reset.service';
+import { SocialSignInService } from './social-sign-in.service';
 import type { SessionContext } from './token.service';
 import {
   ForgotPasswordDto,
@@ -19,6 +20,7 @@ import {
   LoginDto,
   RefreshDto,
   RegisterDto,
+  SocialSignInDto,
   TokenResponseDto,
   VerifyEmailDto,
 } from './dto/auth.dto';
@@ -54,6 +56,7 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly passwordReset: PasswordResetService,
+    private readonly social: SocialSignInService,
   ) {}
 
   private contextOf(req: Request): SessionContext {
@@ -151,6 +154,29 @@ export class AuthController {
   @ApiOkResponse({ type: TokenResponseDto })
   async login(@Body() dto: LoginDto, @Req() req: Request): Promise<TokenResponseDto> {
     return this.auth.login(dto, this.contextOf(req));
+  }
+
+  @Post('social')
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Sign in with Google or Apple',
+    description:
+      'Exchanges a Firebase ID token, once, for the same token pair POST /auth/login returns. ' +
+      'Creates the account on first use, or links the provider to an existing account whose ' +
+      'address the provider has verified. SOCIAL_SIGN_IN_UNAVAILABLE (503) when no Firebase ' +
+      'project is configured; INVALID_SOCIAL_TOKEN (401) for a token that does not verify; ' +
+      'SOCIAL_EMAIL_REQUIRED (422) when a new account would have neither an email address nor ' +
+      'a phone number; AUTHENTICATION_REQUIRED (401) for a suspended or deleted account, as ' +
+      'login answers.',
+  })
+  @ApiOkResponse({ type: TokenResponseDto })
+  async socialSignIn(
+    @Body() dto: SocialSignInDto,
+    @Req() req: Request,
+  ): Promise<TokenResponseDto> {
+    return this.social.signIn(dto, this.contextOf(req));
   }
 
   @Post('refresh')

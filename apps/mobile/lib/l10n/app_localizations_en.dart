@@ -39,6 +39,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sectionImagery => 'Club imagery';
 
   @override
+  String get sectionWorld => 'Floodlight & Tifo';
+
+  @override
+  String get showcaseTurnCards => 'Turn the cards';
+
+  @override
   String get stateLoading => 'Loading';
 
   @override
@@ -133,6 +139,111 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newsTab => 'News';
 
   @override
+  String get homeTab => 'Home';
+
+  @override
+  String get fixturesTab => 'Fixtures';
+
+  @override
+  String get videosTab => 'Videos';
+
+  @override
+  String get videosEmpty => 'No videos yet';
+
+  @override
+  String get videoPlay => 'Play';
+
+  @override
+  String get videoPause => 'Pause';
+
+  @override
+  String get videoReplay => 'Play again';
+
+  @override
+  String get videoSeek => 'Playback position';
+
+  @override
+  String get videoLoading => 'Loading the video';
+
+  @override
+  String get videoPlaybackError =>
+      'This video won\'t play right now. Check your connection, then try again.';
+
+  @override
+  String videoHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seconds',
+      one: '1 second',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String videoDurationPair(String first, String second) {
+    return '$first, $second';
+  }
+
+  @override
+  String videoPositionOf(String elapsed, String total) {
+    return '$elapsed of $total';
+  }
+
+  @override
+  String get moreTab => 'More';
+
+  @override
+  String get moreClose => 'Close';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsLanguageDevice => 'Device language';
+
+  @override
+  String get settingsAppearance => 'Appearance';
+
+  @override
+  String get settingsThemeSystem => 'Match the device';
+
+  @override
+  String get settingsNotificationsSignIn =>
+      'Sign in to choose your notifications';
+
+  @override
+  String get fanPageTitle => 'Fan Page';
+
+  @override
+  String get sakhninJuniorTitle => 'Sakhnin Junior';
+
+  @override
+  String get sakhninJuniorNotOpenYet => 'Sakhnin Junior is not open yet';
+
+  @override
   String get newsEmpty => 'No news yet';
 
   @override
@@ -152,7 +263,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String daysAgo(int count) {
-    return '$count days ago';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -186,22 +303,112 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matchCancelled => 'Cancelled';
 
   @override
-  String get sectionFixtures => 'Fixtures';
+  String get sectionFixtures => 'Upcoming';
 
   @override
   String get sectionResults => 'Results';
 
   @override
-  String get unitDays => 'days';
+  String get unitDays => 'Days';
 
   @override
-  String get unitHours => 'hrs';
+  String get unitHours => 'Hrs';
 
   @override
-  String get unitMinutes => 'min';
+  String get unitMinutes => 'Min';
 
   @override
-  String get unitSeconds => 'sec';
+  String get unitSeconds => 'Sec';
+
+  @override
+  String get unitPoints => 'points';
+
+  @override
+  String countdownKickoffIn(String time) {
+    return 'Kick-off in $time';
+  }
+
+  @override
+  String countdownDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String countdownMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get countdownUnderAMinute => 'less than a minute';
+
+  @override
+  String countdownPair(String first, String second) {
+    return '$first, $second';
+  }
+
+  @override
+  String get actionMatchDetails => 'Match details';
+
+  @override
+  String matchLiveMinute(int minute) {
+    return 'Minute $minute';
+  }
+
+  @override
+  String scorelineSemantics(
+    String home,
+    int homeScore,
+    String away,
+    int awayScore,
+  ) {
+    return '$home $homeScore, $away $awayScore';
+  }
+
+  @override
+  String get resultWin => 'Won';
+
+  @override
+  String get resultDraw => 'Drawn';
+
+  @override
+  String get resultLoss => 'Lost';
+
+  @override
+  String standingsRowSemantics(
+    int position,
+    String team,
+    int points,
+    int played,
+    int won,
+    int drawn,
+    int lost,
+    String difference,
+  ) {
+    return '$position. $team. $points points. Played $played, won $won, drawn $drawn, lost $lost, goal difference $difference.';
+  }
 
   @override
   String get squadTab => 'Squad';
@@ -235,6 +442,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get factHeight => 'Height';
+
+  @override
+  String playerHeightCm(int cm) {
+    return '$cm cm';
+  }
 
   @override
   String get factNationality => 'Nationality';
@@ -363,6 +575,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statOffsides => 'Offsides';
+
+  @override
+  String get statYellowCards => 'Yellow cards';
+
+  @override
+  String get statRedCards => 'Red cards';
+
+  @override
+  String get matchesSegmentFixtures => 'Fixtures';
+
+  @override
+  String get matchesSegmentStandings => 'Standings';
+
+  @override
+  String get matchDetailsTitle => 'Match details';
+
+  @override
+  String get tabOverview => 'Overview';
+
+  @override
+  String get tabEvents => 'Events';
+
+  @override
+  String get timelineKickOff => 'Kick-off';
+
+  @override
+  String get statsEmpty => 'No statistics recorded';
+
+  @override
+  String get tableGoals => 'Goals';
+
+  @override
+  String get eventTagCard => 'Card';
+
+  @override
+  String get eventTagSub => 'Sub';
+
+  @override
+  String get eventTagVar => 'VAR';
+
+  @override
+  String substitutionSemantics(String on, String off) {
+    return '$on on for $off';
+  }
 
   @override
   String get notificationSettings => 'Notifications';
@@ -560,7 +816,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shopSoldOut => 'Sold out';
 
   @override
-  String get shopSizeLabel => 'Size';
+  String get shopSizeLabel => 'Select size';
 
   @override
   String get shopChooseSize => 'Choose a size';
@@ -569,11 +825,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shopAdding => 'Adding…';
 
   @override
-  String get shopAddToBasket => 'Add to basket';
+  String get shopAddToBasket => 'Add to bag';
 
   @override
   String shopAddedToBasket(String size) {
-    return '$size added to your basket';
+    return '$size added to your bag';
   }
 
   @override
@@ -591,21 +847,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Orders are collected at the ground. There is no delivery.';
 
   @override
-  String get cartTitle => 'Basket';
+  String get cartTitle => 'Bag';
 
   @override
   String cartWithCount(int count) {
-    return 'Basket ($count)';
+    return 'Bag ($count)';
   }
 
   @override
-  String get cartEmpty => 'Your basket is empty';
+  String get cartEmpty => 'Your bag is empty';
 
   @override
   String get cartEmptyHint => 'Anything you add is kept for you.';
 
   @override
-  String get cartErrorLoad => 'Your basket could not be loaded.';
+  String get cartErrorLoad => 'Your bag could not be loaded.';
 
   @override
   String get cartSubtotal => 'Subtotal';
@@ -625,10 +881,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldDiscountCode => 'Discount code';
 
   @override
-  String get cartSignInToPay => 'Sign in to pay. Your basket will be waiting.';
+  String get cartSignInToPay => 'Sign in to pay. Your bag will be waiting.';
 
   @override
-  String get cartFixBasket => 'Fix your basket to continue';
+  String get cartFixBasket => 'Fix your bag to continue';
 
   @override
   String cartPayAmount(String amount) {
@@ -646,6 +902,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String cartQuoteReference(String reference) {
     return 'Quote …$reference when you collect.';
   }
+
+  @override
+  String cartLineSize(String size) {
+    return 'Size: $size';
+  }
+
+  @override
+  String get cartRemoveItem => 'Remove from bag';
 
   @override
   String get ticketsTitle => 'Tickets';
@@ -771,6 +1035,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get membershipTitle => 'Membership';
+
+  @override
+  String get membershipCurrentTier => 'Your plan';
 
   @override
   String get membershipChangeOrRenew => 'Change or renew';
@@ -1003,4 +1270,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetPasswordPasteHint => 'Paste the whole link if that is easier';
+
+  @override
+  String get socialContinueWithApple => 'Continue with Apple';
+
+  @override
+  String get socialContinueWithGoogle => 'Continue with Google';
+
+  @override
+  String get socialDividerOr => 'or';
+
+  @override
+  String socialSignInNotInThisBuild(String provider) {
+    return 'Signing in with $provider isn’t available in this version of the app yet. You can use your email address instead.';
+  }
+
+  @override
+  String socialSignInUnavailable(String provider) {
+    return 'Signing in with $provider isn’t available yet. You can use your email address instead.';
+  }
+
+  @override
+  String socialSignInInvalidToken(String provider) {
+    return 'We couldn’t confirm your $provider sign-in. Please try again.';
+  }
+
+  @override
+  String socialSignInEmailRequired(String provider) {
+    return 'Your $provider account didn’t share an email address, and we need one to create your account. Try again and allow it to share one, or create an account with your email address.';
+  }
+
+  @override
+  String get socialSignInAccountUnavailable =>
+      'This account can’t be signed in to. If you think that’s a mistake, contact the club.';
+
+  @override
+  String get socialSignInDifferentMethod =>
+      'This email address is already linked to a different way of signing in. Try that one instead.';
+
+  @override
+  String socialSignInFailed(String provider) {
+    return 'Signing in with $provider didn’t work. Please try again.';
+  }
+
+  @override
+  String socialSignInTryAgainShortly(String provider) {
+    return 'We couldn’t finish signing you in with $provider just now. Please try again in a moment.';
+  }
 }

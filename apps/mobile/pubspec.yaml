@@ -24,6 +24,20 @@ dependencies:
   uuid: ^4.6.0
   qr_flutter: ^4.1.0
 
+  # Social sign-in only. Firebase Auth is kept as the upstream identity provider for
+  # Google and Apple so supporters who signed in that way in the old app keep their
+  # accounts (ARCHITECTURE.md §8.1, ADR-005). Its ID token is exchanged once at
+  # /auth/social and Firebase is signed out straight afterwards, so nothing else in the
+  # app may come to depend on it. Configured from --dart-define values, not from
+  # google-services.json — see README.md § Social sign-in.
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  google_sign_in: ^7.2.0
+
+  # The Videos tab. The Flutter team's own player, on the platforms' native ones (ExoPlayer,
+  # AVPlayer), so MP4 and HLS both play without a codec of our own to maintain.
+  video_player: ^2.14.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

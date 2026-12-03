@@ -7,7 +7,12 @@ import 'design_system/app_theme.dart';
 import 'features/auth/data/auth_controller.dart';
 import 'features/auth/presentation/sign_in_screen.dart';
 import 'features/home/presentation/home_screen.dart';
+import 'features/intro/launch_intro.dart';
+import 'features/settings/data/app_preferences.dart';
 import 'l10n/app_localizations.dart';
+
+export 'features/settings/data/app_preferences.dart'
+    show localeProvider, themeModeProvider;
 
 void main() {
   // A release build with no --dart-define=API_URL points at loopback, and every request
@@ -64,22 +69,9 @@ class _MisconfiguredBuild extends StatelessWidget {
 /// behavioural decision, not a cosmetic list.
 const supportedLocales = <Locale>[Locale('ar'), Locale('he'), Locale('en')];
 
-/// Build-time locale override, for the RTL screenshot sweep.
-///
-///   flutter drive --dart-define=LOCALE_OVERRIDE=ar ...
-///
-/// Empty in every normal build, so this cannot affect a real one. It exists because
-/// verifying Arabic and Hebrew layout has to be repeatable — the alternative is changing
-/// the simulator's language by hand and hoping to remember to change it back.
-const _localeOverride = String.fromEnvironment('LOCALE_OVERRIDE');
-
-/// Locale override. Null means "follow the device".
-final localeProvider = StateProvider<Locale?>(
-  (ref) => _localeOverride.isEmpty ? null : Locale(_localeOverride),
-);
-
-/// Theme override. Null means "follow the system".
-final themeModeProvider = StateProvider<ThemeMode>((ref) => ThemeMode.system);
+// The language and theme overrides (`localeProvider`, `themeModeProvider`) live with the
+// settings that change them, in features/settings/data/app_preferences.dart, which also
+// keeps them between launches. They are re-exported above for code that reads them here.
 
 class SakhninApp extends ConsumerWidget {
   const SakhninApp({super.key});
@@ -128,6 +120,10 @@ class SakhninApp extends ConsumerWidget {
 /// `AuthUnknown` renders a splash rather than the sign-in screen. On cold start we do not
 /// yet know whether the stored token still works, and showing the sign-in form before
 /// finding out would flash it at an already-signed-in supporter on every launch.
+///
+/// The splash is the launch intro, laid over whichever screen comes first. It plays while
+/// the session restores and then lands its crest on the shell's header crest, or
+/// crossfades into the sign-in screen, which has none.
 class _RootScreen extends ConsumerStatefulWidget {
   const _RootScreen();
 
@@ -138,27 +134,38 @@ class _RootScreen extends ConsumerStatefulWidget {
 class _RootScreenState extends ConsumerState<_RootScreen> {
   bool _browsingAsGuest = false;
 
+  /// On the shell's header crest, so the intro can find where its crest lands.
+  final _headerCrest = GlobalKey(debugLabel: 'header crest');
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(authControllerProvider);
 
-    return switch (state) {
+    final screen = switch (state) {
       AuthUnknown() => const _Splash(),
       AuthSignedOut() when _browsingAsGuest => HomeScreen(
+        crestKey: _headerCrest,
         onSignIn: () => setState(() => _browsingAsGuest = false),
       ),
       AuthSignedOut() => SignInScreen(
         onContinueAsGuest: () => setState(() => _browsingAsGuest = true),
       ),
-      AuthSignedIn() => const HomeScreen(),
+      AuthSignedIn() => HomeScreen(crestKey: _headerCrest),
     };
+
+    return LaunchIntro(
+      ready: state is! AuthUnknown,
+      crestTarget: screen is HomeScreen ? _headerCrest : null,
+      child: screen,
+    );
   }
 }
 
+/// Beneath the launch intro while the session is unknown: the bare page. The intro is the
+/// splash; this is only what it uncovers if it is ever gone first.
 class _Splash extends StatelessWidget {
   const _Splash();
 
   @override
-  Widget build(BuildContext context) =>
-      const Scaffold(body: Center(child: CircularProgressIndicator()));
+  Widget build(BuildContext context) => const Scaffold();
 }

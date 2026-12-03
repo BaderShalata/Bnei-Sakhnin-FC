@@ -9,6 +9,7 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
+import '../../../design_system/floodlight.dart';
 import '../../../design_system/motion.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
@@ -63,7 +64,10 @@ class _WalletScreenState extends ConsumerState<WalletScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.ticketsMyTickets)),
+      appBar: AppBar(
+        title: Text(l10n.ticketsMyTickets),
+        flexibleSpace: const LitField(depth: 0.4),
+      ),
       body: Builder(
         builder: (context) {
           if (_loading) return const _WalletSkeleton();
@@ -126,7 +130,18 @@ const double _qrPanelBorder = 1;
 double _qrSize(double panelWidth) =>
     min(panelWidth - SakhninTokens.space4 * 2 - _qrPanelBorder * 2, _qrMaxSize);
 
+/// A ticket's corners: the radius the tokens reserve for ticket cards, so a ticket reads as
+/// the object it stands in for rather than as one more card on the page.
+final _ticketShape = RoundedRectangleBorder(
+  borderRadius: BorderRadius.circular(SakhninTokens.radiusXl),
+);
+
 /// One ticket, in the order a gate needs it: when, where you stand, then the code.
+///
+/// Cut like a match ticket: a lit stub carrying the date, the kick-off and the ticket type,
+/// over a white body holding the code. The stub is the club's red because a ticket is the
+/// one thing this screen is about; the code stays black on white below it, because that is
+/// what the gate's scanner reads.
 ///
 /// The date and the stand are set large because they are what a steward reads off a phone
 /// held out at arm's length while a queue waits behind it.
@@ -176,100 +191,138 @@ class _TicketCardState extends ConsumerState<_TicketCard> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colours = theme.extension<SakhninColours>()!;
-    final materialL10n = MaterialLocalizations.of(context);
     final l10n = AppLocalizations.of(context)!;
     final ticket = widget.ticket;
-    // Stored as UTC; a gate cares about the time on the clock above it.
-    final kickoff = ticket.kickoffAt.toLocal();
 
     return Card(
       margin: const EdgeInsetsDirectional.only(bottom: SakhninTokens.space4),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      shape: _ticketShape,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _TicketStub(ticket: ticket),
+          Padding(
+            padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Text(
-                    // Formatted by MaterialLocalizations rather than assembled here: the
-                    // order of day and month is not the same in every locale this app
-                    // ships, and a ticket for the wrong day is not a cosmetic error.
-                    materialL10n.formatMediumDate(kickoff),
-                    style: theme.textTheme.titleLarge,
-                  ),
-                ),
-                const SizedBox(width: SakhninTokens.space3),
+                _QrPanel(token: ticket.token),
+                const SizedBox(height: SakhninTokens.space3),
                 Text(
-                  materialL10n.formatTimeOfDay(
-                    TimeOfDay.fromDateTime(kickoff),
-                    alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(
-                      context,
-                    ),
-                  ),
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                  l10n.ticketShowAtGate,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colours.onSurfaceMuted,
                   ),
                 ),
+                const SizedBox(height: SakhninTokens.space1),
+                Text(
+                  // Said plainly, because a supporter who screenshots this and closes the
+                  // app will be turned away otherwise.
+                  l10n.ticketCodeRefreshes,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colours.onSurfaceMuted,
+                  ),
+                ),
+                // Debug builds only, deliberately. The pass flow is built and reachable, but
+                // it cannot succeed until the club's Apple certificate and Google issuer
+                // account exist — and a supporter-facing button that only ever says "not
+                // available yet" reads as broken software. It flips on for everyone by
+                // deleting this guard, the same way the design-system row does.
+                if (kDebugMode) ...[
+                  const SizedBox(height: SakhninTokens.space3),
+                  OutlinedButton.icon(
+                    onPressed: _requestingPass ? null : _addToWallet,
+                    icon: const Icon(Icons.account_balance_wallet_outlined),
+                    label: Text(l10n.walletAddToPhone),
+                  ),
+                ],
               ],
             ),
-            const SizedBox(height: SakhninTokens.space3),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Container(
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The ticket's stub: when, and which ticket, on the lit field.
+///
+/// Built in the field's theme, so the date and the time are the field's white without this
+/// widget choosing it, and the ticket type is held up the way the field holds up its
+/// buttons — a white card with the field's red on it.
+class _TicketStub extends StatelessWidget {
+  const _TicketStub({required this.ticket});
+
+  final MyTicket ticket;
+
+  @override
+  Widget build(BuildContext context) {
+    final materialL10n = MaterialLocalizations.of(context);
+    // Stored as UTC; a gate cares about the time on the clock above it.
+    final kickoff = ticket.kickoffAt.toLocal();
+
+    return LitField(
+      seatRows: true,
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        SakhninTokens.space4,
+        SakhninTokens.space4,
+        SakhninTokens.space4,
+        SakhninTokens.space5,
+      ),
+      child: Builder(
+        builder: (context) {
+          final theme = Theme.of(context);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      // Formatted by MaterialLocalizations rather than assembled here: the
+                      // order of day and month is not the same in every locale this app
+                      // ships, and a ticket for the wrong day is not a cosmetic error.
+                      materialL10n.formatMediumDate(kickoff),
+                      style: theme.textTheme.headlineMedium,
+                    ),
+                  ),
+                  const SizedBox(width: SakhninTokens.space3),
+                  Text(
+                    materialL10n.formatTimeOfDay(
+                      TimeOfDay.fromDateTime(kickoff),
+                      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(
+                        context,
+                      ),
+                    ),
+                    style: theme.textTheme.headlineMedium,
+                  ),
+                ],
+              ),
+              const SizedBox(height: SakhninTokens.space3),
+              Container(
                 padding: const EdgeInsetsDirectional.symmetric(
                   horizontal: SakhninTokens.space3,
                   vertical: SakhninTokens.space1,
                 ),
                 decoration: BoxDecoration(
-                  color: colours.brandPrimary,
-                  borderRadius: BorderRadius.circular(SakhninTokens.radiusFull),
+                  color: theme.colorScheme.primary,
+                  // Cut like a tifo card: a small rounded tile, not a pill.
+                  borderRadius: BorderRadius.circular(SakhninTokens.radiusSm),
                 ),
                 child: Text(
                   ticket.typeName,
                   style: theme.textTheme.labelLarge?.copyWith(
-                    color: colours.brandOnPrimary,
+                    color: theme.colorScheme.onPrimary,
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: SakhninTokens.space4),
-            _QrPanel(token: ticket.token),
-            const SizedBox(height: SakhninTokens.space3),
-            Text(
-              l10n.ticketShowAtGate,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colours.onSurfaceMuted,
-              ),
-            ),
-            const SizedBox(height: SakhninTokens.space1),
-            Text(
-              // Said plainly, because a supporter who screenshots this and closes the app
-              // will be turned away otherwise.
-              l10n.ticketCodeRefreshes,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: colours.onSurfaceMuted,
-              ),
-            ),
-            // Debug builds only, deliberately. The pass flow is built and reachable, but
-            // it cannot succeed until the club's Apple certificate and Google issuer
-            // account exist — and a supporter-facing button that only ever says "not
-            // available yet" reads as broken software. It flips on for everyone by
-            // deleting this guard, the same way the design-system row does.
-            if (kDebugMode) ...[
-              const SizedBox(height: SakhninTokens.space3),
-              OutlinedButton.icon(
-                onPressed: _requestingPass ? null : _addToWallet,
-                icon: const Icon(Icons.account_balance_wallet_outlined),
-                label: Text(l10n.walletAddToPhone),
-              ),
             ],
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -357,58 +410,105 @@ class _WalletSkeleton extends StatelessWidget {
 class _TicketSkeleton extends StatelessWidget {
   const _TicketSkeleton();
 
+  static const _pitch = SakhninTokens.tifoTile + SakhninTokens.tifoGutter;
+
+  /// [cards] cards side by side, with no gutter after the last.
+  static double _span(int cards) => cards * _pitch - SakhninTokens.tifoGutter;
+
+  /// The largest run of whole cards that fits [extent], so the mask never cuts a sliver.
+  static double _wholeCards(double extent) =>
+      _span(max(1, ((extent + SakhninTokens.tifoGutter) / _pitch).floor()));
+
+  /// The stub's height: its padding, the date's line and the ticket type's tile — near
+  /// enough that the card does not jump when the ticket lands.
+  static const _stubHeight =
+      SakhninTokens.space4 +
+      SakhninTokens.space5 +
+      SakhninTokens.lineHeightHeadingLg +
+      SakhninTokens.space3 +
+      SakhninTokens.lineHeightLabelLg +
+      SakhninTokens.space2;
+
   @override
   Widget build(BuildContext context) {
+    final blank = Shimmer.baseColorOf(context);
+
+    Widget block(double width, double height) => SizedBox(
+      width: width,
+      height: height,
+      child: ColoredBox(color: blank),
+    );
+
     return Card(
       margin: const EdgeInsetsDirectional.only(bottom: SakhninTokens.space4),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
-        child: Shimmer(
-          child: Column(
+      shape: _ticketShape,
+      clipBehavior: Clip.antiAlias,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final inner = constraints.maxWidth - SakhninTokens.space4 * 2;
+          // Padding and border added back, so the placeholder reserves the panel's true
+          // outer height and the card does not jump when the real code lands.
+          final panel =
+              _qrSize(inner) + SakhninTokens.space4 * 2 + _qrPanelBorder * 2;
+          return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _bar(context, widthFactor: 0.5, height: SakhninTokens.space6),
-              const SizedBox(height: SakhninTokens.space3),
-              _bar(context, widthFactor: 0.3, height: SakhninTokens.space5),
-              const SizedBox(height: SakhninTokens.space4),
-              LayoutBuilder(
-                builder: (context, constraints) => Container(
-                  height:
-                      // Padding and border added back, so the placeholder reserves the
-                      // panel's true outer height and the card does not jump when the
-                      // real code lands.
-                      _qrSize(constraints.maxWidth) +
-                      SakhninTokens.space4 * 2 +
-                      _qrPanelBorder * 2,
-                  decoration: BoxDecoration(
-                    color: Shimmer.baseColorOf(context),
-                    borderRadius: BorderRadius.circular(SakhninTokens.radiusMd),
+              // Where the stub will be: the date's line, then the ticket type's tile, each
+              // starting on a card row.
+              SizedBox(
+                height: _stubHeight,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.all(
+                    SakhninTokens.space4,
+                  ),
+                  child: Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: Shimmer(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          block(_wholeCards(inner * 0.6), _span(3)),
+                          const SizedBox(
+                            height: _pitch + SakhninTokens.tifoGutter,
+                          ),
+                          block(_wholeCards(inner * 0.3), _span(2)),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(height: SakhninTokens.space4),
-              _bar(context, widthFactor: 0.45, height: SakhninTokens.space3),
+              Padding(
+                padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // The square that matters: a supporter opening this at a gate is
+                    // looking for where the code will be, and three text bars do not tell
+                    // them.
+                    SizedBox(
+                      height: panel,
+                      child: Center(
+                        child: Shimmer(
+                          child: block(_wholeCards(inner), _wholeCards(panel)),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: SakhninTokens.space4),
+                    Center(
+                      child: Shimmer(
+                        child: block(
+                          _wholeCards(inner * 0.45),
+                          SakhninTokens.tifoTile,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _bar(
-    BuildContext context, {
-    required double widthFactor,
-    required double height,
-  }) {
-    return FractionallySizedBox(
-      alignment: AlignmentDirectional.centerStart,
-      widthFactor: widthFactor,
-      child: Container(
-        height: height,
-        decoration: BoxDecoration(
-          color: Shimmer.baseColorOf(context),
-          borderRadius: BorderRadius.circular(SakhninTokens.radiusSm),
-        ),
+          );
+        },
       ),
     );
   }

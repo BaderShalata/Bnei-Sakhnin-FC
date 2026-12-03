@@ -9,7 +9,7 @@ import type { StorageService } from './storage.service';
 /**
  * The sweeper, against a real database.
  *
- * Storage is a stub here rather than MinIO, because the property under test is the
+ * Storage is a stub here rather than the local Silo, because the property under test is the
  * *ordering* — the row survives when the object cannot be deleted — and the only way to
  * exercise that against real storage is to break storage.
  */

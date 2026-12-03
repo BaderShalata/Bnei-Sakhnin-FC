@@ -20,11 +20,11 @@ import type { AuditService } from '@/shared/audit/audit.service';
  *
  * The seam matters: `head` is one small metadata call and `readPrefix` transfers a body, so
  * the realistic failure is exactly the one exercised here — head succeeds, the read does
- * not. Confirmed against the running stack that a *total* MinIO outage takes the milder
+ * not. Confirmed against the running stack that a *total* storage outage takes the milder
  * `head` branch, which is why that alone never exposed this.
  *
  * Storage is a stub because the property under test is what the service does with a
- * failure, and the only way to get one from real MinIO is to break it mid-request.
+ * failure, and the only way to get one from real storage is to break it mid-request.
  */
 class FakeStorage {
   readonly deleted: string[] = [];

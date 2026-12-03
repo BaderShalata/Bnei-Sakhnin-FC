@@ -13,16 +13,16 @@ abstract final class SakhninTokens {
   const SakhninTokens._();
 
   // ---- Colour ----
-  static const Color red50 = Color(0xFFFFF1F1);
-  static const Color red100 = Color(0xFFFFDCDC);
-  static const Color red200 = Color(0xFFFFB8B8);
-  static const Color red300 = Color(0xFFFF7A7A);
-  static const Color red400 = Color(0xFFFF4D4D);
-  static const Color red500 = Color(0xFFD80000);
-  static const Color red600 = Color(0xFFB00000);
-  static const Color red700 = Color(0xFF8F0000);
-  static const Color red800 = Color(0xFF6B0000);
-  static const Color red900 = Color(0xFF4A0000);
+  static const Color red50 = Color(0xFFFDF2F1);
+  static const Color red100 = Color(0xFFFADFDC);
+  static const Color red200 = Color(0xFFF4BDB7);
+  static const Color red300 = Color(0xFFEB8A80);
+  static const Color red400 = Color(0xFFE66453);
+  static const Color red500 = Color(0xFFC3291C);
+  static const Color red600 = Color(0xFFA3211A);
+  static const Color red700 = Color(0xFF821A14);
+  static const Color red800 = Color(0xFF62130F);
+  static const Color red900 = Color(0xFF430D0A);
   static const Color ink50 = Color(0xFFF7F7F8);
   static const Color ink100 = Color(0xFFE9E9EF);
   static const Color ink200 = Color(0xFFD4D4DC);
@@ -53,16 +53,33 @@ abstract final class SakhninTokens {
   static const Color formDrawDark = Color(0xFFA1A1AE);
   static const Color formLossLight = Color(0xFFC11414);
   static const Color formLossDark = Color(0xFFFF6B6B);
-  static const Color brandPrimaryLight = Color(0xFFB00000);
-  static const Color brandPrimaryDark = Color(0xFFFF4D4D);
+  static const Color brandPrimaryLight = Color(0xFFA3211A);
+  static const Color brandPrimaryDark = Color(0xFFE66453);
   static const Color brandOnPrimaryLight = Color(0xFFFFFFFF);
-  static const Color brandOnPrimaryDark = Color(0xFF4A0000);
+  static const Color brandOnPrimaryDark = Color(0xFF430D0A);
   static const Color cardYellowLight = Color(0xFFF5C518);
   static const Color cardYellowDark = Color(0xFFFFD84D);
   static const Color cardRedLight = Color(0xFFD32020);
   static const Color cardRedDark = Color(0xFFFF5A5A);
   static const Color cardOutlineLight = Color(0xFF121214);
   static const Color cardOutlineDark = Color(0xFF0E0E10);
+  static const Color standPageLight = Color(0xFFF7F7F8);
+  static const Color standPageDark = Color(0xFF0E0E10);
+  static const Color standRailLight = Color(0xFFFFFFFF);
+  static const Color standRailDark = Color(0xFF2A2A30);
+  static const Color fieldTopLight = Color(0xFFC3291C);
+  static const Color fieldTopDark = Color(0xFF821A14);
+  static const Color fieldBottomLight = Color(0xFF62130F);
+  static const Color fieldBottomDark = Color(0xFF430D0A);
+  static const Color fieldOnLight = Color(0xFFFFFFFF);
+  static const Color fieldOnDark = Color(0xFFFFFFFF);
+  static const Color fieldOnMutedLight = Color(0xFFFDF2F1);
+  static const Color fieldOnMutedDark = Color(0xFFFADFDC);
+  static const Color fieldHairlineLight = Color(0xFF430D0A);
+  static const Color fieldHairlineDark = Color(0xFFE8EEFF);
+  static const Color floodlightSheen = Color(0xFFE8EEFF);
+  static const Color floodlightBeam = Color(0xFFF5F8FF);
+  static const Color crestArt = Color(0xFFD80000);
 
   // ---- Spacing ----
   static const double space0 = 0;
@@ -104,6 +121,11 @@ abstract final class SakhninTokens {
   static const Duration durationNormal = Duration(milliseconds: 250);
   static const Duration durationSlow = Duration(milliseconds: 400);
   static const Duration durationCelebration = Duration(milliseconds: 900);
+  static const Duration durationTileTurn = Duration(milliseconds: 360);
+  static const Duration durationDigitRoll = Duration(milliseconds: 180);
+  static const Duration durationSeatGlide = Duration(milliseconds: 250);
+  static const Duration durationIntroShort = Duration(milliseconds: 1300);
+  static const Duration durationIntroFull = Duration(milliseconds: 5400);
   static const Duration durationReducedMotionCap = Duration(milliseconds: 100);
 
   // ---- Breakpoints ----
@@ -113,6 +135,34 @@ abstract final class SakhninTokens {
   static const double breakpointLg = 905;
   static const double breakpointXl = 1240;
   static const double breakpointS2xl = 1440;
+
+  // ---- Elevation ----
+  static const List<Shadow> elevation0Light = <Shadow>[];
+  static const List<Shadow> elevation1Light = <Shadow>[Shadow(color: Color(0x0F121214), offset: Offset(0, 1), blurRadius: 2)];
+  static const List<Shadow> elevation2Light = <Shadow>[Shadow(color: Color(0x14121214), offset: Offset(0, 2), blurRadius: 8)];
+  static const List<Shadow> elevation3Light = <Shadow>[Shadow(color: Color(0x1F121214), offset: Offset(0, 8), blurRadius: 24)];
+  static const Color elevation3Dark = Color(0xFF2A2A30);
+  static const List<Shadow> elevation4Light = <Shadow>[Shadow(color: Color(0x29121214), offset: Offset(0, 16), blurRadius: 40)];
+  static const Color elevation4Dark = Color(0xFF32323A);
+
+  // ---- Opacity ----
+  static const double opacitySheenLight = 0.12;
+  static const double opacitySheenDark = 0.2;
+  static const double opacityFieldHairlineLight = 0.18;
+  static const double opacityFieldHairlineDark = 0.05;
+  static const double opacityBeam = 0.06;
+
+  // ---- Tifo mosaic ----
+  static const double tifoTile = 10;
+  static const double tifoGutter = 2;
+  static const double tifoRadius = 2;
+
+  // ---- Stand rail ----
+  static const double railHeight = 64;
+  static const double railInset = 12;
+  static const double railRadius = 24;
+  static const double railSeatRadius = 16;
+  static const double railElevation = 3;
 
   // ---- Type scale ----
   static const double fontSizeDisplayLg = 40;
@@ -157,6 +207,12 @@ abstract final class SakhninTokens {
   static const double fontSizeMonoMd = 15;
   static const double lineHeightMonoMd = 22;
   static const int fontWeightMonoMd = 500;
+  static const double fontSizeScoreboardHero = 56;
+  static const double lineHeightScoreboardHero = 60;
+  static const int fontWeightScoreboardHero = 800;
+  static const double fontSizeScoreboardCompact = 28;
+  static const double lineHeightScoreboardCompact = 32;
+  static const int fontWeightScoreboardCompact = 800;
 
   // ---- Per-script adjustments ----
   static const double arabicLineHeightMultiplier = 1.15;

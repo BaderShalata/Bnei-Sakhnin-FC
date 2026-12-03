@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import type { Prisma, UserStatus } from '@prisma/client';
 import { createHash, randomBytes } from 'node:crypto';
 
 import { PrismaService } from '@/shared/database/prisma.service';
@@ -56,6 +57,43 @@ function newVerification(): { token: string; hash: string; expiresAt: Date } {
     token,
     hash: createHash('sha256').update(token).digest('hex'),
     expiresAt: new Date(Date.now() + VERIFICATION_TTL_MS),
+  };
+}
+
+/**
+ * Whether an account may be signed in to at all, whatever proved who is asking.
+ *
+ * Password login and social sign-in both ask this one question. A status refused by one of
+ * them and not the other would be a suspension that "Continue with Google" walks straight
+ * past.
+ */
+export function canSignIn(account: { status: UserStatus; deletedAt: Date | null }): boolean {
+  return account.status === 'active' && !account.deletedAt;
+}
+
+/**
+ * The rows every new supporter account starts with, however it signed up: a profile,
+ * notification preferences at their defaults, and the default supporter role.
+ *
+ * Shared by registration and social sign-in so the two ways in cannot drift apart. An account
+ * made by "Continue with Apple" without notification preferences, or without the supporter
+ * role, would look fine until the first screen that read the missing row.
+ */
+export async function newSupporterRows(prisma: PrismaService, displayName?: string) {
+  const fanRole = await prisma.role.findUnique({
+    where: { key: DEFAULT_USER_ROLE },
+    select: { id: true },
+  });
+  if (!fanRole) {
+    // Seed data missing is a deployment fault, not a user error.
+    throw new Error(
+      `Default role "${DEFAULT_USER_ROLE}" is not seeded. Run: npm run db:seed -w @sakhnin/api`,
+    );
+  }
+  return {
+    profile: { create: { id: uuidv7(), ...(displayName ? { displayName } : {}) } },
+    notificationPreferences: { create: { id: uuidv7() } },
+    roles: { create: { roleId: fanRole.id } },
   };
 }
 
@@ -216,17 +254,7 @@ export class AuthService {
 
     const passwordHash = await this.passwords.hash(dto.password);
     const userId = uuidv7();
-
-    const fanRole = await this.prisma.role.findUnique({
-      where: { key: DEFAULT_USER_ROLE },
-      select: { id: true },
-    });
-    if (!fanRole) {
-      // Seed data missing is a deployment fault, not a user error.
-      throw new Error(
-        `Default role "${DEFAULT_USER_ROLE}" is not seeded. Run: npm run db:seed -w @sakhnin/api`,
-      );
-    }
+    const supporter = await newSupporterRows(this.prisma, dto.displayName);
 
     const { token: verificationToken, hash: verificationHash, expiresAt } = newVerification();
 
@@ -239,14 +267,7 @@ export class AuthService {
           emailVerificationTokenHash: verificationHash,
           emailVerificationExpiresAt: expiresAt,
           preferredLocale: dto.locale ?? 'ar',
-          profile: {
-            create: {
-              id: uuidv7(),
-              ...(dto.displayName ? { displayName: dto.displayName } : {}),
-            },
-          },
-          notificationPreferences: { create: { id: uuidv7() } },
-          roles: { create: { roleId: fanRole.id } },
+          ...supporter,
         },
       });
 
@@ -366,7 +387,7 @@ export class AuthService {
       throw genericFailure;
     }
 
-    if (user.status !== 'active' || user.deletedAt) {
+    if (!canSignIn(user)) {
       throw genericFailure;
     }
 
@@ -379,20 +400,44 @@ export class AuthService {
 
     // Successful login: clear the failure counter, and transparently upgrade the hash if
     // our cost parameters have risen since it was created.
-    const data: {
+    const credential: {
       failedLoginCount: number;
       lockedUntil: null;
-      lastLoginAt: Date;
       passwordHash?: string;
-    } = { failedLoginCount: 0, lockedUntil: null, lastLoginAt: new Date() };
+    } = { failedLoginCount: 0, lockedUntil: null };
 
     if (this.passwords.needsRehash(user.passwordHash)) {
-      data.passwordHash = await this.passwords.hash(dto.password);
+      credential.passwordHash = await this.passwords.hash(dto.password);
     }
 
-    await this.prisma.user.update({ where: { id: user.id }, data });
+    return this.completeSignIn(user.id, context, credential);
+  }
 
-    return this.tokens.issueForLogin(user.id, context);
+  /**
+   * The last step of every successful sign-in, whatever proved who is signing in.
+   *
+   * Password login and social sign-in both end here, so a sign-in is recorded and a session
+   * opened the same way whichever button was pressed: `lastLoginAt` stamped, and a new token
+   * family from `issueForLogin` carrying the caller's device context. Nothing else is emitted
+   * — login writes no audit entry and no outbox message for a routine sign-in, and a second
+   * way in that did would leave the two disagreeing about what a sign-in is.
+   *
+   * `credential` is whatever the proving step wants written in the same update. Login clears
+   * its failure counter and may upgrade the hash. Social sign-in passes nothing: the lockout
+   * bounds guesses at the password, and a Google or Apple sign-in is not one, so it neither
+   * counts against the lock nor lifts it.
+   */
+  async completeSignIn(
+    userId: string,
+    context: SessionContext,
+    credential: Prisma.UserUpdateInput = {},
+  ): Promise<TokenPair> {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { ...credential, lastLoginAt: new Date() },
+    });
+
+    return this.tokens.issueForLogin(userId, context);
   }
 
   private async registerFailedAttempt(

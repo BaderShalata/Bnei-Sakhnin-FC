@@ -133,6 +133,11 @@ const REQUIRED_CONSTRAINTS = [
   // An override nobody can review is the same as no gate.
   'ck_ticket_scans_override_reason',
   'ck_password_reset_window',
+  // Videos. An http:// stream plays for nobody on Android, and a published video with no
+  // date is invisible with nothing saying why.
+  'ck_videos_source_url_https',
+  'ck_videos_duration',
+  'ck_videos_published_at',
 ];
 
 /**

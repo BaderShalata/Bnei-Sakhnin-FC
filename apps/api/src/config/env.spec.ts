@@ -138,8 +138,38 @@ describe('loadEnv', () => {
     expect(env.CORS_ORIGINS).toEqual(['https://a.test', 'https://b.test']);
   });
 
+  describe('FIREBASE_PROJECT_ID', () => {
+    it('is optional, and empty means unset — the way .env.example ships it', () => {
+      // Unset switches social sign-in off (503 SOCIAL_SIGN_IN_UNAVAILABLE); it must never be
+      // a reason the API refuses to boot.
+      expect(loadEnv({ ...base }).FIREBASE_PROJECT_ID).toBeUndefined();
+      expect(
+        loadEnv({ ...base, FIREBASE_PROJECT_ID: '' }).FIREBASE_PROJECT_ID,
+      ).toBeUndefined();
+      expect(
+        loadEnv({ ...base, FIREBASE_PROJECT_ID: '  ' }).FIREBASE_PROJECT_ID,
+      ).toBeUndefined();
+    });
+
+    it('keeps a real project id', () => {
+      expect(
+        loadEnv({ ...base, FIREBASE_PROJECT_ID: 'sakhnin-fc-prod' }).FIREBASE_PROJECT_ID,
+      ).toBe('sakhnin-fc-prod');
+    });
+
+    it('refuses the project number or a pasted URL', () => {
+      // Either would boot happily and then fail every token on an audience mismatch that only
+      // the logs would show.
+      for (const wrong of ['123456789012', 'https://securetoken.google.com/sakhnin-fc']) {
+        expect(() => loadEnv({ ...base, FIREBASE_PROJECT_ID: wrong })).toThrow(
+          /FIREBASE_PROJECT_ID/,
+        );
+      }
+    });
+  });
+
   describe('production guards', () => {
-    // Genuinely well-formed. It previously inherited the local Redis URL and the MinIO
+    // Genuinely well-formed. It previously inherited the local Redis URL and the local storage
     // credentials from `base` and still passed, because nothing checked either — so the
     // fixture named "a well-formed production environment" was not one. The new guards
     // failed it, which is the guards working.

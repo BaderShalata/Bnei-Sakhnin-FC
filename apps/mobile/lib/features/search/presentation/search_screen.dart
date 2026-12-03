@@ -7,6 +7,7 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
+import '../../../design_system/floodlight.dart';
 import '../../../design_system/motion.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
@@ -88,9 +89,19 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    // The field sits on the lit bar, so it is a filled slot with no rule of its own: the
+    // page's outline, drawn on the club's red, read as a grey wire around a white box. The
+    // fill is the theme's own for the brightness — white by day, the stand's raised tone at
+    // night, where a white slab would glare out of the dark bar — and the caret says where
+    // the focus is.
+    final slot = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(SakhninTokens.radiusMd),
+      borderSide: BorderSide.none,
+    );
 
     return Scaffold(
       appBar: AppBar(
+        flexibleSpace: const LitField(depth: 0.4),
         title: TextField(
           controller: _controller,
           autofocus: true,
@@ -99,7 +110,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           onSubmitted: _run,
           decoration: InputDecoration(
             hintText: l10n.searchHint,
-            border: InputBorder.none,
+            isDense: true,
+            prefixIcon: const Icon(Icons.search),
+            border: slot,
+            enabledBorder: slot,
+            focusedBorder: slot,
+            contentPadding: const EdgeInsetsDirectional.symmetric(
+              horizontal: SakhninTokens.space3,
+              vertical: SakhninTokens.space2,
+            ),
           ),
         ),
         actions: [
@@ -152,9 +171,18 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           }
 
           return ListView.separated(
-            padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+            padding: const EdgeInsetsDirectional.symmetric(
+              vertical: SakhninTokens.space2,
+            ),
             itemCount: _hits.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
+            // Seat rows, from where the words start past the leading glyph.
+            separatorBuilder: (_, _) => const SeatRowDivider(
+              indent:
+                  SakhninTokens.space4 +
+                  SakhninTokens.iconMd +
+                  SakhninTokens.space3,
+              endIndent: SakhninTokens.space4,
+            ),
             itemBuilder: (context, index) => Entrance(
               index: index,
               child: _HitRow(hit: _hits[index]),
@@ -195,7 +223,6 @@ class _HitRow extends StatelessWidget {
 
     return Pressable(
       child: ListTile(
-        contentPadding: EdgeInsets.zero,
         leading: Icon(
           hit.isArticle ? Icons.article_outlined : Icons.person_outline,
           color: colours.onSurfaceMuted,

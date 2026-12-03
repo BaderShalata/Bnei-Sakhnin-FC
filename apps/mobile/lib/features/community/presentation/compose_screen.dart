@@ -4,6 +4,7 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../design_system/app_theme.dart';
+import '../../../design_system/floodlight.dart';
 import '../../../design_system/form_error.dart';
 import '../../../design_system/motion.dart';
 import '../../../l10n/app_localizations.dart';
@@ -71,13 +72,22 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.postComposeTitle),
+        flexibleSpace: const LitField(depth: 0.4),
         actions: [
-          TextButton(
-            onPressed: _posting || _controller.text.trim().isEmpty || tooLong
-                ? null
-                : _submit,
-            child: Text(_posting ? l10n.postPosting : l10n.postActionPost),
+          // Built in the field's theme: the bar is the club's red in both themes, and the
+          // page's text button is drawn in that same red, which put the one action on this
+          // screen out of sight on the bar. On the field it is the field's white, and its
+          // disabled state the field's own quiet tone.
+          Theme(
+            data: LitField.themeOf(theme),
+            child: TextButton(
+              onPressed: _posting || _controller.text.trim().isEmpty || tooLong
+                  ? null
+                  : _submit,
+              child: Text(_posting ? l10n.postPosting : l10n.postActionPost),
+            ),
           ),
+          const SizedBox(width: SakhninTokens.space2),
         ],
       ),
       body: ListView(
@@ -91,10 +101,8 @@ class _ComposeScreenState extends ConsumerState<ComposeScreen> {
               minLines: 5,
               // No maxLength on the field: a hard cut-off deletes what somebody has already
               // typed. The counter tells them, and the button is what stops them.
-              decoration: InputDecoration(
-                hintText: l10n.postComposeHint,
-                border: const OutlineInputBorder(),
-              ),
+              // The theme's field, filled and ruled like every other in the app.
+              decoration: InputDecoration(hintText: l10n.postComposeHint),
             ),
           ),
           const SizedBox(height: SakhninTokens.space2),

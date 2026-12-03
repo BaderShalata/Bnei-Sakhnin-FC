@@ -29,7 +29,10 @@ void main() {
 
     // A previous run may have left a session in the keychain. Sign out first so the test
     // always exercises the login path rather than silently passing on a restored session.
+    // Sign-out lives on the account screen, opened from the avatar in the header.
     if (find.byType(HomeScreen).evaluate().isNotEmpty) {
+      await tester.tap(find.byKey(HomeScreen.accountKey));
+      await tester.pumpAndSettle(const Duration(seconds: 2));
       await tester.tap(find.byIcon(Icons.logout));
       await tester.pumpAndSettle(const Duration(seconds: 3));
     }
@@ -57,6 +60,8 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 5));
 
     if (find.byType(HomeScreen).evaluate().isNotEmpty) {
+      await tester.tap(find.byKey(HomeScreen.accountKey));
+      await tester.pumpAndSettle(const Duration(seconds: 2));
       await tester.tap(find.byIcon(Icons.logout));
       await tester.pumpAndSettle(const Duration(seconds: 3));
     }

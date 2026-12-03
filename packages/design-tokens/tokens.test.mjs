@@ -43,9 +43,14 @@ function contrast(a, b) {
 
 console.log('\nBrand integrity');
 check(
-  'brand red is the crest value #D80000',
-  tokens.color.red['500'].$value === '#D80000',
+  "brand red is the club red of the club's first app, RedSakh #C3291C",
+  tokens.color.red['500'].$value === '#C3291C',
   `found ${tokens.color.red['500'].$value}`,
+);
+check(
+  'the crest artwork red is kept apart, at the value measured from crest.png',
+  tokens.color.crestArt.$value === '#D80000',
+  `found ${tokens.color.crestArt.$value}`,
 );
 /** Every $value in the tree, flattened — documentation excluded. */
 function* allValues(node) {
@@ -59,14 +64,16 @@ function* allValues(node) {
   }
 }
 
-// Scans values only. An earlier version stringified the whole file, which failed against
-// the $description that legitimately names the legacy red in order to warn about it —
-// a test that forbade documenting the very thing it was guarding against.
-const values = [...allValues(tokens)].join(' ').toUpperCase();
+// Scans values only, so a $description may name the crest red to explain it. The crest
+// artwork's red is for meeting the crest image and nothing else: anywhere but its own
+// token it would be a second brand red beside the club's.
+const values = [...allValues({ ...tokens, color: { ...tokens.color, crestArt: null } })]
+  .join(' ')
+  .toUpperCase();
 check(
-  'legacy RedSakh #C3291C is not used as a token value',
-  !values.includes('C3291C'),
-  'the legacy red is desaturated and does not match the crest',
+  'the crest artwork red #D80000 is not used as any other token value',
+  !values.includes('D80000'),
+  'the brand red is the club red; the crest red only meets the crest image',
 );
 
 console.log('\nContrast (WCAG AA body text = 4.5:1)');
@@ -179,6 +186,144 @@ check(
   tokens.font.script.arabic.$value.lineHeightMultiplier > 1,
   'Tajawal needs more vertical room than Latin-tuned leading provides',
 );
+
+console.log('\nFloodlight & Tifo');
+{
+  const ramp = Object.entries(tokens.color.red)
+    .filter(([k]) => !k.startsWith('$'))
+    .map(([, v]) => v.$value);
+  const field = tokens.color.field;
+
+  // The world's whole claim on colour is "club red owns whole fields". It holds only while
+  // those fields are the club's red: a field built from a red that is not on the ramp is
+  // how a second, slightly different brand red gets in.
+  for (const role of ['top', 'bottom']) {
+    for (const theme of ['light', 'dark']) {
+      check(
+        `field.${role}.${theme} is a red ramp value`,
+        ramp.includes(field[role][theme].$value),
+        `${field[role][theme].$value} is not on the red ramp`,
+      );
+    }
+  }
+  check(
+    'field.hairline.light is a red ramp value',
+    ramp.includes(field.hairline.light.$value),
+  );
+  check(
+    'the day field is the contract lacquer, crest red deepening to red.800',
+    field.top.light.$value === tokens.color.red['500'].$value &&
+      field.bottom.light.$value === tokens.color.red['800'].$value,
+  );
+
+  /** `fg` laid over `bg` at `alpha`, as the painter composites it. */
+  const over = (fg, alpha, bg) => {
+    const ch = (hex, i) => parseInt(hex.replace('#', '').slice(i, i + 2), 16);
+    return `#${[0, 2, 4]
+      .map((i) => Math.round(ch(fg, i) * alpha + ch(bg, i) * (1 - alpha)))
+      .map((n) => n.toString(16).padStart(2, '0'))
+      .join('')}`;
+  };
+
+  // The lightest point of a field is its top, under the sheen at full strength, and at
+  // night under the beam as well. Text that clears 4.5:1 there clears it everywhere on the
+  // field, so this is the one place the pair has to be measured.
+  for (const theme of ['light', 'dark']) {
+    let lit = over(
+      tokens.color.floodlight.sheen.$value,
+      tokens.opacity.sheen[theme].$value,
+      field.top[theme].$value,
+    );
+    if (theme === 'dark') {
+      lit = over(tokens.color.floodlight.beam.$value, tokens.opacity.beam.$value, lit);
+    }
+    for (const role of ['on', 'onMuted']) {
+      const fg = field[role][theme].$value;
+      const atTop = contrast(fg, lit);
+      const atBottom = contrast(fg, field.bottom[theme].$value);
+      check(`field.${role} ${theme} under the sheen ${atTop.toFixed(2)}:1`, atTop >= 4.5);
+      check(`field.${role} ${theme} at the deep end ${atBottom.toFixed(2)}:1`, atBottom >= 4.5);
+    }
+  }
+
+  // The page changes from white to sunlit concrete in the app, so everything that was
+  // measured against white is measured again against the colour it now sits on.
+  const page = tokens.color.stand.page;
+  check(
+    'the stand is the contract concrete and stand black',
+    page.light.$value === tokens.color.ink['50'].$value &&
+      page.dark.$value === tokens.color.surface.bg.dark.$value,
+  );
+  for (const theme of ['light', 'dark']) {
+    for (const [name, node] of Object.entries(tokens.color.semantic)) {
+      if (name.startsWith('$')) continue;
+      const c = contrast(node[theme].$value, page[theme].$value);
+      check(`semantic.${name} on the ${theme} stand ${c.toFixed(2)}:1`, c >= 4.5);
+    }
+    const p = contrast(tokens.color.brand.primary[theme].$value, page[theme].$value);
+    check(`brand primary on the ${theme} stand ${p.toFixed(2)}:1`, p >= 4.5);
+  }
+  const muted = contrast(tokens.color.ink['500'].$value, page.light.$value);
+  check(`ink.500 muted text on concrete ${muted.toFixed(2)}:1`, muted >= 4.5);
+
+  for (const theme of ['light', 'dark']) {
+    const s = tokens.opacity.sheen[theme].$value;
+    check(
+      `sheen ${theme} is a sheen, not a wash (${s})`,
+      s > 0 && s <= 0.25,
+      'above a quarter it stops reading as light on lacquer and starts reading as pink',
+    );
+  }
+
+  const { tile, gutter, radius } = Object.fromEntries(
+    Object.entries(tokens.tifo)
+      .filter(([k]) => !k.startsWith('$'))
+      .map(([k, v]) => [k, v.$value]),
+  );
+  check(
+    `tifo gutters are tight (${gutter} of ${tile})`,
+    gutter > 0 && gutter <= tile / 4,
+    'wide gutters turn a mosaic into a grid of separate tiles',
+  );
+  check(
+    `tifo cards are rounded, never pills (${radius} of ${tile})`,
+    radius > 0 && radius < tile / 2,
+  );
+
+  const rail = tokens.rail;
+  check(
+    `the stand rail holds a 48dp seat (${rail.height.$value})`,
+    rail.height.$value >= tokens.touchTarget.minimum.$value + 2 * tokens.space['1'].$value,
+  );
+  check(
+    'the lit seat fits inside the rail',
+    rail.seatRadius.$value <= rail.radius.$value,
+  );
+  check(
+    `the rail's elevation is a step on the scale (${rail.elevation.$value})`,
+    String(rail.elevation.$value) in tokens.elevation,
+  );
+
+  const d = (k) => tokens.duration[k].$value;
+  check('the short intro is shorter than the full one', d('introShort') < d('introFull'));
+  check(
+    `the full intro stays under six seconds (${d('introFull')}ms)`,
+    d('introFull') <= 6000,
+    // The club asked for a longer show (2026-12-01), and a tap skips it at any moment;
+    // past six seconds it is in the way of a supporter who opened the app for the score.
+    'it plays on every cold start; past that it is in the way',
+  );
+  check('a digit roll is press-fast', d('digitRoll') <= d('fast'));
+  check('a seat glide is no slower than a normal change', d('seatGlide') <= d('normal'));
+  check('one card turns well inside the short intro', d('tileTurn') * 2 < d('introShort'));
+
+  for (const size of ['scoreboard-hero', 'scoreboard-compact']) {
+    check(
+      `${size} is a weight-800 scoreboard figure`,
+      tokens.font.scale[size]?.$value.weight === 800,
+    );
+  }
+}
 
 console.log('\nGenerated output');
 // Dart lives in lib/ because a Dart package's public API must sit there for `path:`

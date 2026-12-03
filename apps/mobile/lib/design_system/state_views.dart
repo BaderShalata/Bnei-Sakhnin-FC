@@ -5,6 +5,7 @@ import 'brand.dart';
 
 import '../l10n/app_localizations.dart';
 import 'app_theme.dart';
+import 'floodlight.dart';
 
 /// The four states every feature must ship.
 ///
@@ -25,12 +26,14 @@ class LoadingView extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return _Frame(
       height: height,
-      // Announced to screen readers: a spinner conveys nothing to a supporter who cannot
-      // see it.
+      // Announced to screen readers: a moving block of cards conveys nothing to a
+      // supporter who cannot see it. The announcement is here, once, and the loader
+      // itself stays silent so it is not read twice.
       child: Semantics(
         liveRegion: true,
         label: l10n.stateLoading,
-        child: const Center(child: CircularProgressIndicator()),
+        // Cards turning, not a spinner: in this world the tifo carries loading.
+        child: const Center(child: TifoLoader(excludeSemantics: true)),
       ),
     );
   }
@@ -148,14 +151,18 @@ class _MessageWithAction extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
+        // The icon carries the state's colour; the sentence stays in the page's ink, so
+        // the words are never only as legible as a warning colour happens to be.
         Icon(icon, color: colour, size: SakhninTokens.iconLg),
         const SizedBox(height: SakhninTokens.space2),
-        Text(
-          message,
-          style: Theme.of(context).textTheme.bodyMedium,
-          textAlign: TextAlign.center,
+        Flexible(
+          child: Text(
+            message,
+            style: Theme.of(context).textTheme.bodyMedium,
+            textAlign: TextAlign.center,
+          ),
         ),
-        const SizedBox(height: SakhninTokens.space2),
+        const SizedBox(height: SakhninTokens.space3),
         // Every error state offers a way forward. A dead end is not an error state.
         OutlinedButton(onPressed: onAction, child: Text(actionLabel)),
       ],
@@ -163,6 +170,11 @@ class _MessageWithAction extends StatelessWidget {
   }
 }
 
+/// The seat a state sits in: the themed card, at a fixed height so a state replacing
+/// content does not make the page jump.
+///
+/// A card rather than a bespoke bordered box, so a state on the concrete has the same
+/// soft offset shadow as the content it stands in for, and at night the same tonal lift.
 class _Frame extends StatelessWidget {
   const _Frame({required this.child, this.height = 160});
 
@@ -171,16 +183,14 @@ class _Frame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colours = Theme.of(context).extension<SakhninColours>()!;
-    return Container(
+    return SizedBox(
       height: height,
-      padding: const EdgeInsets.all(SakhninTokens.space4),
-      decoration: BoxDecoration(
-        color: colours.surfaceRaised,
-        border: Border.all(color: colours.border),
-        borderRadius: BorderRadius.circular(SakhninTokens.radiusLg),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(SakhninTokens.space4),
+          child: child,
+        ),
       ),
-      child: child,
     );
   }
 }

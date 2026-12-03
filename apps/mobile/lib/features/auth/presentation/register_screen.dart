@@ -4,11 +4,14 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../design_system/app_theme.dart';
+import '../../../design_system/floodlight.dart';
 import '../../../design_system/form_error.dart';
 import '../../../design_system/motion.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/auth_controller.dart';
 import 'auth_layout.dart';
+import 'sign_in_lock.dart';
+import 'social_sign_in_buttons.dart';
 
 /// Registration.
 ///
@@ -17,6 +20,13 @@ import 'auth_layout.dart';
 /// until the address is verified, and it returns an identical response whether or not the
 /// address was already registered. Showing anything more specific here would undo that,
 /// and hand an attacker the enumeration oracle the API refuses to give them.
+///
+/// The Apple and Google buttons under the form are the exception, and sign straight in:
+/// the provider has already verified the address, so there is nothing to wait for.
+///
+/// Registering takes the same lock as signing in ([signInInFlightProvider]): while the
+/// form is being sent, the provider buttons wait, and while a provider is signing in, so
+/// does the form — on this screen and on the sign-in screen beneath it.
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
 
@@ -29,7 +39,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _busy = false;
   bool _sent = false;
   String? _error;
 
@@ -42,45 +51,53 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 
   Future<void> _submit() async {
+    final lock = ref.read(signInInFlightProvider.notifier);
+    if (lock.busy) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
+    setState(() => _error = null);
+    final locale = Localizations.localeOf(context).languageCode;
 
-    try {
-      final locale = Localizations.localeOf(context).languageCode;
-      await ref
-          .read(authRepositoryProvider)
-          .register(
-            email: _email.text.trim(),
-            password: _password.text,
-            displayName: _name.text.trim(),
-            locale: locale,
-          );
-      if (mounted) setState(() => _sent = true);
-    } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    await lock.run(SignInAttempt.registration, () async {
+      try {
+        await ref
+            .read(authRepositoryProvider)
+            .register(
+              email: _email.text.trim(),
+              password: _password.text,
+              displayName: _name.text.trim(),
+              locale: locale,
+            );
+        if (mounted) setState(() => _sent = true);
+      } on ApiException catch (e) {
+        if (mounted) setState(() => _error = e.message);
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final inFlight = ref.watch(signInInFlightProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.actionCreateAccount)),
+      appBar: AppBar(
+        // Lit like every other screen's bar: the lacquer and the floodlight sheen over the
+        // field red the theme already paints, so the screen belongs to the one the
+        // supporter has just come from.
+        flexibleSpace: const LitField(depth: 0.4),
+        title: Text(l10n.actionCreateAccount),
+      ),
       body: AuthBody(
         children: [
-          _sent ? _CheckYourEmail(email: _email.text.trim()) : _form(l10n),
+          _sent
+              ? _CheckYourEmail(email: _email.text.trim())
+              : _form(l10n, inFlight),
         ],
       ),
     );
   }
 
-  Widget _form(AppLocalizations l10n) => Form(
+  Widget _form(AppLocalizations l10n, SignInAttempt? inFlight) => Form(
     key: _formKey,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -88,11 +105,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         Entrance(
           child: TextFormField(
             controller: _name,
+            autofillHints: const [AutofillHints.nickname],
             textInputAction: TextInputAction.next,
-            decoration: InputDecoration(
-              labelText: l10n.fieldDisplayName,
-              border: const OutlineInputBorder(),
-            ),
+            decoration: InputDecoration(labelText: l10n.fieldDisplayName),
           ),
         ),
         const FieldGap(),
@@ -103,10 +118,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             keyboardType: TextInputType.emailAddress,
             autofillHints: const [AutofillHints.newUsername],
             textInputAction: TextInputAction.next,
-            decoration: InputDecoration(
-              labelText: l10n.fieldEmail,
-              border: const OutlineInputBorder(),
-            ),
+            autocorrect: false,
+            decoration: InputDecoration(labelText: l10n.fieldEmail),
             validator: (v) =>
                 (v == null || !v.contains('@')) ? l10n.errorEmailInvalid : null,
           ),
@@ -118,13 +131,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             controller: _password,
             obscureText: true,
             autofillHints: const [AutofillHints.newPassword],
+            textInputAction: TextInputAction.done,
+            // The keyboard's own key sends the form; _submit checks the lock itself.
+            onFieldSubmitted: (_) => _submit(),
             decoration: InputDecoration(
               labelText: l10n.fieldPassword,
               // Length over composition rules: mandatory symbols push people towards
               // Password1! and towards reuse, while length is what resists cracking.
               helperText: l10n.passwordHint,
-              helperMaxLines: 2,
-              border: const OutlineInputBorder(),
+              helperMaxLines: 3,
             ),
             validator: (v) => (v == null || v.length < 12)
                 ? l10n.errorPasswordTooShort
@@ -137,10 +152,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           index: 3,
           child: AuthSubmitButton(
             label: l10n.actionCreateAccount,
-            busy: _busy,
-            onPressed: _submit,
+            busy: inFlight == SignInAttempt.registration,
+            onPressed: inFlight == null ? _submit : null,
           ),
         ),
+        const Entrance(index: 4, child: SocialSignInButtons()),
       ],
     ),
   );

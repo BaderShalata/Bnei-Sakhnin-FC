@@ -28,7 +28,7 @@ describe('isGenuinelyAbsent', () => {
 
   it('falls back to the status code when the name is unfamiliar', () => {
     // Not every S3-compatible provider names its errors the way AWS does, and this project
-    // runs on MinIO locally and something else in production.
+    // runs on Silo locally and something else in production.
     expect(
       isGenuinelyAbsent({ name: 'SomeProviderError', $metadata: { httpStatusCode: 404 } }),
     ).toBe(true);

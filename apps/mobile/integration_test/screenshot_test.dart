@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:sakhnin_mobile/features/home/presentation/home_screen.dart';
+import 'package:sakhnin_mobile/features/home/presentation/more_sheet.dart';
 import 'package:sakhnin_mobile/main.dart' as app;
 
 /// Captures the signed-in journey against a real API, as images.
@@ -33,16 +34,16 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 4));
     await binding.takeScreenshot('20-news');
 
-    // Matches tab. The countdown ticks every second, so pumpAndSettle never settles —
+    // Fixtures. The countdown ticks every second, so pumpAndSettle never settles —
     // pump a fixed number of frames instead.
-    await tester.tap(find.byIcon(Icons.sports_soccer_outlined));
+    await tester.tap(find.byKey(ShellSection.fixtures.seatKey));
     await tester.pump();
     await tester.pump(const Duration(seconds: 4));
     await tester.pump(const Duration(milliseconds: 500));
     await binding.takeScreenshot('21-matches');
 
     // Search.
-    await tester.tap(find.byIcon(Icons.search));
+    await tester.tap(find.byKey(HomeScreen.searchKey));
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
     await tester.enterText(find.byType(TextField).first, 'stadi');
@@ -53,8 +54,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
 
-    // Notification settings, from the Account tab.
-    await tester.tap(find.byIcon(Icons.person_outline));
+    // Notification settings, from the account screen behind the header's avatar.
+    await tester.tap(find.byKey(HomeScreen.accountKey));
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
     await tester.tap(find.byIcon(Icons.notifications_outlined));
@@ -65,7 +66,9 @@ void main() {
     await tester.pageBack();
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
-    await tester.tap(find.byIcon(Icons.sports_soccer_outlined));
+    // Off the account screen as well. It is pushed over the shell rather than being a tab,
+    // so closing it returns to Matches, the section it was opened from.
+    await tester.pageBack();
     await tester.pump();
     await tester.pump(const Duration(seconds: 3));
 
@@ -98,7 +101,10 @@ void main() {
     // Squad. Fixed pumps rather than pumpAndSettle: these screens show a spinner while
     // loading, and a spinner animates forever, so settling either times out or returns
     // mid-transition and the screenshot catches a half-drawn page.
-    await tester.tap(find.byIcon(Icons.groups_outlined));
+    await tester.tap(find.byKey(HomeScreen.moreKey));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.byKey(MoreSheet.squadKey));
     await tester.pump();
     await tester.pump(const Duration(seconds: 4));
     await tester.pump(const Duration(milliseconds: 400));

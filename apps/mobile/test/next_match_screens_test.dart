@@ -1,0 +1,577 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show SemanticsAction;
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sakhnin_mobile/design_system/app_theme.dart';
+import 'package:sakhnin_mobile/design_system/floodlight.dart';
+import 'package:sakhnin_mobile/features/engagement/data/poll.dart';
+import 'package:sakhnin_mobile/features/engagement/data/polls_repository.dart';
+import 'package:sakhnin_mobile/features/matches/data/match.dart';
+import 'package:sakhnin_mobile/features/matches/data/match_detail.dart';
+import 'package:sakhnin_mobile/features/matches/data/matches_repository.dart';
+import 'package:sakhnin_mobile/features/matches/data/standing.dart';
+import 'package:sakhnin_mobile/features/matches/presentation/countdown.dart';
+import 'package:sakhnin_mobile/features/matches/presentation/match_detail_screen.dart';
+import 'package:sakhnin_mobile/features/matches/presentation/matches_screen.dart';
+import 'package:sakhnin_mobile/features/matches/presentation/next_match.dart';
+import 'package:sakhnin_mobile/features/news/data/article.dart';
+import 'package:sakhnin_mobile/features/news/data/news_repository.dart';
+import 'package:sakhnin_mobile/features/news/presentation/article_hero.dart';
+import 'package:sakhnin_mobile/features/news/presentation/news_feed_screen.dart';
+import 'package:sakhnin_mobile/l10n/app_localizations.dart';
+
+/// The next match where supporters meet it: the countdown card at the top of Fixtures and
+/// at the top of Home, the news feed, which is the screen the app opens on.
+///
+/// Until this redesign no test put a next match on screen — every fake answered "no next
+/// match" — and the board's teams row could not lay itself out at all (an overflow box in a
+/// row, given unbounded width). Nobody saw it, because the API's empty "between seasons"
+/// answer kept the board off screen everywhere. These put it on screen.
+MatchTeam _team(String name, {bool club = false}) =>
+    MatchTeam(slug: name, name: name, shortName: name, isClub: club);
+
+MatchView _next({
+  MatchStatus status = MatchStatus.scheduled,
+  int? homeScore,
+  int? awayScore,
+  int? minute,
+}) => MatchView(
+  id: 'next',
+  kickoffAt: DateTime.now().add(const Duration(days: 3, hours: 4)),
+  status: status,
+  homeTeam: _team('HOME', club: true),
+  awayTeam: _team('AWAY'),
+  homeScore: homeScore,
+  awayScore: awayScore,
+  minute: minute,
+  venueName: 'Doha Stadium',
+  round: 'Round 14',
+  competition: 'League',
+);
+
+class _FakeMatches implements MatchesRepository {
+  _FakeMatches({this.next, this.nextError, this.upcoming = const []});
+
+  MatchView? next;
+  Object? nextError;
+  final List<MatchView> upcoming;
+  int nextCalls = 0;
+
+  @override
+  Future<MatchView?> nextMatch(String locale) async {
+    nextCalls += 1;
+    if (nextError != null) throw nextError!;
+    return next;
+  }
+
+  @override
+  Future<List<MatchView>> fixtures(String locale) async => upcoming;
+
+  @override
+  Future<List<MatchView>> results(String locale) async => [];
+
+  @override
+  Future<StandingsTable> standings(String locale) => throw UnimplementedError();
+
+  @override
+  Future<MatchDetail> detail(String id, String locale) =>
+      throw UnimplementedError();
+}
+
+class _FakePolls implements PollsRepository {
+  @override
+  Future<List<Poll>> list(String locale) async => [];
+
+  @override
+  noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+class _FakeNews implements NewsRepository {
+  @override
+  Future<ArticlePage> fetch({
+    required String locale,
+    String? cursor,
+    int limit = 20,
+  }) async => ArticlePage(
+    items: [
+      for (var i = 0; i < 3; i++)
+        ArticleSummary(
+          id: 'a$i',
+          slug: 'story-$i',
+          title: 'Story $i',
+          summary: i == 0 ? 'The lead story' : null,
+          locale: locale,
+          isFallbackLocale: false,
+          publishedAt: DateTime.now(),
+        ),
+    ],
+  );
+
+  @override
+  noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+/// A feed whose first page is still on its way, so the skeleton stays up.
+class _PendingNews implements NewsRepository {
+  @override
+  Future<ArticlePage> fetch({
+    required String locale,
+    String? cursor,
+    int limit = 20,
+  }) => Completer<ArticlePage>().future;
+
+  @override
+  noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+Widget _app(
+  Widget home, {
+  required _FakeMatches matches,
+  Locale locale = const Locale('en'),
+  NewsRepository? news,
+  double textScale = 1,
+}) => ProviderScope(
+  overrides: [
+    matchesRepositoryProvider.overrideWithValue(matches),
+    pollsRepositoryProvider.overrideWithValue(_FakePolls()),
+    newsRepositoryProvider.overrideWithValue(news ?? _FakeNews()),
+  ],
+  child: MaterialApp(
+    locale: locale,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(
+        context,
+      ).copyWith(textScaler: TextScaler.linear(textScale)),
+      child: child!,
+    ),
+    // The generated list rather than main.dart's, so this file does not compile the
+    // whole app to test two screens.
+    supportedLocales: AppLocalizations.supportedLocales,
+    localizationsDelegates: const [
+      AppLocalizations.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    theme: AppTheme.light(locale),
+    home: Scaffold(body: home),
+  ),
+);
+
+/// A 320-point phone, the narrowest the app supports.
+void _smallPhone(WidgetTester tester) {
+  tester.view
+    ..physicalSize = const Size(320 * 3, 640 * 3)
+    ..devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+}
+
+/// Load, then let the entrances run out. Never pumpAndSettle: the countdown's figures and
+/// the tifo loaders keep the frame clock busy by design.
+Future<void> _settle(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+  await tester.pump(const Duration(seconds: 1));
+}
+
+void main() {
+  group('Matches tab', () {
+    testWidgets('a failure that is not an API error shows the error state, not a '
+        'skeleton forever', (tester) async {
+      // The shape of the original bug: something other than an ApiException escaping the
+      // load. It used to leave the tab on its skeleton with no way out.
+      final matches = _FakeMatches(
+        nextError: const FormatException('unexpected body'),
+      );
+      await tester.pumpWidget(_app(const MatchesScreen(), matches: matches));
+      await _settle(tester);
+
+      expect(find.text('Try again'), findsOneWidget);
+      expect(find.byType(NextMatchScoreboard), findsNothing);
+
+      // And the retry works once the answer does.
+      matches
+        ..nextError = null
+        ..next = _next();
+      await tester.tap(find.text('Try again'));
+      await _settle(tester);
+      expect(find.byType(NextMatchScoreboard), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('between seasons the tab says so instead of showing a board', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(const MatchesScreen(), matches: _FakeMatches()),
+      );
+      await _settle(tester);
+      expect(find.byType(NextMatchScoreboard), findsNothing);
+      expect(find.text('No matches scheduled'), findsOneWidget);
+    });
+
+    testWidgets('the countdown card counts down to the next match', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _app(const MatchesScreen(), matches: _FakeMatches(next: _next())),
+      );
+      await _settle(tester);
+
+      expect(find.byType(NextMatchScoreboard), findsOneWidget);
+      expect(find.byType(Countdown), findsOneWidget);
+      expect(find.text('Next match'), findsOneWidget);
+      expect(find.text('HOME'), findsOneWidget);
+      expect(find.text('VS'), findsOneWidget);
+      expect(find.text('AWAY'), findsOneWidget);
+      expect(find.text('League · Round 14 · Doha Stadium'), findsOneWidget);
+      expect(find.text('Buy tickets'), findsOneWidget);
+      expect(find.text('Match details'), findsOneWidget);
+      // One stop for a screen reader, in the order the card is read: what it is, how long
+      // to go, who, when, and where — one part per line.
+      expect(
+        find.bySemanticsLabel(
+          RegExp(
+            r'^Next match\nKick-off in 3 days, 4 hours\nHOME vs AWAY\n'
+            r'[^\n]+ · \d\d:\d\d\nLeague · Round 14 · Doha Stadium$',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      handle.dispose();
+    });
+
+    testWidgets('each fixture row is one stop a screen reader can open', (
+      tester,
+    ) async {
+      // The rows replace their words with a spoken summary; that exclusion used to take
+      // the ink's tap action with it.
+      final handle = tester.ensureSemantics();
+      MatchView fixture(String id, String away, int days) => MatchView(
+        id: id,
+        kickoffAt: DateTime(2026, 12, 9, 20).add(Duration(days: days)),
+        status: MatchStatus.scheduled,
+        homeTeam: _team('HOME', club: true),
+        awayTeam: _team(away),
+      );
+      await tester.pumpWidget(
+        _app(
+          const MatchesScreen(),
+          matches: _FakeMatches(
+            upcoming: [fixture('f1', 'FIRST', 0), fixture('f2', 'SECOND', 7)],
+          ),
+        ),
+      );
+      await _settle(tester);
+
+      final first = tester.getSemantics(find.text('FIRST'));
+      final second = tester.getSemantics(find.text('SECOND'));
+      expect(first.id, isNot(second.id));
+      expect(first.label, startsWith('HOME vs FIRST'));
+      expect(first.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      handle.dispose();
+    });
+
+    testWidgets(
+      'a live board keeps each score beside its own team, LTR and RTL',
+      (tester) async {
+        for (final locale in [const Locale('en'), const Locale('ar')]) {
+          await tester.pumpWidget(
+            _app(
+              const MatchesScreen(),
+              locale: locale,
+              matches: _FakeMatches(
+                next: _next(
+                  status: MatchStatus.live,
+                  homeScore: 2,
+                  awayScore: 1,
+                  minute: 67,
+                ),
+              ),
+            ),
+          );
+          await _settle(tester);
+
+          final home = tester.getCenter(find.text('HOME')).dx;
+          final away = tester.getCenter(find.text('AWAY')).dx;
+          final homeScore = tester.getCenter(find.text('2')).dx;
+          final awayScore = tester.getCenter(find.text('1')).dx;
+          expect(
+            (homeScore - home).abs() < (awayScore - home).abs(),
+            isTrue,
+            reason: '${locale.languageCode}: home score beside the home team',
+          );
+          if (locale.languageCode == 'ar') {
+            expect(
+              home,
+              greaterThan(away),
+              reason: 'home on the right in Arabic',
+            );
+          }
+          // The minute replaces the countdown while the match is on.
+          expect(find.byType(Countdown), findsNothing);
+          expect(find.text("67'"), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        }
+      },
+    );
+
+    testWidgets(
+      'the card fits a 320-point phone in Arabic at double text size',
+      (tester) async {
+        _smallPhone(tester);
+        for (final next in [
+          _next(),
+          _next(
+            status: MatchStatus.live,
+            homeScore: 2,
+            awayScore: 1,
+            minute: 67,
+          ),
+        ]) {
+          await tester.pumpWidget(
+            _app(
+              const MatchesScreen(),
+              locale: const Locale('ar'),
+              textScale: 2,
+              matches: _FakeMatches(next: next),
+            ),
+          );
+          await _settle(tester);
+          expect(find.byType(NextMatchScoreboard), findsOneWidget);
+          expect(tester.takeException(), isNull, reason: '${next.status}');
+        }
+      },
+    );
+  });
+
+  group('Kickoff', () {
+    test('folds Arabic-Indic and Persian digits to Western ones', () {
+      expect(Kickoff.westernDigits('١٢:٤٨'), '12:48');
+      expect(Kickoff.westernDigits('۰۸:۳۶'), '08:36');
+      expect(Kickoff.westernDigits('الخميس، ٣ ديسمبر'), 'الخميس، 3 ديسمبر');
+      expect(Kickoff.westernDigits('Thu, Dec 3'), 'Thu, Dec 3');
+    });
+
+    testWidgets('writes Western digits in every language', (tester) async {
+      // intl's Arabic data writes "٢٠:٠٥"; the app's rule is Western numerals everywhere,
+      // as the club's own posters print them.
+      final at = DateTime(2026, 12, 3, 20, 5);
+      for (final locale in AppLocalizations.supportedLocales) {
+        late BuildContext captured;
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: locale,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: Builder(
+              builder: (context) {
+                captured = context;
+                return const SizedBox();
+              },
+            ),
+          ),
+        );
+        expect(Kickoff.time(captured, at), '20:05');
+        expect(
+          Kickoff.day(captured, at),
+          contains('3'),
+          reason:
+              '${locale.languageCode}: the day of the month in Western digits',
+        );
+        expect(Kickoff.day(captured, at), isNot(matches(RegExp('[٠-٩۰-۹]'))));
+      }
+    });
+  });
+
+  group('News feed', () {
+    testWidgets('opens with the next-match strip, which opens the match', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(const NewsFeedScreen(), matches: _FakeMatches(next: _next())),
+      );
+      await _settle(tester);
+
+      expect(find.byType(NextMatchStrip), findsOneWidget);
+      // The reference card: the title, the boxes, and the two clubs either side of "VS".
+      expect(find.text('Next match'), findsOneWidget);
+      expect(find.text('HOME'), findsOneWidget);
+      expect(find.text('VS'), findsOneWidget);
+      expect(find.text('AWAY'), findsOneWidget);
+      expect(find.byType(Countdown), findsOneWidget);
+      // Above the lead story.
+      expect(
+        tester.getTopLeft(find.byType(NextMatchStrip)).dy,
+        lessThan(tester.getTopLeft(find.text('Story 0')).dy),
+      );
+
+      await tester.tap(find.byType(NextMatchStrip));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(MatchDetailScreen), findsOneWidget);
+    });
+
+    testWidgets('a screen reader can open the strip, not only read it', (
+      tester,
+    ) async {
+      // The ink once sat outside the strip's merged node, so the node a screen reader
+      // stopped on carried the words but no tap.
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _app(const NewsFeedScreen(), matches: _FakeMatches(next: _next())),
+      );
+      await _settle(tester);
+
+      final strip = tester.getSemantics(find.text('HOME'));
+      expect(strip.label, startsWith('Next match'));
+      expect(strip.label, contains('HOME vs AWAY'));
+      expect(strip.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      expect(strip.getSemanticsData().flagsCollection.isButton, isTrue);
+      handle.dispose();
+    });
+
+    testWidgets(
+      'has no strip, and no gap for one, when there is no next match',
+      (tester) async {
+        await tester.pumpWidget(
+          _app(const NewsFeedScreen(), matches: _FakeMatches()),
+        );
+        await _settle(tester);
+
+        expect(find.byType(NextMatchStrip), findsNothing);
+        expect(find.byType(Countdown), findsNothing);
+        expect(find.text('Story 0'), findsOneWidget);
+        expect(find.text('LATEST'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'says "Latest" over the lead, in capitals only in Latin script',
+      (tester) async {
+        for (final locale in AppLocalizations.supportedLocales) {
+          await tester.pumpWidget(
+            _app(
+              const NewsFeedScreen(),
+              locale: locale,
+              matches: _FakeMatches(),
+            ),
+          );
+          await _settle(tester);
+          final word = lookupAppLocalizations(locale).newsLatest;
+          final shown = locale.languageCode == 'en' ? word.toUpperCase() : word;
+          expect(find.text(shown), findsOneWidget, reason: locale.languageCode);
+          // Above the headline it belongs to.
+          expect(
+            tester.getTopLeft(find.text(shown)).dy,
+            lessThan(tester.getTopLeft(find.text('Story 0')).dy),
+          );
+        }
+      },
+    );
+
+    testWidgets(
+      'sets each story in a card, its picture at the start of the line',
+      (tester) async {
+        // A phone, so the first story card is on screen under the lead.
+        _smallPhone(tester);
+        for (final locale in [const Locale('en'), const Locale('ar')]) {
+          await tester.pumpWidget(
+            _app(
+              const NewsFeedScreen(),
+              locale: locale,
+              matches: _FakeMatches(),
+            ),
+          );
+          await _settle(tester);
+
+          final picture = tester.getCenter(
+            find.byWidgetPredicate((w) => w is ArticleCover && w.id == 'a1'),
+          );
+          final headline = tester.getCenter(find.text('Story 1'));
+          if (locale.languageCode == 'ar') {
+            expect(
+              picture.dx,
+              greaterThan(headline.dx),
+              reason: 'start is right',
+            );
+          } else {
+            expect(picture.dx, lessThan(headline.dx), reason: 'start is left');
+          }
+          expect(
+            find.ancestor(
+              of: find.text('Story 1'),
+              matching: find.byType(Card),
+            ),
+            findsOneWidget,
+          );
+          // The cards separate the stories now; no hairline runs between them.
+          expect(find.byType(SeatRowDivider), findsNothing);
+        }
+      },
+    );
+
+    testWidgets(
+      'fits a 320-point phone in Arabic at double text size, skeleton too',
+      (tester) async {
+        _smallPhone(tester);
+
+        await tester.pumpWidget(
+          _app(
+            const NewsFeedScreen(),
+            locale: const Locale('ar'),
+            textScale: 2,
+            news: _PendingNews(),
+            matches: _FakeMatches(next: _next()),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.byType(NextMatchCardSkeleton), findsOneWidget);
+        expect(tester.takeException(), isNull, reason: 'the skeleton');
+
+        // A fresh screen, so the second one loads rather than waiting on the first.
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          _app(
+            const NewsFeedScreen(),
+            locale: const Locale('ar'),
+            textScale: 2,
+            matches: _FakeMatches(next: _next()),
+          ),
+        );
+        await _settle(tester);
+        expect(find.byType(NextMatchStrip), findsOneWidget);
+        expect(tester.takeException(), isNull, reason: 'the feed');
+      },
+    );
+
+    testWidgets('keeps the stories when the football service fails', (
+      tester,
+    ) async {
+      // The strip is allowed to fail on its own; the feed must never be lost to it.
+      await tester.pumpWidget(
+        _app(
+          const NewsFeedScreen(),
+          matches: _FakeMatches(nextError: StateError('football is down')),
+        ),
+      );
+      await _settle(tester);
+
+      expect(find.byType(NextMatchStrip), findsNothing);
+      expect(find.text('Story 0'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  });
+}

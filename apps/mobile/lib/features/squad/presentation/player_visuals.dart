@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
+import '../../../design_system/app_theme.dart';
 import '../../../design_system/avatar.dart';
+import '../../../design_system/floodlight.dart';
 import '../data/player.dart';
 
 /// A player's avatar, tagged so it flies between the squad list and his page.
@@ -32,35 +34,42 @@ class PlayerAvatarHero extends StatelessWidget {
   }
 }
 
-/// The shirt number, set on a wash of the club red.
+/// The shirt number as a scoreboard figure, in a column of its own.
 ///
-/// The number is the identifier supporters actually use, so it gets a mark of its own
-/// rather than sitting as another line of grey text.
+/// The number is the identifier supporters actually use, so it gets the world's numerals —
+/// Inter at its heaviest, tabular — rather than sitting as another line of grey text. It is
+/// set in the page's own ink, not the club red: down a team sheet the red would be one
+/// accent per row, and red in this world belongs to whole fields.
+///
+/// The column is a fixed width so names line up under one another whether the number has
+/// one digit or two. A player without a number keeps the column, with a quiet dash that a
+/// screen reader skips.
 class ShirtNumber extends StatelessWidget {
   const ShirtNumber({super.key, this.number});
 
   final int? number;
 
+  /// Wide enough for two of the compact figures side by side.
+  static const double width = SakhninTokens.space10;
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      width: SakhninTokens.space10,
-      height: SakhninTokens.space10,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        // The same 12% wash the avatar fallback uses, in the brand red: visible on the
-        // card in both themes without shouting over the name beside it.
-        color: theme.colorScheme.primary.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(SakhninTokens.radiusMd),
-      ),
-      child: Text(
-        number?.toString() ?? '—',
-        style: theme.textTheme.titleLarge?.copyWith(
-          color: theme.colorScheme.primary,
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
-      ),
+    final number = this.number;
+    return SizedBox(
+      width: width,
+      child: number == null
+          ? ExcludeSemantics(
+              child: ScoreboardFigure(
+                '–',
+                compact: true,
+                colour: SakhninColours.of(context).border,
+              ),
+            )
+          : FittedBox(
+              // Two digits at a large text size would otherwise run into the avatar.
+              fit: BoxFit.scaleDown,
+              child: ScoreboardFigure('$number', compact: true),
+            ),
     );
   }
 }
