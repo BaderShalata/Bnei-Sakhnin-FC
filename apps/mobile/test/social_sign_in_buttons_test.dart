@@ -192,12 +192,14 @@ Widget _app(
   ThemeMode themeMode = ThemeMode.light,
   bool reduceMotion = false,
   double textScale = 1,
+  // iOS by default, the one platform that shows both buttons.
+  TargetPlatform platform = TargetPlatform.iOS,
 }) => ProviderScope(
   overrides: overrides,
   child: MaterialApp(
     locale: locale,
-    theme: AppTheme.light(locale),
-    darkTheme: AppTheme.dark(locale),
+    theme: AppTheme.light(locale).copyWith(platform: platform),
+    darkTheme: AppTheme.dark(locale).copyWith(platform: platform),
     themeMode: themeMode,
     supportedLocales: supportedLocales,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -352,7 +354,7 @@ void main() {
             logo.left,
             greaterThan(
               button.right -
-                  SocialButtonGeometry.markSlot(TargetPlatform.android) -
+                  SocialButtonGeometry.markSlot(TargetPlatform.iOS) -
                   0.01,
             ),
           );
@@ -384,17 +386,14 @@ void main() {
       expect(
         tester.getRect(find.byType(AppleLogo)).right,
         lessThan(
-          apple.left +
-              SocialButtonGeometry.markSlot(TargetPlatform.android) +
-              0.01,
+          apple.left + SocialButtonGeometry.markSlot(TargetPlatform.iOS) + 0.01,
         ),
       );
       final google = tester.getRect(_button('Continue with Google'));
       expect(
         tester.getRect(find.byType(GoogleLogo)).left,
         closeTo(
-          google.left +
-              SocialButtonGeometry.googleInset(TargetPlatform.android),
+          google.left + SocialButtonGeometry.googleInset(TargetPlatform.iOS),
           0.01,
         ),
       );
@@ -640,7 +639,32 @@ void main() {
   });
 
   group('on the screens', () {
-    testWidgets('the sign-in screen offers both', (tester) async {
+    testWidgets('Android offers Google alone, with no Apple button', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          SignInScreen(onContinueAsGuest: () {}),
+          locale: const Locale('en'),
+          overrides: _overrides(_FakeIdentity()),
+          platform: TargetPlatform.android,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Continue with Apple'), findsNothing);
+      expect(find.byType(AppleLogo), findsNothing);
+      expect(find.text('Continue with Google'), findsOneWidget);
+      expect(_tappable(tester, 'Continue with Google'), isTrue);
+    });
+
+    test('Apple is offered only on Apple devices', () {
+      expect(offersApple(TargetPlatform.iOS), isTrue);
+      expect(offersApple(TargetPlatform.macOS), isTrue);
+      expect(offersApple(TargetPlatform.android), isFalse);
+    });
+
+    testWidgets('the sign-in screen offers both on iOS', (tester) async {
       await tester.pumpWidget(
         _app(
           SignInScreen(onContinueAsGuest: () {}),
@@ -695,7 +719,7 @@ void main() {
   });
 
   group('sizing, to the providers\' own measurements', () {
-    testWidgets('Apple\'s title is 43 percent of the button\'s height', (
+    testWidgets('Apple\'s title matches Google\'s, at the full-height logo', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -709,10 +733,12 @@ void main() {
 
       final button = tester.getRect(_button('Continue with Apple'));
       expect(button.height, 48);
-      expect(
-        _laidOutStyle(tester, 'Continue with Apple').fontSize,
-        closeTo(48 * 0.43, 0.01),
-      );
+      // One size for both titles, so the stacked buttons read as a pair.
+      final apple = _laidOutStyle(tester, 'Continue with Apple');
+      final google = _laidOutStyle(tester, 'Continue with Google');
+      expect(apple.fontSize, closeTo(16.8, 0.01));
+      expect(apple.fontSize, google.fontSize);
+      expect(apple.height, google.height);
       // The logo artwork is the button's full height, never cropped or padded.
       expect(tester.getSize(find.byType(AppleLogo)).height, 48);
 
@@ -741,6 +767,7 @@ void main() {
           _buttons(),
           locale: const Locale('en'),
           overrides: _overrides(_FakeIdentity()),
+          platform: TargetPlatform.android,
         ),
       );
       await tester.pumpAndSettle();

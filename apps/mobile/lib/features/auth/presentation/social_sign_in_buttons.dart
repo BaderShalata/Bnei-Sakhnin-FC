@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 // The framework's bundled Material library is deprecated in favour of package:material_ui.
 // Every file in the app still imports it, and the move is one app-wide change rather than
 // a file at a time, so this file follows its neighbours (as floodlight.dart does).
@@ -17,7 +18,8 @@ import '../data/social_sign_in.dart';
 import 'sign_in_lock.dart';
 import 'social_brand_marks.dart';
 
-/// "Continue with Apple" and "Continue with Google", beneath an "or" divider.
+/// "Continue with Apple" (on Apple devices only) and "Continue with Google", beneath an
+/// "or" divider.
 ///
 /// Self-contained on purpose. The sign-in and register screens each insert it as a single
 /// widget, so restyling either screen never has to reach in here, and the providers' brand
@@ -60,6 +62,9 @@ class _SocialSignInButtonsState extends ConsumerState<SocialSignInButtons> {
         // in. On the sign-in screen there is nothing to pop.
         navigator.popUntil((route) => route.isFirst);
       } on SocialSignInException catch (e) {
+        // The supporter sees a sentence; the developer needs the cause behind it. Debug
+        // builds only: the cause is an SDK message that can name internal configuration.
+        if (kDebugMode) debugPrint('$e');
         // Closing the Google sheet or the Apple dialog is a decision, not a failure.
         if (e.failure != SocialSignInFailure.cancelled && mounted) {
           setState(() => _failure = e);
@@ -109,42 +114,35 @@ class _SocialSignInButtonsState extends ConsumerState<SocialSignInButtons> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _OrDivider(label: l10n.socialDividerOr),
-        _BrandButton(
-          title: l10n.socialContinueWithApple,
-          fill: apple.fill,
-          foreground: apple.ink,
-          titleStyle: const TextStyle(
-            fontSize: SocialButtonGeometry.appleTitleSize,
-            fontWeight: FontWeight.w500,
-          ),
-          markSlot: SocialButtonGeometry.markSlot(platform),
-          mark: Padding(
-            padding: EdgeInsetsDirectional.only(
-              start: SocialButtonGeometry.appleLogoStart(platform),
+        if (offersApple(platform)) ...[
+          _BrandButton(
+            title: l10n.socialContinueWithApple,
+            fill: apple.fill,
+            foreground: apple.ink,
+            titleStyle: _titleStyle,
+            markSlot: SocialButtonGeometry.markSlot(platform),
+            mark: Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: SocialButtonGeometry.appleLogoStart(platform),
+              ),
+              child: AppleLogo(
+                height: SocialButtonGeometry.height,
+                colour: apple.ink,
+              ),
             ),
-            child: AppleLogo(
-              height: SocialButtonGeometry.height,
-              colour: apple.ink,
-            ),
+            endPadding: (width) =>
+                SocialButtonGeometry.endPadding(width, platform),
+            busy: inFlight == SignInAttempt.apple,
+            onPressed: idle ? () => _signIn(SocialProvider.apple) : null,
           ),
-          endPadding: (width) =>
-              SocialButtonGeometry.endPadding(width, platform),
-          busy: inFlight == SignInAttempt.apple,
-          onPressed: idle ? () => _signIn(SocialProvider.apple) : null,
-        ),
-        const SizedBox(height: SakhninTokens.space3),
+          const SizedBox(height: SakhninTokens.space3),
+        ],
         _BrandButton(
           title: l10n.socialContinueWithGoogle,
           fill: google.fill,
           foreground: google.text,
           stroke: google.stroke,
-          titleStyle: const TextStyle(
-            fontSize: SocialButtonGeometry.googleTitleSize,
-            height:
-                SocialButtonGeometry.googleTitleLineHeight /
-                SocialButtonGeometry.googleTitleSize,
-            fontWeight: FontWeight.w500,
-          ),
+          titleStyle: _titleStyle,
           markSlot: SocialButtonGeometry.markSlot(platform),
           mark: Padding(
             padding: EdgeInsetsDirectional.only(
@@ -163,6 +161,17 @@ class _SocialSignInButtonsState extends ConsumerState<SocialSignInButtons> {
       ],
     );
   }
+
+  /// One title style for both buttons. Stacked together, two sizes read as a mistake, so
+  /// Apple's title takes Google's size and line height rather than its own 43 percent of
+  /// the button's height — which the Human Interface Guidelines give only as a general
+  /// rule ("in general"), not a requirement.
+  static const _titleStyle = TextStyle(
+    fontSize: SocialButtonGeometry.titleSize,
+    height:
+        SocialButtonGeometry.titleLineHeight / SocialButtonGeometry.titleSize,
+    fontWeight: FontWeight.w500,
+  );
 
   static String _messageFor(SocialSignInException e, AppLocalizations l10n) {
     final name = e.provider.brandName;
@@ -187,6 +196,15 @@ class _SocialSignInButtonsState extends ConsumerState<SocialSignInButtons> {
     };
   }
 }
+
+/// Whether "Continue with Apple" is offered on [platform]: only on Apple's own devices.
+///
+/// On Android, Apple sign-in is a web page rather than the system sheet, it needs a
+/// Services ID the club's Apple account has not set up, and supporters there do not expect
+/// it. Google is offered everywhere.
+@visibleForTesting
+bool offersApple(TargetPlatform platform) =>
+    platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
 
 /// What the buttons sit on, which is what both providers choose their styles by.
 enum _Backdrop {
@@ -247,10 +265,6 @@ abstract final class SocialButtonGeometry {
   /// high but may be scaled; 48 satisfies both and the rule every other control here keeps.
   static const double height = SakhninTokens.touchTargetMinimum;
 
-  /// Apple's Human Interface Guidelines size a custom button's title at 43 percent of the
-  /// button's height, and App Review compares against that: 20.64 at 48.
-  static const double appleTitleSize = height * 0.43;
-
   /// Google's buttons are specified at 40 high. Google lets the button be scaled as long
   /// as the "G" is never stretched, so every one of its measurements below is scaled by
   /// the same factor as the height, which keeps the "G" and its padding in the proportion
@@ -260,9 +274,10 @@ abstract final class SocialButtonGeometry {
   /// The "G", 20 in the 40-high artwork.
   static const double googleMark = 20 * googleScale;
 
-  /// Google's title size and line height, 14 on 20 in the 40-high artwork.
-  static const double googleTitleSize = 14 * googleScale;
-  static const double googleTitleLineHeight = 20 * googleScale;
+  /// Google's title size and line height, 14 on 20 in the 40-high artwork: 16.8 on 24 at
+  /// 48. Both buttons use it, so the two titles match.
+  static const double titleSize = 14 * googleScale;
+  static const double titleLineHeight = 20 * googleScale;
 
   /// Padding before the "G": 12 on Android (and the web), 16 on iOS.
   static double googleInset(TargetPlatform platform) =>
