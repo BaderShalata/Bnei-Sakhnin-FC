@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 
+import { AdminPostsController } from './admin-posts.controller';
+import { AdminPostsService } from './admin-posts.service';
 import { CommunityController } from './community.controller';
 import { AppealsService } from './appeals.service';
 import { CommunityService } from './community.service';
@@ -18,8 +20,8 @@ import { ModerationService } from './moderation.service';
  * not required for first production release".
  */
 @Module({
-  controllers: [CommunityController, ModerationController],
-  providers: [AppealsService, CommunityService, ModerationService],
+  controllers: [CommunityController, ModerationController, AdminPostsController],
+  providers: [AppealsService, CommunityService, ModerationService, AdminPostsService],
   exports: [CommunityService],
 })
 export class CommunityModule {}

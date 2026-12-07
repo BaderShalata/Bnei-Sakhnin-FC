@@ -256,4 +256,27 @@ export class MediaService {
 
     return { url: await this.storage.signedDownloadUrl(asset.storageKey), altText: alt };
   }
+
+  /**
+   * The id back, if the asset may be attached to something; a validation error otherwise.
+   *
+   * Only a confirmed asset qualifies. A pending one has not been verified — its bytes may not
+   * be an image at all — and a rejected one has already been deleted from storage, so
+   * attaching either would put a broken or unvetted picture in front of supporters. The same
+   * rule articles and the squad apply to their own pictures, here so that new callers share
+   * one copy of it rather than writing a fourth.
+   */
+  async requireReady(assetId: string): Promise<string> {
+    const asset = await this.prisma.mediaAsset.findUnique({
+      where: { id: assetId },
+      select: { status: true },
+    });
+    if (!asset) throw AppError.validation('That image does not exist');
+    if (asset.status !== 'ready') {
+      throw AppError.validation(
+        'That image has not finished uploading, or was rejected. Upload it again.',
+      );
+    }
+    return assetId;
+  }
 }

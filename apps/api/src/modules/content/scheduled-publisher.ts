@@ -80,7 +80,8 @@ export class ScheduledPublisher implements OnModuleInit, OnModuleDestroy {
             // Re-checking status inside the transaction makes this safe to run in more
             // than one process: whichever gets there first promotes, the rest match zero
             // rows and do nothing.
-            where: { id: article.id, status: 'scheduled' },
+            // Not deleted in the moment since it was found: a deleted article stays down.
+            where: { id: article.id, status: 'scheduled', deletedAt: null },
             data: { status: 'published', version: { increment: 1 } },
           });
           if (updated.count === 0) return;

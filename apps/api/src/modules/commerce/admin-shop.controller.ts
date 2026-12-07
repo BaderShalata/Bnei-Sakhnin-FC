@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put } from '@nestjs/common';
 import {
   ApiCreatedResponse,
   ApiOkResponse,
@@ -8,6 +8,7 @@ import {
 } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  IsBoolean,
   IsIn,
   IsInt,
   IsOptional,
@@ -18,6 +19,7 @@ import {
   MaxLength,
   Min,
   MinLength,
+  ValidateIf,
 } from 'class-validator';
 
 import {
@@ -46,11 +48,43 @@ export class AdminVariantDto {
   @ApiProperty() isActive!: boolean;
 }
 
+export class AdminProductImageDto {
+  @ApiProperty() id!: string;
+  @ApiProperty() url!: string;
+
+  @ApiProperty({ nullable: true, type: String })
+  altText!: string | null;
+}
+
 export class AdminProductRowDto {
   @ApiProperty() id!: string;
   @ApiProperty() slug!: string;
   @ApiProperty() status!: string;
+
+  /** The Arabic name, or the slug when there is none — what the list shows. */
   @ApiProperty() name!: string;
+
+  /** Every language as stored, so an editing form opens with what is actually there. */
+  @ApiProperty() nameAr!: string;
+
+  @ApiProperty({ nullable: true, type: String })
+  nameHe!: string | null;
+
+  @ApiProperty({ nullable: true, type: String })
+  nameEn!: string | null;
+
+  @ApiProperty({ nullable: true, type: String })
+  descriptionAr!: string | null;
+
+  @ApiProperty({ nullable: true, type: String })
+  descriptionHe!: string | null;
+
+  @ApiProperty({ nullable: true, type: String })
+  descriptionEn!: string | null;
+
+  /** Null when there is none, or when the stored one can no longer be shown. */
+  @ApiProperty({ nullable: true, type: AdminProductImageDto })
+  image!: AdminProductImageDto | null;
 
   @ApiProperty({ nullable: true, type: String })
   categorySlug!: string | null;
@@ -129,6 +163,18 @@ class CreateProductDto {
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
+  @MaxLength(2000)
+  descriptionHe?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  descriptionEn?: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
   @MaxLength(60)
   categorySlug?: string;
 
@@ -143,6 +189,94 @@ class CreateProductDto {
   @IsOptional()
   @IsUUID('all')
   imageAssetId?: string;
+}
+
+/**
+ * The whole editing form. A missing, null or blank optional field clears what was there —
+ * see AdminShopService.update. No slug: it is fixed once the product exists.
+ */
+class UpdateProductDto {
+  @ApiProperty({ example: 'القميص الأساسي 2026' })
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  nameAr!: string;
+
+  @ApiProperty({ required: false, nullable: true, type: String })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  nameHe?: string | null;
+
+  @ApiProperty({ required: false, nullable: true, type: String })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  nameEn?: string | null;
+
+  @ApiProperty({ required: false, nullable: true, type: String })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  descriptionAr?: string | null;
+
+  @ApiProperty({ required: false, nullable: true, type: String })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  descriptionHe?: string | null;
+
+  @ApiProperty({ required: false, nullable: true, type: String })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  descriptionEn?: string | null;
+
+  @ApiProperty({ required: false, nullable: true, type: String })
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  categorySlug?: string | null;
+
+  @ApiProperty({ description: 'Agorot. Never shekels, never a float.', example: 24900 })
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(10_000_00)
+  fromPriceMinor!: number;
+
+  @ApiProperty({
+    required: false,
+    nullable: true,
+    type: String,
+    description: 'A confirmed media asset. Null, blank or absent removes the picture.',
+  })
+  @IsOptional()
+  // Blank is how a cleared form field arrives; it means "no picture", not a malformed id.
+  @ValidateIf((_, value) => value !== '')
+  @IsUUID('all')
+  imageAssetId?: string | null;
+}
+
+class UpdateVariantDto {
+  @ApiProperty({ required: false, example: 24900 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(10_000_00)
+  priceMinor?: number;
+
+  @ApiProperty({ required: false, nullable: true, type: String, example: 'XL' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  size?: string | null;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
 }
 
 class SetProductStatusDto {
@@ -231,6 +365,24 @@ export class AdminShopController {
     return this.shop.create(dto, user.id);
   }
 
+  @Put('products/:id')
+  @RequirePermissions(PERMISSIONS.PRODUCT_MANAGE)
+  @ApiOperation({
+    summary: 'Edit a product',
+    description:
+      'Names, descriptions, category, shop-window price and picture, replaced as a whole: ' +
+      'an optional field left out is cleared. The slug cannot change. What a supporter is ' +
+      'charged is on each size — see PATCH variants/:id.',
+  })
+  @ApiOkResponse({ type: ShopCreatedIdDto })
+  update(
+    @Param('id') id: string,
+    @Body() dto: UpdateProductDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<ShopCreatedIdDto> {
+    return this.shop.update(id, dto, user.id);
+  }
+
   @Patch('products/:id/status')
   @RequirePermissions(PERMISSIONS.PRODUCT_MANAGE)
   @ApiOperation({ summary: 'Put a product on sale, or take it off' })
@@ -242,6 +394,20 @@ export class AdminShopController {
   ): Promise<OkDto> {
     await this.shop.setStatus(id, dto.status, user.id);
     return { ok: true };
+  }
+
+  @Delete('products/:id')
+  @RequirePermissions(PERMISSIONS.PRODUCT_MANAGE)
+  @ApiOperation({
+    summary: 'Delete a product',
+    description:
+      'Gone from the shop, the admin list and every product, size and stock route. Archived and ' +
+      'kept as a row (deleted_at): past orders and the pickup counter still read in full, and ' +
+      'the stock ledger keeps its history.',
+  })
+  @ApiOkResponse({ type: OkDto })
+  remove(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser): Promise<OkDto> {
+    return this.shop.remove(id, user.id);
   }
 
   @Post('products/:id/variants')
@@ -258,6 +424,21 @@ export class AdminShopController {
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<ShopCreatedIdDto> {
     return this.shop.addVariant(id, dto, user.id);
+  }
+
+  @Patch('variants/:id')
+  @RequirePermissions(PERMISSIONS.PRODUCT_MANAGE)
+  @ApiOperation({
+    summary: 'Change a size’s price, label, or whether it is offered',
+    description: 'Never its stock: that only moves through POST variants/:id/stock.',
+  })
+  @ApiOkResponse({ type: ShopCreatedIdDto })
+  updateVariant(
+    @Param('id') id: string,
+    @Body() dto: UpdateVariantDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<ShopCreatedIdDto> {
+    return this.shop.updateVariant(id, dto, user.id);
   }
 
   @Post('variants/:id/stock')

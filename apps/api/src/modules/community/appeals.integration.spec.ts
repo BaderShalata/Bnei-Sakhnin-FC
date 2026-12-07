@@ -8,6 +8,8 @@ import { ModerationService } from './moderation.service';
 import type { PrismaService } from '@/shared/database/prisma.service';
 import type { AuditService } from '@/shared/audit/audit.service';
 import type { FeatureFlagService } from '@/shared/flags/feature-flag.service';
+import { MediaService } from '../media/media.service';
+import type { StorageService } from '../media/storage.service';
 
 /**
  * The appeal workflow, against a real database.
@@ -25,7 +27,14 @@ const flagsOff = { isEnabled: () => Promise.resolve(false) } as unknown as Featu
 const moderation = () => new ModerationService(db, audit);
 const appeals = (flags: FeatureFlagService = flagsOn) =>
   new AppealsService(db, flags, audit, moderation());
-const community = () => new CommunityService(db, flagsOn);
+const media = new MediaService(
+  db,
+  {
+    signedDownloadUrl: (key: string) => Promise.resolve(`https://storage.test/${key}`),
+  } as unknown as StorageService,
+  audit,
+);
+const community = () => new CommunityService(db, flagsOn, media);
 
 const users: string[] = [];
 const posts: string[] = [];

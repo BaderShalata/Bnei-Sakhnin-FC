@@ -42,8 +42,9 @@ export class ContentService {
     limit: number;
     cursor?: string;
     categorySlug?: string;
+    excludeCategorySlug?: string;
   }): Promise<{ items: ArticleSummary[]; nextCursor: string | null }> {
-    const { locale, limit, cursor, categorySlug } = params;
+    const { locale, limit, cursor, categorySlug, excludeCategorySlug } = params;
 
     const rows = await this.prisma.article.findMany({
       where: {
@@ -51,6 +52,13 @@ export class ContentService {
         deletedAt: null,
         publishedAt: { lte: new Date() },
         ...(categorySlug ? { category: { slug: categorySlug } } : {}),
+        // Spelled out with the null case: a negated relation filter would also drop every
+        // article that has no category, which is most of the news.
+        ...(excludeCategorySlug
+          ? {
+              OR: [{ categoryId: null }, { category: { slug: { not: excludeCategorySlug } } }],
+            }
+          : {}),
       },
       orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
       take: limit + 1, // one extra to know whether another page exists
