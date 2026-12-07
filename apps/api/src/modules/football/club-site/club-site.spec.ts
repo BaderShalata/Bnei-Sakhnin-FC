@@ -19,7 +19,8 @@ function page(items: unknown[]): string {
   return `<html><body>${push('0:{"a":1}\n')}${push(flight.slice(0, half))}${push(flight.slice(half))}</body></html>`;
 }
 
-const IMG = 'https://media-1.sakhninfc.com/media/image/2026/10/10/10/47/1791618456704-876122041.png';
+const IMG =
+  'https://media-1.sakhninfc.com/media/image/2026/10/10/10/47/1791618456704-876122041.png';
 
 describe('parsePlayersPage', () => {
   it('reads every player with names in three languages, number and photo', () => {
@@ -74,7 +75,9 @@ describe('photo addresses', () => {
   it('accepts only the club media host over https', () => {
     expect(isClubMediaUrl(IMG)).toBe(true);
     expect(isClubMediaUrl(IMG.replace('https', 'http'))).toBe(false);
-    expect(isClubMediaUrl('https://media-1.sakhninfc.com.evil.com/media/image/a.png')).toBe(false);
+    expect(isClubMediaUrl('https://media-1.sakhninfc.com.evil.com/media/image/a.png')).toBe(
+      false,
+    );
     expect(isClubMediaUrl('https://u:p@media-1.sakhninfc.com/media/image/a.png')).toBe(false);
     expect(isClubMediaUrl('https://media-1.sakhninfc.com/other/a.png')).toBe(false);
   });
@@ -103,7 +106,12 @@ describe('skeleton', () => {
 
 // The club website's squad as it stood in December 2026, the parts these cases touch.
 let n = 0;
-const site = (nameEn: string, shirtNumber: number, nameAr = '', listed = true): SitePlayerNames => ({
+const site = (
+  nameEn: string,
+  shirtNumber: number,
+  nameAr = '',
+  listed = true,
+): SitePlayerNames => ({
   id: `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`,
   nameEn,
   nameAr: nameAr || nameEn,
@@ -195,7 +203,11 @@ describe('siteShortName', () => {
   });
 
   it('keeps a family name of several words in Arabic and Hebrew', () => {
-    const abuNil = { nameAr: 'محمد أبو النيل', nameEn: 'Muhamad Abu Nil', nameHe: 'מוחמד אבו אל ניל' };
+    const abuNil = {
+      nameAr: 'محمد أبو النيل',
+      nameEn: 'Muhamad Abu Nil',
+      nameHe: 'מוחמד אבו אל ניל',
+    };
     expect(siteShortName(abuNil, 'ar')).toBe('أبو النيل');
     expect(siteShortName(abuNil, 'he')).toBe('אבו אל ניל');
     const paraschiv = {

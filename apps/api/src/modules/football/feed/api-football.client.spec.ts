@@ -10,7 +10,8 @@ import { ApiFootballClient, FeedError, classifyErrors } from './api-football.cli
  * empty season.
  */
 
-const KEY = 'abcdef0123456789abcdef0123456789';
+// Obviously fake, and plain enough that the secret scan does not take it for a real key.
+const KEY = 'testkeytestkeytestkeytestkey';
 
 function stubEnv(key: string = KEY): void {
   vi.stubEnv('DATABASE_URL', 'postgresql://u:p@localhost:5433/db');

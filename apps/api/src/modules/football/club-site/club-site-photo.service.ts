@@ -96,7 +96,10 @@ export class ClubSitePhotoService implements OnModuleInit, OnModuleDestroy {
       const result = await this.sync();
       this.logger.log(result, 'Club website squad page read');
     } catch (error) {
-      this.logger.warn({ err: error }, 'Reading the club website squad page failed; will retry');
+      this.logger.warn(
+        { err: error },
+        'Reading the club website squad page failed; will retry',
+      );
     }
   }
 
@@ -116,7 +119,8 @@ export class ClubSitePhotoService implements OnModuleInit, OnModuleDestroy {
     ).toString('utf8');
     const players = parsePlayersPage(html);
     // A page that has changed shape says nothing about who left: keep everyone.
-    if (players.length === 0) throw new Error('No players found on the club website squad page');
+    if (players.length === 0)
+      throw new Error('No players found on the club website squad page');
 
     const result: ClubSiteSync = { players: players.length, hosted: 0, failed: 0 };
     const known = new Map(
@@ -153,7 +157,10 @@ export class ClubSitePhotoService implements OnModuleInit, OnModuleDestroy {
         result.hosted += 1;
       } catch (error) {
         result.failed += 1;
-        this.logger.warn({ err: error, player: player.id }, 'Club website photo not copied yet');
+        this.logger.warn(
+          { err: error, player: player.id },
+          'Club website photo not copied yet',
+        );
       }
     }
 
