@@ -3,9 +3,11 @@
 // a file at a time, so this file follows its neighbours.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
+import '../../../core/cache/crest_cache.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/brand.dart';
 import '../../../design_system/floodlight.dart';
@@ -30,6 +32,10 @@ abstract final class Kickoff {
   /// "20:00".
   static String time(BuildContext context, DateTime at) =>
       westernDigits(DateFormat.Hm(_locale(context)).format(at));
+
+  /// "ديسمبر 2026", "December 2026": the heading over a month of fixtures.
+  static String month(BuildContext context, DateTime at) =>
+      westernDigits(DateFormat.yMMMM(_locale(context)).format(at));
 
   /// [text] with Arabic-Indic and Extended Arabic-Indic (Persian) digits replaced by
   /// Western ones: "١٢:٤٨" becomes "12:48". Everything else is left as it is.
@@ -72,12 +78,56 @@ TextStyle rowFigures(Color colour) =>
 /// home first, and "home vs away" before.
 String spokenTeams(AppLocalizations l10n, MatchView match) => match.hasScore
     ? l10n.scorelineSemantics(
-        match.homeTeam.shortName,
+        match.homeTeam.name,
         match.homeScore!,
-        match.awayTeam.shortName,
+        match.awayTeam.name,
         match.awayScore!,
       )
-    : '${match.homeTeam.shortName} ${l10n.matchVersus} ${match.awayTeam.shortName}';
+    : '${match.homeTeam.name} ${l10n.matchVersus} ${match.awayTeam.name}';
+
+/// A round in the app's language.
+///
+/// The API passes on the live data feed's names for rounds, which are English in every
+/// language: "Round 12" for the league ("Regular Season - 12" upstream), "Round of 32" and
+/// "Quarter-finals" for a cup, "Relegation Round" once the league splits. The shapes the
+/// club's competitions use are put into the app's language here, so an Arabic card does not
+/// carry an English line under the competition's name. A name none of them matches is shown
+/// as the feed gives it: a round named in English beats a round not named at all.
+String? roundLabel(AppLocalizations l10n, String? round) {
+  final text = round?.trim();
+  if (text == null || text.isEmpty) return null;
+  final league = _leagueRound.firstMatch(text);
+  if (league != null) return l10n.matchRound(int.parse(league.group(1)!));
+  final cup = _cupRound.firstMatch(text);
+  if (cup != null) {
+    final left = int.parse(cup.group(1)!);
+    return left == 16 ? l10n.matchRoundOfSixteen : l10n.matchRoundOf(left);
+  }
+  if (_quarterFinal.hasMatch(text)) return l10n.matchQuarterFinal;
+  if (_semiFinal.hasMatch(text)) return l10n.matchSemiFinal;
+  if (_final.hasMatch(text)) return l10n.matchFinal;
+  final split = _splitRound.firstMatch(text);
+  if (split != null) {
+    final group = split.group(1)!.toLowerCase() == 'championship'
+        ? l10n.matchChampionshipRound
+        : l10n.matchRelegationRound;
+    final number = split.group(2);
+    return number == null
+        ? group
+        : '$group · ${l10n.matchRound(int.parse(number))}';
+  }
+  return text;
+}
+
+final _leagueRound = RegExp(r'^Round (\d+)$', caseSensitive: false);
+final _cupRound = RegExp(r'^Round of (\d+)$', caseSensitive: false);
+final _quarterFinal = RegExp(r'^Quarter[- ]?finals?$', caseSensitive: false);
+final _semiFinal = RegExp(r'^Semi[- ]?finals?$', caseSensitive: false);
+final _final = RegExp(r'^Finals?$', caseSensitive: false);
+final _splitRound = RegExp(
+  r'^(Championship|Relegation) Round(?:\s*-\s*(\d+))?$',
+  caseSensitive: false,
+);
 
 /// A team's crest on a white plate.
 ///
@@ -121,11 +171,20 @@ class TeamCrest extends StatelessWidget {
               )
             : crestUrl == null
             ? _Initial(team: team)
-            : Image.network(
-                crestUrl,
+            // From the phone's crest cache once it has been seen (crestCacheManager): a
+            // crest is fetched once per phone, not once per screen or per launch. Until
+            // the first copy arrives the plate stands empty, rather than flashing the
+            // initial for a moment before the badge replaces it.
+            : CachedNetworkImage(
+                imageUrl: crestUrl,
+                cacheManager: crestCacheManager,
                 fit: BoxFit.contain,
-                excludeFromSemantics: true,
-                errorBuilder: (context, error, stack) => _Initial(team: team),
+                fadeInDuration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : SakhninTokens.durationFast,
+                fadeOutDuration: Duration.zero,
+                placeholder: (context, url) => const SizedBox.expand(),
+                errorWidget: (context, url, error) => _Initial(team: team),
               ),
       ),
     );
@@ -261,7 +320,7 @@ class _TeamColumn extends StatelessWidget {
         TeamCrest(team: team, size: crest),
         const SizedBox(height: SakhninTokens.space2),
         Text(
-          team.shortName,
+          team.name,
           textAlign: TextAlign.center,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
@@ -636,9 +695,9 @@ class _CardBody extends StatelessWidget {
     final theme = Theme.of(context);
     final line = [
       match.competition,
-      match.round,
+      roundLabel(AppLocalizations.of(context)!, match.round),
       match.venueName,
-    ].whereType<String>().join(' · ');
+    ].whereType<String>().where((part) => part.isNotEmpty).join(' · ');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -798,7 +857,7 @@ class _PaneClub extends StatelessWidget {
       TeamCrest(team: team),
       const SizedBox(height: SakhninTokens.space2),
       Text(
-        team.shortName,
+        team.name,
         textAlign: TextAlign.center,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,

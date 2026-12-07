@@ -130,6 +130,32 @@ describe('loadEnv', () => {
     }
   });
 
+  it('leaves the live data feed off until a key is set, in production too', () => {
+    // An empty value is how .env.example ships it, and it means "off", not "invalid".
+    const env = loadEnv({ ...base, FOOTBALL_API_KEY: '', FOOTBALL_SEASON: '' });
+    expect(env.FOOTBALL_API_KEY).toBeUndefined();
+    expect(env.FOOTBALL_SEASON).toBeUndefined();
+    expect(env.FOOTBALL_TEAM_ID).toBe(4481);
+    expect(env.FOOTBALL_LEAGUE_ID).toBe(383);
+    expect(env.FOOTBALL_LIVE_POLL_SECONDS).toBe(90);
+  });
+
+  it('refuses a feed key pasted with quotes or a scheme in front', () => {
+    expect(() =>
+      loadEnv({ ...base, FOOTBALL_API_KEY: 'Bearer abcdef0123456789abcd' }),
+    ).toThrow(/FOOTBALL_API_KEY/);
+    expect(
+      loadEnv({ ...base, FOOTBALL_API_KEY: 'abcdef0123456789abcdef0123456789' }),
+    ).toMatchObject({ FOOTBALL_API_KEY: 'abcdef0123456789abcdef0123456789' });
+  });
+
+  it('will not poll a live match faster than every 15 seconds', () => {
+    // The provider updates live data every 15 seconds; faster only burns the quota.
+    expect(() => loadEnv({ ...base, FOOTBALL_LIVE_POLL_SECONDS: '5' })).toThrow(
+      /FOOTBALL_LIVE_POLL_SECONDS/,
+    );
+  });
+
   it('parses CORS_ORIGINS into a trimmed list', () => {
     const env = loadEnv({
       ...base,

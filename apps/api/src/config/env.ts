@@ -187,6 +187,47 @@ export const envSchema = z
           'FIREBASE_PROJECT_ID must be a Firebase project id such as "sakhnin-fc" (Project settings → General) — not the project number or a URL',
       }),
 
+    /**
+     * API-Football (api-sports.io), the live match data provider.
+     *
+     * **Only this process calls it.** The feed fetches once and stores the result, and every
+     * app, browser and admin session reads it from this API. The club's first app called the
+     * provider from each phone, so the daily request quota shrank with every supporter who
+     * opened it, and the key shipped inside the app for anyone to extract.
+     *
+     * Optional, in production too: without a key the feed is off and match data is entered by
+     * club staff through the admin match console, which is how it worked before the feed.
+     * An empty value counts as unset, because that is how `.env.example` ships it.
+     */
+    FOOTBALL_API_KEY: z
+      .string()
+      .trim()
+      .optional()
+      .transform((v) => (v ? v : undefined))
+      .refine((v) => v === undefined || /^[A-Za-z0-9]{16,64}$/.test(v), {
+        message:
+          'FOOTBALL_API_KEY must be the key from the API-Football dashboard (letters and digits only), with no quotes or "Bearer"',
+      }),
+    FOOTBALL_API_URL: z.url().default('https://v3.football.api-sports.io'),
+    /** Bnei Sakhnin in the provider's numbering. */
+    FOOTBALL_TEAM_ID: z.coerce.number().int().positive().default(4481),
+    /** Ligat Ha'Al in the provider's numbering: the competition whose table the app shows. */
+    FOOTBALL_LEAGUE_ID: z.coerce.number().int().positive().default(383),
+    /**
+     * The provider's season year (2026 for 2026/27). Normally left unset and worked out from
+     * the date; set it only to pin a season while the provider is late rolling over.
+     */
+    FOOTBALL_SEASON: z.preprocess(
+      // Empty means unset, as for the key: coercing "" gives 0, which would fail the range.
+      (v) => (v === '' ? undefined : v),
+      z.coerce.number().int().min(2000).max(2100).optional(),
+    ),
+    /**
+     * How often a match in progress is fetched. The free plan allows 100 requests a day, and
+     * 90 seconds keeps a whole match day inside it with room for fixtures and the table.
+     */
+    FOOTBALL_LIVE_POLL_SECONDS: z.coerce.number().int().min(15).max(600).default(90),
+
     /** Object storage (Silo locally, any S3-compatible provider in deployed environments). */
     S3_ENDPOINT: z.url().default('http://localhost:9000'),
     S3_REGION: z.string().default('us-east-1'),

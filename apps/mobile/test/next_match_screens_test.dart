@@ -54,31 +54,40 @@ MatchView _next({
 );
 
 class _FakeMatches implements MatchesRepository {
-  _FakeMatches({this.next, this.nextError, this.upcoming = const []});
+  _FakeMatches({
+    this.next,
+    this.nextError,
+    this.upcoming = const [],
+    this.played = const [],
+  });
 
   MatchView? next;
   Object? nextError;
   final List<MatchView> upcoming;
-  int nextCalls = 0;
+  final List<MatchView> played;
 
   @override
-  Future<MatchView?> nextMatch(String locale) async {
-    nextCalls += 1;
+  Future<MatchView?> nextMatch(String locale, {bool force = false}) async {
     if (nextError != null) throw nextError!;
     return next;
   }
 
   @override
-  Future<List<MatchView>> fixtures(String locale) async => upcoming;
+  Future<Matchday> matchday(String locale, {bool force = false}) async =>
+      Matchday(
+        next: await nextMatch(locale),
+        fixtures: upcoming,
+        results: played,
+        // Never stale within a test: the screen's refresh timer is not what these test.
+        validUntil: DateTime(2100),
+      );
 
   @override
-  Future<List<MatchView>> results(String locale) async => [];
+  Future<StandingsTable> standings(String locale, {bool force = false}) =>
+      throw UnimplementedError();
 
   @override
-  Future<StandingsTable> standings(String locale) => throw UnimplementedError();
-
-  @override
-  Future<MatchDetail> detail(String id, String locale) =>
+  Future<MatchDetail> detail(String id, String locale, {bool force = false}) =>
       throw UnimplementedError();
 }
 
@@ -278,6 +287,89 @@ void main() {
       expect(first.label, startsWith('HOME vs FIRST'));
       expect(first.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
       handle.dispose();
+    });
+
+    testWidgets('the results view lists finished matches newest first, each with '
+        "the club's outcome", (tester) async {
+      MatchView result(String id, String away, int day, int home, int against) =>
+          MatchView(
+            id: id,
+            kickoffAt: DateTime(2026, 11, day, 20),
+            status: MatchStatus.finished,
+            homeTeam: _team('HOME', club: true),
+            awayTeam: _team(away),
+            homeScore: home,
+            awayScore: against,
+            round: 'Round 9',
+            competition: 'League',
+          );
+      await tester.pumpWidget(
+        _app(
+          const MatchesScreen(),
+          matches: _FakeMatches(
+            // Oldest first on the wire: the view puts the latest at the top itself.
+            played: [
+              result('r1', 'OLDER', 1, 0, 2),
+              result('r2', 'NEWER', 21, 3, 1),
+            ],
+          ),
+        ),
+      );
+      await _settle(tester);
+      // Not on the fixtures view.
+      expect(find.text('NEWER'), findsNothing);
+
+      await tester.tap(find.byKey(MatchesView.results.segmentKey));
+      await _settle(tester);
+      expect(
+        tester.getTopLeft(find.text('NEWER')).dy,
+        lessThan(tester.getTopLeft(find.text('OLDER')).dy),
+      );
+      expect(find.text('Won'), findsOneWidget);
+      expect(find.text('Lost'), findsOneWidget);
+      // The feed's "Round 9", in the app's words (which in English are the same).
+      expect(find.text('Round 9'), findsNWidgets(2));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('each view keeps its own place in its list', (tester) async {
+      // Two long lists side by side in one stack. Scrolling one must not scroll, or set
+      // the starting place of, the other.
+      MatchView match(String id, int day, {required bool played}) => MatchView(
+        id: id,
+        kickoffAt: played
+            ? DateTime(2026, 10, 30).subtract(Duration(days: day * 7))
+            : DateTime(2027, 1, 1).add(Duration(days: day * 7)),
+        status: played ? MatchStatus.finished : MatchStatus.scheduled,
+        homeTeam: _team('HOME', club: true),
+        awayTeam: _team(played ? 'PLAYED$day' : 'COMING$day'),
+        homeScore: played ? 1 : null,
+        awayScore: played ? 0 : null,
+      );
+      await tester.pumpWidget(
+        _app(
+          const MatchesScreen(),
+          matches: _FakeMatches(
+            upcoming: [for (var i = 0; i < 12; i++) match('f$i', i, played: false)],
+            played: [for (var i = 0; i < 12; i++) match('r$i', i, played: true)],
+          ),
+        ),
+      );
+      await _settle(tester);
+      await tester.drag(find.text('COMING0'), const Offset(0, -2400));
+      await _settle(tester);
+      expect(find.text('COMING0'), findsNothing);
+
+      await tester.tap(find.byKey(MatchesView.results.segmentKey));
+      await _settle(tester);
+      // The latest result is at the top of its list, where it started.
+      expect(find.text('PLAYED0'), findsOneWidget);
+
+      // And the fixtures are where they were left.
+      await tester.tap(find.byKey(MatchesView.fixtures.segmentKey));
+      await _settle(tester);
+      expect(find.text('COMING0'), findsNothing);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets(

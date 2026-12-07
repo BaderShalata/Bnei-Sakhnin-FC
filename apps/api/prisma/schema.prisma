@@ -785,7 +785,23 @@ model Match {
   venueName String? @map("venue_name") @db.VarChar(120)
   round     String? @db.VarChar(40)
 
+  /// Each side's formation as the live data feed reports it with the lineups ("4-2-3-1"),
+  /// so the app can stand the starting eleven on a pitch. Null until the lineups are out,
+  /// and on a match the feed does not cover.
+  homeFormation String? @map("home_formation") @db.VarChar(16)
+  awayFormation String? @map("away_formation") @db.VarChar(16)
+
   externalRef String? @unique @map("external_ref") @db.VarChar(60)
+
+  /// When club staff took this match over from the live data feed, or null while the feed
+  /// still has it.
+  ///
+  /// A match the feed knows about (`externalRef` starting `api-football:`) is updated by the
+  /// feed alone: two writers recording the same goal is how a 1–0 becomes a 2–0. The first
+  /// thing an operator records in the match console sets this, and from then on the feed
+  /// leaves the match's status, minute, score, timeline, lineups and statistics alone, so a
+  /// feed that is late or wrong on match day can always be overruled by a person.
+  feedPausedAt DateTime? @map("feed_paused_at") @db.Timestamptz(3)
 
   version   Int      @default(1)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -858,6 +874,11 @@ model Player {
 
   isActive Boolean   @default(true) @map("is_active")
   joinedOn DateTime? @map("joined_on") @db.Date
+
+  /// The live data feed's id for this player, so a goal in the feed is credited to the
+  /// squad member and shown under their name in the supporter's language. Linked by the feed
+  /// the first time the player appears in a lineup with a matching shirt number and surname.
+  externalRef String? @unique @map("external_ref") @db.VarChar(60)
 
   /// Optimistic locking, same as articles: two staff editing the same player must not
   /// silently overwrite each other.
@@ -1011,7 +1032,26 @@ model MatchEvent {
   /// Assist on a goal, or the player coming on for a substitution.
   relatedPlayerId String? @map("related_player_id") @db.Uuid
 
+  /// Names for players who are not in our squad table — the opposition, mostly — as the live
+  /// data feed spells them. Squad players are referenced by id instead, so their names follow
+  /// the supporter's language.
+  playerName        String? @map("player_name") @db.VarChar(120)
+  relatedPlayerName String? @map("related_player_name") @db.VarChar(120)
+
   note String? @db.VarChar(200)
+
+  /// Identity of an event that came from the live data feed, or null for one an operator
+  /// recorded. The provider gives events no id, so this is built from what the event is:
+  /// minute, team, type and player. An event the feed stops reporting — a goal ruled out
+  /// after a review — is retracted like an operator's correction, never deleted.
+  externalRef String? @map("external_ref") @db.VarChar(160)
+
+  /// The live data feed's ids for the two players ("api-football:<id>"), the same way round as
+  /// playerId and relatedPlayerId: scorer, carded player or player going off; assist or player
+  /// coming on. How an event finds its player in a lineup when they are not in our squad
+  /// table — the opposition, mostly. Null for an event an operator recorded.
+  playerExternalRef        String? @map("player_external_ref") @db.VarChar(60)
+  relatedPlayerExternalRef String? @map("related_player_external_ref") @db.VarChar(60)
 
   createdByUserId String?   @map("created_by_user_id") @db.Uuid
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -1039,13 +1079,80 @@ model MatchLineupEntry {
   isCaptain  Boolean @default(false) @map("is_captain")
   position   String? @db.VarChar(20)
 
+  /// Where a starter stands, as the live data feed's "row:column" grid: row 1 is the
+  /// goalkeeper and the rows rise toward the opponent's goal; column 1 is the team's left.
+  /// Null for substitutes and for a lineup an operator entered.
+  grid        String? @db.VarChar(8)
+  /// The feed's id for the player ("api-football:<id>"), whichever side they play for: how
+  /// their photo is found (FeedPlayerPhoto). Null for a row an operator entered.
+  externalRef String? @map("external_ref") @db.VarChar(60)
+
   match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
 
   @@index([matchId, teamId, isStarting])
+  @@index([externalRef])
   @@map("match_lineup_entries")
 }
 
+/// The club's own copy of a player's photo from the live data feed's image host, one row
+/// per player the feed has put in a lineup. See football/player-photos/player-photo.ts.
+model FeedPlayerPhoto {
+  /// The feed's id for the player, as on MatchLineupEntry.externalRef.
+  externalRef String   @id @map("external_ref") @db.VarChar(60)
+  /// The start of the image's SHA-256, which names the stored copy. Null when the provider
+  /// has no photo of the player, only its generic silhouette: remembered, so the answer is
+  /// not downloaded again on every pass.
+  version     String?  @db.VarChar(12)
+  checkedAt   DateTime @map("checked_at") @db.Timestamptz(3)
+
+  @@map("feed_player_photos")
+}
+
+/// A player on the club website's squad page (sakhninfc.com/ara/players), with the club's
+/// copy of their photo in the club's kit. Read by club-site/, never written by staff: the
+/// website is the source, and this row is what the backend last saw there. Kept when a
+/// player leaves the page (listed false), so past lineups keep their photo.
+model ClubSitePlayer {
+  /// The website's own id for the player.
+  id          String   @id @db.Uuid
+  nameAr      String   @map("name_ar") @db.VarChar(120)
+  nameEn      String   @map("name_en") @db.VarChar(120)
+  nameHe      String   @map("name_he") @db.VarChar(120)
+  shirtNumber Int?     @map("shirt_number")
+  /// The image on the club's media host that `version` was made from. Set only once the
+  /// copy is stored, so a failed download is tried again on the next sync.
+  imageSource String?  @map("image_source")
+  /// The start of the stored copy's SHA-256, which names it. Null until one is stored.
+  version     String?  @db.VarChar(12)
+  /// Whether the player was on the page at the last sync.
+  listed      Boolean  @default(true)
+  checkedAt   DateTime @map("checked_at") @db.Timestamptz(3)
+
+  @@map("club_site_players")
+}
+
 /// Team-level match statistics, one row per team per match.
+/// What the live data feed says about a player beyond a lineup, kept for good: for now their
+/// nationality, so a flag can stand by every player on the pitch, whichever side they play
+/// for. Read from the provider's season squad pages a team at a time (player-profiles/), and
+/// only for a team with a lineup player not yet here. The provider's data, never the club's:
+/// a squad member's own nationality is the one on their Player row, which nothing here
+/// writes to.
+model FeedPlayerProfile {
+  /// "api-football:<id>", as MatchLineupEntry.externalRef.
+  externalRef String   @id @map("external_ref") @db.VarChar(60)
+  /// The provider's name for the country, exactly as sent ("Israel", "Côte d'Ivoire"). The
+  /// code a response gives is worked out when it is read (feed/countries.ts), so a better
+  /// mapping corrects every stored player at once.
+  nationality String?  @db.VarChar(80)
+  /// False for a lineup player their team's season pages did not list: looked for again in
+  /// a month, not on every run.
+  listed      Boolean  @default(true)
+  checkedAt   DateTime @map("checked_at") @db.Timestamptz(3)
+
+  @@map("feed_player_profiles")
+}
+
 model MatchTeamStats {
   matchId String @map("match_id") @db.Uuid
   teamId  String @map("team_id") @db.Uuid

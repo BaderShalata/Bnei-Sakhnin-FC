@@ -96,19 +96,22 @@ class _FakeMatches implements MatchesRepository {
   final MatchDetail Function(String id) build;
 
   @override
-  Future<MatchDetail> detail(String id, String locale) async => build(id);
+  Future<MatchDetail> detail(
+    String id,
+    String locale, {
+    bool force = false,
+  }) async => build(id);
 
   @override
-  Future<MatchView?> nextMatch(String locale) => throw UnimplementedError();
+  Future<MatchView?> nextMatch(String locale, {bool force = false}) =>
+      throw UnimplementedError();
 
   @override
-  Future<List<MatchView>> fixtures(String locale) => throw UnimplementedError();
+  Future<Matchday> matchday(String locale, {bool force = false}) =>
+      throw UnimplementedError();
 
   @override
-  Future<List<MatchView>> results(String locale) => throw UnimplementedError();
-
-  @override
-  Future<StandingsTable> standings(String locale) =>
+  Future<StandingsTable> standings(String locale, {bool force = false}) =>
       throw UnimplementedError();
 }
 
@@ -225,9 +228,19 @@ void main() {
       tester.getCenter(find.text('On')).dx,
       greaterThan(tester.getCenter(find.text('Fouler')).dx),
     );
-    // The lineups are still on the screen, under the timeline.
+    await _open(tester, MatchDetailTab.lineups);
+    expect(tester.takeException(), isNull);
+    // The club's side first: these lineups came without places and with a position the
+    // squad has no name for, so they are listed rather than drawn on a pitch — the eleven,
+    // then the bench.
     expect(find.text('Keeper'), findsOneWidget);
+    expect(find.text('Sub'), findsOneWidget);
+    expect(find.text('Their keeper'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey<String>('match.lineup.away')));
+    await tester.pump();
     expect(find.text('Their keeper'), findsOneWidget);
+    expect(find.text('Keeper'), findsNothing);
+    expect(tester.takeException(), isNull);
 
     await _open(tester, MatchDetailTab.stats);
     expect(tester.takeException(), isNull);
@@ -272,6 +285,10 @@ void main() {
 
     expect(find.byType(EmptyView), findsOneWidget);
     expect(find.text(l10n.timelineEmpty), findsOneWidget);
+
+    await _open(tester, MatchDetailTab.lineups);
+    expect(find.byType(EmptyView), findsOneWidget);
+    expect(find.text(l10n.lineupsPending), findsOneWidget);
 
     await _open(tester, MatchDetailTab.stats);
     expect(find.byType(EmptyView), findsOneWidget);

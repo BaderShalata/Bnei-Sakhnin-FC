@@ -407,11 +407,77 @@
   "statRedCards": "البطاقات الحمراء",
   "matchesSegmentFixtures": "المباريات",
   "@matchesSegmentFixtures": {
-    "description": "The first segment at the top of the Fixtures section: the next match, the upcoming matches and the results. Short: it shares a segmented control with matchesSegmentStandings."
+    "description": "The first segment at the top of the Fixtures section: the next match and the upcoming matches. Short: it shares a segmented control with matchesSegmentResults and matchesSegmentStandings."
   },
   "matchesSegmentStandings": "الترتيب",
   "@matchesSegmentStandings": {
-    "description": "The second segment at the top of the Fixtures section, which shows the league table in place."
+    "description": "The third segment at the top of the Fixtures section, which shows the league table in place."
+  },
+  "matchesSegmentResults": "النتائج",
+  "@matchesSegmentResults": {
+    "description": "The middle segment at the top of the Fixtures section: the club's finished matches, the latest first. Short: it shares a segmented control with matchesSegmentFixtures and matchesSegmentStandings."
+  },
+  "resultsEmpty": "لا توجد نتائج بعد",
+  "@resultsEmpty": {
+    "description": "Shown on the Results segment when the club has not finished a match yet this season."
+  },
+  "matchRound": "الجولة {number}",
+  "@matchRound": {
+    "description": "A league round on a fixture card, after the competition's name: 'Round 14'.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "matchRoundOf": "دور الـ{number}",
+  "@matchRoundOf": {
+    "description": "A cup round named by how many teams are left in it, after the competition's name: 'Round of 32'.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "matchRoundOfSixteen": "دور الـ16",
+  "@matchRoundOfSixteen": {
+    "description": "A cup's round of the last sixteen teams, after the competition's name. Its own message because some languages give it its own name (Hebrew: 'שמינית הגמר')."
+  },
+  "matchQuarterFinal": "ربع النهائي",
+  "@matchQuarterFinal": {
+    "description": "A cup's quarter-final round, after the competition's name."
+  },
+  "matchSemiFinal": "نصف النهائي",
+  "@matchSemiFinal": {
+    "description": "A cup's semi-final round, after the competition's name."
+  },
+  "matchFinal": "النهائي",
+  "@matchFinal": {
+    "description": "A cup's final, after the competition's name."
+  },
+  "matchChampionshipRound": "البلاي أوف العلوي",
+  "@matchChampionshipRound": {
+    "description": "The league's top-six group after the season splits, after the competition's name — the name supporters use for it."
+  },
+  "matchRelegationRound": "البلاي أوف السفلي",
+  "@matchRelegationRound": {
+    "description": "The league's bottom group after the season splits, after the competition's name — the name supporters use for it."
+  },
+  "standingsNotes": "ملاحظات الجدول",
+  "@standingsNotes": {
+    "description": "The heading of the box under the league table that lists the points the league took from teams."
+  },
+  "standingsDeduction": "{team}: {points, plural, =1{خُصمت نقطة واحدة} =2{خُصمت نقطتان} few{خُصمت {points} نقاط} many{خُصمت {points} نقطة} other{خُصمت {points} نقطة}}",
+  "@standingsDeduction": {
+    "description": "A footnote under the league table for a team the league took points from. The table's points already count the deduction. A screen reader also hears it on that team's row.",
+    "placeholders": {
+      "team": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
   },
   "matchDetailsTitle": "تفاصيل المباراة",
   "@matchDetailsTitle": {
@@ -838,6 +904,75 @@
   "pointsReasonPoll": "التصويت في استطلاع",
   "pointsReasonCorrection": "تعديل",
   "lineupCaptainShort": "ك",
+  "lineupCaptain": "قائد الفريق",
+  "@lineupCaptain": {
+    "description": "Said by a screen reader after a starter's name when they wear the armband."
+  },
+  "lineupPositionGoalkeeper": "حارس مرمى",
+  "@lineupPositionGoalkeeper": {
+    "description": "One player's position, beside their name on the bench and to a screen reader on the pitch."
+  },
+  "lineupPositionDefender": "مدافع",
+  "@lineupPositionDefender": {
+    "description": "One player's position, beside their name on the bench and to a screen reader on the pitch."
+  },
+  "lineupPositionMidfielder": "لاعب وسط",
+  "@lineupPositionMidfielder": {
+    "description": "One player's position, beside their name on the bench and to a screen reader on the pitch."
+  },
+  "lineupPositionForward": "مهاجم",
+  "@lineupPositionForward": {
+    "description": "One player's position, beside their name on the bench and to a screen reader on the pitch."
+  },
+  "lineupShirtNumber": "رقم {number}",
+  "@lineupShirtNumber": {
+    "description": "A player's shirt number as a screen reader says it, before their name.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "lineupFormation": "الخطة {formation}",
+  "@lineupFormation": {
+    "description": "A team's shape on the lineup pitch, as a screen reader says it: 'Formation 4-2-3-1'.",
+    "placeholders": {
+      "formation": {
+        "type": "String"
+      }
+    }
+  },
+  "lineupsPending": "تُعلن التشكيلة قبل المباراة بنحو ساعة",
+  "@lineupsPending": {
+    "description": "The lineups view before a team's lineup is known. Lineups are published about an hour before kick-off."
+  },
+  "lineupCameOn": "دخل في الدقيقة {minute}",
+  "@lineupCameOn": {
+    "description": "A substitute who came on, as a screen reader says it after the player's name. The badge on screen shows only an arrow and the minute.",
+    "placeholders": {
+      "minute": {
+        "type": "int"
+      }
+    }
+  },
+  "lineupWentOff": "استُبدل في الدقيقة {minute}",
+  "@lineupWentOff": {
+    "description": "A starter who was replaced, as a screen reader says it after the player's name.",
+    "placeholders": {
+      "minute": {
+        "type": "int"
+      }
+    }
+  },
+  "lineupGoals": "{count, plural, =1{هدف واحد} =2{هدفان} few{{count} أهداف} many{{count} هدفًا} other{{count} هدف}}",
+  "@lineupGoals": {
+    "description": "How many goals a player scored in the match, as a screen reader says it after the player's name. On screen each goal is a ball.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "resetPasswordPasteHint": "يمكنك لصق الرابط كاملًا إن كان أسهل",
   "socialContinueWithApple": "الاستمرار باستخدام Apple",
   "@socialContinueWithApple": {

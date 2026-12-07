@@ -1,9 +1,13 @@
+import '../../../core/api/media_url.dart';
+import 'match.dart';
+
 class StandingRow {
   const StandingRow({
     required this.position,
     required this.teamSlug,
     required this.teamName,
     required this.teamShortName,
+    this.crestUrl,
     required this.isClub,
     required this.played,
     required this.won,
@@ -21,6 +25,9 @@ class StandingRow {
   final String teamSlug;
   final String teamName;
   final String teamShortName;
+
+  /// Resolved against the API's address; null when the team has no crest the club serves.
+  final String? crestUrl;
   final bool isClub;
   final int played;
   final int won;
@@ -38,6 +45,7 @@ class StandingRow {
     teamSlug: j['teamSlug'] as String,
     teamName: j['teamName'] as String,
     teamShortName: j['teamShortName'] as String,
+    crestUrl: resolveApiMediaUrl(j['crestUrl'] as String?),
     isClub: j['isClub'] as bool? ?? false,
     played: j['played'] as int,
     won: j['won'] as int,
@@ -49,6 +57,15 @@ class StandingRow {
     points: j['points'] as int,
     pointsDeducted: j['pointsDeducted'] as int? ?? 0,
     recentForm: (j['recentForm'] as List<dynamic>).cast<String>(),
+  );
+
+  /// The row's team in the shape the crest plates take.
+  MatchTeam get team => MatchTeam(
+    slug: teamSlug,
+    name: teamName,
+    shortName: teamShortName,
+    isClub: isClub,
+    crestUrl: crestUrl,
   );
 }
 

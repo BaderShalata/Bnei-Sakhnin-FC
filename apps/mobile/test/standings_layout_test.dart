@@ -8,7 +8,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sakhnin_mobile/design_system/app_theme.dart';
-import 'package:sakhnin_mobile/design_system/floodlight.dart';
 import 'package:sakhnin_mobile/features/matches/data/match.dart';
 import 'package:sakhnin_mobile/features/matches/data/match_detail.dart';
 import 'package:sakhnin_mobile/features/matches/data/matches_repository.dart';
@@ -24,7 +23,7 @@ import 'package:sakhnin_mobile/l10n/app_localizations.dart';
 /// double text size.
 class _Matches implements MatchesRepository {
   @override
-  Future<StandingsTable> standings(String locale) async =>
+  Future<StandingsTable> standings(String locale, {bool force = false}) async =>
       StandingsTable.fromJson({
         'competition': 'League',
         'season': '2026/27',
@@ -50,16 +49,15 @@ class _Matches implements MatchesRepository {
       });
 
   @override
-  Future<MatchView?> nextMatch(String locale) => throw UnimplementedError();
+  Future<MatchView?> nextMatch(String locale, {bool force = false}) =>
+      throw UnimplementedError();
 
   @override
-  Future<List<MatchView>> fixtures(String locale) => throw UnimplementedError();
+  Future<Matchday> matchday(String locale, {bool force = false}) =>
+      throw UnimplementedError();
 
   @override
-  Future<List<MatchView>> results(String locale) => throw UnimplementedError();
-
-  @override
-  Future<MatchDetail> detail(String id, String locale) =>
+  Future<MatchDetail> detail(String id, String locale, {bool force = false}) =>
       throw UnimplementedError();
 }
 
@@ -118,13 +116,13 @@ void main() {
     for (final result in ['W', 'D', 'L']) {
       expect(find.text(result), findsOneWidget, reason: 'the "$result" card');
     }
-    // The club's row is the lit one; the others sit on the page.
+    // The club's row is the marked one; the others sit plain on the table's card.
     expect(
-      find.ancestor(of: find.text('Sakhnin'), matching: find.byType(LitField)),
+      find.ancestor(of: find.text('Sakhnin'), matching: find.byKey(clubStandingKey)),
       findsOneWidget,
     );
     expect(
-      find.ancestor(of: find.text('Haifa'), matching: find.byType(LitField)),
+      find.ancestor(of: find.text('Haifa'), matching: find.byKey(clubStandingKey)),
       findsNothing,
     );
     expect(tester.takeException(), isNull);

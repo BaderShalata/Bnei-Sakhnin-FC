@@ -51,6 +51,14 @@ export class OperatorViewDto {
   @ApiProperty() id!: string;
   @ApiProperty() status!: string;
 
+  @ApiProperty({
+    enum: ['active', 'paused'],
+    nullable: true,
+    description:
+      'active: the live data feed is updating this match, and the first entry recorded here takes it over. paused: staff have taken it over. null: entered by hand only.',
+  })
+  liveFeed!: 'active' | 'paused' | null;
+
   @ApiProperty({ nullable: true, type: Number })
   minute!: number | null;
 

@@ -7,12 +7,19 @@ import { ApiProperty } from '@nestjs/swagger';
  * are converted.
  */
 
+/** Shared by every response that names a team's crest. */
+const CREST_URL_DESCRIPTION =
+  "The team's crest. Usually a path relative to this API's origin — " +
+  "`/api/v1/football/teams/{id}/crest?v=…`, the club's own copy of the image — so resolve " +
+  'it against the API base URL; an absolute URL is also possible. Null when there is no ' +
+  'crest to show. Never an address of the data provider: apps never load images from it.';
+
 export class MatchTeamDto {
   @ApiProperty() slug!: string;
   @ApiProperty() name!: string;
   @ApiProperty() shortName!: string;
 
-  @ApiProperty({ nullable: true, type: String })
+  @ApiProperty({ nullable: true, type: String, description: CREST_URL_DESCRIPTION })
   crestUrl!: string | null;
 
   @ApiProperty() isClub!: boolean;
@@ -121,7 +128,7 @@ export class StandingRowDto {
   @ApiProperty() teamName!: string;
   @ApiProperty() teamShortName!: string;
 
-  @ApiProperty({ nullable: true, type: String })
+  @ApiProperty({ nullable: true, type: String, description: CREST_URL_DESCRIPTION })
   crestUrl!: string | null;
 
   @ApiProperty() isClub!: boolean;
@@ -182,6 +189,78 @@ export class LineupEntryDto {
 
   @ApiProperty({ nullable: true, type: String })
   position!: string | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    example: '2:4',
+    description:
+      'Where a starter stands, "row:column": row 1 is the goalkeeper and the rows rise toward ' +
+      "the opponent's goal; column 1 is the team's left. Null for substitutes, and for a " +
+      'lineup entered by club staff.',
+  })
+  grid!: string | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    description:
+      "The player's photo. Usually the path of the club's copy, relative to this API like a " +
+      'crestUrl (/api/v1/football/player-photos/{id}?v=…); for a squad player with a photo ' +
+      'the club uploaded, a signed URL for it instead, as on the squad screen. Never a ' +
+      'provider address. Null when the club holds no photo: show the shirt number instead.',
+  })
+  photoUrl!: string | null;
+
+  @ApiProperty({
+    description:
+      "True when photoUrl is the club's studio photo in the club's kit, from the club " +
+      'website: half-body on a transparent ground, to be drawn zoomed on the head and chest. ' +
+      "False for the feed's head-and-shoulders photos.",
+  })
+  kitPhoto!: boolean;
+
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    example: 'IL',
+    description:
+      'The country the player plays for, for a flag: ISO 3166-1 alpha-2 in upper case ("IL", ' +
+      '"GH"), or one of "GB-ENG", "GB-SCT", "GB-WLS", "GB-NIR" for the home nations, or "XK" ' +
+      "for Kosovo. The club's own record for a squad player, the live data feed's for " +
+      'everyone else. Null when unknown.',
+  })
+  nationality!: string | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: Number,
+    example: 17,
+    description:
+      'The minute the player was replaced, without added time (45+2 is 45). Null if they ' +
+      'were not.',
+  })
+  subOffMinute!: number | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: Number,
+    example: 17,
+    description: 'The minute a substitute came on, without added time. Null if they did not.',
+  })
+  subOnMinute!: number | null;
+
+  @ApiProperty({
+    example: 1,
+    description: 'Goals scored in this match, penalties included; own goals are not counted.',
+  })
+  goals!: number;
+
+  @ApiProperty({ example: 0, minimum: 0, maximum: 2, description: 'Yellow cards shown, 0–2.' })
+  yellowCards!: number;
+
+  @ApiProperty({ description: 'Sent off: a straight red card, or a second yellow.' })
+  redCard!: boolean;
 }
 
 export class LineupDto {
@@ -190,6 +269,18 @@ export class LineupDto {
 
   @ApiProperty({ type: [LineupEntryDto] })
   away!: LineupEntryDto[];
+
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    example: '4-2-3-1',
+    description:
+      "The home side's formation, from the live data feed. Null until lineups are out.",
+  })
+  homeFormation!: string | null;
+
+  @ApiProperty({ nullable: true, type: String, example: '4-4-2' })
+  awayFormation!: string | null;
 }
 
 export class TeamStatsDto {

@@ -201,8 +201,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ],
       ),
+      // Keyed by the language as well as the section. Every section fetches its words —
+      // team and player names, poll questions, headlines — in the language it opened in,
+      // so a language chosen in settings opens the section fresh rather than leaving it
+      // in the old one until the supporter happens to switch tabs.
       body: KeyedSubtree(
-        key: ValueKey<ShellSection>(_section),
+        key: ValueKey<(ShellSection, String)>((
+          _section,
+          Localizations.localeOf(context).toLanguageTag(),
+        )),
         child: widget.sectionView?.call(_section) ?? _section.view(),
       ),
       bottomNavigationBar: StandRail(
@@ -303,15 +310,19 @@ class HeaderButton extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: onField,
                           borderRadius: BorderRadius.circular(9),
-                          border: Border.all(color: colours.fieldTop, width: 1.5),
+                          border: Border.all(
+                            color: colours.fieldTop,
+                            width: 1.5,
+                          ),
                         ),
                         child: Text(
                           count,
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: colours.fieldTop,
-                            fontWeight: FontWeight.w800,
-                            height: 1,
-                          ),
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                color: colours.fieldTop,
+                                fontWeight: FontWeight.w800,
+                                height: 1,
+                              ),
                         ),
                       ),
                     ),
@@ -341,6 +352,8 @@ class HeaderCrest extends StatelessWidget {
   static const double size = kToolbarHeight - SakhninTokens.space6;
 
   @override
-  Widget build(BuildContext context) =>
-      const Hero(tag: heroTag, child: Crest(size: size));
+  Widget build(BuildContext context) => const Hero(
+    tag: heroTag,
+    child: Crest(size: size),
+  );
 }

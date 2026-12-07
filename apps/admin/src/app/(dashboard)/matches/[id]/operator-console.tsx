@@ -44,6 +44,9 @@ export function OperatorConsole({ match }: { match: OperatorMatch }) {
   const [teamId, setTeamId] = useState(match.homeTeam.id);
   const [retracting, setRetracting] = useState<string | null>(null);
   const [reason, setReason] = useState('');
+  // The API takes the match over from the feed on the first entry recorded here, so the
+  // console follows suit the moment one succeeds rather than on the next page load.
+  const [liveFeed, setLiveFeed] = useState(match.liveFeed);
 
   const run = (
     fn: () => Promise<{
@@ -59,6 +62,7 @@ export function OperatorConsole({ match }: { match: OperatorMatch }) {
         setError(result.error);
         return;
       }
+      if (liveFeed === 'active') setLiveFeed('paused');
       if (result.homeScore !== undefined && result.awayScore !== undefined) {
         setScore({ home: result.homeScore, away: result.awayScore });
       }
@@ -77,8 +81,24 @@ export function OperatorConsole({ match }: { match: OperatorMatch }) {
         <div className={styles.team}>{match.awayTeam.name}</div>
       </div>
       <p className={styles.derived}>
-        Derived from {match.events.filter((e) => !e.retracted).length} live events
+        {liveFeed === 'active'
+          ? 'Score from the live data feed'
+          : `Derived from ${match.events.filter((e) => !e.retracted).length} live events`}
       </p>
+
+      {liveFeed === 'active' && (
+        <p role="note" className={styles.feed}>
+          <strong>The live data feed is updating this match</strong> — score, minute, events,
+          lineups and statistics. Recording anything below takes the match over: the feed stops
+          updating it, and from then on the score is counted from the events here.
+        </p>
+      )}
+      {liveFeed === 'paused' && (
+        <p role="note" className={styles.feed}>
+          Taken over from the live data feed. It no longer updates this match; the score is
+          counted from the events below.
+        </p>
+      )}
 
       <div className={styles.statusRow}>
         {['live', 'half_time', 'finished'].map((s) => (

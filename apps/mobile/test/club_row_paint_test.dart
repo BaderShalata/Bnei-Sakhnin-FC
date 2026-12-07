@@ -15,6 +15,7 @@ import 'package:sakhnin_mobile/features/matches/data/matches_repository.dart';
 import 'package:sakhnin_mobile/features/matches/data/standing.dart';
 import 'package:sakhnin_mobile/design_system/app_theme.dart';
 import 'package:sakhnin_mobile/features/matches/presentation/matches_screen.dart';
+import 'package:sakhnin_mobile/design_system/floodlight.dart';
 import 'package:sakhnin_mobile/l10n/app_localizations.dart';
 
 /// A club row must survive being painted.
@@ -49,25 +50,24 @@ class _FakeMatches implements MatchesRepository {
       );
 
   @override
-  Future<MatchView?> nextMatch(String locale) async => null;
+  Future<MatchView?> nextMatch(String locale, {bool force = false}) async =>
+      null;
 
   @override
-  Future<List<MatchView>> fixtures(String locale) async => [
-    _match('f1', ours: true),
-    _match('f2', ours: false),
-  ];
+  Future<Matchday> matchday(String locale, {bool force = false}) async =>
+      Matchday(
+        next: null,
+        fixtures: [_match('f1', ours: true), _match('f2', ours: false)],
+        results: [_match('r1', ours: true, played: true)],
+        validUntil: DateTime(2100),
+      );
 
   @override
-  Future<List<MatchView>> results(String locale) async => [
-    _match('r1', ours: true, played: true),
-  ];
-
-  @override
-  Future<StandingsTable> standings(String locale) =>
+  Future<StandingsTable> standings(String locale, {bool force = false}) =>
       throw UnimplementedError();
 
   @override
-  Future<MatchDetail> detail(String id, String locale) =>
+  Future<MatchDetail> detail(String id, String locale, {bool force = false}) =>
       throw UnimplementedError();
 }
 
@@ -114,18 +114,29 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
 
-    // Every card on screen — the club-marked ones and the plain one — and no paint
+    // Every fixture card on screen — the club-marked one and the plain one — and no paint
     // exception pending. `takeException` is the assertion that actually guards the
     // border-versus-radius rule; the finders guard against passing vacuously.
     //
-    // A fixture is a red card with each team's name on its own pill under its crest,
-    // never one "sakhnin — visitors" string: three cards put each name on screen three
-    // times.
-    expect(find.text('sakhnin'), findsNWidgets(3));
-    expect(find.text('visitors'), findsNWidgets(3));
-    // The result keeps its score, as two figures beside their teams.
-    expect(find.text('2'), findsOneWidget);
-    expect(find.text('1'), findsOneWidget);
+    // A card puts each team's name under its own crest, never one "sakhnin — visitors"
+    // string: two cards put each name on screen twice.
+    expect(find.text('sakhnin'), findsNWidgets(2));
+    expect(find.text('visitors'), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+
+    // The result is on the results view, and paints there too.
+    await tester.tap(find.byKey(MatchesView.results.segmentKey));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('sakhnin'), findsOneWidget);
+    // It keeps its score, as two figures beside their teams.
+    Finder figure(String value) => find.descendant(
+      of: find.byType(ScoreboardFigure),
+      matching: find.text(value),
+    );
+    expect(figure('2'), findsOneWidget);
+    expect(figure('1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

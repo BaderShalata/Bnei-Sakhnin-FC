@@ -591,6 +591,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matchesSegmentStandings => 'Standings';
 
   @override
+  String get matchesSegmentResults => 'Results';
+
+  @override
+  String get resultsEmpty => 'No results yet';
+
+  @override
+  String matchRound(int number) {
+    return 'Round $number';
+  }
+
+  @override
+  String matchRoundOf(int number) {
+    return 'Round of $number';
+  }
+
+  @override
+  String get matchRoundOfSixteen => 'Round of 16';
+
+  @override
+  String get matchQuarterFinal => 'Quarter-final';
+
+  @override
+  String get matchSemiFinal => 'Semi-final';
+
+  @override
+  String get matchFinal => 'Final';
+
+  @override
+  String get matchChampionshipRound => 'Championship round';
+
+  @override
+  String get matchRelegationRound => 'Relegation round';
+
+  @override
+  String get standingsNotes => 'Table notes';
+
+  @override
+  String standingsDeduction(String team, int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points points deducted',
+      one: '1 point deducted',
+    );
+    return '$team: $_temp0';
+  }
+
+  @override
   String get matchDetailsTitle => 'Match details';
 
   @override
@@ -1269,6 +1317,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lineupCaptainShort => 'C';
+
+  @override
+  String get lineupCaptain => 'Captain';
+
+  @override
+  String get lineupPositionGoalkeeper => 'Goalkeeper';
+
+  @override
+  String get lineupPositionDefender => 'Defender';
+
+  @override
+  String get lineupPositionMidfielder => 'Midfielder';
+
+  @override
+  String get lineupPositionForward => 'Forward';
+
+  @override
+  String lineupShirtNumber(int number) {
+    return 'No. $number';
+  }
+
+  @override
+  String lineupFormation(String formation) {
+    return 'Formation $formation';
+  }
+
+  @override
+  String get lineupsPending =>
+      'Lineups are announced about an hour before kick-off';
+
+  @override
+  String lineupCameOn(int minute) {
+    return 'Came on in minute $minute';
+  }
+
+  @override
+  String lineupWentOff(int minute) {
+    return 'Substituted in minute $minute';
+  }
+
+  @override
+  String lineupGoals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count goals',
+      one: '1 goal',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get resetPasswordPasteHint => 'Paste the whole link if that is easier';

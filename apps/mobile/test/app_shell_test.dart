@@ -147,6 +147,33 @@ Widget _standIn(ShellSection section) => Builder(
   ),
 );
 
+/// A section's stand-in that loads the way the real sections do: once, after its first
+/// frame, in the language it opened in. Each load is recorded as `<section> <language>`.
+class _Fetcher extends StatefulWidget {
+  const _Fetcher(this.section, this.loads);
+
+  final ShellSection section;
+  final List<String> loads;
+
+  @override
+  State<_Fetcher> createState() => _FetcherState();
+}
+
+class _FetcherState extends State<_Fetcher> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final language = Localizations.localeOf(context).languageCode;
+      widget.loads.add('${widget.section.name} $language');
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.expand();
+}
+
 /// A 360 × 800 phone with a 24-point status bar and a 24-point gesture area.
 void _phone(WidgetTester tester, {double bottomInset = 24}) {
   tester.view.physicalSize = const Size(1080, 2400);
@@ -253,7 +280,11 @@ void main() {
       final more = tester.getSemantics(find.byKey(HomeScreen.moreKey));
       expect(
         more,
-        isSemantics(isButton: true, hasTapAction: true, hasSelectedState: false),
+        isSemantics(
+          isButton: true,
+          hasTapAction: true,
+          hasSelectedState: false,
+        ),
       );
       expect(more.role, isNot(SemanticsRole.tab));
       expect(more.label, startsWith(l10n.moreTab));
@@ -313,9 +344,10 @@ void main() {
         }
         // The marker starts on Home, at the right-hand end in Arabic and Hebrew.
         expect(
-          _seatRect(tester, ShellSection.home).contains(
-            _litSeatRect(tester).center,
-          ),
+          _seatRect(
+            tester,
+            ShellSection.home,
+          ).contains(_litSeatRect(tester).center),
           isTrue,
         );
         // And More comes last, after Shop.
@@ -464,9 +496,10 @@ void main() {
       await tester.tap(find.byKey(ShellSection.shop.seatKey));
       await tester.pump();
       expect(
-        _seatRect(tester, ShellSection.shop).contains(
-          _litSeatRect(tester).center,
-        ),
+        _seatRect(
+          tester,
+          ShellSection.shop,
+        ).contains(_litSeatRect(tester).center),
         isTrue,
       );
     });
@@ -531,7 +564,10 @@ void main() {
         HomeScreen.moreKey,
       ]) {
         final size = tester.getRect(find.byKey(seat)).size;
-        expect(size.width, greaterThanOrEqualTo(SakhninTokens.touchTargetMinimum));
+        expect(
+          size.width,
+          greaterThanOrEqualTo(SakhninTokens.touchTargetMinimum),
+        );
         expect(
           size.height,
           greaterThanOrEqualTo(SakhninTokens.touchTargetMinimum),
@@ -583,11 +619,7 @@ void main() {
             final sheen = colours.sheen.withValues(
               alpha:
                   colours.sheen.a *
-                  FloodlightSheen.strengthAt(
-                    at,
-                    rail.size,
-                    TextDirection.ltr,
-                  ),
+                  FloodlightSheen.strengthAt(at, rail.size, TextDirection.ltr),
             );
             final under = Color.alphaBlend(sheen, colours.fieldTop);
             final ink = Color.alphaBlend(label.style!.color!, under);
@@ -762,7 +794,10 @@ void main() {
         l10n.sakhninJuniorTitle,
       ]) {
         expect(
-          find.descendant(of: find.byType(MoreSheet), matching: find.text(label)),
+          find.descendant(
+            of: find.byType(MoreSheet),
+            matching: find.text(label),
+          ),
           findsOneWidget,
           reason: label,
         );
@@ -904,5 +939,51 @@ void main() {
       expect(signIns, 1);
       expect(find.byType(AccountScreen), findsNothing);
     });
+  });
+
+  group('a language change', () {
+    // The countdown, the poll and the fixtures fetch their names in the language the
+    // section opened in. Choosing Arabic in settings used to leave them in English until
+    // the supporter happened to switch tabs.
+    testWidgets(
+      'opens the section fresh, so its names load in the new language',
+      (tester) async {
+        _phone(tester);
+        final loads = <String>[];
+        final overrides = [
+          authControllerProvider.overrideWith((ref) => _Auth(_nour)),
+        ];
+        Widget app(Locale locale) => ProviderScope(
+          key: const ValueKey('one scope throughout'),
+          overrides: overrides,
+          child: MaterialApp(
+            locale: locale,
+            supportedLocales: supportedLocales,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            theme: AppTheme.light(locale),
+            home: HomeScreen(
+              sectionView: (section) => _Fetcher(section, loads),
+            ),
+          ),
+        );
+
+        await tester.pumpWidget(app(const Locale('en')));
+        await tester.pumpAndSettle();
+        expect(loads, ['home en']);
+
+        await tester.pumpWidget(app(const Locale('ar')));
+        await tester.pumpAndSettle();
+        expect(loads, ['home en', 'home ar']);
+
+        await tester.pumpWidget(app(const Locale('he')));
+        await tester.pumpAndSettle();
+        expect(loads, ['home en', 'home ar', 'home he']);
+      },
+    );
   });
 }

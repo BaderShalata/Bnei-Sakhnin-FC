@@ -3,7 +3,18 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@/shared/database/prisma.service';
 import { AppError } from '@/shared/errors/error-codes';
 import { resolveTranslation } from '../content/locale';
+import { MediaService } from '../media/media.service';
+import { clubNationalityCode, countryCode } from './feed/countries';
+import { lineupFormation, lineupGrid } from './feed/feed.mapping';
 import { FootballService, type MatchView } from './football.service';
+import { lineupFacts, type LineupFacts } from './lineup-facts';
+import { publicPlayerPhotoUrl } from './player-photos/player-photo';
+import {
+  hostedClubPhotoPath,
+  isClubPhotoVersion,
+  matchSitePlayer,
+  siteShortName,
+} from './club-site/club-site';
 
 export interface MatchEventView {
   id: string;
@@ -17,12 +28,23 @@ export interface MatchEventView {
   note: string | null;
 }
 
-export interface LineupEntryView {
+export interface LineupEntryView extends LineupFacts {
   playerName: string;
   squadNumber: number | null;
   isStarting: boolean;
   isCaptain: boolean;
   position: string | null;
+  /** Where a starter stands, "row:column"; see MatchLineupEntry.grid. */
+  grid: string | null;
+  /** The club's copy of the player's photo (player-photos/), or the club's own upload. */
+  photoUrl: string | null;
+  /**
+   * The photo is the club's studio shot in the club's kit (club-site/): half-body on a
+   * transparent ground, where the feed's is a tight head-and-shoulders. Drawn zoomed.
+   */
+  kitPhoto: boolean;
+  /** ISO 3166-1 alpha-2, or GB-ENG / GB-SCT / GB-WLS / GB-NIR (feed/countries.ts). */
+  nationality: string | null;
 }
 
 export interface TeamStatsView {
@@ -38,7 +60,12 @@ export interface TeamStatsView {
 
 export interface MatchDetailView extends MatchView {
   events: MatchEventView[];
-  lineup: { home: LineupEntryView[]; away: LineupEntryView[] };
+  lineup: {
+    home: LineupEntryView[];
+    away: LineupEntryView[];
+    homeFormation: string | null;
+    awayFormation: string | null;
+  };
   stats: { home: TeamStatsView; away: TeamStatsView } | null;
 }
 
@@ -47,6 +74,7 @@ export class MatchDetailService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly football: FootballService,
+    private readonly media: MediaService,
   ) {}
 
   async detail(id: string, locale: string): Promise<MatchDetailView> {
@@ -84,11 +112,14 @@ export class MatchDetailService {
     // Player names are resolved in bulk rather than per event — a busy match has thirty
     // events and issuing thirty queries to render one screen is how a match-day page
     // becomes the slowest in the app.
+    // Lineup players too: a squad member the live data feed linked is stored by id with no
+    // name of their own, and left out of this lookup they rendered as "—" until they scored.
     const playerIds = [
       ...new Set(
-        match.events
-          .flatMap((e) => [e.playerId, e.relatedPlayerId])
-          .filter((v): v is string => !!v),
+        [
+          ...match.events.flatMap((e) => [e.playerId, e.relatedPlayerId]),
+          ...match.lineup.map((entry) => entry.playerId),
+        ].filter((v): v is string => !!v),
       ),
     ];
     const players = playerIds.length
@@ -102,6 +133,122 @@ export class MatchDetailService {
       const player = players.find((p) => p.id === playerId);
       if (!player) return null;
       return resolveTranslation(player.translations, locale)?.translation.shortName ?? null;
+    };
+
+    // Photos, in bulk like the names: the club's own upload for a squad player who has one,
+    // otherwise the club's copy of the live data feed's photo.
+    const lineupRefs = [
+      ...new Set(match.lineup.map((e) => e.externalRef).filter((v): v is string => !!v)),
+    ];
+    const [feedPhotos, feedProfiles] = lineupRefs.length
+      ? await Promise.all([
+          this.prisma.feedPlayerPhoto.findMany({
+            where: { externalRef: { in: lineupRefs }, version: { not: null } },
+            select: { externalRef: true, version: true },
+          }),
+          this.prisma.feedPlayerProfile.findMany({
+            where: { externalRef: { in: lineupRefs }, nationality: { not: null } },
+            select: { externalRef: true, nationality: true },
+          }),
+        ])
+      : [[], []];
+    const feedPhotoVersion = new Map(feedPhotos.map((p) => [p.externalRef, p.version]));
+    const clubPhotos = new Map<string, string>();
+    for (const player of players) {
+      if (!player.photoAssetId || !match.lineup.some((e) => e.playerId === player.id))
+        continue;
+      const photo = await this.media.resolve(player.photoAssetId, locale);
+      if (photo) clubPhotos.set(player.id, photo.url);
+    }
+    // The club's own players in the club's kit, from the club website's squad page
+    // (club-site/), matched by name and shirt number. Resolved here rather than stored, so
+    // every past lineup has them too.
+    const clubTeamId = match.homeTeam.isClub
+      ? match.homeTeamId
+      : match.awayTeam.isClub
+        ? match.awayTeamId
+        : null;
+    const sitePlayers =
+      clubTeamId && match.lineup.some((e) => e.teamId === clubTeamId)
+        ? await this.prisma.clubSitePlayer.findMany({
+            select: {
+              id: true,
+              nameAr: true,
+              nameEn: true,
+              nameHe: true,
+              shirtNumber: true,
+              listed: true,
+              version: true,
+            },
+          })
+        : [];
+    type LineupRow = (typeof match.lineup)[number];
+    const siteMatches = new Map<string, (typeof sitePlayers)[number] | null>();
+    const siteOf = (entry: LineupRow) => {
+      if (!clubTeamId || entry.teamId !== clubTeamId || sitePlayers.length === 0) return null;
+      const known = siteMatches.get(entry.id);
+      if (known !== undefined) return known;
+      const player = entry.playerId ? players.find((p) => p.id === entry.playerId) : undefined;
+      const names = [
+        entry.playerName ?? '',
+        ...(player?.translations.flatMap((t) => [t.fullName, t.shortName]) ?? []),
+      ];
+      const hit = matchSitePlayer(
+        { squadNumber: entry.squadNumber ?? player?.squadNumber ?? null, names },
+        sitePlayers,
+      );
+      siteMatches.set(entry.id, hit);
+      return hit;
+    };
+    const kitPhotoOf = (entry: LineupRow): string | null => {
+      const hit = siteOf(entry);
+      return hit && isClubPhotoVersion(hit.version)
+        ? hostedClubPhotoPath(hit.id, hit.version)
+        : null;
+    };
+    // The club's own name for a squad player first; then, for one of the club's players the
+    // squad does not list, the club website's name in the supporter's language; the feed's
+    // Latin spelling only when neither has one.
+    const lineupNameOf = (entry: LineupRow): string => {
+      const squad = nameOf(entry.playerId);
+      if (squad) return squad;
+      const hit = siteOf(entry);
+      const site = hit ? siteShortName(hit, locale) : null;
+      return site ?? entry.playerName ?? '—';
+    };
+
+    // The club's own upload first, then the photo in the club's kit, then the feed's.
+    const photoOf = (entry: LineupRow): { url: string | null; kit: boolean } => {
+      const upload = entry.playerId ? clubPhotos.get(entry.playerId) : undefined;
+      if (upload) return { url: upload, kit: false };
+      const kit = kitPhotoOf(entry);
+      if (kit) return { url: kit, kit: true };
+      return {
+        url: publicPlayerPhotoUrl(
+          entry.externalRef,
+          entry.externalRef ? feedPhotoVersion.get(entry.externalRef) : null,
+        ),
+        kit: false,
+      };
+    };
+    // The club's own record for a squad player; the feed's for everyone else, and for a squad
+    // player the club has not given one.
+    const feedNationality = new Map(feedProfiles.map((p) => [p.externalRef, p.nationality]));
+    const nationalityOf = (entry: { playerId: string | null; externalRef: string | null }) =>
+      clubNationalityCode(
+        entry.playerId ? players.find((p) => p.id === entry.playerId)?.nationality : null,
+      ) ?? countryCode(entry.externalRef ? feedNationality.get(entry.externalRef) : null);
+
+    // Goals, cards and substitutions from the timeline, both teams at once.
+    const facts = new Map(
+      lineupFacts(match.lineup, match.events).map((f, i) => [match.lineup[i]!.id, f]),
+    );
+    const none: LineupFacts = {
+      subOffMinute: null,
+      subOnMinute: null,
+      goals: 0,
+      yellowCards: 0,
+      redCard: false,
     };
 
     const sideOf = (teamId: string | null): 'home' | 'away' | null => {
@@ -118,13 +265,21 @@ export class MatchDetailService {
           if (a.isStarting !== b.isStarting) return a.isStarting ? -1 : 1;
           return (a.squadNumber ?? 99) - (b.squadNumber ?? 99);
         })
-        .map((entry) => ({
-          playerName: entry.playerName ?? nameOf(entry.playerId) ?? '—',
-          squadNumber: entry.squadNumber,
-          isStarting: entry.isStarting,
-          isCaptain: entry.isCaptain,
-          position: entry.position,
-        }));
+        .map((entry) => {
+          const photo = photoOf(entry);
+          return {
+            playerName: lineupNameOf(entry),
+            squadNumber: entry.squadNumber,
+            isStarting: entry.isStarting,
+            isCaptain: entry.isCaptain,
+            position: entry.position,
+            grid: entry.isStarting ? lineupGrid(entry.grid) : null,
+            photoUrl: photo.url,
+            kitPhoto: photo.kit,
+            nationality: nationalityOf(entry),
+            ...(facts.get(entry.id) ?? none),
+          };
+        });
 
     const statsFor = (teamId: string): TeamStatsView | null => {
       const row = match.teamStats.find((s) => s.teamId === teamId);
@@ -152,13 +307,17 @@ export class MatchDetailService {
         minute: event.minute,
         stoppageMinute: event.stoppageMinute,
         side: sideOf(event.teamId),
-        playerName: nameOf(event.playerId),
-        relatedPlayerName: nameOf(event.relatedPlayerId),
+        // A squad player by id, in the reader's language; anyone else — the opposition, as
+        // the live data feed reports them — by the name stored with the event.
+        playerName: nameOf(event.playerId) ?? event.playerName,
+        relatedPlayerName: nameOf(event.relatedPlayerId) ?? event.relatedPlayerName,
         note: event.note,
       })),
       lineup: {
         home: lineupFor(match.homeTeamId),
         away: lineupFor(match.awayTeamId),
+        homeFormation: lineupFormation(match.homeFormation),
+        awayFormation: lineupFormation(match.awayFormation),
       },
       // Null rather than a pair of empty objects: "no statistics recorded" and "all
       // statistics were zero" are different, and the UI must be able to tell them apart.

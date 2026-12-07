@@ -37,6 +37,9 @@ dependencies:
   # The Videos tab. The Flutter team's own player, on the platforms' native ones (ExoPlayer,
   # AVPlayer), so MP4 and HLS both play without a codec of our own to maintain.
   video_player: ^2.14.1
+  cached_network_image: ^4.1.1
+  flutter_cache_manager: ^3.5.0
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:

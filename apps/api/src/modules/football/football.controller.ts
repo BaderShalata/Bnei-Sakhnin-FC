@@ -1,8 +1,21 @@
-import { Controller, Get, Headers, Param, Query } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Headers, Param, Query, Res } from '@nestjs/common';
+import {
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiProduces,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
+import type { Response } from 'express';
 
 import { Public } from '@/shared/authz/authz.decorators';
+import { AppError } from '@/shared/errors/error-codes';
 import { isLocale, parseAcceptLanguage } from '../content/locale';
+import { TeamCrestService } from './crests/team-crest.service';
+import { parseProviderPlayerId } from './player-photos/player-photo';
+import { PlayerPhotoService } from './player-photos/player-photo.service';
+import { ClubSitePhotoService } from './club-site/club-site-photo.service';
 import {
   MatchDetailDto,
   MatchViewDto,
@@ -24,6 +37,9 @@ export class FootballController {
     private readonly squad: SquadService,
     private readonly standings: StandingsService,
     private readonly matchDetail: MatchDetailService,
+    private readonly crests: TeamCrestService,
+    private readonly playerPhotos: PlayerPhotoService,
+    private readonly clubPhotos: ClubSitePhotoService,
   ) {}
 
   private locale(explicit: string | undefined, accept: string | undefined): string {
@@ -146,5 +162,129 @@ export class FootballController {
     @Headers('accept-language') accept?: string,
   ): Promise<MatchDetailDto> {
     return this.matchDetail.detail(id, this.locale(locale, accept));
+  }
+
+  @Get('teams/:id/crest')
+  @Public()
+  @ApiOperation({
+    summary: "A team's crest, from the club's own storage",
+    description:
+      'The image behind a crestUrl of the form /api/v1/football/teams/{id}/crest?v=…. The ' +
+      "backend downloads each provider logo once and keeps the club's copy, so no app ever " +
+      'loads a crest from the provider. With the current `v` the response may be cached for ' +
+      'a year: `v` changes whenever the image does.',
+  })
+  @ApiQuery({
+    name: 'v',
+    required: false,
+    type: String,
+    description:
+      'The version from the crestUrl. Use the crestUrl exactly as given rather than building ' +
+      'one: it already carries the current `v`.',
+  })
+  @ApiProduces('image/png', 'image/jpeg', 'image/webp', 'image/gif')
+  @ApiOkResponse({ description: 'The crest', schema: { type: 'string', format: 'binary' } })
+  @ApiNotFoundResponse({ description: 'The club holds no crest for this team' })
+  async crest(
+    @Param('id') id: string,
+    @Query('v') version: string | undefined,
+    @Res() res: Response,
+  ): Promise<void> {
+    const crest = await this.crests.read(id);
+    if (!crest) throw AppError.notFound('Crest');
+
+    res.set({
+      'Content-Type': crest.contentType,
+      // An old `v` still gets the current image, just not for long.
+      'Cache-Control':
+        version === crest.version
+          ? 'public, max-age=31536000, immutable'
+          : 'public, max-age=300',
+      ETag: `"${crest.version}"`,
+      'X-Content-Type-Options': 'nosniff',
+      // Helmet's default, same-origin, would stop a page on another origin from showing it.
+      'Cross-Origin-Resource-Policy': 'cross-origin',
+    });
+    // Express answers 304 by itself when If-None-Match carries this ETag.
+    res.send(crest.body);
+  }
+
+  @Get('player-photos/:id')
+  @Public()
+  @ApiOperation({
+    summary: "A lineup player's photo, from the club's own storage",
+    description:
+      'The image behind a lineup photoUrl of the form /api/v1/football/player-photos/{id}?v=…, ' +
+      "where {id} is the live data feed's id for the player. The backend downloads each photo " +
+      "once and keeps the club's copy, so no app ever loads one from the provider. With the " +
+      'current `v` the response may be cached for a year: `v` changes whenever the photo does.',
+  })
+  @ApiQuery({
+    name: 'v',
+    required: false,
+    type: String,
+    description:
+      'The version from the photoUrl. Use the photoUrl exactly as given rather than building ' +
+      'one: it already carries the current `v`.',
+  })
+  @ApiProduces('image/png', 'image/jpeg', 'image/webp', 'image/gif')
+  @ApiOkResponse({ description: 'The photo', schema: { type: 'string', format: 'binary' } })
+  @ApiNotFoundResponse({ description: 'The club holds no photo of this player' })
+  async playerPhoto(
+    @Param('id') id: string,
+    @Query('v') version: string | undefined,
+    @Res() res: Response,
+  ): Promise<void> {
+    const providerId = parseProviderPlayerId(id);
+    const photo = providerId === null ? null : await this.playerPhotos.read(providerId);
+    if (!photo) throw AppError.notFound('Player photo');
+
+    res.set({
+      'Content-Type': photo.contentType,
+      // An old `v` still gets the current photo, just not for long.
+      'Cache-Control':
+        version === photo.version
+          ? 'public, max-age=31536000, immutable'
+          : 'public, max-age=300',
+      ETag: `"${photo.version}"`,
+      'X-Content-Type-Options': 'nosniff',
+      'Cross-Origin-Resource-Policy': 'cross-origin',
+    });
+    // Express answers 304 by itself when If-None-Match carries this ETag.
+    res.send(photo.body);
+  }
+
+  @Get('club-player-photos/:id')
+  @Public()
+  @ApiOperation({
+    summary: "A club player's photo in the club's kit, from the club's own storage",
+    description:
+      'The image behind a lineup photoUrl of the form /api/v1/football/club-player-photos/{id}?v=…, ' +
+      "where {id} is the club website's id for the player. With the current `v` the response " +
+      'may be cached for a year: `v` changes whenever the photo does.',
+  })
+  @ApiQuery({ name: 'v', required: false, type: String })
+  @ApiProduces('image/png', 'image/jpeg', 'image/webp', 'image/gif')
+  @ApiOkResponse({ description: 'The photo', schema: { type: 'string', format: 'binary' } })
+  @ApiNotFoundResponse({ description: 'The club holds no photo of this player' })
+  async clubPlayerPhoto(
+    @Param('id') id: string,
+    @Query('v') version: string | undefined,
+    @Res() res: Response,
+  ): Promise<void> {
+    const photo = await this.clubPhotos.read(id);
+    if (!photo) throw AppError.notFound('Player photo');
+
+    res.set({
+      'Content-Type': photo.contentType,
+      'Cache-Control':
+        version === photo.version
+          ? 'public, max-age=31536000, immutable'
+          : 'public, max-age=300',
+      ETag: `"${photo.version}"`,
+      'X-Content-Type-Options': 'nosniff',
+      'Cross-Origin-Resource-Policy': 'cross-origin',
+    });
+    res.send(photo.body);
   }
 }

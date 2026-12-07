@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '@/shared/database/prisma.service';
 import { resolveTranslation } from '../content/locale';
+import { publicCrestUrl } from './crests/crest';
+import { localizedVenueName } from './venue-names';
 
 export interface MatchTeam {
   slug: string;
@@ -132,7 +134,7 @@ export class FootballService {
         // scoreline is worse than an ugly one.
         name: resolved?.translation.name ?? t.slug,
         shortName: resolved?.translation.shortName ?? t.slug,
-        crestUrl: t.crestUrl,
+        crestUrl: publicCrestUrl(t.crestUrl),
         isClub: t.isClub,
       };
     };
@@ -147,7 +149,8 @@ export class FootballService {
       minute: row.minute,
       homeScore: row.homeScore,
       awayScore: row.awayScore,
-      venueName: row.venueName,
+      // The feed names grounds in English; the supporter reads theirs in their language.
+      venueName: localizedVenueName(row.venueName, locale),
       round: row.round,
       competition: competition?.translation.name ?? null,
       homeTeam: team(row.homeTeam),

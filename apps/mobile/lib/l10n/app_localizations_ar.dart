@@ -611,6 +611,57 @@ class AppLocalizationsAr extends AppLocalizations {
   String get matchesSegmentStandings => 'الترتيب';
 
   @override
+  String get matchesSegmentResults => 'النتائج';
+
+  @override
+  String get resultsEmpty => 'لا توجد نتائج بعد';
+
+  @override
+  String matchRound(int number) {
+    return 'الجولة $number';
+  }
+
+  @override
+  String matchRoundOf(int number) {
+    return 'دور الـ$number';
+  }
+
+  @override
+  String get matchRoundOfSixteen => 'دور الـ16';
+
+  @override
+  String get matchQuarterFinal => 'ربع النهائي';
+
+  @override
+  String get matchSemiFinal => 'نصف النهائي';
+
+  @override
+  String get matchFinal => 'النهائي';
+
+  @override
+  String get matchChampionshipRound => 'البلاي أوف العلوي';
+
+  @override
+  String get matchRelegationRound => 'البلاي أوف السفلي';
+
+  @override
+  String get standingsNotes => 'ملاحظات الجدول';
+
+  @override
+  String standingsDeduction(String team, int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: 'خُصمت $points نقطة',
+      many: 'خُصمت $points نقطة',
+      few: 'خُصمت $points نقاط',
+      two: 'خُصمت نقطتان',
+      one: 'خُصمت نقطة واحدة',
+    );
+    return '$team: $_temp0';
+  }
+
+  @override
   String get matchDetailsTitle => 'تفاصيل المباراة';
 
   @override
@@ -1286,6 +1337,58 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get lineupCaptainShort => 'ك';
+
+  @override
+  String get lineupCaptain => 'قائد الفريق';
+
+  @override
+  String get lineupPositionGoalkeeper => 'حارس مرمى';
+
+  @override
+  String get lineupPositionDefender => 'مدافع';
+
+  @override
+  String get lineupPositionMidfielder => 'لاعب وسط';
+
+  @override
+  String get lineupPositionForward => 'مهاجم';
+
+  @override
+  String lineupShirtNumber(int number) {
+    return 'رقم $number';
+  }
+
+  @override
+  String lineupFormation(String formation) {
+    return 'الخطة $formation';
+  }
+
+  @override
+  String get lineupsPending => 'تُعلن التشكيلة قبل المباراة بنحو ساعة';
+
+  @override
+  String lineupCameOn(int minute) {
+    return 'دخل في الدقيقة $minute';
+  }
+
+  @override
+  String lineupWentOff(int minute) {
+    return 'استُبدل في الدقيقة $minute';
+  }
+
+  @override
+  String lineupGoals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count هدف',
+      many: '$count هدفًا',
+      few: '$count أهداف',
+      two: 'هدفان',
+      one: 'هدف واحد',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get resetPasswordPasteHint => 'يمكنك لصق الرابط كاملًا إن كان أسهل';

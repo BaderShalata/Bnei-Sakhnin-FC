@@ -161,6 +161,50 @@ export class StorageService implements OnModuleInit {
   }
 
   /**
+   * Writes an object the API produced itself, such as the club's copy of a team crest.
+   *
+   * Small objects only: the body is held in memory. Uploads from people still go straight
+   * from the browser to storage — see the class comment.
+   */
+  async putObject(key: string, body: Buffer, contentType: string): Promise<void> {
+    try {
+      await this.client.send(
+        new PutObjectCommand({
+          Bucket: this.env.S3_BUCKET,
+          Key: key,
+          Body: body,
+          ContentType: contentType,
+        }),
+      );
+    } catch (error) {
+      this.logger.error({ err: error, key }, 'Storage did not answer a write request');
+      throw new StorageUnavailableError('write', error);
+    }
+  }
+
+  /**
+   * A whole object, for the small images the API serves itself.
+   *
+   * `null` means the object is not there. Anything else throws — see the class above.
+   */
+  async getObject(key: string): Promise<{ body: Buffer; contentType: string | null } | null> {
+    try {
+      const result = await this.client.send(
+        new GetObjectCommand({ Bucket: this.env.S3_BUCKET, Key: key }),
+      );
+      const stream = result.Body as AsyncIterable<Uint8Array> | undefined;
+      if (!stream) return null;
+      const chunks: Uint8Array[] = [];
+      for await (const chunk of stream) chunks.push(chunk);
+      return { body: Buffer.concat(chunks), contentType: result.ContentType ?? null };
+    } catch (error) {
+      if (isGenuinelyAbsent(error)) return null;
+      this.logger.error({ err: error, key }, 'Storage did not answer a read request');
+      throw new StorageUnavailableError('read', error);
+    }
+  }
+
+  /**
    * Removes an object, reporting whether it actually went.
    *
    * The failure is logged rather than thrown, because most callers are cleaning up after

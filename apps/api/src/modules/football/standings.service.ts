@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '@/shared/database/prisma.service';
 import { resolveTranslation } from '../content/locale';
+import { publicCrestUrl } from './crests/crest';
 
 export interface StandingRowView {
   position: number;
@@ -78,7 +79,7 @@ export class StandingsService {
           teamSlug: row.team.slug,
           teamName: team?.translation.name ?? row.team.slug,
           teamShortName: team?.translation.shortName ?? row.team.slug,
-          crestUrl: row.team.crestUrl,
+          crestUrl: publicCrestUrl(row.team.crestUrl),
           isClub: row.team.isClub,
           played: row.played,
           won: row.won,

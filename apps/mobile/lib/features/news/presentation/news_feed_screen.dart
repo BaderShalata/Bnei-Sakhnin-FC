@@ -18,6 +18,7 @@ import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
 import '../../matches/data/match.dart';
+import '../../matches/presentation/live_refresh.dart';
 import '../../matches/presentation/match_detail_screen.dart';
 import '../../matches/presentation/matches_screen.dart';
 import '../../matches/presentation/next_match.dart';
@@ -69,7 +70,8 @@ class NewsFeedScreen extends ConsumerStatefulWidget {
   ConsumerState<NewsFeedScreen> createState() => _NewsFeedScreenState();
 }
 
-class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen> {
+class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen>
+    with LiveMatchRefresh<NewsFeedScreen> {
   final _scroll = ScrollController();
 
   List<ArticleSummary> _items = [];
@@ -130,12 +132,27 @@ class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen> {
         _loading = false;
         _error = null;
       });
+      watchLive(match, _refreshNext);
     } on ApiException catch (e) {
       _fail(e);
     } catch (error, stack) {
       // A response this build cannot read must not leave the feed loading forever.
       debugPrint('The news feed failed to load: $error\n$stack');
       _fail(const ApiException(ApiErrorCode.internal, 'Something went wrong.'));
+    }
+  }
+
+  /// The next-match card alone, every half minute while its match is on, so the score on
+  /// the home screen moves without the supporter pulling the whole feed. A failure keeps
+  /// the card as it was.
+  Future<void> _refreshNext() async {
+    try {
+      final match = await ref.read(matchesRepositoryProvider).nextMatch(_locale);
+      if (!mounted) return;
+      setState(() => _next = match);
+      watchLive(match, _refreshNext);
+    } catch (_) {
+      // The card stays as it was; the next tick tries again.
     }
   }
 

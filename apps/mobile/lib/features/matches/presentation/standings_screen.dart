@@ -36,15 +36,25 @@ class StandingsScreen extends StatelessWidget {
   }
 }
 
-/// The league table, laid out the way the club's first app laid it out: the competition
-/// centred over the grid, quiet alternating rows, and the club's own row filled with its
-/// red.
+/// The crest beside each team's name.
+const double _crest = SakhninTokens.iconMd;
+
+/// The key on the club's own row, for tests and screenshot sweeps.
+const clubStandingKey = ValueKey<String>('standings.clubRow');
+
+/// The league table as the club website sets it (sakhninfc.com): the competition and the
+/// season over a white card holding the grid, every club by its full name beside its
+/// crest, the club's own row washed in its red with its figures in red, and the league's
+/// deductions noted under the rows.
 ///
 /// One screen, no horizontal scroll: position, team, played, goals for and against, goal
-/// difference and points fit a 360-point phone with the team names still readable. The
-/// five-match form guide sits on its own strip for the club — the one team whose form a
-/// supporter opens this table already caring about. It loads itself, keeps the four
-/// states and refreshes on a pull, so it works as a tab's body or a route's.
+/// difference and points fit a 360-point phone, the names wrapping to a second line where
+/// they need it. The five-match form guide sits on its own strip for the club — the one
+/// team whose form a supporter opens this table already caring about. It loads itself,
+/// keeps the four states and refreshes on a pull, so it works as a tab's body or a route's.
+///
+/// The table is kept on the phone until the club's next match could have moved it; a pull
+/// to refresh always asks the API.
 class StandingsView extends ConsumerStatefulWidget {
   const StandingsView({super.key});
 
@@ -63,9 +73,9 @@ class _StandingsViewState extends ConsumerState<StandingsView> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
-  /// A first load and a retry show the loading state; a pull to refresh keeps the table on
-  /// screen under the indicator.
-  Future<void> _load({bool refreshing = false}) async {
+  /// A first load and a retry show the loading state; a pull to refresh ([force]) keeps
+  /// the table on screen under the indicator and asks the API whatever the phone holds.
+  Future<void> _load({bool refreshing = false, bool force = false}) async {
     if (!refreshing) {
       setState(() {
         _loading = true;
@@ -74,7 +84,9 @@ class _StandingsViewState extends ConsumerState<StandingsView> {
     }
     try {
       final locale = Localizations.localeOf(context).languageCode;
-      final table = await ref.read(matchesRepositoryProvider).standings(locale);
+      final table = await ref
+          .read(matchesRepositoryProvider)
+          .standings(locale, force: force);
       if (!mounted) return;
       setState(() {
         _table = table;
@@ -130,13 +142,13 @@ class _StandingsViewState extends ConsumerState<StandingsView> {
     final club = table.rows.where((r) => r.isClub).firstOrNull;
 
     return RefreshIndicator(
-      onRefresh: () => _load(refreshing: true),
+      onRefresh: () => _load(refreshing: true, force: true),
       child: ListView(
         // Pullable even when the table is shorter than the screen.
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsetsDirectional.fromSTEB(
           SakhninTokens.space4,
-          SakhninTokens.space2,
+          SakhninTokens.space3,
           SakhninTokens.space4,
           SakhninTokens.space6 + MediaQuery.paddingOf(context).bottom,
         ),
@@ -147,21 +159,18 @@ class _StandingsViewState extends ConsumerState<StandingsView> {
           ),
           // The club's last five, read at a glance before the grid of numbers.
           if (club != null && club.recentForm.isNotEmpty) ...[
-            const SizedBox(height: SakhninTokens.space3),
-            Center(child: _Form(results: club.recentForm)),
+            const SizedBox(height: SakhninTokens.space4),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: _Form(club: club),
+            ),
           ],
           const SizedBox(height: SakhninTokens.space4),
           LayoutBuilder(
-            builder: (context, constraints) {
-              final grid = _Grid.of(context, constraints.maxWidth);
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _HeaderRow(grid: grid),
-                  _Rows(rows: table.rows, grid: grid),
-                ],
-              );
-            },
+            builder: (context, constraints) => _Table(
+              rows: table.rows,
+              grid: _Grid.of(context, constraints.maxWidth),
+            ),
           ),
         ],
       ),
@@ -169,9 +178,10 @@ class _StandingsViewState extends ConsumerState<StandingsView> {
   }
 }
 
-/// The competition, small and centred over the table, with the season under it.
+/// The competition over the table, its mark boxed at the start as on the match cards, and
+/// the season on a chip at the end.
 ///
-/// A trophy outline stands where the first app showed the league's badge: the API has no
+/// A trophy stands in the box where the website shows the league's badge: the API has no
 /// league badge, and the club's crest would claim a competition that is not the club's.
 class _LeagueHeader extends StatelessWidget {
   const _LeagueHeader({required this.competition, this.season});
@@ -182,36 +192,68 @@ class _LeagueHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = SakhninColours.of(context).onSurfaceMuted;
+    final colours = SakhninColours.of(context);
+    final box = MediaQuery.textScalerOf(context).scale(SakhninTokens.space10);
     return Semantics(
       header: true,
-      child: Column(
+      child: Row(
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.emoji_events_outlined,
-                size: SakhninTokens.iconSm,
-                color: muted,
+          Container(
+            width: box,
+            height: box,
+            decoration: BoxDecoration(
+              borderRadius: const BorderRadius.all(
+                Radius.circular(SakhninTokens.radiusSm),
               ),
-              const SizedBox(width: SakhninTokens.space2),
-              Flexible(
-                child: Text(
+              border: Border.all(color: colours.border),
+            ),
+            child: Icon(
+              Icons.emoji_events_outlined,
+              size: SakhninTokens.iconSm,
+              color: colours.brandPrimary,
+            ),
+          ),
+          const SizedBox(width: SakhninTokens.space3),
+          // The season at the far end of the line while both fit; under the name once
+          // they do not — a narrow phone, or large text.
+          Expanded(
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: SakhninTokens.space2,
+              runSpacing: SakhninTokens.space1,
+              children: [
+                Text(
                   competition,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-              ),
-            ],
-          ),
-          if (season != null)
-            Text(
-              season!,
-              style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                if (season != null)
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.all(
+                        Radius.circular(SakhninTokens.radiusSm),
+                      ),
+                      border: Border.all(color: colours.border),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.symmetric(
+                        horizontal: SakhninTokens.space2,
+                        vertical: SakhninTokens.space1,
+                      ),
+                      child: Text(
+                        season!,
+                        textDirection: TextDirection.ltr,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
+          ),
         ],
       ),
     );
@@ -229,6 +271,7 @@ class _LeagueHeader extends StatelessWidget {
 class _Grid {
   const _Grid._({required this.scale, required this.full});
 
+  /// The grid for rows [width] wide.
   factory _Grid.of(BuildContext context, double width) {
     final scale =
         MediaQuery.textScalerOf(context).scale(SakhninTokens.fontSizeBodySm) /
@@ -242,9 +285,11 @@ class _Grid {
         2 * _wide +
         SakhninTokens.space2 +
         2 * SakhninTokens.space3;
-    // Room for a short club name at the least, before it is all ellipsis.
-    const team = SakhninTokens.space16;
-    return _Grid._(scale: scale, full: width >= (fixed + team) * scale);
+    // Room for a club's name in two short lines, before it is all ellipsis.
+    const team = SakhninTokens.space16 + SakhninTokens.space4;
+    // The crest and the gap after it stay the same size whatever the text size.
+    const crest = _crest + SakhninTokens.space2;
+    return _Grid._(scale: scale, full: width >= (fixed + team) * scale + crest);
   }
 
   static const _position = SakhninTokens.space6 + SakhninTokens.space1;
@@ -270,47 +315,93 @@ class _Grid {
 /// paragraph the two numbers would swap ends — a team's record read backwards.
 String _goals(StandingRow row) => '${row.goalsFor}–${row.goalsAgainst}';
 
-/// The rows: every second one on a quiet fill so the eye can follow a line across, and the
-/// club's own row filled with its red.
-class _Rows extends StatelessWidget {
-  const _Rows({required this.rows, required this.grid});
+/// The table: a white card holding the column heads and the rows, a hairline between each
+/// two, the club's row washed in the club's red, and — when the league has taken points
+/// from anyone — a box of notes under the rows saying whose and how many.
+class _Table extends StatelessWidget {
+  const _Table({required this.rows, required this.grid});
 
   final List<StandingRow> rows;
   final _Grid grid;
 
-  static const _radius = BorderRadius.all(
-    Radius.circular(SakhninTokens.radiusMd),
-  );
-
   @override
   Widget build(BuildContext context) {
-    // A wash of the page's own ink, so it is quiet on concrete by day and on stand black at
-    // night alike.
-    final quiet = Theme.of(
-      context,
-    ).colorScheme.onSurface.withValues(alpha: 0.05);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (i, row) in rows.indexed)
-          if (row.isClub)
-            // The club's row is lit: the club's red with its figures in the field's white.
-            // It is the row a supporter's eye goes looking for, and the field's theme makes
-            // everything on it legible without the row choosing a colour.
-            LitField(
-              borderRadius: _radius,
-              depth: 0.5,
-              child: _StandingRowTile(row: row, grid: grid),
-            )
-          else
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: i.isOdd ? quiet : null,
-                borderRadius: _radius,
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colours = SakhninColours.of(context);
+    final day = theme.brightness == Brightness.light;
+    final rule = Divider(height: 1, thickness: 1, color: colours.border);
+    final deducted = [
+      for (final row in rows)
+        if (row.pointsDeducted > 0) row,
+    ];
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.all(
+          Radius.circular(SakhninTokens.radiusXl),
+        ),
+        side: BorderSide(color: colours.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _HeaderRow(grid: grid),
+          for (final row in rows) ...[
+            rule,
+            if (row.isClub)
+              // The club's row: the red's palest wash by day, its deepest at night, so
+              // the red figures on it stay legible in both.
+              ColoredBox(
+                key: clubStandingKey,
+                color: day
+                    ? SakhninTokens.red50
+                    : SakhninTokens.red900.withValues(alpha: 0.6),
+                child: _StandingRowTile(row: row, grid: grid),
+              )
+            else
+              _StandingRowTile(row: row, grid: grid),
+          ],
+          // The table's points already count a deduction; the notes say whose and how
+          // many, so a total that looks short is explained under it.
+          if (deducted.isNotEmpty)
+            Container(
+              margin: const EdgeInsetsDirectional.fromSTEB(
+                SakhninTokens.space3,
+                SakhninTokens.space1,
+                SakhninTokens.space3,
+                SakhninTokens.space3,
               ),
-              child: _StandingRowTile(row: row, grid: grid),
+              padding: const EdgeInsetsDirectional.all(SakhninTokens.space3),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.04),
+                borderRadius: const BorderRadius.all(
+                  Radius.circular(SakhninTokens.radiusMd),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.standingsNotes,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: SakhninTokens.space1),
+                  for (final row in deducted)
+                    Text(
+                      '* ${l10n.standingsDeduction(row.teamName, row.pointsDeducted)}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colours.onSurfaceMuted,
+                      ),
+                    ),
+                ],
+              ),
             ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -324,7 +415,7 @@ class _HeaderRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final style = theme.textTheme.labelSmall?.copyWith(
+    final style = theme.textTheme.labelMedium?.copyWith(
       color: SakhninColours.of(context).onSurfaceMuted,
     );
 
@@ -347,12 +438,13 @@ class _HeaderRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsetsDirectional.symmetric(
           horizontal: SakhninTokens.space3,
-          vertical: SakhninTokens.space2,
+          vertical: SakhninTokens.space3,
         ),
         child: Row(
           children: [
             cell('#', grid.position),
             const SizedBox(width: SakhninTokens.space2),
+            // Over the crests as well as the names: the crest is the start of the team.
             Expanded(
               child: Text(
                 l10n.tableTeam,
@@ -391,9 +483,10 @@ class _StandingRowTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    // Inside the club's lit row these are the field's white and its muted light.
-    final ink = theme.colorScheme.onSurface;
-    final muted = SakhninColours.of(context).onSurfaceMuted;
+    final colours = SakhninColours.of(context);
+    // The club's row is set in the club's red throughout, as the website sets it.
+    final ink = row.isClub ? colours.brandPrimary : theme.colorScheme.onSurface;
+    final muted = row.isClub ? colours.brandPrimary : colours.onSurfaceMuted;
     // A signed number is a left-to-right construct even inside Arabic text.
     final difference = row.goalDifference > 0
         ? '+${row.goalDifference}'
@@ -423,14 +516,16 @@ class _StandingRowTile extends StatelessWidget {
       ),
     );
 
+    // The full name, never the short one: "חיפה" alone could be either of two clubs. Two
+    // lines where it needs them, as the website wraps it.
     final name = Text(
-      row.teamShortName,
-      // A second line when the figures have moved under the name and the text is large:
-      // a club's name is worth more than an ellipsis.
-      maxLines: grid.full ? 1 : 2,
+      row.teamName,
+      maxLines: 2,
       overflow: TextOverflow.ellipsis,
       style: theme.textTheme.bodyMedium?.copyWith(
-        fontWeight: row.isClub ? FontWeight.w700 : FontWeight.w400,
+        color: ink,
+        fontWeight: row.isClub ? FontWeight.w800 : FontWeight.w500,
+        height: 1.25,
       ),
     );
 
@@ -475,25 +570,32 @@ class _StandingRowTile extends StatelessWidget {
             ],
           );
 
+    final deduction = row.pointsDeducted > 0
+        ? l10n.standingsDeduction(row.teamName, row.pointsDeducted)
+        : null;
+
     // A container, so each row is a stop of its own. Without it every row's sentence merged
     // into one node and a screen reader read the whole table in a single breath.
     return Semantics(
       container: true,
-      label: l10n.standingsRowSemantics(
-        row.position,
-        row.teamShortName,
-        row.points,
-        row.played,
-        row.won,
-        row.drawn,
-        row.lost,
-        difference,
-      ),
+      label: [
+        l10n.standingsRowSemantics(
+          row.position,
+          row.teamName,
+          row.points,
+          row.played,
+          row.won,
+          row.drawn,
+          row.lost,
+          difference,
+        ),
+        ?deduction,
+      ].join(' '),
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsetsDirectional.symmetric(
           horizontal: SakhninTokens.space3,
-          vertical: SakhninTokens.space2,
+          vertical: SakhninTokens.space3,
         ),
         child: Row(
           children: [
@@ -508,6 +610,8 @@ class _StandingRowTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: SakhninTokens.space2),
+            TeamCrest(team: row.team, size: _crest),
+            const SizedBox(width: SakhninTokens.space2),
             Expanded(child: team),
             if (grid.full) ...[
               figure('${row.played}', grid.stat),
@@ -518,9 +622,20 @@ class _StandingRowTile extends StatelessWidget {
             ],
             SizedBox(
               width: grid.wide,
-              child: Text(
-                '${row.points}',
+              child: Text.rich(
+                TextSpan(
+                  text: '${row.points}',
+                  children: [
+                    // Points the league took away, marked as the note under the table is.
+                    if (deduction != null)
+                      TextSpan(
+                        text: '*',
+                        style: figures(muted, weight: FontWeight.w700),
+                      ),
+                  ],
+                ),
                 textAlign: TextAlign.center,
+                textDirection: TextDirection.ltr,
                 maxLines: 1,
                 softWrap: false,
                 style: rowFigures(ink),
@@ -533,23 +648,23 @@ class _StandingRowTile extends StatelessWidget {
   }
 }
 
-/// The club's last five, as a short run of tifo cards.
+/// The club's last five, beside its crest, as a short run of tifo cards.
 ///
 /// Each card carries its letter in the app's language — ف/ت/خ in Arabic — so the colour
 /// never carries the meaning alone, and a screen reader hears the results as words.
 class _Form extends StatelessWidget {
-  const _Form({required this.results});
+  const _Form({required this.club});
 
-  final List<String> results;
+  final StandingRow club;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colours = SakhninColours.of(context);
-    final shown = results.take(5).toList();
+    final shown = club.recentForm.take(5).toList();
     // The cards grow with the text, so the letter on each stays inside it.
-    final tile = MediaQuery.textScalerOf(context).scale(SakhninTokens.iconSm);
+    final tile = MediaQuery.textScalerOf(context).scale(SakhninTokens.iconMd);
 
     (Color, String, String) look(String result) => switch (result) {
       'W' => (colours.formWin, l10n.tableWonShort, l10n.resultWin),
@@ -560,36 +675,46 @@ class _Form extends StatelessWidget {
     return Semantics(
       label: '${l10n.tableForm}: ${shown.map((r) => look(r).$3).join(', ')}',
       excludeSemantics: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            l10n.tableForm,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: colours.onSurfaceMuted,
-            ),
-          ),
-          const SizedBox(width: SakhninTokens.space2),
-          for (final (i, result) in shown.indexed) ...[
-            if (i > 0) const SizedBox(width: SakhninTokens.tifoGutter),
-            Container(
-              width: tile,
-              height: tile,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: look(result).$1,
-                borderRadius: BorderRadius.circular(SakhninTokens.tifoRadius),
+      // One line that shrinks rather than breaks: five results read as a run, and on a
+      // narrow phone at large text the run is still legible a little smaller.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TeamCrest(team: club.team, size: _crest),
+            const SizedBox(width: SakhninTokens.space2),
+            Text(
+              l10n.tableForm,
+              style: theme.textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.w700,
               ),
-              child: Text(
-                look(result).$2,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: SakhninTokens.white,
-                  fontWeight: FontWeight.w700,
+            ),
+            const SizedBox(width: SakhninTokens.space3),
+            for (final (i, result) in shown.indexed) ...[
+              if (i > 0) const SizedBox(width: SakhninTokens.space1),
+              Container(
+                width: tile,
+                height: tile,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: look(result).$1,
+                  borderRadius: const BorderRadius.all(
+                    Radius.circular(SakhninTokens.radiusSm),
+                  ),
+                ),
+                child: Text(
+                  look(result).$2,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: SakhninTokens.white,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

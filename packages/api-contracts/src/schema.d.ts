@@ -550,6 +550,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/football/teams/{id}/crest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A team's crest, from the club's own storage
+         * @description The image behind a crestUrl of the form /api/v1/football/teams/{id}/crest?v=…. The backend downloads each provider logo once and keeps the club's copy, so no app ever loads a crest from the provider. With the current `v` the response may be cached for a year: `v` changes whenever the image does.
+         */
+        get: operations["FootballController_crest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/football/player-photos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A lineup player's photo, from the club's own storage
+         * @description The image behind a lineup photoUrl of the form /api/v1/football/player-photos/{id}?v=…, where {id} is the live data feed's id for the player. The backend downloads each photo once and keeps the club's copy, so no app ever loads one from the provider. With the current `v` the response may be cached for a year: `v` changes whenever the photo does.
+         */
+        get: operations["FootballController_playerPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/football/matches/{id}/operator": {
         parameters: {
             query?: never;
@@ -2529,6 +2569,7 @@ export interface components {
             slug: string;
             name: string;
             shortName: string;
+            /** @description The team's crest. Usually a path relative to this API's origin — `/api/v1/football/teams/{id}/crest?v=…`, the club's own copy of the image — so resolve it against the API base URL; an absolute URL is also possible. Null when there is no crest to show. Never an address of the data provider: apps never load images from it. */
             crestUrl: string | null;
             isClub: boolean;
         };
@@ -2603,6 +2644,7 @@ export interface components {
             teamSlug: string;
             teamName: string;
             teamShortName: string;
+            /** @description The team's crest. Usually a path relative to this API's origin — `/api/v1/football/teams/{id}/crest?v=…`, the club's own copy of the image — so resolve it against the API base URL; an absolute URL is also possible. Null when there is no crest to show. Never an address of the data provider: apps never load images from it. */
             crestUrl: string | null;
             isClub: boolean;
             played: number;
@@ -2638,10 +2680,51 @@ export interface components {
             isStarting: boolean;
             isCaptain: boolean;
             position: string | null;
+            /**
+             * @description Where a starter stands, "row:column": row 1 is the goalkeeper and the rows rise toward the opponent's goal; column 1 is the team's left. Null for substitutes, and for a lineup entered by club staff.
+             * @example 2:4
+             */
+            grid: string | null;
+            /** @description The player's photo. Usually the path of the club's copy, relative to this API like a crestUrl (/api/v1/football/player-photos/{id}?v=…); for a squad player with a photo the club uploaded, a signed URL for it instead, as on the squad screen. Never a provider address. Null when the club holds no photo: show the shirt number instead. */
+            photoUrl: string | null;
+            /**
+             * @description The country the player plays for, for a flag: ISO 3166-1 alpha-2 in upper case ("IL", "GH"), or one of "GB-ENG", "GB-SCT", "GB-WLS", "GB-NIR" for the home nations, or "XK" for Kosovo. The club's own record for a squad player, the live data feed's for everyone else. Null when unknown.
+             * @example IL
+             */
+            nationality: string | null;
+            /**
+             * @description The minute the player was replaced, without added time (45+2 is 45). Null if they were not.
+             * @example 17
+             */
+            subOffMinute: number | null;
+            /**
+             * @description The minute a substitute came on, without added time. Null if they did not.
+             * @example 17
+             */
+            subOnMinute: number | null;
+            /**
+             * @description Goals scored in this match, penalties included; own goals are not counted.
+             * @example 1
+             */
+            goals: number;
+            /**
+             * @description Yellow cards shown, 0–2.
+             * @example 0
+             */
+            yellowCards: number;
+            /** @description Sent off: a straight red card, or a second yellow. */
+            redCard: boolean;
         };
         LineupDto: {
             home: components["schemas"]["LineupEntryDto"][];
             away: components["schemas"]["LineupEntryDto"][];
+            /**
+             * @description The home side's formation, from the live data feed. Null until lineups are out.
+             * @example 4-2-3-1
+             */
+            homeFormation: string | null;
+            /** @example 4-4-2 */
+            awayFormation: string | null;
         };
         TeamStatsDto: {
             possessionPercent: number | null;
@@ -2689,6 +2772,11 @@ export interface components {
         OperatorViewDto: {
             id: string;
             status: string;
+            /**
+             * @description active: the live data feed is updating this match, and the first entry recorded here takes it over. paused: staff have taken it over. null: entered by hand only.
+             * @enum {string|null}
+             */
+            liveFeed: "active" | "paused" | null;
             minute: number | null;
             homeScore: number | null;
             awayScore: number | null;
@@ -4301,6 +4389,76 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MatchDetailDto"];
                 };
+            };
+        };
+    };
+    FootballController_crest: {
+        parameters: {
+            query?: {
+                /** @description The version from the crestUrl. Use the crestUrl exactly as given rather than building one: it already carries the current `v`. */
+                v?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The crest */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                    "image/jpeg": string;
+                    "image/webp": string;
+                    "image/gif": string;
+                };
+            };
+            /** @description The club holds no crest for this team */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FootballController_playerPhoto: {
+        parameters: {
+            query?: {
+                /** @description The version from the photoUrl. Use the photoUrl exactly as given rather than building one: it already carries the current `v`. */
+                v?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The photo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                    "image/jpeg": string;
+                    "image/webp": string;
+                    "image/gif": string;
+                };
+            };
+            /** @description The club holds no photo of this player */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

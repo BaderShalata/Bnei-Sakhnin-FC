@@ -1075,17 +1075,89 @@ abstract class AppLocalizations {
   /// **'البطاقات الحمراء'**
   String get statRedCards;
 
-  /// The first segment at the top of the Fixtures section: the next match, the upcoming matches and the results. Short: it shares a segmented control with matchesSegmentStandings.
+  /// The first segment at the top of the Fixtures section: the next match and the upcoming matches. Short: it shares a segmented control with matchesSegmentResults and matchesSegmentStandings.
   ///
   /// In ar, this message translates to:
   /// **'المباريات'**
   String get matchesSegmentFixtures;
 
-  /// The second segment at the top of the Fixtures section, which shows the league table in place.
+  /// The third segment at the top of the Fixtures section, which shows the league table in place.
   ///
   /// In ar, this message translates to:
   /// **'الترتيب'**
   String get matchesSegmentStandings;
+
+  /// The middle segment at the top of the Fixtures section: the club's finished matches, the latest first. Short: it shares a segmented control with matchesSegmentFixtures and matchesSegmentStandings.
+  ///
+  /// In ar, this message translates to:
+  /// **'النتائج'**
+  String get matchesSegmentResults;
+
+  /// Shown on the Results segment when the club has not finished a match yet this season.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد نتائج بعد'**
+  String get resultsEmpty;
+
+  /// A league round on a fixture card, after the competition's name: 'Round 14'.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجولة {number}'**
+  String matchRound(int number);
+
+  /// A cup round named by how many teams are left in it, after the competition's name: 'Round of 32'.
+  ///
+  /// In ar, this message translates to:
+  /// **'دور الـ{number}'**
+  String matchRoundOf(int number);
+
+  /// A cup's round of the last sixteen teams, after the competition's name. Its own message because some languages give it its own name (Hebrew: 'שמינית הגמר').
+  ///
+  /// In ar, this message translates to:
+  /// **'دور الـ16'**
+  String get matchRoundOfSixteen;
+
+  /// A cup's quarter-final round, after the competition's name.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربع النهائي'**
+  String get matchQuarterFinal;
+
+  /// A cup's semi-final round, after the competition's name.
+  ///
+  /// In ar, this message translates to:
+  /// **'نصف النهائي'**
+  String get matchSemiFinal;
+
+  /// A cup's final, after the competition's name.
+  ///
+  /// In ar, this message translates to:
+  /// **'النهائي'**
+  String get matchFinal;
+
+  /// The league's top-six group after the season splits, after the competition's name — the name supporters use for it.
+  ///
+  /// In ar, this message translates to:
+  /// **'البلاي أوف العلوي'**
+  String get matchChampionshipRound;
+
+  /// The league's bottom group after the season splits, after the competition's name — the name supporters use for it.
+  ///
+  /// In ar, this message translates to:
+  /// **'البلاي أوف السفلي'**
+  String get matchRelegationRound;
+
+  /// The heading of the box under the league table that lists the points the league took from teams.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات الجدول'**
+  String get standingsNotes;
+
+  /// A footnote under the league table for a team the league took points from. The table's points already count the deduction. A screen reader also hears it on that team's row.
+  ///
+  /// In ar, this message translates to:
+  /// **'{team}: {points, plural, =1{خُصمت نقطة واحدة} =2{خُصمت نقطتان} few{خُصمت {points} نقاط} many{خُصمت {points} نقطة} other{خُصمت {points} نقطة}}'**
+  String standingsDeduction(String team, int points);
 
   /// The title of one match's own screen.
   ///
@@ -2298,6 +2370,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ك'**
   String get lineupCaptainShort;
+
+  /// Said by a screen reader after a starter's name when they wear the armband.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائد الفريق'**
+  String get lineupCaptain;
+
+  /// One player's position, beside their name on the bench and to a screen reader on the pitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'حارس مرمى'**
+  String get lineupPositionGoalkeeper;
+
+  /// One player's position, beside their name on the bench and to a screen reader on the pitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدافع'**
+  String get lineupPositionDefender;
+
+  /// One player's position, beside their name on the bench and to a screen reader on the pitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاعب وسط'**
+  String get lineupPositionMidfielder;
+
+  /// One player's position, beside their name on the bench and to a screen reader on the pitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'مهاجم'**
+  String get lineupPositionForward;
+
+  /// A player's shirt number as a screen reader says it, before their name.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم {number}'**
+  String lineupShirtNumber(int number);
+
+  /// A team's shape on the lineup pitch, as a screen reader says it: 'Formation 4-2-3-1'.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطة {formation}'**
+  String lineupFormation(String formation);
+
+  /// The lineups view before a team's lineup is known. Lineups are published about an hour before kick-off.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُعلن التشكيلة قبل المباراة بنحو ساعة'**
+  String get lineupsPending;
+
+  /// A substitute who came on, as a screen reader says it after the player's name. The badge on screen shows only an arrow and the minute.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل في الدقيقة {minute}'**
+  String lineupCameOn(int minute);
+
+  /// A starter who was replaced, as a screen reader says it after the player's name.
+  ///
+  /// In ar, this message translates to:
+  /// **'استُبدل في الدقيقة {minute}'**
+  String lineupWentOff(int minute);
+
+  /// How many goals a player scored in the match, as a screen reader says it after the player's name. On screen each goal is a ball.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{هدف واحد} =2{هدفان} few{{count} أهداف} many{{count} هدفًا} other{{count} هدف}}'**
+  String lineupGoals(int count);
 
   /// No description provided for @resetPasswordPasteHint.
   ///

@@ -1,3 +1,5 @@
+import '../../../core/api/media_url.dart';
+
 class MatchTeam {
   const MatchTeam({
     required this.slug,
@@ -18,7 +20,7 @@ class MatchTeam {
     name: j['name'] as String,
     shortName: j['shortName'] as String,
     isClub: j['isClub'] as bool? ?? false,
-    crestUrl: j['crestUrl'] as String?,
+    crestUrl: resolveApiMediaUrl(j['crestUrl'] as String?),
   );
 }
 
@@ -74,6 +76,16 @@ class MatchView {
   final MatchTeam awayTeam;
 
   bool get hasScore => homeScore != null && awayScore != null;
+
+  /// On now, or about to be: in play, or due within a quarter of an hour, or past kick-off
+  /// by less than three hours without having started — the gap between the advertised
+  /// time and the feed reporting the first whistle. Screens showing such a match keep it
+  /// current (see LiveMatchRefresh).
+  bool isUnderway(DateTime now) =>
+      status.isInPlay ||
+      (status == MatchStatus.scheduled &&
+          kickoffAt.isBefore(now.add(const Duration(minutes: 15))) &&
+          kickoffAt.isAfter(now.subtract(const Duration(hours: 3))));
 
   static MatchView fromJson(Map<String, dynamic> j) => MatchView(
     id: j['id'] as String,

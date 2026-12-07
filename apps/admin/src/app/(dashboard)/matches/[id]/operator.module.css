@@ -34,6 +34,18 @@
   margin-block: var(--space-2) var(--space-4);
 }
 
+/* Who is writing to this match: the feed, or the person at this console. Read before the
+   first tap, because the first tap is what changes it. */
+.feed {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-surface-border);
+  border-inline-start: 4px solid var(--color-brand-primary);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  font-size: var(--font-size-body-sm);
+  margin-block: 0 var(--space-4);
+}
+
 .statusRow {
   display: flex;
   gap: var(--space-2);

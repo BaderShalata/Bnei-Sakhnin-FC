@@ -595,6 +595,54 @@ class AppLocalizationsHe extends AppLocalizations {
   String get matchesSegmentStandings => 'טבלה';
 
   @override
+  String get matchesSegmentResults => 'תוצאות';
+
+  @override
+  String get resultsEmpty => 'אין עדיין תוצאות';
+
+  @override
+  String matchRound(int number) {
+    return 'מחזור $number';
+  }
+
+  @override
+  String matchRoundOf(int number) {
+    return 'שלב $number האחרונות';
+  }
+
+  @override
+  String get matchRoundOfSixteen => 'שמינית הגמר';
+
+  @override
+  String get matchQuarterFinal => 'רבע הגמר';
+
+  @override
+  String get matchSemiFinal => 'חצי הגמר';
+
+  @override
+  String get matchFinal => 'הגמר';
+
+  @override
+  String get matchChampionshipRound => 'הפלייאוף העליון';
+
+  @override
+  String get matchRelegationRound => 'הפלייאוף התחתון';
+
+  @override
+  String get standingsNotes => 'הערות לטבלה';
+
+  @override
+  String standingsDeduction(String team, int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: 'הורדו $points נקודות',
+      one: 'הורדה נקודה אחת',
+    );
+    return '$team: $_temp0';
+  }
+
+  @override
   String get matchDetailsTitle => 'פרטי המשחק';
 
   @override
@@ -1262,6 +1310,56 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get lineupCaptainShort => 'ק';
+
+  @override
+  String get lineupCaptain => 'קפטן';
+
+  @override
+  String get lineupPositionGoalkeeper => 'שוער';
+
+  @override
+  String get lineupPositionDefender => 'מגן';
+
+  @override
+  String get lineupPositionMidfielder => 'קשר';
+
+  @override
+  String get lineupPositionForward => 'חלוץ';
+
+  @override
+  String lineupShirtNumber(int number) {
+    return 'מספר $number';
+  }
+
+  @override
+  String lineupFormation(String formation) {
+    return 'מערך $formation';
+  }
+
+  @override
+  String get lineupsPending => 'ההרכבים מתפרסמים כשעה לפני שריקת הפתיחה';
+
+  @override
+  String lineupCameOn(int minute) {
+    return 'נכנס בדקה $minute';
+  }
+
+  @override
+  String lineupWentOff(int minute) {
+    return 'הוחלף בדקה $minute';
+  }
+
+  @override
+  String lineupGoals(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count שערים',
+      two: 'שני שערים',
+      one: 'שער אחד',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get resetPasswordPasteHint =>

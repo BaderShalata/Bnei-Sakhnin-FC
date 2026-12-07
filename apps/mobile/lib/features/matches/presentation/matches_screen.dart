@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 // The framework's bundled Material library is deprecated in favour of package:material_ui.
@@ -10,10 +11,10 @@ import 'package:sakhnin_tokens/sakhnin_tokens.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/api_exception_l10n.dart';
+import '../../../core/cache/response_store.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/floodlight.dart';
 import '../../../design_system/motion.dart';
-import '../../../design_system/section_heading.dart';
 import '../../../design_system/segmented_tabs.dart';
 import '../../../design_system/state_views.dart';
 import '../../engagement/data/poll.dart';
@@ -28,8 +29,13 @@ import 'match_detail_screen.dart';
 import 'next_match.dart';
 import 'standings_screen.dart';
 
+/// The football data, read through the phone's store of answers: a screen opened again
+/// shows what it showed last time without asking, until that may have changed.
 final matchesRepositoryProvider = Provider<MatchesRepository>(
-  (ref) => MatchesRepository(ref.watch(apiClientProvider)),
+  (ref) => MatchesRepository(
+    ref.watch(apiClientProvider),
+    store: ref.watch(responseStoreProvider),
+  ),
 );
 
 /// How many cards of each list get an entrance: roughly a screenful. Cards further down
@@ -45,21 +51,56 @@ void _openMatch(BuildContext context, MatchView match) {
   );
 }
 
-/// The two views of the Fixtures section, in the order its segmented control shows them.
+/// The three views of the Fixtures section, in the order its segmented control shows them.
 enum MatchesView {
   fixtures,
+  results,
   standings;
 
   /// On the view's segment, so a test or a screenshot sweep finds it in any language.
   ValueKey<String> get segmentKey => ValueKey<String>('matches.segment.$name');
 }
 
+/// How a finished match went for the club. Null for anything else: a match not yet over,
+/// one without a score, or one the club did not play in.
+enum ClubOutcome {
+  win,
+  draw,
+  loss;
+
+  static ClubOutcome? of(MatchView match) {
+    if (match.status != MatchStatus.finished || !match.hasScore) return null;
+    final home = match.homeTeam.isClub;
+    if (home == match.awayTeam.isClub) return null;
+    final ours = home ? match.homeScore! : match.awayScore!;
+    final theirs = home ? match.awayScore! : match.homeScore!;
+    return ours > theirs
+        ? ClubOutcome.win
+        : ours == theirs
+        ? ClubOutcome.draw
+        : ClubOutcome.loss;
+  }
+
+  String word(AppLocalizations l10n) => switch (this) {
+    ClubOutcome.win => l10n.resultWin,
+    ClubOutcome.draw => l10n.resultDraw,
+    ClubOutcome.loss => l10n.resultLoss,
+  };
+
+  /// The form guide's colour for it, in the theme's own rendition.
+  Color colour(SakhninColours colours) => switch (this) {
+    ClubOutcome.win => colours.formWin,
+    ClubOutcome.draw => colours.formDraw,
+    ClubOutcome.loss => colours.formLoss,
+  };
+}
+
 /// A red panel of the club's first app, in this app's material: a lit field cut as a card,
 /// with a soft shadow under it by day.
 ///
-/// The fixture cards and the match screen's hero are made of it. The shadow sits outside
-/// the field's clip, so it is a sibling of the field rather than its decoration; at night
-/// a shadow on stand black reads as nothing, and the red needs no help to stand out.
+/// The match screen's hero is made of it. The shadow sits outside the field's clip, so it
+/// is a sibling of the field rather than its decoration; at night a shadow on stand black
+/// reads as nothing, and the red needs no help to stand out.
 class LitCard extends StatelessWidget {
   const LitCard({
     super.key,
@@ -120,7 +161,7 @@ double _textScale(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(SakhninTokens.fontSizeBodySm) /
     SakhninTokens.fontSizeBodySm;
 
-/// Whether a red card [width] wide holds its three columns — a team, the middle, a team —
+/// Whether a match card [width] wide holds its three columns — a team, the middle, a team —
 /// at the supporter's text size. Below that it stacks its two teams instead, so a large
 /// text size gets readable names rather than three letters and an ellipsis.
 bool _roomForColumns(BuildContext context, double width) =>
@@ -128,15 +169,24 @@ bool _roomForColumns(BuildContext context, double width) =>
     (SakhninTokens.space20 * 2 + SakhninTokens.space12 + SakhninTokens.space3) *
         _textScale(context);
 
-/// The Fixtures section: a segmented control over two views, Fixtures and Standings.
+/// The Fixtures section: a segmented control over three views — Fixtures, Results and
+/// Standings.
 ///
-/// Fixtures is the next match's countdown card, the polls, then the upcoming matches and
-/// the results as red cards — the club's first app's fixture list. Standings is the league
-/// table, in place: it used to be a row that pushed a screen of its own.
+/// Fixtures is the next match's countdown card, the polls, then the matches still to come
+/// under the month they fall in. Results is the season so far, the latest first, each of
+/// the club's results marked won, drawn or lost. Standings is the league table, in place.
+/// The match cards are the club website's (sakhninfc.com): white, the competition and the
+/// round across the top, the two clubs by their full names, and a link to the match.
 ///
-/// Both views keep their state while the other is shown, so switching back does not
-/// reload or lose the scroll position. The table is not fetched until it is first opened,
-/// and a hidden view's clocks and animations are paused.
+/// The fixtures and the results are one read, kept on the phone ([Matchday]): opening the
+/// section again asks the API nothing until the next match is close, a final whistle may
+/// have gone, or the supporter pulls to refresh. The countdown runs on the phone from the
+/// kick-off time it already has. When what is on screen goes out of date while the section
+/// is open, it is replaced quietly.
+///
+/// Every view keeps its state while another is shown, so switching back does not reload
+/// or lose the scroll position. The table is not fetched until it is first opened, and a
+/// hidden view's clocks and animations are paused.
 class MatchesScreen extends ConsumerStatefulWidget {
   const MatchesScreen({super.key});
 
@@ -148,12 +198,21 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
   MatchesView _view = MatchesView.fixtures;
   bool _tableOpened = false;
 
-  MatchView? _next;
-  List<MatchView> _fixtures = [];
+  Matchday? _day;
   List<Poll> _polls = [];
-  List<MatchView> _results = [];
   bool _loading = true;
   ApiException? _error;
+
+  /// Fires when what is on screen stops being trustworthy ([Matchday.validUntil]).
+  Timer? _expiry;
+
+  /// The soonest the section asks again by itself — for a match under way, whose answer
+  /// is never kept, and after a quiet refresh that failed.
+  static const _soonest = Duration(minutes: 1);
+
+  /// The longest a timer is set for. Past it the store answers from the phone if nothing
+  /// has changed, so waking early costs nothing.
+  static const _latest = Duration(hours: 6);
 
   @override
   void initState() {
@@ -161,12 +220,24 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
-  /// Loads the fixtures.
+  @override
+  void dispose() {
+    _expiry?.cancel();
+    super.dispose();
+  }
+
+  /// Loads the fixtures and the results.
   ///
-  /// A first load and a retry put the skeleton back up. A pull to refresh does not: the
-  /// cards stay on screen under the indicator, so the countdown a supporter was watching
-  /// does not blink out for the length of a request.
-  Future<void> _load({bool refreshing = false}) async {
+  /// A first load and a retry put the skeleton back up. A pull to refresh ([force]) asks
+  /// the API whatever the phone holds, and keeps the cards on screen under the indicator,
+  /// so the countdown a supporter was watching does not blink out for the length of a
+  /// request. A [quiet] refresh is the section's own: if it fails, what is on screen stays
+  /// and it tries again shortly.
+  Future<void> _load({
+    bool refreshing = false,
+    bool force = false,
+    bool quiet = false,
+  }) async {
     if (!refreshing) {
       setState(() {
         _loading = true;
@@ -175,31 +246,29 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
     }
     final locale = Localizations.localeOf(context).languageCode;
     final repo = ref.read(matchesRepositoryProvider);
+    // Polls are asked for alongside and allowed to fail on their own: a poll failing to
+    // load must not empty the fixtures. The screen is about the football first, and the
+    // poll is the part that can be missing.
+    final polls = ref
+        .read(pollsRepositoryProvider)
+        .list(locale)
+        .catchError((_) => <Poll>[]);
     try {
-      // Three independent reads, issued together rather than in sequence — the screen is
-      // not useful until all three arrive, so serialising them only adds latency.
-      final results = await Future.wait([
-        repo.nextMatch(locale),
-        repo.fixtures(locale),
-        repo.results(locale),
-      ]);
-      // Polls are fetched separately and deliberately not awaited with the rest: a poll
-      // failing to load must not empty the fixtures list. The screen is about the football
-      // first, and the poll is the part that can be missing.
-      final polls = await ref
-          .read(pollsRepositoryProvider)
-          .list(locale)
-          .catchError((_) => <Poll>[]);
+      final day = await repo.matchday(locale, force: force);
+      final loadedPolls = await polls;
       if (!mounted) return;
       setState(() {
-        _next = results[0] as MatchView?;
-        _fixtures = results[1] as List<MatchView>;
-        _results = results[2] as List<MatchView>;
-        _polls = polls;
+        _day = day;
+        _polls = loadedPolls;
         _loading = false;
         _error = null;
       });
+      _expireAt(day.validUntil);
     } on ApiException catch (e) {
+      if (quiet && _day != null) {
+        _expireAt(DateTime.now());
+        return;
+      }
       _fail(e);
     } catch (error, stack) {
       // Anything else is an answer this build was not written for. It used to escape this
@@ -207,6 +276,10 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
       // for good, which is how an empty next-match body hid the countdown everywhere. The
       // ordinary error state, with its retry, is at least an honest dead end.
       debugPrint('The Matches tab failed to load: $error\n$stack');
+      if (quiet && _day != null) {
+        _expireAt(DateTime.now());
+        return;
+      }
       _fail(const ApiException(ApiErrorCode.internal, 'Something went wrong.'));
     }
   }
@@ -219,6 +292,34 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
     });
   }
 
+  /// Sets the quiet refresh for [validUntil], no sooner than a minute from now.
+  void _expireAt(DateTime validUntil) {
+    _expiry?.cancel();
+    final wait = validUntil.difference(DateTime.now());
+    _expiry = Timer(
+      wait < _soonest
+          ? _soonest
+          : wait > _latest
+          ? _latest
+          : wait,
+      _refreshQuietly,
+    );
+  }
+
+  void _refreshQuietly() {
+    if (!mounted) return;
+    // Not while the phone is in a pocket: it asks again once it is back in front of
+    // somebody. Null is a test or a platform that never reported a state.
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (state != null && state != AppLifecycleState.resumed) {
+      _expiry = Timer(_soonest, _refreshQuietly);
+      return;
+    }
+    _load(refreshing: true, quiet: true);
+  }
+
+  Future<void> _pullToRefresh() => _load(refreshing: true, force: true);
+
   void _buyTickets(MatchView match) {
     final l10n = AppLocalizations.of(context)!;
     Navigator.of(context).push(
@@ -229,7 +330,7 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
           // letter inside an Arabic title was how this screen's heading read until
           // somebody noticed.
           matchLabel:
-              '${match.homeTeam.shortName} ${l10n.matchVersus} ${match.awayTeam.shortName}',
+              '${match.homeTeam.name} ${l10n.matchVersus} ${match.awayTeam.name}',
         ),
       ),
     );
@@ -247,7 +348,7 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Above the views rather than inside either, so it is there in every state —
+        // Above the views rather than inside any, so it is there in every state —
         // between seasons the table is still worth opening when there is no fixture.
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(
@@ -262,6 +363,11 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
                 value: MatchesView.fixtures,
                 label: l10n.matchesSegmentFixtures,
                 key: MatchesView.fixtures.segmentKey,
+              ),
+              ClubSegment(
+                value: MatchesView.results,
+                label: l10n.matchesSegmentResults,
+                key: MatchesView.results.segmentKey,
               ),
               ClubSegment(
                 value: MatchesView.standings,
@@ -279,10 +385,14 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
             sizing: StackFit.expand,
             children: [
               // A hidden view keeps its state but not its clocks: the countdown and the
-              // entrances stop while the table is up.
+              // entrances stop while another view is up.
               TickerMode(
                 enabled: _view == MatchesView.fixtures,
-                child: _fixturesView(context),
+                child: _loaded(context, _fixturesView, withHero: true),
+              ),
+              TickerMode(
+                enabled: _view == MatchesView.results,
+                child: _loaded(context, _resultsView, withHero: false),
               ),
               _tableOpened
                   ? TickerMode(
@@ -297,106 +407,139 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
     );
   }
 
-  Widget _fixturesView(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
-    // Skeletons in the shape of what is coming, rather than a spinner in the middle of an
-    // empty screen: the page stops jumping when the data lands, and a supporter on a slow
-    // connection can already see that a next match and a list are on their way.
-    if (_loading) return const _FixturesSkeleton();
-    if (_error != null) {
+  /// The loading and error states the fixtures and the results share, around [content].
+  Widget _loaded(
+    BuildContext context,
+    Widget Function(BuildContext context, Matchday day) content, {
+    required bool withHero,
+  }) {
+    final error = _error;
+    final day = _day;
+    if (error != null && !_loading) {
       return Padding(
         padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
-        child: _error!.code == ApiErrorCode.offline
+        child: error.code == ApiErrorCode.offline
             ? OfflineView(onRetry: _load)
             : ErrorView(
                 onRetry: _load,
-                message: _error!.localizedMessage(context),
+                message: error.localizedMessage(context),
               ),
       );
     }
-    if (_next == null && _fixtures.isEmpty && _results.isEmpty) {
-      return Padding(
-        padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
-        child: EmptyView(message: l10n.matchesEmpty),
-      );
-    }
+    // Skeletons in the shape of what is coming, rather than a spinner in the middle of an
+    // empty screen: the page stops jumping when the data lands, and a supporter on a slow
+    // connection can already see that a next match and a list are on their way.
+    if (_loading || day == null) return _FixturesSkeleton(withHero: withHero);
+    return content(context, day);
+  }
 
-    final next = _next;
-    final locale = Localizations.localeOf(context).languageCode;
-
-    return RefreshIndicator(
-      onRefresh: () => _load(refreshing: true),
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        // The end of the list clears whatever floats over the bottom of the page through
-        // the padding the shell reports.
-        padding: EdgeInsetsDirectional.only(
-          bottom: MediaQuery.paddingOf(context).bottom + SakhninTokens.space6,
+  /// A list the supporter can pull to refresh, its end clearing whatever floats over the
+  /// bottom of the page through the padding the shell reports.
+  Widget _refreshable(BuildContext context, List<Widget> children) =>
+      RefreshIndicator(
+        onRefresh: _pullToRefresh,
+        child: ListView(
+          // Pullable even when the list is shorter than the screen.
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsetsDirectional.only(
+            bottom: MediaQuery.paddingOf(context).bottom + SakhninTokens.space6,
+          ),
+          children: children,
         ),
-        children: [
-          // The countdown card brings its own inset on the page, the same as the cards
-          // below it, so it is placed bare.
-          if (next != null)
-            NextMatchScoreboard(
-              match: next,
-              onBuyTickets: () => _buyTickets(next),
-              onOpenMatch: () => _openMatch(context, next),
-            ),
-          // Straight under the countdown: after a final whistle the thing a supporter came
-          // to do is vote, and a poll below two lists is a poll nobody finds.
-          for (final poll in _polls)
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                SakhninTokens.space4,
-                SakhninTokens.space4,
-                SakhninTokens.space4,
-                0,
-              ),
-              child: PollCard(poll: poll, locale: locale),
-            ),
-          if (_fixtures.isNotEmpty) ...[
-            _Heading(l10n.sectionFixtures),
-            _FixtureCards(matches: _fixtures),
-          ],
-          if (_results.isNotEmpty) ...[
-            _Heading(l10n.sectionResults),
-            _FixtureCards(matches: _results),
-          ],
-        ],
-      ),
-    );
+      );
+
+  Widget _fixturesView(BuildContext context, Matchday day) {
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).languageCode;
+    final next = day.next;
+    // The next match is the countdown card; the list is what comes after it.
+    final upcoming = [
+      for (final match in day.fixtures)
+        if (match.id != next?.id) match,
+    ]..sort((a, b) => a.kickoffAt.compareTo(b.kickoffAt));
+
+    return _refreshable(context, [
+      // The countdown card brings its own inset on the page, the same as the cards below
+      // it, so it is placed bare.
+      if (next != null)
+        NextMatchScoreboard(
+          match: next,
+          onBuyTickets: () => _buyTickets(next),
+          onOpenMatch: () => _openMatch(context, next),
+        ),
+      // Straight under the countdown: after a final whistle the thing a supporter came to
+      // do is vote, and a poll below a list is a poll nobody finds.
+      for (final poll in _polls)
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            SakhninTokens.space4,
+            SakhninTokens.space4,
+            SakhninTokens.space4,
+            0,
+          ),
+          child: PollCard(poll: poll, locale: locale),
+        ),
+      if (next == null && upcoming.isEmpty)
+        Padding(
+          padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+          child: EmptyView(message: l10n.matchesEmpty),
+        )
+      else
+        ..._byMonth(
+          context,
+          upcoming,
+          opensView: next == null && _polls.isEmpty,
+        ),
+    ]);
+  }
+
+  Widget _resultsView(BuildContext context, Matchday day) {
+    final l10n = AppLocalizations.of(context)!;
+    final results = [...day.results]
+      ..sort((a, b) => b.kickoffAt.compareTo(a.kickoffAt));
+
+    return _refreshable(context, [
+      if (results.isEmpty)
+        Padding(
+          padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+          child: EmptyView(message: l10n.resultsEmpty),
+        )
+      else
+        ..._byMonth(context, results, opensView: true),
+    ]);
   }
 }
 
-class _Heading extends StatelessWidget {
-  const _Heading(this.text);
+/// [matches] as cards under the month each falls in, in the order given, each month headed
+/// by its name and how many matches it holds — the club website's fixture list.
+///
+/// [opensView] is a list at the very top of its view, whose first heading needs less room
+/// above it.
+List<Widget> _byMonth(
+  BuildContext context,
+  List<MatchView> matches, {
+  required bool opensView,
+}) {
+  final months = <(DateTime, List<MatchView>)>[];
+  for (final match in matches) {
+    final at = match.kickoffAt;
+    final last = months.isEmpty ? null : months.last.$1;
+    if (last == null || last.year != at.year || last.month != at.month) {
+      months.add((DateTime(at.year, at.month), [match]));
+    } else {
+      months.last.$2.add(match);
+    }
+  }
 
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    // More room above a heading than below it: the heading belongs to the cards it opens.
-    padding: const EdgeInsetsDirectional.fromSTEB(
-      SakhninTokens.space4,
-      SakhninTokens.space6,
-      SakhninTokens.space4,
-      SakhninTokens.space3,
-    ),
-    child: SectionHeading(text),
-  );
-}
-
-class _FixtureCards extends StatelessWidget {
-  const _FixtureCards({required this.matches});
-
-  final List<MatchView> matches;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (final (i, match) in matches.indexed)
+  var index = 0;
+  return [
+    for (final (m, (month, inMonth)) in months.indexed) ...[
+      _MonthHeading(
+        month: Kickoff.month(context, month),
+        count: inMonth.length,
+        opensView: opensView && m == 0,
+      ),
+      for (final (i, match) in inMonth.indexed)
         Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
             SakhninTokens.space4,
@@ -404,34 +547,115 @@ class _FixtureCards extends StatelessWidget {
             SakhninTokens.space4,
             0,
           ),
-          child: i < _staggeredRows
-              ? Entrance(index: i, child: _FixtureCard(match: match))
-              : _FixtureCard(match: match),
+          child: index++ < _staggeredRows
+              ? Entrance(
+                  index: index - 1,
+                  child: _MatchCard(match: match),
+                )
+              : _MatchCard(match: match),
         ),
     ],
-  );
+  ];
 }
 
-/// The crest's size on a fixture card.
+/// A month over its matches, with the count beside it on a quiet disc.
+class _MonthHeading extends StatelessWidget {
+  const _MonthHeading({
+    required this.month,
+    required this.count,
+    this.opensView = false,
+  });
+
+  final String month;
+  final int count;
+
+  /// Directly under the segmented control, which already leaves room above it.
+  final bool opensView;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colours = SakhninColours.of(context);
+    final disc = MediaQuery.textScalerOf(
+      context,
+    ).scale(SakhninTokens.space5 + SakhninTokens.tifoGutter);
+    return Padding(
+      // More room above a heading than below it: the heading belongs to the cards it
+      // opens.
+      padding: EdgeInsetsDirectional.fromSTEB(
+        SakhninTokens.space4,
+        opensView ? SakhninTokens.space3 : SakhninTokens.space6,
+        SakhninTokens.space4,
+        SakhninTokens.space3,
+      ),
+      child: Semantics(
+        header: true,
+        child: Row(
+          children: [
+            Flexible(
+              child: Text(
+                month,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            const SizedBox(width: SakhninTokens.space2),
+            Container(
+              constraints: BoxConstraints(minWidth: disc, minHeight: disc),
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: SakhninTokens.space1 + SakhninTokens.tifoGutter,
+              ),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: colours.border,
+                borderRadius: const BorderRadius.all(
+                  Radius.circular(SakhninTokens.radiusFull),
+                ),
+              ),
+              child: Text(
+                '$count',
+                textDirection: TextDirection.ltr,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: colours.onSurfaceMuted,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The crest's size on a match card.
 const double _cardCrest = SakhninTokens.iconXl;
 
-/// One fixture or result as the club's first app drew it: a red card with the home side at
-/// the reading start and the away side at the end — each a crest over its name on a white
-/// pill — and between them the score, or "VS" with the date and time.
+const _cardRadius = BorderRadius.all(Radius.circular(SakhninTokens.radiusLg));
+
+/// One fixture or result as the club website draws it: a white card with the competition
+/// and the round across the top; the home side at the reading start and the away side at
+/// the end, each a crest over its full name; between them the kick-off time, or the score;
+/// the day and the ground under them; and a link to the match along the bottom.
 ///
 /// The score is two figures, never one "1 : 2" string: the row mirrors in Arabic and
 /// Hebrew, so each figure stays beside its own team. At a text size that leaves the three
 /// columns no room, the teams stack instead, home over away, each with its own figure.
-class _FixtureCard extends StatelessWidget {
-  const _FixtureCard({required this.match});
+class _MatchCard extends StatelessWidget {
+  const _MatchCard({required this.match});
 
   final MatchView match;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colours = SakhninColours.of(context);
     final at = match.kickoffAt;
     final day = Kickoff.day(context, at);
+    final outcome = ClubOutcome.of(match);
+    final competition = match.competition?.trim();
+    final round = roundLabel(l10n, match.round);
 
     final status = switch (match.status) {
       MatchStatus.scheduled => '$day, ${Kickoff.time(context, at)}',
@@ -444,6 +668,7 @@ class _FixtureCard extends StatelessWidget {
     };
 
     void open() => _openMatch(context, match);
+    final rule = Divider(height: 1, thickness: 1, color: colours.border);
 
     // One stop per card, with the tap a screen reader needs to open it. The card's own
     // words are replaced by the spoken summary, and that exclusion also drops the ink's
@@ -451,49 +676,85 @@ class _FixtureCard extends StatelessWidget {
     return Semantics(
       container: true,
       button: true,
-      label: '${spokenTeams(l10n, match)}, $status',
+      label: [
+        spokenTeams(l10n, match),
+        status,
+        if (outcome != null) outcome.word(l10n),
+        if (competition != null && competition.isNotEmpty) competition,
+        ?round,
+        if (match.venueName case final venue? when venue.trim().isNotEmpty)
+          venue.trim(),
+      ].join(', '),
       onTap: open,
       excludeSemantics: true,
       child: Pressable(
-        child: LitCard(
-          // Less of the lacquer's fall than a hero: a column of these reads as one list
-          // of the club's red rather than a stack of deep-ended panels.
-          depth: 0.6,
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: open,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    if (!_roomForColumns(context, constraints.maxWidth)) {
-                      return _StackedFixture(match: match);
-                    }
-                    // The middle takes what its figures need, from a minimum up to a
-                    // third of the card, so long names keep their room either side.
-                    final most = constraints.maxWidth / 3;
-                    return Row(
-                      children: [
-                        Expanded(child: _FixtureTeam(team: match.homeTeam)),
-                        Padding(
-                          padding: const EdgeInsetsDirectional.symmetric(
-                            horizontal: SakhninTokens.space2,
-                          ),
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minWidth: math.min(SakhninTokens.space16, most),
-                              maxWidth: most,
-                            ),
-                            child: _FixtureCentre(match: match),
-                          ),
-                        ),
-                        Expanded(child: _FixtureTeam(team: match.awayTeam)),
-                      ],
-                    );
-                  },
+        child: Card(
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: _cardRadius,
+            side: BorderSide(color: colours.border),
+          ),
+          child: InkWell(
+            onTap: open,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _CardHeader(
+                  competition: competition,
+                  round: round,
+                  trailing: _HeaderStatus(match: match, outcome: outcome),
                 ),
-              ),
+                rule,
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    SakhninTokens.space4,
+                    SakhninTokens.space4,
+                    SakhninTokens.space4,
+                    SakhninTokens.space3,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          if (!_roomForColumns(context, constraints.maxWidth)) {
+                            return _StackedMatch(match: match);
+                          }
+                          // The middle takes what its figures need, from a minimum up
+                          // to a third of the card, so long names keep their room
+                          // either side.
+                          final most = constraints.maxWidth / 3;
+                          return Row(
+                            children: [
+                              Expanded(child: _TeamBlock(team: match.homeTeam)),
+                              Padding(
+                                padding: const EdgeInsetsDirectional.symmetric(
+                                  horizontal: SakhninTokens.space2,
+                                ),
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minWidth: math.min(
+                                      SakhninTokens.space16,
+                                      most,
+                                    ),
+                                    maxWidth: most,
+                                  ),
+                                  child: _Centre(match: match),
+                                ),
+                              ),
+                              Expanded(child: _TeamBlock(team: match.awayTeam)),
+                            ],
+                          );
+                        },
+                      ),
+                      const SizedBox(height: SakhninTokens.space3),
+                      _MetaRow(match: match),
+                    ],
+                  ),
+                ),
+                rule,
+                const _CardFooter(),
+              ],
             ),
           ),
         ),
@@ -502,20 +763,378 @@ class _FixtureCard extends StatelessWidget {
   }
 }
 
-/// A fixture card at a large text size: home over away, each crest beside its name and,
-/// once there is one, its score; when or how the match stands underneath.
-class _StackedFixture extends StatelessWidget {
-  const _StackedFixture({required this.match});
+/// The card's top line: the competition's mark in its box, the competition's name over
+/// the round, and how the match stands at the far end.
+///
+/// The website boxes the competition's own badge there. The API carries no competition
+/// badges, so the box holds a trophy in the club's red rather than a borrowed mark.
+class _CardHeader extends StatelessWidget {
+  const _CardHeader({this.competition, this.round, this.trailing});
+
+  final String? competition;
+  final String? round;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colours = SakhninColours.of(context);
+    final box = MediaQuery.textScalerOf(context).scale(SakhninTokens.space10);
+    final name = competition;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        SakhninTokens.space3,
+        SakhninTokens.space3,
+        SakhninTokens.space4,
+        SakhninTokens.space3,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: box,
+            height: box,
+            decoration: BoxDecoration(
+              borderRadius: const BorderRadius.all(
+                Radius.circular(SakhninTokens.radiusSm),
+              ),
+              border: Border.all(color: colours.border),
+            ),
+            child: Icon(
+              Icons.emoji_events_outlined,
+              size: SakhninTokens.iconSm,
+              color: colours.brandPrimary,
+            ),
+          ),
+          const SizedBox(width: SakhninTokens.space3),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (name != null && name.isNotEmpty)
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                if (round != null)
+                  Text(
+                    round!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colours.onSurfaceMuted,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (trailing != null) ...[
+            const SizedBox(width: SakhninTokens.space2),
+            trailing!,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// How the match stands, at the end of the card's top line: the club's result once it is
+/// over, the minute while it is on, a postponement or a cancellation in the club's red.
+/// Nothing for a match still to come — its time is the middle of the card.
+class _HeaderStatus extends StatelessWidget {
+  const _HeaderStatus({required this.match, this.outcome});
+
+  final MatchView match;
+  final ClubOutcome? outcome;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colours = SakhninColours.of(context);
+    final word = theme.textTheme.labelMedium?.copyWith(
+      fontWeight: FontWeight.w700,
+    );
+    return switch (match.status) {
+      MatchStatus.scheduled => const SizedBox.shrink(),
+      MatchStatus.finished =>
+        outcome != null
+            ? _OutcomePill(outcome: outcome!)
+            : Text(
+                l10n.matchFullTime,
+                style: word?.copyWith(color: colours.onSurfaceMuted),
+              ),
+      MatchStatus.live ||
+      MatchStatus.halfTime => MatchLiveLine(match: match, compact: true),
+      MatchStatus.postponed => Text(
+        l10n.matchPostponed,
+        style: word?.copyWith(color: colours.brandPrimary),
+      ),
+      MatchStatus.cancelled => Text(
+        l10n.matchCancelled,
+        style: word?.copyWith(color: colours.brandPrimary),
+      ),
+    };
+  }
+}
+
+/// Won, drawn or lost: a dot of the form guide's colour and the word on a wash of the
+/// same colour, so the colour never carries the meaning alone.
+class _OutcomePill extends StatelessWidget {
+  const _OutcomePill({required this.outcome});
+
+  final ClubOutcome outcome;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colours = SakhninColours.of(context);
+    final colour = outcome.colour(colours);
+    final dot = MediaQuery.textScalerOf(context).scale(SakhninTokens.space2);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colour.withValues(alpha: 0.12),
+        borderRadius: const BorderRadius.all(
+          Radius.circular(SakhninTokens.radiusFull),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          SakhninTokens.space2,
+          SakhninTokens.space1,
+          SakhninTokens.space3,
+          SakhninTokens.space1,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: dot,
+              height: dot,
+              decoration: BoxDecoration(color: colour, shape: BoxShape.circle),
+            ),
+            const SizedBox(
+              width: SakhninTokens.space1 + SakhninTokens.tifoGutter,
+            ),
+            Text(
+              outcome.word(l10n),
+              maxLines: 1,
+              style: Theme.of(
+                context,
+              ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A side of a match card: the crest, the club's full name under it.
+///
+/// The full name, never the short one: "חיפה" alone could be either of two clubs, and the
+/// short forms the league uses ("ת"א", "ב"ש") read as initials to anyone not fluent in
+/// them.
+class _TeamBlock extends StatelessWidget {
+  const _TeamBlock({required this.team});
+
+  final MatchTeam team;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      TeamCrest(team: team, size: _cardCrest),
+      const SizedBox(height: SakhninTokens.space2),
+      Text(
+        team.name,
+        textAlign: TextAlign.center,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+          // The club's own name by weight, never by a coloured strip.
+          fontWeight: team.isClub ? FontWeight.w800 : FontWeight.w700,
+        ),
+      ),
+    ],
+  );
+}
+
+/// The middle of a match card: the score in scoreboard figures with the club's red between
+/// them, or the kick-off time over "VS".
+class _Centre extends StatelessWidget {
+  const _Centre({required this.match});
 
   final MatchView match;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colours = SakhninColours.of(context);
+
+    if (match.hasScore) {
+      // Scaled down rather than wrapped when large text meets a narrow card.
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ScoreboardFigure('${match.homeScore}', compact: true),
+            Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: SakhninTokens.space2,
+              ),
+              child: ScoreboardFigure(
+                ':',
+                compact: true,
+                colour: colours.brandPrimary,
+              ),
+            ),
+            ScoreboardFigure('${match.awayScore}', compact: true),
+          ],
+        ),
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: ScoreboardFigure(
+            Kickoff.time(context, match.kickoffAt),
+            compact: true,
+          ),
+        ),
+        // Upper case only changes Latin letters: Arabic and Hebrew have no case.
+        Text(
+          latinUpperCase(context, l10n.matchVersus),
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: colours.onSurfaceMuted,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The day and the ground, small and muted under the teams, each after its icon.
+class _MetaRow extends StatelessWidget {
+  const _MetaRow({required this.match});
+
+  final MatchView match;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = SakhninColours.of(context).onSurfaceMuted;
+    final venue = match.venueName?.trim();
+
+    Widget item(IconData icon, String text) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: SakhninTokens.iconXs, color: muted),
+        const SizedBox(width: SakhninTokens.space1),
+        Flexible(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(color: muted),
+          ),
+        ),
+      ],
+    );
+
+    return Wrap(
+      alignment: WrapAlignment.center,
+      spacing: SakhninTokens.space4,
+      runSpacing: SakhninTokens.space1,
+      children: [
+        item(
+          Icons.calendar_today_outlined,
+          Kickoff.day(context, match.kickoffAt),
+        ),
+        if (venue != null && venue.isNotEmpty)
+          item(Icons.place_outlined, venue),
+      ],
+    );
+  }
+}
+
+/// The card's link to the match, along its bottom in the club's red, with the arrow that
+/// points out of the card toward the reading end.
+class _CardFooter extends StatelessWidget {
+  const _CardFooter();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colours = SakhninColours.of(context);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        SakhninTokens.space4,
+        SakhninTokens.space3,
+        SakhninTokens.space4,
+        SakhninTokens.space3,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              l10n.matchDetailsTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: colours.brandPrimary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          Icon(
+            rtl ? Icons.north_west : Icons.north_east,
+            size: SakhninTokens.iconXs,
+            color: colours.brandPrimary,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A match card at a large text size: home over away, each crest beside its full name and,
+/// once there is one, its score; the kick-off time under them while it is still to come.
+class _StackedMatch extends StatelessWidget {
+  const _StackedMatch({required this.match});
+
+  final MatchView match;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     Widget team(MatchTeam team, int? score) => Row(
       children: [
         TeamCrest(team: team, size: SakhninTokens.iconLg),
-        const SizedBox(width: SakhninTokens.space2),
-        Expanded(child: _NamePill(name: team.shortName, lines: 2)),
+        const SizedBox(width: SakhninTokens.space3),
+        Expanded(
+          child: Text(
+            team.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelLarge?.copyWith(
+              fontWeight: team.isClub ? FontWeight.w800 : FontWeight.w700,
+            ),
+          ),
+        ),
         if (score != null) ...[
           const SizedBox(width: SakhninTokens.space3),
           ScoreboardFigure('$score', compact: true),
@@ -529,180 +1148,28 @@ class _StackedFixture extends StatelessWidget {
         team(match.homeTeam, match.hasScore ? match.homeScore : null),
         const SizedBox(height: SakhninTokens.space2),
         team(match.awayTeam, match.hasScore ? match.awayScore : null),
-        const SizedBox(height: SakhninTokens.space3),
-        _FixtureStatus(match: match),
+        if (!match.hasScore) ...[
+          const SizedBox(height: SakhninTokens.space2),
+          Center(
+            child: ScoreboardFigure(
+              Kickoff.time(context, match.kickoffAt),
+              compact: true,
+            ),
+          ),
+        ],
       ],
     );
   }
 }
 
-/// A side of a fixture card: the crest on its plate, the name on a white pill under it.
-class _FixtureTeam extends StatelessWidget {
-  const _FixtureTeam({required this.team});
-
-  final MatchTeam team;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Center(
-        child: TeamCrest(team: team, size: _cardCrest),
-      ),
-      const SizedBox(height: SakhninTokens.space2),
-      _NamePill(name: team.shortName),
-    ],
-  );
-}
-
-/// A team's name on a white pill, the way the club's first app labelled its crests on red.
-///
-/// Fixed ink on fixed white in both themes: the pill is held up on the field, so the
-/// field's own white text would vanish on it.
-class _NamePill extends StatelessWidget {
-  const _NamePill({required this.name, this.lines = 1});
-
-  final String name;
-
-  /// One line under a crest; two where the pill has a card's width to itself.
-  final int lines;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      color: SakhninTokens.white,
-      borderRadius: BorderRadius.all(Radius.circular(SakhninTokens.radiusFull)),
-    ),
-    child: Padding(
-      padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: SakhninTokens.space2,
-        vertical: SakhninTokens.space1,
-      ),
-      child: Text(
-        name,
-        textAlign: TextAlign.center,
-        maxLines: lines,
-        overflow: TextOverflow.ellipsis,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-          color: SakhninTokens.ink900,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    ),
-  );
-}
-
-/// The middle of a fixture card: the score in scoreboard figures, or "VS"; under it when,
-/// or how the match stands.
-class _FixtureCentre extends StatelessWidget {
-  const _FixtureCentre({required this.match});
-
-  final MatchView match;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final muted = SakhninColours.of(context).onSurfaceMuted;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (match.hasScore)
-          // Scaled down rather than wrapped when large text meets a narrow card.
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ScoreboardFigure('${match.homeScore}', compact: true),
-                Padding(
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: SakhninTokens.space2,
-                  ),
-                  child: ScoreboardFigure(':', compact: true, colour: muted),
-                ),
-                ScoreboardFigure('${match.awayScore}', compact: true),
-              ],
-            ),
-          )
-        else
-          // Upper case only changes Latin letters: Arabic and Hebrew have no case.
-          Text(
-            l10n.matchVersus.toUpperCase(),
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        const SizedBox(height: SakhninTokens.space1),
-        _FixtureStatus(match: match),
-      ],
-    );
-  }
-}
-
-/// When the match is, in the field's muted light — or how it stands, while it is on or
-/// when it is anything but ordinary.
-class _FixtureStatus extends StatelessWidget {
-  const _FixtureStatus({required this.match});
-
-  final MatchView match;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final at = match.kickoffAt;
-    final note = theme.textTheme.bodySmall?.copyWith(
-      color: SakhninColours.of(context).onSurfaceMuted,
-    );
-    final word = theme.textTheme.labelMedium?.copyWith(
-      fontWeight: FontWeight.w700,
-    );
-
-    Widget line(String text, {TextStyle? style}) => Text(
-      text,
-      textAlign: TextAlign.center,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-      style: style ?? note,
-    );
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: switch (match.status) {
-        MatchStatus.scheduled => [
-          line(Kickoff.day(context, at)),
-          line(Kickoff.time(context, at)),
-        ],
-        MatchStatus.finished => [line(Kickoff.day(context, at))],
-        MatchStatus.live || MatchStatus.halfTime => [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: MatchLiveLine(match: match, compact: true),
-          ),
-        ],
-        MatchStatus.postponed => [
-          line(Kickoff.day(context, at)),
-          line(l10n.matchPostponed, style: word),
-        ],
-        MatchStatus.cancelled => [
-          line(Kickoff.day(context, at)),
-          line(l10n.matchCancelled, style: word),
-        ],
-      },
-    );
-  }
-}
-
-/// The fixtures' own silhouette while they load: the countdown card's, then fixture cards
-/// with blank crests and pills — so arrival changes the words on screen rather than the
+/// The fixtures' own silhouette while they load: the countdown card's, then match cards
+/// with blank crests and lines — so arrival changes the words on screen rather than the
 /// layout.
 class _FixturesSkeleton extends StatelessWidget {
-  const _FixturesSkeleton();
+  const _FixturesSkeleton({this.withHero = true});
+
+  /// The countdown card's silhouette on top: Fixtures opens on it, Results does not.
+  final bool withHero;
 
   /// The room the first heading takes above the cards: its space above, its line and its
   /// space below.
@@ -728,7 +1195,7 @@ class _FixturesSkeleton extends StatelessWidget {
             children: [
               // The countdown card's own silhouette, buttons included; like the card, it
               // brings its inset on the page.
-              const NextMatchCardSkeleton(withActions: true),
+              if (withHero) const NextMatchCardSkeleton(withActions: true),
               const SizedBox(height: _heading),
               for (var i = 0; i < 3; i++)
                 Padding(
@@ -740,7 +1207,7 @@ class _FixturesSkeleton extends StatelessWidget {
                   ),
                   child: Entrance(
                     index: i,
-                    child: _FixtureCardSkeleton(moving: i == 0),
+                    child: _MatchCardSkeleton(moving: i == 0),
                   ),
                 ),
             ],
@@ -751,56 +1218,29 @@ class _FixturesSkeleton extends StatelessWidget {
   }
 }
 
-/// A fixture card with its words not yet arrived: the field's own light, faint, where the
-/// crests, the pills and the date will be.
+/// A match card with its words not yet arrived: faint ink where the competition, the
+/// crests, the names and the time will be.
 ///
-/// The first carries a tifo turning where its date will be — the one thing moving on the
+/// The first carries a tifo turning where its time will be — the one thing moving on the
 /// page, so a slow connection reads as on its way rather than stuck. It holds still under
 /// Reduce Motion.
-class _FixtureCardSkeleton extends StatelessWidget {
-  const _FixtureCardSkeleton({this.moving = false});
+class _MatchCardSkeleton extends StatelessWidget {
+  const _MatchCardSkeleton({this.moving = false});
 
   final bool moving;
 
   @override
-  Widget build(BuildContext context) => LitCard(
-    depth: 0.6,
-    padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
-    child: Builder(
-      builder: (context) {
-        final blank = SakhninColours.of(
-          context,
-        ).onField.withValues(alpha: 0.18);
-        // The height of a name pill at the default text size: a label line and its
-        // padding.
-        const pill = SakhninTokens.lineHeightLabelMd + 2 * SakhninTokens.space1;
+  Widget build(BuildContext context) {
+    final colours = SakhninColours.of(context);
+    final blank = Theme.of(
+      context,
+    ).colorScheme.onSurface.withValues(alpha: 0.08);
+    final rule = Divider(height: 1, thickness: 1, color: colours.border);
 
-        Widget side() => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: _cardCrest,
-                height: _cardCrest,
-                decoration: BoxDecoration(color: blank, shape: BoxShape.circle),
-              ),
-            ),
-            const SizedBox(height: SakhninTokens.space2),
-            Container(
-              height: pill,
-              decoration: BoxDecoration(
-                color: blank,
-                borderRadius: const BorderRadius.all(
-                  Radius.circular(SakhninTokens.radiusFull),
-                ),
-              ),
-            ),
-          ],
-        );
-
-        Widget bar(double width) => Container(
+    Widget bar(double width, {double height = SakhninTokens.space2}) =>
+        Container(
           width: width,
-          height: SakhninTokens.space2,
+          height: height,
           decoration: BoxDecoration(
             color: blank,
             borderRadius: const BorderRadius.all(
@@ -809,30 +1249,77 @@ class _FixtureCardSkeleton extends StatelessWidget {
           ),
         );
 
-        return Row(
-          children: [
-            Expanded(child: side()),
-            Padding(
-              padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: SakhninTokens.space2,
-              ),
-              child: SizedBox(
-                width: SakhninTokens.space16,
-                child: moving
-                    ? const Center(child: TifoLoader(excludeSemantics: true))
-                    : Column(
-                        children: [
-                          bar(SakhninTokens.space8),
-                          const SizedBox(height: SakhninTokens.space3),
-                          bar(SakhninTokens.space12),
-                        ],
-                      ),
-              ),
+    Widget side() => Column(
+      children: [
+        Container(
+          width: _cardCrest,
+          height: _cardCrest,
+          decoration: BoxDecoration(color: blank, shape: BoxShape.circle),
+        ),
+        const SizedBox(height: SakhninTokens.space3),
+        bar(SakhninTokens.space16),
+      ],
+    );
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: _cardRadius,
+        side: BorderSide(color: colours.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.all(SakhninTokens.space3),
+            child: Row(
+              children: [
+                Container(
+                  width: SakhninTokens.space10,
+                  height: SakhninTokens.space10,
+                  decoration: BoxDecoration(
+                    color: blank,
+                    borderRadius: const BorderRadius.all(
+                      Radius.circular(SakhninTokens.radiusSm),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: SakhninTokens.space3),
+                bar(SakhninTokens.space20),
+              ],
             ),
-            Expanded(child: side()),
-          ],
-        );
-      },
-    ),
-  );
+          ),
+          rule,
+          Padding(
+            padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+            child: Row(
+              children: [
+                Expanded(child: side()),
+                SizedBox(
+                  width: SakhninTokens.space16,
+                  child: moving
+                      ? const Center(child: TifoLoader(excludeSemantics: true))
+                      : Center(
+                          child: bar(
+                            SakhninTokens.space12,
+                            height: SakhninTokens.space4,
+                          ),
+                        ),
+                ),
+                Expanded(child: side()),
+              ],
+            ),
+          ),
+          rule,
+          Padding(
+            padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: bar(SakhninTokens.space20),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

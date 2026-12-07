@@ -1136,6 +1136,132 @@
         ]
       }
     },
+    "/football/teams/{id}/crest": {
+      "get": {
+        "description": "The image behind a crestUrl of the form /api/v1/football/teams/{id}/crest?v=…. The backend downloads each provider logo once and keeps the club's copy, so no app ever loads a crest from the provider. With the current `v` the response may be cached for a year: `v` changes whenever the image does.",
+        "operationId": "FootballController_crest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "v",
+            "required": false,
+            "in": "query",
+            "description": "The version from the crestUrl. Use the crestUrl exactly as given rather than building one: it already carries the current `v`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The crest",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/gif": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The club holds no crest for this team"
+          }
+        },
+        "summary": "A team's crest, from the club's own storage",
+        "tags": [
+          "football"
+        ]
+      }
+    },
+    "/football/player-photos/{id}": {
+      "get": {
+        "description": "The image behind a lineup photoUrl of the form /api/v1/football/player-photos/{id}?v=…, where {id} is the live data feed's id for the player. The backend downloads each photo once and keeps the club's copy, so no app ever loads one from the provider. With the current `v` the response may be cached for a year: `v` changes whenever the photo does.",
+        "operationId": "FootballController_playerPhoto",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "v",
+            "required": false,
+            "in": "query",
+            "description": "The version from the photoUrl. Use the photoUrl exactly as given rather than building one: it already carries the current `v`.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The photo",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/gif": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The club holds no photo of this player"
+          }
+        },
+        "summary": "A lineup player's photo, from the club's own storage",
+        "tags": [
+          "football"
+        ]
+      }
+    },
     "/admin/football/matches/{id}/operator": {
       "get": {
         "description": "Includes retracted events, which the public timeline hides.",
@@ -5780,7 +5906,8 @@
           },
           "crestUrl": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "The team's crest. Usually a path relative to this API's origin — `/api/v1/football/teams/{id}/crest?v=…`, the club's own copy of the image — so resolve it against the API base URL; an absolute URL is also possible. Null when there is no crest to show. Never an address of the data provider: apps never load images from it."
           },
           "isClub": {
             "type": "boolean"
@@ -6109,7 +6236,8 @@
           },
           "crestUrl": {
             "type": "string",
-            "nullable": true
+            "nullable": true,
+            "description": "The team's crest. Usually a path relative to this API's origin — `/api/v1/football/teams/{id}/crest?v=…`, the club's own copy of the image — so resolve it against the API base URL; an absolute URL is also possible. Null when there is no crest to show. Never an address of the data provider: apps never load images from it."
           },
           "isClub": {
             "type": "boolean"
@@ -6258,6 +6386,51 @@
           "position": {
             "type": "string",
             "nullable": true
+          },
+          "grid": {
+            "type": "string",
+            "nullable": true,
+            "example": "2:4",
+            "description": "Where a starter stands, \"row:column\": row 1 is the goalkeeper and the rows rise toward the opponent's goal; column 1 is the team's left. Null for substitutes, and for a lineup entered by club staff."
+          },
+          "photoUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "The player's photo. Usually the path of the club's copy, relative to this API like a crestUrl (/api/v1/football/player-photos/{id}?v=…); for a squad player with a photo the club uploaded, a signed URL for it instead, as on the squad screen. Never a provider address. Null when the club holds no photo: show the shirt number instead."
+          },
+          "nationality": {
+            "type": "string",
+            "nullable": true,
+            "example": "IL",
+            "description": "The country the player plays for, for a flag: ISO 3166-1 alpha-2 in upper case (\"IL\", \"GH\"), or one of \"GB-ENG\", \"GB-SCT\", \"GB-WLS\", \"GB-NIR\" for the home nations, or \"XK\" for Kosovo. The club's own record for a squad player, the live data feed's for everyone else. Null when unknown."
+          },
+          "subOffMinute": {
+            "type": "number",
+            "nullable": true,
+            "example": 17,
+            "description": "The minute the player was replaced, without added time (45+2 is 45). Null if they were not."
+          },
+          "subOnMinute": {
+            "type": "number",
+            "nullable": true,
+            "example": 17,
+            "description": "The minute a substitute came on, without added time. Null if they did not."
+          },
+          "goals": {
+            "type": "number",
+            "example": 1,
+            "description": "Goals scored in this match, penalties included; own goals are not counted."
+          },
+          "yellowCards": {
+            "type": "number",
+            "example": 0,
+            "minimum": 0,
+            "maximum": 2,
+            "description": "Yellow cards shown, 0–2."
+          },
+          "redCard": {
+            "type": "boolean",
+            "description": "Sent off: a straight red card, or a second yellow."
           }
         },
         "required": [
@@ -6265,7 +6438,15 @@
           "squadNumber",
           "isStarting",
           "isCaptain",
-          "position"
+          "position",
+          "grid",
+          "photoUrl",
+          "nationality",
+          "subOffMinute",
+          "subOnMinute",
+          "goals",
+          "yellowCards",
+          "redCard"
         ]
       },
       "LineupDto": {
@@ -6282,11 +6463,24 @@
             "items": {
               "$ref": "#/components/schemas/LineupEntryDto"
             }
+          },
+          "homeFormation": {
+            "type": "string",
+            "nullable": true,
+            "example": "4-2-3-1",
+            "description": "The home side's formation, from the live data feed. Null until lineups are out."
+          },
+          "awayFormation": {
+            "type": "string",
+            "nullable": true,
+            "example": "4-4-2"
           }
         },
         "required": [
           "home",
-          "away"
+          "away",
+          "homeFormation",
+          "awayFormation"
         ]
       },
       "TeamStatsDto": {
@@ -6491,6 +6685,15 @@
           "status": {
             "type": "string"
           },
+          "liveFeed": {
+            "type": "string",
+            "enum": [
+              "active",
+              "paused"
+            ],
+            "nullable": true,
+            "description": "active: the live data feed is updating this match, and the first entry recorded here takes it over. paused: staff have taken it over. null: entered by hand only."
+          },
           "minute": {
             "type": "number",
             "nullable": true
@@ -6519,6 +6722,7 @@
         "required": [
           "id",
           "status",
+          "liveFeed",
           "minute",
           "homeScore",
           "awayScore",

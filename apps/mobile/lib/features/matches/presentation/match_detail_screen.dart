@@ -11,19 +11,21 @@ import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/floodlight.dart';
 import '../../../design_system/motion.dart';
-import '../../../design_system/section_heading.dart';
 import '../../../design_system/segmented_tabs.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/match.dart';
 import '../data/match_detail.dart';
 import 'countdown.dart';
+import 'lineup_pitch.dart';
+import 'live_refresh.dart';
 import 'matches_screen.dart';
 import 'next_match.dart';
 
-/// The three views under a match's hero, in the order its segmented control shows them.
+/// The four views under a match's hero, in the order its segmented control shows them.
 enum MatchDetailTab {
   overview,
+  lineups,
   stats,
   events;
 
@@ -32,7 +34,7 @@ enum MatchDetailTab {
 }
 
 /// One match, laid out the way the club's first app laid it out: a red hero card with the
-/// teams, the score and who scored, then Overview | Stats | Events.
+/// teams, the score and who scored, then Overview | Lineups | Stats | Events.
 ///
 /// Segments rather than one long scroll. On match day a supporter is usually looking for
 /// one thing — did he score, who came on — and scrolling past two full squads to find it is
@@ -51,7 +53,8 @@ class MatchDetailScreen extends ConsumerStatefulWidget {
   ConsumerState<MatchDetailScreen> createState() => _MatchDetailScreenState();
 }
 
-class _MatchDetailScreenState extends ConsumerState<MatchDetailScreen> {
+class _MatchDetailScreenState extends ConsumerState<MatchDetailScreen>
+    with LiveMatchRefresh<MatchDetailScreen> {
   MatchDetail? _detail;
   bool _loading = true;
   ApiException? _error;
@@ -66,7 +69,11 @@ class _MatchDetailScreenState extends ConsumerState<MatchDetailScreen> {
   /// A first load and a retry show the loading state. A pull to refresh does not: the
   /// match stays on screen under the indicator while it is fetched again — which, during a
   /// live match, is exactly why a supporter pulls.
-  Future<void> _load({bool refreshing = false}) async {
+  ///
+  /// [quiet] is the refresh nobody asked for, every half minute while the match is on. If
+  /// it fails the match stays on screen as it was: a dropped connection for one request in
+  /// the stands must not replace the score with an error page.
+  Future<void> _load({bool refreshing = false, bool quiet = false}) async {
     if (!refreshing) {
       setState(() {
         _loading = true;
@@ -75,20 +82,25 @@ class _MatchDetailScreenState extends ConsumerState<MatchDetailScreen> {
     }
     try {
       final locale = Localizations.localeOf(context).languageCode;
+      // A refresh always asks the API: a finished match is kept on the phone, and a
+      // supporter who pulls wants the provider's latest correction, not the copy.
       final detail = await ref
           .read(matchesRepositoryProvider)
-          .detail(widget.matchId, locale);
+          .detail(widget.matchId, locale, force: refreshing);
       if (!mounted) return;
       setState(() {
         _detail = detail;
         _loading = false;
         _error = null;
       });
+      watchLive(detail.match, () => _load(refreshing: true, quiet: true));
     } on ApiException catch (e) {
+      if (quiet && _detail != null) return;
       _fail(e);
     } catch (error, stack) {
       // A response this build cannot read must not leave the screen loading forever.
       debugPrint('Match ${widget.matchId} failed to load: $error\n$stack');
+      if (quiet && _detail != null) return;
       _fail(const ApiException(ApiErrorCode.internal, 'Something went wrong.'));
     }
   }
@@ -175,6 +187,7 @@ class _MatchDetailScreenState extends ConsumerState<MatchDetailScreen> {
             sliver: SliverToBoxAdapter(
               child: switch (_tab) {
                 MatchDetailTab.overview => _Overview(detail: detail),
+                MatchDetailTab.lineups => _Lineups(detail: detail),
                 MatchDetailTab.stats => _Stats(detail: detail),
                 MatchDetailTab.events => _Events(detail: detail),
               },
@@ -214,6 +227,7 @@ class _SegmentBar extends StatelessWidget {
                 key: tab.segmentKey,
                 label: switch (tab) {
                   MatchDetailTab.overview => l10n.tabOverview,
+                  MatchDetailTab.lineups => l10n.tabLineups,
                   MatchDetailTab.stats => l10n.tabStats,
                   MatchDetailTab.events => l10n.tabEvents,
                 },
@@ -254,8 +268,8 @@ bool? _forHome(MatchEvent event) {
 
 /// The team an event's player plays for, by its short name.
 String? _teamOf(MatchDetail detail, MatchEvent event) => switch (event.side) {
-  'home' => detail.match.homeTeam.shortName,
-  'away' => detail.match.awayTeam.shortName,
+  'home' => detail.match.homeTeam.name,
+  'away' => detail.match.awayTeam.name,
   _ => null,
 };
 
@@ -356,9 +370,9 @@ TextStyle _figures(
 /// The width of a column of minutes. It grows with the text, so "90+4'" stays on one line
 /// at a large text size — though by half again at most, so the lanes either side keep
 /// room for a word.
-double _minuteWidth(BuildContext context) => MediaQuery.textScalerOf(
-  context,
-).clamp(maxScaleFactor: 1.5).scale(SakhninTokens.space12 + SakhninTokens.space1);
+double _minuteWidth(BuildContext context) => MediaQuery.textScalerOf(context)
+    .clamp(maxScaleFactor: 1.5)
+    .scale(SakhninTokens.space12 + SakhninTokens.space1);
 
 /// The text size, as a factor of the default, measured at the size most of the screen's
 /// small words are set in: Android scales large text less than small.
@@ -430,7 +444,7 @@ class _HeroBody extends StatelessWidget {
 
     final meta = [
       match.competition,
-      match.round,
+      roundLabel(l10n, match.round),
       match.venueName,
     ].whereType<String>().where((part) => part.isNotEmpty).join(' · ');
 
@@ -540,7 +554,7 @@ class _HeroTeamLine extends StatelessWidget {
       const SizedBox(width: SakhninTokens.space3),
       Expanded(
         child: Text(
-          team.shortName,
+          team.name,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -568,7 +582,7 @@ class _HeroTeam extends StatelessWidget {
       TeamCrest(team: team, size: _heroCrest),
       const SizedBox(height: SakhninTokens.space2),
       Text(
-        team.shortName,
+        team.name,
         textAlign: TextAlign.center,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
@@ -775,7 +789,8 @@ class _ScorerChip extends StatelessWidget {
     // Who, and what kind of goal when it is not an ordinary one. Without a name the ball
     // and the minute say it all.
     final who = switch (goal.type) {
-      'own_goal' => name == null ? l10n.eventOwnGoal : '$name (${l10n.eventOwnGoal})',
+      'own_goal' =>
+        name == null ? l10n.eventOwnGoal : '$name (${l10n.eventOwnGoal})',
       'penalty_scored' => name ?? l10n.eventPenalty,
       _ => name,
     };
@@ -829,7 +844,7 @@ class _ScorerChip extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------------------
-// Overview: the timeline and the lineups
+// Overview: the timeline
 // ---------------------------------------------------------------------------------------
 
 class _Overview extends StatelessWidget {
@@ -840,37 +855,109 @@ class _Overview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    if (detail.events.isEmpty) return EmptyView(message: l10n.timelineEmpty);
+    return _TimelineCard(detail: detail);
+  }
+}
+
+// ---------------------------------------------------------------------------------------
+// Lineups: each side's eleven on the pitch, then its bench
+// ---------------------------------------------------------------------------------------
+
+/// One side at a time, as the club's supporters know it from the scores apps: the eleven
+/// on a pitch where they stand, the bench listed under it, and a switch between the sides.
+/// The club's own side first.
+class _Lineups extends StatefulWidget {
+  const _Lineups({required this.detail});
+
+  final MatchDetail detail;
+
+  /// On each side's segment, so a test or a screenshot sweep finds it in any language.
+  static ValueKey<String> sideKey({required bool home}) =>
+      ValueKey<String>('match.lineup.${home ? 'home' : 'away'}');
+
+  @override
+  State<_Lineups> createState() => _LineupsState();
+}
+
+class _LineupsState extends State<_Lineups> {
+  late bool _home = _opening(widget.detail);
+
+  /// The club's side when it is playing; otherwise whichever side has a lineup, home first.
+  static bool _opening(MatchDetail detail) {
     final match = detail.match;
-    final both =
-        detail.homeLineup.isNotEmpty && detail.awayLineup.isNotEmpty;
+    if (match.awayTeam.isClub && !match.homeTeam.isClub) {
+      return detail.awayLineup.isEmpty && detail.homeLineup.isNotEmpty;
+    }
+    return detail.homeLineup.isNotEmpty || detail.awayLineup.isEmpty;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final detail = widget.detail;
+    if (!detail.hasLineups) return EmptyView(message: l10n.lineupsPending);
+
+    final match = detail.match;
+    final team = _home ? match.homeTeam : match.awayTeam;
+    final lineup = _home ? detail.homeLineup : detail.awayLineup;
+    final shape = LineupShape.of(
+      lineup,
+      formation: _home ? detail.homeFormation : detail.awayFormation,
+    );
+    final bench = [
+      for (final entry in lineup)
+        if (!entry.isStarting) entry,
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (detail.events.isEmpty)
-          EmptyView(message: l10n.timelineEmpty)
+        // Home first, so in Arabic and Hebrew the home side is on the right, as it is on
+        // the scoreboard above.
+        ClubSegmentedControl<bool>(
+          segments: [
+            ClubSegment(
+              value: true,
+              label: match.homeTeam.name,
+              key: _Lineups.sideKey(home: true),
+            ),
+            ClubSegment(
+              value: false,
+              label: match.awayTeam.name,
+              key: _Lineups.sideKey(home: false),
+            ),
+          ],
+          selected: _home,
+          onChanged: (home) => setState(() => _home = home),
+        ),
+        const SizedBox(height: SakhninTokens.space3),
+        if (lineup.isEmpty)
+          EmptyView(message: l10n.lineupsPending)
+        else if (shape == null)
+          // A lineup that cannot be drawn honestly is listed instead.
+          _LineupList(
+            title: l10n.lineupStarting,
+            entries: [
+              for (final entry in lineup)
+                if (entry.isStarting) entry,
+            ],
+            club: team.isClub,
+          )
         else
-          _TimelineCard(detail: detail),
-        if (detail.hasLineups) ...[
-          Padding(
-            // More room above a heading than below it: it belongs to what it opens.
-            padding: const EdgeInsetsDirectional.only(
-              top: SakhninTokens.space6,
-              bottom: SakhninTokens.space3,
+          ClipRRect(
+            borderRadius: const BorderRadius.all(
+              Radius.circular(SakhninTokens.radiusLg),
             ),
-            child: SectionHeading(l10n.tabLineups),
+            child: LineupPitch(shape: shape, club: team.isClub),
           ),
-          if (detail.homeLineup.isNotEmpty)
-            _LineupCard(
-              team: match.homeTeam.shortName,
-              entries: detail.homeLineup,
-            ),
-          if (both) const SizedBox(height: SakhninTokens.space3),
-          if (detail.awayLineup.isNotEmpty)
-            _LineupCard(
-              team: match.awayTeam.shortName,
-              entries: detail.awayLineup,
-            ),
+        if (lineup.isNotEmpty && bench.isNotEmpty) ...[
+          const SizedBox(height: SakhninTokens.space3),
+          _LineupList(
+            title: l10n.lineupBench,
+            entries: bench,
+            club: team.isClub,
+          ),
         ],
       ],
     );
@@ -1054,7 +1141,7 @@ class _TimelineCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      match.homeTeam.shortName,
+                      match.homeTeam.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: names,
@@ -1063,7 +1150,7 @@ class _TimelineCard extends StatelessWidget {
                   SizedBox(width: minuteWidth),
                   Expanded(
                     child: Text(
-                      match.awayTeam.shortName,
+                      match.awayTeam.name,
                       textAlign: TextAlign.end,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -1096,17 +1183,14 @@ class _TimelineCard extends StatelessWidget {
                         padding: EdgeInsetsDirectional.only(
                           top: i == 0 ? 0 : SakhninTokens.space3,
                         ),
-                        child: _staggerIn(
-                          i,
-                          switch (line) {
-                            _MarkerLine() => _Marker(line: line),
-                            _MomentLine() => _Moment(
-                              line: line,
-                              detail: detail,
-                              minuteWidth: minuteWidth,
-                            ),
-                          },
-                        ),
+                        child: _staggerIn(i, switch (line) {
+                          _MarkerLine() => _Marker(line: line),
+                          _MomentLine() => _Moment(
+                            line: line,
+                            detail: detail,
+                            minuteWidth: minuteWidth,
+                          ),
+                        }),
                       ),
                   ],
                 ),
@@ -1139,7 +1223,8 @@ class _Marker extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label: '${line.label}, ${_spokenMinute(l10n, line.minute, line.stoppage)}',
+      label:
+          '${line.label}, ${_spokenMinute(l10n, line.minute, line.stoppage)}',
       excludeSemantics: true,
       child: LayoutBuilder(
         builder: (context, constraints) => Row(
@@ -1468,88 +1553,128 @@ class _PillContent extends StatelessWidget {
   }
 }
 
-/// One side's lineup on a white card: the starting eleven, then the bench.
-class _LineupCard extends StatelessWidget {
-  const _LineupCard({required this.team, required this.entries});
+/// Players listed on a white card: the bench under the pitch, or an eleven that cannot be
+/// drawn on one.
+class _LineupList extends StatelessWidget {
+  const _LineupList({
+    required this.title,
+    required this.entries,
+    required this.club,
+  });
 
-  final String team;
+  final String title;
   final List<LineupEntry> entries;
+
+  /// The club's own side, whose discs without a photo wear the club's red.
+  final bool club;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colours = SakhninColours.of(context);
-    final starting = entries.where((e) => e.isStarting).toList();
-    final bench = entries.where((e) => !e.isStarting).toList();
+    final scaler = MediaQuery.textScalerOf(context);
+    // Large enough for a face to be recognised, as on the pitch above.
+    final disc = scaler.scale(SakhninTokens.iconXl);
 
-    // One stop per player for a screen reader: number, name, position and the armband.
-    Widget row(LineupEntry entry) => MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: SakhninTokens.space2),
-        child: Row(
-          children: [
-            SizedBox(
-              width: SakhninTokens.space8,
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  entry.squadNumber?.toString() ?? '',
-                  textDirection: TextDirection.ltr,
-                  style: rowFigures(colours.onSurfaceMuted).copyWith(
-                    fontSize: SakhninTokens.fontSizeLabelLg,
-                    height:
-                        SakhninTokens.lineHeightLabelLg /
-                        SakhninTokens.fontSizeLabelLg,
-                  ),
-                ),
-              ),
+    // One stop per player for a screen reader: number, name, position, the armband, and
+    // when they came on or went off.
+    Widget row(LineupEntry entry) {
+      final position = positionLabel(l10n, entry.position);
+      final number = entry.squadNumber;
+      // Under the name: the position, then the player's match — on or off at a minute,
+      // goals, a card. They wrap under one another at a large text size.
+      final details = <Widget>[
+        if (position != null)
+          Text(
+            position,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colours.onSurfaceMuted,
             ),
-            Expanded(
-              child: Text(entry.playerName, style: theme.textTheme.bodyMedium),
-            ),
-            if (entry.position != null)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  end: SakhninTokens.space2,
-                ),
-                child: Text(
-                  entry.position!,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: colours.onSurfaceMuted,
-                  ),
+          ),
+        if (entry.subOnMinute case final minute?)
+          SubstitutionBadge(
+            minute: minute,
+            cameOn: true,
+            height: scaler.scale(18),
+          ),
+        if (entry.subOffMinute case final minute?)
+          SubstitutionBadge(
+            minute: minute,
+            cameOn: false,
+            height: scaler.scale(18),
+          ),
+        if (PlayerMarks.any(entry))
+          PlayerMarks(entry: entry, size: scaler.scale(14)),
+      ];
+      return Semantics(
+        container: true,
+        label: playerSemantics(l10n, entry),
+        excludeSemantics: true,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: SakhninTokens.space2),
+          child: Row(
+            children: [
+              // The number is the disc's face until there is a photo, then a badge on it,
+              // as on the pitch.
+              SizedBox.square(
+                dimension: disc,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned.fill(
+                      child: PlayerDisc(entry: entry, club: club),
+                    ),
+                    if (entry.photoUrl != null && number != null)
+                      PositionedDirectional(
+                        start: -disc * 0.12,
+                        bottom: -disc * 0.08,
+                        child: ShirtNumberBadge(
+                          number: number,
+                          size: disc * 0.5,
+                        ),
+                      ),
+                  ],
                 ),
               ),
-            if (entry.isCaptain)
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: SakhninTokens.space1,
-                ),
-                decoration: BoxDecoration(
-                  border: Border.all(color: colours.border),
-                  borderRadius: BorderRadius.circular(SakhninTokens.tifoRadius),
-                ),
-                child: Text(
-                  l10n.lineupCaptainShort,
-                  style: theme.textTheme.labelSmall,
+              const SizedBox(width: SakhninTokens.space3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      entry.playerName,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (details.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Wrap(
+                          spacing: SakhninTokens.space2,
+                          runSpacing: SakhninTokens.space1,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: details,
+                        ),
+                      ),
+                  ],
                 ),
               ),
-          ],
+              if (entry.isCaptain) CaptainBadge(size: scaler.scale(20)),
+            ],
+          ),
         ),
-      ),
-    );
-
-    Widget label(String text) => Padding(
-      padding: const EdgeInsetsDirectional.only(top: SakhninTokens.space3),
-      child: Text(
-        text,
-        style: theme.textTheme.labelMedium?.copyWith(
-          color: colours.onSurfaceMuted,
-        ),
-      ),
-    );
+      );
+    }
 
     return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.all(
+          Radius.circular(SakhninTokens.radiusLg),
+        ),
+        side: BorderSide(color: colours.border),
+      ),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(
           SakhninTokens.space4,
@@ -1560,20 +1685,17 @@ class _LineupCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              team,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+            Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-            if (starting.isNotEmpty) ...[
-              label(l10n.lineupStarting),
-              SeatRows(children: [for (final entry in starting) row(entry)]),
-            ],
-            if (bench.isNotEmpty) ...[
-              label(l10n.lineupBench),
-              SeatRows(children: [for (final entry in bench) row(entry)]),
-            ],
+            const SizedBox(height: SakhninTokens.space1),
+            SeatRows(children: [for (final entry in entries) row(entry)]),
           ],
         ),
       ),
@@ -1611,7 +1733,12 @@ class _Stats extends StatelessWidget {
         away: away.possessionPercent,
         headline: true,
       ),
-      (label: l10n.statShots, home: home.shots, away: away.shots, headline: true),
+      (
+        label: l10n.statShots,
+        home: home.shots,
+        away: away.shots,
+        headline: true,
+      ),
       (
         label: l10n.statShotsOnTarget,
         home: home.shotsOnTarget,
@@ -1624,7 +1751,12 @@ class _Stats extends StatelessWidget {
         away: away.corners,
         headline: false,
       ),
-      (label: l10n.statFouls, home: home.fouls, away: away.fouls, headline: false),
+      (
+        label: l10n.statFouls,
+        home: home.fouls,
+        away: away.fouls,
+        headline: false,
+      ),
       (
         label: l10n.statOffsides,
         home: home.offsides,
@@ -1706,8 +1838,8 @@ class _StatBars extends StatelessWidget {
     return Semantics(
       container: true,
       label:
-          '${row.label}: ${match.homeTeam.shortName} $home, '
-          '${match.awayTeam.shortName} $away',
+          '${row.label}: ${match.homeTeam.name} $home, '
+          '${match.awayTeam.name} $away',
       excludeSemantics: true,
       child: Card(
         child: Padding(
@@ -1764,7 +1896,7 @@ class _StatTable extends StatelessWidget {
     );
 
     Widget name(MatchTeam team, TextAlign align) => Text(
-      team.shortName,
+      team.name,
       textAlign: align,
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
@@ -1807,8 +1939,8 @@ class _StatTable extends StatelessWidget {
                   Semantics(
                     container: true,
                     label:
-                        '${row.label}: ${match.homeTeam.shortName} '
-                        '${row.home ?? '–'}, ${match.awayTeam.shortName} '
+                        '${row.label}: ${match.homeTeam.name} '
+                        '${row.home ?? '–'}, ${match.awayTeam.name} '
                         '${row.away ?? '–'}',
                     excludeSemantics: true,
                     child: Padding(
@@ -1928,21 +2060,25 @@ class _EventCard extends StatelessWidget {
       if (team != null) team!,
     ].join(' · ');
 
-    Widget arrowLine(IconData icon, Color colour, String text, TextStyle? style) =>
-        Row(
-          children: [
-            Icon(icon, size: SakhninTokens.iconXs, color: colour),
-            const SizedBox(width: SakhninTokens.space1),
-            Expanded(
-              child: Text(
-                text,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: style,
-              ),
-            ),
-          ],
-        );
+    Widget arrowLine(
+      IconData icon,
+      Color colour,
+      String text,
+      TextStyle? style,
+    ) => Row(
+      children: [
+        Icon(icon, size: SakhninTokens.iconXs, color: colour),
+        const SizedBox(width: SakhninTokens.space1),
+        Expanded(
+          child: Text(
+            text,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+      ],
+    );
 
     final Widget mark = switch (kind) {
       _Kind.yellow || _Kind.red => _CardMark(isRed: kind == _Kind.red),

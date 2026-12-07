@@ -5,6 +5,8 @@ import { PrismaService } from '@/shared/database/prisma.service';
 import { AuditService } from '@/shared/audit/audit.service';
 import { uuidv7 } from '@/shared/database/uuid';
 import { AppError } from '@/shared/errors/error-codes';
+import { ApiFootballClient } from './feed/api-football.client';
+import { FEED_REF_PREFIX } from './feed/feed.mapping';
 
 /** Event types that change the score, and by which side they count for. */
 const SCORING: Record<string, 'scoring-team' | 'other-team'> = {
@@ -22,7 +24,43 @@ export class MatchOperatorService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly feed: ApiFootballClient,
   ) {}
+
+  /**
+   * Take a match over from the live data feed, if the feed has it.
+   *
+   * Called first in every write's transaction, before anything else touches the match. The
+   * update takes the match row's lock, which is the same lock the feed takes before it
+   * writes, so the two cannot interleave: either the feed's poll finishes first and this
+   * entry lands on top of it, or the feed sees the takeover and leaves the match alone.
+   *
+   * One way only. Handing a match back would mean deciding which of the operator's events
+   * the feed already has, and guessing wrong is a goal counted twice.
+   */
+  private async takeOverFromFeed(
+    tx: Prisma.TransactionClient,
+    matchId: string,
+    actorUserId: string,
+  ): Promise<void> {
+    const taken = await tx.match.updateMany({
+      where: { id: matchId, externalRef: { startsWith: FEED_REF_PREFIX }, feedPausedAt: null },
+      data: { feedPausedAt: new Date() },
+    });
+    if (taken.count === 0) return;
+
+    await this.audit.record(
+      {
+        action: 'match.feed_taken_over',
+        entityType: 'match',
+        entityId: matchId,
+        actorUserId,
+        afterState: { feedPausedAt: new Date().toISOString() },
+      },
+      tx,
+    );
+    this.logger.log({ matchId, actorUserId }, 'Match taken over from the live data feed');
+  }
 
   /**
    * Recompute the score from the surviving goal events.
@@ -87,6 +125,7 @@ export class MatchOperatorService {
     if (!match) throw AppError.notFound('Match');
 
     return this.prisma.$transaction(async (tx) => {
+      await this.takeOverFromFeed(tx, matchId, actorUserId);
       await tx.match.update({
         where: { id: matchId },
         data: {
@@ -120,9 +159,12 @@ export class MatchOperatorService {
   }
 
   async setMinute(matchId: string, minute: number | null, actorUserId: string): Promise<void> {
-    await this.prisma.match.update({
-      where: { id: matchId },
-      data: { minute, version: { increment: 1 } },
+    await this.prisma.$transaction(async (tx) => {
+      await this.takeOverFromFeed(tx, matchId, actorUserId);
+      await tx.match.update({
+        where: { id: matchId },
+        data: { minute, version: { increment: 1 } },
+      });
     });
     this.logger.debug({ matchId, minute, actorUserId }, 'Match minute updated');
   }
@@ -161,6 +203,7 @@ export class MatchOperatorService {
     const eventId = uuidv7();
 
     return this.prisma.$transaction(async (tx) => {
+      await this.takeOverFromFeed(tx, matchId, actorUserId);
       await tx.matchEvent.create({
         data: {
           id: eventId,
@@ -223,6 +266,7 @@ export class MatchOperatorService {
     if (!reason.trim()) throw AppError.validation('A reason is required to retract an event');
 
     return this.prisma.$transaction(async (tx) => {
+      await this.takeOverFromFeed(tx, matchId, actorUserId);
       await tx.matchEvent.update({
         where: { id: eventId },
         data: { deletedAt: new Date(), deletedReason: reason.trim() },
@@ -276,9 +320,19 @@ export class MatchOperatorService {
       t.translations[0]?.shortName ??
       '—';
 
+    const fedByFeed = match.externalRef?.startsWith(FEED_REF_PREFIX) ?? false;
+
     return {
       id: match.id,
       status: match.status,
+      // Whether the console is about to take the match over from the feed. 'active' only
+      // when the feed is actually running: a match it knows about while the key is unset
+      // is a manual match like any other.
+      liveFeed: match.feedPausedAt
+        ? ('paused' as const)
+        : fedByFeed && this.feed.enabled
+          ? ('active' as const)
+          : null,
       minute: match.minute,
       homeScore: match.homeScore,
       awayScore: match.awayScore,
