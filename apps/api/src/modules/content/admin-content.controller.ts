@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
@@ -21,6 +21,7 @@ import {
   type AuthenticatedUser,
 } from '@/shared/authz/authz.decorators';
 import { PERMISSIONS } from '@/shared/authz/permissions';
+import { OkDto } from '@/shared/http/ok.dto';
 import {
   AdminArticleDetailDto,
   AdminArticlePageDto,
@@ -180,5 +181,21 @@ export class AdminContentController {
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<AdminArticleDetailDto> {
     return this.content.setStatus(id, dto.status, user.id, dto.publishAt);
+  }
+
+  @Delete('articles/:id')
+  // Its own permission: archiving takes an article down, deleting removes it from every
+  // list, and a content editor who may publish is not thereby trusted to delete.
+  @RequirePermissions(PERMISSIONS.ARTICLE_DELETE)
+  @ApiOperation({
+    summary: 'Delete an article',
+    description:
+      'Gone from the editorial view, the public feed, its page and search. Kept as a row ' +
+      '(deleted_at) so the audit log still points at something, and nothing that linked to ' +
+      'it turns into a broken reference.',
+  })
+  @ApiOkResponse({ type: OkDto })
+  remove(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser): Promise<OkDto> {
+    return this.content.remove(id, user.id);
   }
 }

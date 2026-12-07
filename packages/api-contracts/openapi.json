@@ -412,6 +412,59 @@
         "operationId": "ContentController_list",
         "parameters": [
           {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ar",
+                "he",
+                "en"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The nextCursor of the previous page",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "description": "Only this category, by slug",
+            "schema": {
+              "example": "sakhnin-junior",
+              "type": "string"
+            }
+          },
+          {
+            "name": "excludeCategory",
+            "required": false,
+            "in": "query",
+            "description": "Leave this category out, by slug. Articles with no category are kept.",
+            "schema": {
+              "example": "sakhnin-junior",
+              "type": "string"
+            }
+          },
+          {
             "name": "accept-language",
             "required": true,
             "in": "header",
@@ -656,6 +709,36 @@
         "tags": [
           "admin/content"
         ]
+      },
+      "delete": {
+        "description": "Gone from the editorial view, the public feed, its page and search. Kept as a row (deleted_at) so the audit log still points at something, and nothing that linked to it turns into a broken reference.",
+        "operationId": "AdminContentController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Delete an article",
+        "tags": [
+          "admin/content"
+        ]
       }
     },
     "/admin/content/articles/{id}/status": {
@@ -776,6 +859,218 @@
         "summary": "A single published video",
         "tags": [
           "videos"
+        ]
+      }
+    },
+    "/admin/videos": {
+      "get": {
+        "operationId": "AdminVideosController_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVideoPageDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "All videos, any status, most recently edited first",
+        "tags": [
+          "admin/videos"
+        ]
+      },
+      "post": {
+        "description": "Created as a draft.",
+        "operationId": "AdminVideosController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertVideoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVideoIdDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Add a video",
+        "tags": [
+          "admin/videos"
+        ]
+      }
+    },
+    "/admin/videos/{id}": {
+      "get": {
+        "operationId": "AdminVideosController_byId",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVideoDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One video with every translation",
+        "tags": [
+          "admin/videos"
+        ]
+      },
+      "put": {
+        "description": "Replaced as a whole: a language or thumbnail left out is removed.",
+        "operationId": "AdminVideosController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertVideoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVideoIdDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Edit a video",
+        "tags": [
+          "admin/videos"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminVideosController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVideoIdDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Delete a video outright",
+        "tags": [
+          "admin/videos"
+        ]
+      }
+    },
+    "/admin/videos/{id}/status": {
+      "patch": {
+        "description": "The publish date is set on first publish and kept through a withdrawal.",
+        "operationId": "AdminVideosController_setStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetVideoStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminVideoStatusDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Publish or withdraw a video",
+        "tags": [
+          "admin/videos"
         ]
       }
     },
@@ -3784,6 +4079,78 @@
         ]
       }
     },
+    "/admin/shop/products/{id}": {
+      "put": {
+        "description": "Names, descriptions, category, shop-window price and picture, replaced as a whole: an optional field left out is cleared. The slug cannot change. What a supporter is charged is on each size — see PATCH variants/:id.",
+        "operationId": "AdminShopController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopCreatedIdDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Edit a product",
+        "tags": [
+          "admin"
+        ]
+      },
+      "delete": {
+        "description": "Gone from the shop, the admin list and every product, size and stock route. Archived and kept as a row (deleted_at): past orders and the pickup counter still read in full, and the stock ledger keeps its history.",
+        "operationId": "AdminShopController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Delete a product",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/admin/shop/products/{id}/status": {
       "patch": {
         "operationId": "AdminShopController_setStatus",
@@ -3862,6 +4229,48 @@
           }
         },
         "summary": "Add a size or colour",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/shop/variants/{id}": {
+      "patch": {
+        "description": "Never its stock: that only moves through POST variants/:id/stock.",
+        "operationId": "AdminShopController_updateVariant",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateVariantDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShopCreatedIdDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Change a size’s price, label, or whether it is offered",
         "tags": [
           "admin"
         ]
@@ -4761,6 +5170,177 @@
         "summary": "Answer an appeal",
         "tags": [
           "admin"
+        ]
+      }
+    },
+    "/admin/community/posts": {
+      "get": {
+        "description": "Pinned first, then newest — the order supporters see. Also says whether the page is open.",
+        "operationId": "AdminPostsController_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPostPageDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The club's posts on the fan page",
+        "tags": [
+          "admin/community"
+        ]
+      },
+      "post": {
+        "description": "Shown with the Club badge. Live as soon as supporters can see the page.",
+        "operationId": "AdminPostsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOfficialPostDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPostRowDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Post on the fan page as the club",
+        "tags": [
+          "admin/community"
+        ]
+      }
+    },
+    "/admin/community/posts/{id}": {
+      "get": {
+        "operationId": "AdminPostsController_byId",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPostRowDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One of the club's posts",
+        "tags": [
+          "admin/community"
+        ]
+      },
+      "put": {
+        "description": "Replaced as a whole: no photo means no photo.",
+        "operationId": "AdminPostsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOfficialPostDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPostRowDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Edit one of the club's posts",
+        "tags": [
+          "admin/community"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminPostsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Delete one of the club's posts",
+        "tags": [
+          "admin/community"
         ]
       }
     },
@@ -5676,6 +6256,17 @@
           "status"
         ]
       },
+      "OkDto": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
       "VideoThumbnailDto": {
         "type": "object",
         "properties": {
@@ -5764,6 +6355,276 @@
         "required": [
           "items",
           "nextCursor"
+        ]
+      },
+      "AdminVideoRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "isFeatured": {
+            "type": "boolean"
+          },
+          "durationSeconds": {
+            "type": "number"
+          },
+          "thumbnailUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "title",
+          "publishedAt",
+          "isFeatured",
+          "durationSeconds",
+          "thumbnailUrl",
+          "updatedAt"
+        ]
+      },
+      "AdminVideoPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminVideoRowDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "AdminVideoThumbnailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "altText": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "altText"
+        ]
+      },
+      "AdminVideoTranslationDto": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ar",
+              "he",
+              "en"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "locale",
+          "title",
+          "description"
+        ]
+      },
+      "AdminVideoDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published"
+            ]
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "durationSeconds": {
+            "type": "number"
+          },
+          "isFeatured": {
+            "type": "boolean"
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "thumbnail": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminVideoThumbnailDto"
+              }
+            ]
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminVideoTranslationDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "sourceUrl",
+          "durationSeconds",
+          "isFeatured",
+          "publishedAt",
+          "thumbnail",
+          "translations"
+        ]
+      },
+      "VideoTranslationDto": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ar",
+              "he",
+              "en"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "example": "أهداف المباراة"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "locale",
+          "title"
+        ]
+      },
+      "UpsertVideoDto": {
+        "type": "object",
+        "properties": {
+          "sourceUrl": {
+            "type": "string",
+            "description": "HTTPS address of an MP4 file or an HLS playlist",
+            "example": "https://cdn.example.com/highlights/derby.mp4"
+          },
+          "durationSeconds": {
+            "type": "number",
+            "description": "Whole seconds, shown on the card before anything loads"
+          },
+          "isFeatured": {
+            "type": "boolean"
+          },
+          "thumbnailImageId": {
+            "type": "string",
+            "nullable": true,
+            "description": "A confirmed media asset. Null, blank or absent means no thumbnail."
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VideoTranslationDto"
+            }
+          }
+        },
+        "required": [
+          "sourceUrl",
+          "durationSeconds",
+          "translations"
+        ]
+      },
+      "AdminVideoIdDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "SetVideoStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "AdminVideoStatusDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published"
+            ]
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "publishedAt"
         ]
       },
       "MatchTeamDto": {
@@ -8298,17 +9159,6 @@
           }
         }
       },
-      "OkDto": {
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "ok"
-        ]
-      },
       "ScannerDeviceDto": {
         "type": "object",
         "properties": {
@@ -8817,6 +9667,26 @@
           "status"
         ]
       },
+      "AdminProductImageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "altText": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "altText"
+        ]
+      },
       "AdminVariantDto": {
         "type": "object",
         "properties": {
@@ -8877,6 +9747,38 @@
           "name": {
             "type": "string"
           },
+          "nameAr": {
+            "type": "string"
+          },
+          "nameHe": {
+            "type": "string",
+            "nullable": true
+          },
+          "nameEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "descriptionAr": {
+            "type": "string",
+            "nullable": true
+          },
+          "descriptionHe": {
+            "type": "string",
+            "nullable": true
+          },
+          "descriptionEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "image": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminProductImageDto"
+              }
+            ]
+          },
           "categorySlug": {
             "type": "string",
             "nullable": true
@@ -8905,6 +9807,13 @@
           "slug",
           "status",
           "name",
+          "nameAr",
+          "nameHe",
+          "nameEn",
+          "descriptionAr",
+          "descriptionHe",
+          "descriptionEn",
+          "image",
           "categorySlug",
           "fromPriceMinor",
           "currency",
@@ -8931,6 +9840,12 @@
             "type": "string"
           },
           "descriptionAr": {
+            "type": "string"
+          },
+          "descriptionHe": {
+            "type": "string"
+          },
+          "descriptionEn": {
             "type": "string"
           },
           "categorySlug": {
@@ -8960,6 +9875,53 @@
         },
         "required": [
           "id"
+        ]
+      },
+      "UpdateProductDto": {
+        "type": "object",
+        "properties": {
+          "nameAr": {
+            "type": "string",
+            "example": "القميص الأساسي 2026"
+          },
+          "nameHe": {
+            "type": "string",
+            "nullable": true
+          },
+          "nameEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "descriptionAr": {
+            "type": "string",
+            "nullable": true
+          },
+          "descriptionHe": {
+            "type": "string",
+            "nullable": true
+          },
+          "descriptionEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "categorySlug": {
+            "type": "string",
+            "nullable": true
+          },
+          "fromPriceMinor": {
+            "type": "number",
+            "description": "Agorot. Never shekels, never a float.",
+            "example": 24900
+          },
+          "imageAssetId": {
+            "type": "string",
+            "nullable": true,
+            "description": "A confirmed media asset. Null, blank or absent removes the picture."
+          }
+        },
+        "required": [
+          "nameAr",
+          "fromPriceMinor"
         ]
       },
       "SetProductStatusDto": {
@@ -9006,6 +9968,23 @@
           "priceMinor",
           "openingStock"
         ]
+      },
+      "UpdateVariantDto": {
+        "type": "object",
+        "properties": {
+          "priceMinor": {
+            "type": "number",
+            "example": 24900
+          },
+          "size": {
+            "type": "string",
+            "nullable": true,
+            "example": "XL"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
       },
       "MoveStockDto": {
         "type": "object",
@@ -9121,6 +10100,22 @@
           "isOfficial"
         ]
       },
+      "PostImageDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "altText": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "url",
+          "altText"
+        ]
+      },
       "PostViewDto": {
         "type": "object",
         "properties": {
@@ -9155,6 +10150,15 @@
           "isOfficial": {
             "type": "boolean"
           },
+          "image": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PostImageDto"
+              }
+            ]
+          },
           "mine": {
             "type": "boolean"
           }
@@ -9170,6 +10174,7 @@
           "likedByMe",
           "pinned",
           "isOfficial",
+          "image",
           "mine"
         ]
       },
@@ -9757,6 +10762,148 @@
         "required": [
           "outcome",
           "note"
+        ]
+      },
+      "AdminPostImageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "nullable": true
+          },
+          "altText": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "altText"
+        ]
+      },
+      "AdminPostRowDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "image": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminPostImageDto"
+              }
+            ]
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "visible",
+              "hidden"
+            ]
+          },
+          "likeCount": {
+            "type": "number"
+          },
+          "commentCount": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "body",
+          "image",
+          "pinned",
+          "status",
+          "likeCount",
+          "commentCount",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "AdminPostPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminPostRowDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          },
+          "feedOpen": {
+            "type": "boolean"
+          },
+          "fansCanPost": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "feedOpen",
+          "fansCanPost"
+        ]
+      },
+      "CreateOfficialPostDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "example": "Matchday! See you all at Doha Stadium tonight."
+          },
+          "imageAssetId": {
+            "type": "string",
+            "nullable": true,
+            "description": "A confirmed media asset. Null, blank or absent means no photo."
+          },
+          "pinned": {
+            "type": "boolean",
+            "description": "Keep it at the top of the fan page."
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "UpdateOfficialPostDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "imageAssetId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null, blank or absent removes the photo."
+          },
+          "pinned": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "body",
+          "pinned"
         ]
       },
       "FlagViewDto": {

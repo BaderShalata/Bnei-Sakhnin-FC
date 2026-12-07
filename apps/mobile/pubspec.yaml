@@ -38,6 +38,10 @@ dependencies:
   # AVPlayer), so MP4 and HLS both play without a codec of our own to maintain.
   video_player: ^2.14.1
 
+  # Club admin only: the photo on an article, a product or a video, from the library or the
+  # camera. Nothing a supporter sees asks for photo access.
+  image_picker: ^1.2.4
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

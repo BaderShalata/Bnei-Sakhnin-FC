@@ -150,6 +150,14 @@ class _FakeApi implements ApiClient {
   }) => _answer<T>(path);
 
   @override
+  Future<T> put<T>(
+    String path, {
+    Object? body,
+    bool authenticated = true,
+    Map<String, String>? headers,
+  }) => _answer<T>(path);
+
+  @override
   Future<T> delete<T>(
     String path, {
     bool authenticated = true,

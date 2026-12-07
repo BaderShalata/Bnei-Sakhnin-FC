@@ -5,6 +5,7 @@ import { PrismaService } from '@/shared/database/prisma.service';
 import { uuidv7 } from '@/shared/database/uuid';
 import { AppError } from '@/shared/errors/error-codes';
 import { FeatureFlagService, FLAGS } from '@/shared/flags/feature-flag.service';
+import { MediaService } from '../media/media.service';
 import {
   bodyFingerprint,
   checkRate,
@@ -24,6 +25,8 @@ export interface PostView {
   likedByMe: boolean;
   pinned: boolean;
   isOfficial: boolean;
+  /** The photo with the post, when there is one that can still be shown. */
+  image: { url: string; altText: string | null } | null;
   /** True when the caller wrote it, so the app can offer delete without a second call. */
   mine: boolean;
 }
@@ -62,6 +65,7 @@ export class CommunityService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly flags: FeatureFlagService,
+    private readonly media: MediaService,
   ) {}
 
   /** Refuses everything when the community is switched off. */
@@ -114,8 +118,10 @@ export class CommunityService {
     });
 
     const page = posts.slice(0, limit);
+    // Together rather than one await per post: each picture is signed separately.
+    const images = await Promise.all(page.map((p) => this.image(p.imageAssetId)));
     return {
-      posts: page.map((p) => this.toPostView(p, viewerId)),
+      posts: page.map((p, index) => this.toPostView(p, viewerId, images[index] ?? null)),
       nextCursor: posts.length > limit ? (page[page.length - 1]?.id ?? null) : null,
     };
   }
@@ -154,7 +160,7 @@ export class CommunityService {
     });
 
     return {
-      post: this.toPostView(post, viewerId),
+      post: this.toPostView(post, viewerId, await this.image(post.imageAssetId)),
       hidden: post.status === 'hidden',
       hiddenReason: post.status === 'hidden' ? post.hiddenReason : null,
       comments: comments.map((c) => ({
@@ -484,6 +490,17 @@ export class CommunityService {
     ];
   }
 
+  /**
+   * A post's photo, signed. Null when there is none or when the asset can no longer be shown
+   * (rejected, swept) — the post still reads without it. Alt text in Arabic first, like every
+   * other picture the API serves without a locale.
+   */
+  private image(
+    assetId: string | null,
+  ): Promise<{ url: string; altText: string | null } | null> {
+    return assetId ? this.media.resolve(assetId, 'ar') : Promise.resolve(null);
+  }
+
   private toPostView(
     post: {
       id: string;
@@ -499,6 +516,7 @@ export class CommunityService {
       likes?: unknown;
     },
     viewerId: string | null,
+    image: { url: string; altText: string | null } | null,
   ): PostView {
     return {
       id: post.id,
@@ -516,6 +534,7 @@ export class CommunityService {
       likedByMe: Array.isArray(post.likes) && post.likes.length > 0,
       pinned: post.pinnedAt !== null,
       isOfficial: post.isOfficial,
+      image,
       mine: post.authorId === viewerId,
     };
   }

@@ -88,6 +88,7 @@ export class CatalogueService {
     const products = await this.prisma.product.findMany({
       where: {
         status: 'active',
+        deletedAt: null,
         ...(categorySlug ? { category: { slug: categorySlug } } : {}),
       },
       orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
@@ -99,7 +100,7 @@ export class CatalogueService {
 
   async bySlug(slug: string, locale: string): Promise<ProductView> {
     const product = await this.prisma.product.findFirst({
-      where: { slug, status: 'active' },
+      where: { slug, status: 'active', deletedAt: null },
       include: withDetail,
     });
     if (!product) throw AppError.notFound('Product');

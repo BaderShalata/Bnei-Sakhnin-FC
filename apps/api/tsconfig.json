@@ -1,14 +1,16 @@
 {
   "extends": "../../packages/shared-config/tsconfig.strict.json",
   "compilerOptions": {
-    "module": "commonjs",
+    // Node's own module rules. Still compiled to CommonJS — package.json has no
+    // "type": "module" — but not the old `node10` resolution, which TypeScript 6 deprecates.
+    "module": "node16",
+    "moduleResolution": "node16",
     "target": "ES2023",
     "lib": ["ES2023"],
-    "moduleResolution": "node",
     "outDir": "./dist",
-    "baseUrl": "./",
+    // No baseUrl (also deprecated in TypeScript 6): paths resolve from this file.
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["./src/*"]
     },
 
     "experimentalDecorators": true,

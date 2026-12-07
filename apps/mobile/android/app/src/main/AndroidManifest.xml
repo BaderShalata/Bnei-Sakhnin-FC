@@ -5,7 +5,7 @@
          need it. HTTPS only, so no cleartext rule is relaxed for the streams. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="sakhnin_mobile"
+        android:label="Bnei Sakhnin"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

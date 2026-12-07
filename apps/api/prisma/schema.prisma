@@ -1822,6 +1822,9 @@ model Product {
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  /// Set when the club deletes the product. The row stays: its variants are what past orders,
+  /// pickups and the stock ledger point at, and removing it would erase that history.
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
 
   translations ProductTranslation[]
   variants     ProductVariant[]

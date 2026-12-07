@@ -13,6 +13,8 @@ import '../../../design_system/floodlight.dart';
 import '../../../design_system/motion.dart';
 import '../../../design_system/showcase_screen.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../admin/data/admin_access.dart';
+import '../../admin/presentation/admin_hub_screen.dart';
 import '../../auth/data/auth_controller.dart';
 import '../../auth/data/auth_repository.dart' show CurrentUser;
 import '../../community/presentation/appeals_screen.dart';
@@ -206,6 +208,16 @@ class _SignedInAccount extends ConsumerWidget {
               child: SeatRows(
                 indent: _rowTextInset,
                 children: [
+                  // Staff only, and first for them: an account that can run part of the
+                  // club opens this screen mostly to do that. A supporter never sees it —
+                  // and an account that reached the screens anyway would be refused by
+                  // the API, which checks the same permissions on every call.
+                  if (AdminAccess.of(user).any)
+                    _AccountRow(
+                      icon: Icons.admin_panel_settings_outlined,
+                      label: l10n.adminTitle,
+                      onTap: () => open(const AdminHubScreen()),
+                    ),
                   // First of the rows: points are the thing a supporter comes back to
                   // check, and burying them under settings is how a loyalty scheme goes
                   // unnoticed.

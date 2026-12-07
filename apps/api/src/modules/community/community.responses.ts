@@ -8,6 +8,13 @@ export class PostAuthorDto {
   @ApiProperty() isOfficial!: boolean;
 }
 
+export class PostImageDto {
+  @ApiProperty() url!: string;
+
+  @ApiProperty({ nullable: true, type: String })
+  altText!: string | null;
+}
+
 export class PostViewDto {
   @ApiProperty() id!: string;
   @ApiProperty() body!: string;
@@ -25,6 +32,10 @@ export class PostViewDto {
   @ApiProperty() likedByMe!: boolean;
   @ApiProperty() pinned!: boolean;
   @ApiProperty() isOfficial!: boolean;
+
+  /** Null when there is no photo, or the stored one can no longer be shown. */
+  @ApiProperty({ nullable: true, type: PostImageDto })
+  image!: PostImageDto | null;
 
   /** True when the caller wrote it, so the app can offer delete without a second call. */
   @ApiProperty() mine!: boolean;

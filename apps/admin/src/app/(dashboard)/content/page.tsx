@@ -4,6 +4,8 @@ import { requirePermission, hasPermission } from '@/lib/dal';
 import { listArticles } from '@/lib/content';
 import styles from '../dashboard.module.css';
 import content from './content.module.css';
+import { ConfirmDelete } from '../confirm-delete';
+import { deleteArticle } from './actions';
 import { StatusButtons } from './status-buttons';
 
 /** Matches the ArticleStatus enum. The API refuses anything else. */
@@ -17,6 +19,7 @@ export default async function ContentPage({
   await requirePermission('article.read');
   const canCreate = await hasPermission('article.create');
   const canPublish = await hasPermission('article.publish');
+  const canDelete = await hasPermission('article.delete');
 
   const { status } = await searchParams;
   const active = STATUSES.find((s) => s === status);
@@ -135,13 +138,23 @@ export default async function ContentPage({
                     {new Date(article.updatedAt).toLocaleDateString('en-GB')}
                   </td>
                   <td>
-                    {canPublish && (
-                      <StatusButtons
-                        id={article.id}
-                        status={article.status}
-                        publishedAt={article.publishedAt}
-                      />
-                    )}
+                    <div className={content.actions}>
+                      {canPublish && (
+                        <StatusButtons
+                          id={article.id}
+                          status={article.status}
+                          publishedAt={article.publishedAt}
+                        />
+                      )}
+                      {canDelete && (
+                        <ConfirmDelete
+                          id={article.id}
+                          name={article.title}
+                          note="Supporters stop seeing it at once."
+                          action={deleteArticle}
+                        />
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}

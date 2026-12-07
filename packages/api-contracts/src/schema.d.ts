@@ -339,7 +339,11 @@ export interface paths {
          */
         put: operations["AdminContentController_update"];
         post?: never;
-        delete?: never;
+        /**
+         * Delete an article
+         * @description Gone from the editorial view, the public feed, its page and search. Kept as a row (deleted_at) so the audit log still points at something, and nothing that linked to it turns into a broken reference.
+         */
+        delete: operations["AdminContentController_remove"];
         options?: never;
         head?: never;
         patch?: never;
@@ -400,6 +404,69 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/admin/videos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All videos, any status, most recently edited first */
+        get: operations["AdminVideosController_list"];
+        put?: never;
+        /**
+         * Add a video
+         * @description Created as a draft.
+         */
+        post: operations["AdminVideosController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/videos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One video with every translation */
+        get: operations["AdminVideosController_byId"];
+        /**
+         * Edit a video
+         * @description Replaced as a whole: a language or thumbnail left out is removed.
+         */
+        put: operations["AdminVideosController_update"];
+        post?: never;
+        /** Delete a video outright */
+        delete: operations["AdminVideosController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/videos/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Publish or withdraw a video
+         * @description The publish date is set on first publish and kept through a withdrawal.
+         */
+        patch: operations["AdminVideosController_setStatus"];
         trace?: never;
     };
     "/football/next-match": {
@@ -1733,6 +1800,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/shop/products/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Edit a product
+         * @description Names, descriptions, category, shop-window price and picture, replaced as a whole: an optional field left out is cleared. The slug cannot change. What a supporter is charged is on each size — see PATCH variants/:id.
+         */
+        put: operations["AdminShopController_update"];
+        post?: never;
+        /**
+         * Delete a product
+         * @description Gone from the shop, the admin list and every product, size and stock route. Archived and kept as a row (deleted_at): past orders and the pickup counter still read in full, and the stock ledger keeps its history.
+         */
+        delete: operations["AdminShopController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/shop/products/{id}/status": {
         parameters: {
             query?: never;
@@ -1768,6 +1859,26 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/admin/shop/variants/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change a size’s price, label, or whether it is offered
+         * @description Never its stock: that only moves through POST variants/:id/stock.
+         */
+        patch: operations["AdminShopController_updateVariant"];
         trace?: never;
     };
     "/admin/shop/variants/{id}/stock": {
@@ -2209,6 +2320,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/community/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The club's posts on the fan page
+         * @description Pinned first, then newest — the order supporters see. Also says whether the page is open.
+         */
+        get: operations["AdminPostsController_list"];
+        put?: never;
+        /**
+         * Post on the fan page as the club
+         * @description Shown with the Club badge. Live as soon as supporters can see the page.
+         */
+        post: operations["AdminPostsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/community/posts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of the club's posts */
+        get: operations["AdminPostsController_byId"];
+        /**
+         * Edit one of the club's posts
+         * @description Replaced as a whole: no photo means no photo.
+         */
+        put: operations["AdminPostsController_update"];
+        post?: never;
+        /** Delete one of the club's posts */
+        delete: operations["AdminPostsController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/flags": {
         parameters: {
             query?: never;
@@ -2504,6 +2661,9 @@ export interface components {
             /** @enum {string} */
             status: "draft" | "open" | "closed";
         };
+        OkDto: {
+            ok: boolean;
+        };
         VideoThumbnailDto: {
             url: string;
             altText: string | null;
@@ -2524,6 +2684,76 @@ export interface components {
         VideoPageDto: {
             items: components["schemas"]["VideoDto"][];
             nextCursor: string | null;
+        };
+        AdminVideoRowDto: {
+            id: string;
+            /** @enum {string} */
+            status: "draft" | "published";
+            title: string;
+            publishedAt: string | null;
+            isFeatured: boolean;
+            durationSeconds: number;
+            thumbnailUrl: string | null;
+            updatedAt: string;
+        };
+        AdminVideoPageDto: {
+            items: components["schemas"]["AdminVideoRowDto"][];
+            nextCursor: string | null;
+        };
+        AdminVideoThumbnailDto: {
+            id: string;
+            url: string;
+            altText: string | null;
+        };
+        AdminVideoTranslationDto: {
+            /** @enum {string} */
+            locale: "ar" | "he" | "en";
+            title: string;
+            description: string | null;
+        };
+        AdminVideoDetailDto: {
+            id: string;
+            /** @enum {string} */
+            status: "draft" | "published";
+            sourceUrl: string;
+            durationSeconds: number;
+            isFeatured: boolean;
+            publishedAt: string | null;
+            thumbnail: components["schemas"]["AdminVideoThumbnailDto"] | null;
+            translations: components["schemas"]["AdminVideoTranslationDto"][];
+        };
+        VideoTranslationDto: {
+            /** @enum {string} */
+            locale: "ar" | "he" | "en";
+            /** @example أهداف المباراة */
+            title: string;
+            description?: string | null;
+        };
+        UpsertVideoDto: {
+            /**
+             * @description HTTPS address of an MP4 file or an HLS playlist
+             * @example https://cdn.example.com/highlights/derby.mp4
+             */
+            sourceUrl: string;
+            /** @description Whole seconds, shown on the card before anything loads */
+            durationSeconds: number;
+            isFeatured?: boolean;
+            /** @description A confirmed media asset. Null, blank or absent means no thumbnail. */
+            thumbnailImageId?: string | null;
+            translations: components["schemas"]["VideoTranslationDto"][];
+        };
+        AdminVideoIdDto: {
+            id: string;
+        };
+        SetVideoStatusDto: {
+            /** @enum {string} */
+            status: "draft" | "published";
+        };
+        AdminVideoStatusDto: {
+            id: string;
+            /** @enum {string} */
+            status: "draft" | "published";
+            publishedAt: string | null;
         };
         MatchTeamDto: {
             slug: string;
@@ -3169,9 +3399,6 @@ export interface components {
             salesCloseAt?: string;
             maxPerUser?: number;
         };
-        OkDto: {
-            ok: boolean;
-        };
         ScannerDeviceDto: {
             id: string;
             label: string;
@@ -3302,6 +3529,11 @@ export interface components {
             redirectUrl: string;
             status: string;
         };
+        AdminProductImageDto: {
+            id: string;
+            url: string;
+            altText: string | null;
+        };
         AdminVariantDto: {
             id: string;
             sku: string;
@@ -3318,6 +3550,13 @@ export interface components {
             slug: string;
             status: string;
             name: string;
+            nameAr: string;
+            nameHe: string | null;
+            nameEn: string | null;
+            descriptionAr: string | null;
+            descriptionHe: string | null;
+            descriptionEn: string | null;
+            image: components["schemas"]["AdminProductImageDto"] | null;
             categorySlug: string | null;
             fromPriceMinor: number;
             currency: string;
@@ -3333,6 +3572,8 @@ export interface components {
             nameHe?: string;
             nameEn?: string;
             descriptionAr?: string;
+            descriptionHe?: string;
+            descriptionEn?: string;
             categorySlug?: string;
             /**
              * @description Agorot. Never shekels, never a float.
@@ -3343,6 +3584,23 @@ export interface components {
         };
         ShopCreatedIdDto: {
             id: string;
+        };
+        UpdateProductDto: {
+            /** @example القميص الأساسي 2026 */
+            nameAr: string;
+            nameHe?: string | null;
+            nameEn?: string | null;
+            descriptionAr?: string | null;
+            descriptionHe?: string | null;
+            descriptionEn?: string | null;
+            categorySlug?: string | null;
+            /**
+             * @description Agorot. Never shekels, never a float.
+             * @example 24900
+             */
+            fromPriceMinor: number;
+            /** @description A confirmed media asset. Null, blank or absent removes the picture. */
+            imageAssetId?: string | null;
         };
         SetProductStatusDto: {
             /** @enum {string} */
@@ -3358,6 +3616,13 @@ export interface components {
             priceMinor: number;
             /** @example 40 */
             openingStock: number;
+        };
+        UpdateVariantDto: {
+            /** @example 24900 */
+            priceMinor?: number;
+            /** @example XL */
+            size?: string | null;
+            isActive?: boolean;
         };
         MoveStockDto: {
             /**
@@ -3392,6 +3657,10 @@ export interface components {
             name: string;
             isOfficial: boolean;
         };
+        PostImageDto: {
+            url: string;
+            altText: string | null;
+        };
         PostViewDto: {
             id: string;
             body: string;
@@ -3403,6 +3672,7 @@ export interface components {
             likedByMe: boolean;
             pinned: boolean;
             isOfficial: boolean;
+            image: components["schemas"]["PostImageDto"] | null;
             mine: boolean;
         };
         FeedDto: {
@@ -3557,6 +3827,43 @@ export interface components {
             outcome: "upheld" | "overturned";
             /** @description The reply the supporter reads */
             note: string;
+        };
+        AdminPostImageDto: {
+            id: string;
+            url: string | null;
+            altText: string | null;
+        };
+        AdminPostRowDto: {
+            id: string;
+            body: string;
+            image: components["schemas"]["AdminPostImageDto"] | null;
+            pinned: boolean;
+            /** @enum {string} */
+            status: "visible" | "hidden";
+            likeCount: number;
+            commentCount: number;
+            createdAt: string;
+            updatedAt: string;
+        };
+        AdminPostPageDto: {
+            items: components["schemas"]["AdminPostRowDto"][];
+            nextCursor: string | null;
+            feedOpen: boolean;
+            fansCanPost: boolean;
+        };
+        CreateOfficialPostDto: {
+            /** @example Matchday! See you all at Doha Stadium tonight. */
+            body: string;
+            /** @description A confirmed media asset. Null, blank or absent means no photo. */
+            imageAssetId?: string | null;
+            /** @description Keep it at the top of the fan page. */
+            pinned?: boolean;
+        };
+        UpdateOfficialPostDto: {
+            body: string;
+            /** @description Null, blank or absent removes the photo. */
+            imageAssetId?: string | null;
+            pinned: boolean;
         };
         FlagViewDto: {
             key: string;
@@ -3887,7 +4194,16 @@ export interface operations {
     };
     ContentController_list: {
         parameters: {
-            query?: never;
+            query?: {
+                locale?: "ar" | "he" | "en";
+                limit?: number;
+                /** @description The nextCursor of the previous page */
+                cursor?: string;
+                /** @description Only this category, by slug */
+                category?: string;
+                /** @description Leave this category out, by slug. Articles with no category are kept. */
+                excludeCategory?: string;
+            };
             header: {
                 "accept-language": string;
             };
@@ -4042,6 +4358,27 @@ export interface operations {
             };
         };
     };
+    AdminContentController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OkDto"];
+                };
+            };
+        };
+    };
     AdminContentController_setStatus: {
         parameters: {
             query?: never;
@@ -4109,6 +4446,143 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VideoDto"];
+                };
+            };
+        };
+    };
+    AdminVideosController_list: {
+        parameters: {
+            query: {
+                limit: string;
+                cursor: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVideoPageDto"];
+                };
+            };
+        };
+    };
+    AdminVideosController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpsertVideoDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVideoIdDto"];
+                };
+            };
+        };
+    };
+    AdminVideosController_byId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVideoDetailDto"];
+                };
+            };
+        };
+    };
+    AdminVideosController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpsertVideoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVideoIdDto"];
+                };
+            };
+        };
+    };
+    AdminVideosController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVideoIdDto"];
+                };
+            };
+        };
+    };
+    AdminVideosController_setStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetVideoStatusDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminVideoStatusDto"];
                 };
             };
         };
@@ -5953,6 +6427,52 @@ export interface operations {
             };
         };
     };
+    AdminShopController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProductDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopCreatedIdDto"];
+                };
+            };
+        };
+    };
+    AdminShopController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OkDto"];
+                };
+            };
+        };
+    };
     AdminShopController_setStatus: {
         parameters: {
             query?: never;
@@ -5994,6 +6514,31 @@ export interface operations {
         };
         responses: {
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopCreatedIdDto"];
+                };
+            };
+        };
+    };
+    AdminShopController_updateVariant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateVariantDto"];
+            };
+        };
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6574,6 +7119,118 @@ export interface operations {
         };
         responses: {
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OkDto"];
+                };
+            };
+        };
+    };
+    AdminPostsController_list: {
+        parameters: {
+            query: {
+                limit: string;
+                cursor: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPostPageDto"];
+                };
+            };
+        };
+    };
+    AdminPostsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateOfficialPostDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPostRowDto"];
+                };
+            };
+        };
+    };
+    AdminPostsController_byId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPostRowDto"];
+                };
+            };
+        };
+    };
+    AdminPostsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateOfficialPostDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPostRowDto"];
+                };
+            };
+        };
+    };
+    AdminPostsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

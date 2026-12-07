@@ -135,9 +135,16 @@ export class AdminContentService {
 
     const existing = await this.prisma.article.findUnique({
       where: { slug: input.slug },
-      select: { id: true },
+      select: { id: true, deletedAt: true },
     });
-    if (existing) throw AppError.conflict('An article with that slug already exists');
+    if (existing) {
+      // A deleted article keeps its row, and so its slug.
+      throw AppError.conflict(
+        existing.deletedAt
+          ? 'A deleted article still holds that slug. Choose another'
+          : 'An article with that slug already exists',
+      );
+    }
 
     const categoryId = await this.resolveCategory(input.categorySlug);
     const coverImageId = await this.resolveCoverImage(input.coverImageId);
@@ -348,6 +355,42 @@ export class AdminContentService {
     });
 
     return this.byId(id);
+  }
+
+  /**
+   * Deleted rather than archived: out of every list, public and editorial.
+   *
+   * A soft delete — `deletedAt` — which every read path already filters on. The row stays
+   * so the audit trail keeps a subject, and the guarded update means two editors deleting
+   * at once get one success and one NOT_FOUND rather than two audit entries.
+   */
+  async remove(id: string, actorUserId: string): Promise<{ ok: true }> {
+    const current = await this.prisma.article.findFirst({
+      where: { id, deletedAt: null },
+      select: { status: true, slug: true },
+    });
+    if (!current) throw AppError.notFound('Article');
+
+    await this.prisma.$transaction(async (tx) => {
+      const deleted = await tx.article.updateMany({
+        where: { id, deletedAt: null },
+        data: { deletedAt: new Date() },
+      });
+      if (deleted.count === 0) throw AppError.notFound('Article');
+
+      await this.audit.record(
+        {
+          action: 'article.delete',
+          entityType: 'article',
+          entityId: id,
+          actorUserId,
+          beforeState: { status: current.status, slug: current.slug },
+        },
+        tx,
+      );
+    });
+
+    return { ok: true };
   }
 
   /**

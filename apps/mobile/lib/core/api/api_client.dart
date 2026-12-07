@@ -126,6 +126,21 @@ class ApiClient {
     headers: headers,
   );
 
+  /// A whole-record replace. Only the club admin's editors use it: the API's article,
+  /// product and video edits are PUTs, and an omitted field there means "cleared".
+  Future<T> put<T>(
+    String path, {
+    Object? body,
+    bool authenticated = true,
+    Map<String, String>? headers,
+  }) => _send<T>(
+    'PUT',
+    path,
+    body: body,
+    authenticated: authenticated,
+    headers: headers,
+  );
+
   Future<T> _send<T>(
     String method,
     String path, {

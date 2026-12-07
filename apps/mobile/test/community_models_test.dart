@@ -24,6 +24,28 @@ void main() {
   };
 
   group('a post', () {
+    test("the club's own posts carry the club's name and their photo", () async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('ar'));
+      final post = CommunityPost.fromJson(
+        postJson(
+          overrides: {
+            'isOfficial': true,
+            'author': {'id': 'staff-1', 'name': 'club.staff'},
+            'image': {'url': 'https://cdn.test/p.jpg', 'altText': 'الجماهير'},
+          },
+        ),
+      );
+      // The staff member's account name stays out of sight: the club is speaking.
+      expect(post.displayAuthorName(l10n), l10n.appTitle);
+      expect(post.image!.url, 'https://cdn.test/p.jpg');
+      expect(post.image!.altText, 'الجماهير');
+      // A supporter's post keeps its author, and a post without a photo has none.
+      final fan = CommunityPost.fromJson(postJson(overrides: {'image': null}));
+      expect(fan.displayAuthorName(l10n), 'Nour');
+      expect(fan.image, isNull);
+      expect(post.copyWith(likeCount: 9).image!.url, post.image!.url);
+    });
+
     test('reads the author out of the nested object', () {
       final post = CommunityPost.fromJson(postJson());
 

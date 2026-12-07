@@ -1,0 +1,7 @@
+{
+  // Check TypeScript with the version the project builds with (package.json), not the one
+  // bundled with VS Code. A newer bundled version reports deprecations in tsconfig.json as
+  // errors that the build itself never sees.
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true
+}
