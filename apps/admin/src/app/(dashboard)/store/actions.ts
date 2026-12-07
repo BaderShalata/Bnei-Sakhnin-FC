@@ -68,6 +68,20 @@ export async function setProductStatus(
   return { ok: true };
 }
 
+/**
+ * Deletes a product from the shop. The API archives it and keeps the row, so orders already
+ * placed and the stock history still read in full.
+ */
+export async function deleteProduct(id: string): Promise<ActionResult> {
+  await requirePermission('product.manage');
+
+  const result = await apiFetch(`/admin/shop/products/${id}`, { method: 'DELETE' });
+  if (!result.ok) return { error: result.error.message };
+
+  revalidatePath('/store');
+  return { ok: true };
+}
+
 export async function addVariant(
   productId: string,
   input: { sku: string; size?: string; price: string; openingStock: number },

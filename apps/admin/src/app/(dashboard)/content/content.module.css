@@ -372,3 +372,35 @@
   border-color: var(--color-brand-primary);
   color: var(--color-brand-primary);
 }
+
+/* Delete: quiet until asked, red once it is the thing about to happen. */
+.dangerButton,
+.dangerConfirm {
+  min-height: var(--touch-target-minimum);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.dangerButton {
+  border: 1px solid var(--color-surface-border);
+  background: transparent;
+  color: var(--color-semantic-danger);
+}
+
+.dangerConfirm {
+  border: none;
+  background: var(--color-semantic-danger);
+  color: var(--color-white);
+  font-weight: var(--font-weight-label-lg);
+}
+
+.dangerButton:disabled,
+.dangerConfirm:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.confirmText {
+  font-size: var(--font-size-body-sm);
+}

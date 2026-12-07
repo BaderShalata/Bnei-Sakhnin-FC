@@ -110,6 +110,18 @@ export async function setArticleStatus(
   return {};
 }
 
+/** Deletes an article: gone from every list, the public feed and search. */
+export async function deleteArticle(id: string): Promise<{ error?: string }> {
+  // Its own permission. An editor trusted to publish is not thereby trusted to delete.
+  await requirePermission('article.delete');
+
+  const result = await apiFetch(`/admin/content/articles/${id}`, { method: 'DELETE' });
+  if (!result.ok) return { error: result.error.message };
+
+  revalidatePath('/content');
+  return {};
+}
+
 export type UploadTicket = ApiOk<'/admin/media/upload-url', 'post'>;
 
 /**
