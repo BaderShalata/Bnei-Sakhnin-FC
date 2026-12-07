@@ -1336,4 +1336,449 @@ class AppLocalizationsAr extends AppLocalizations {
   String socialSignInTryAgainShortly(String provider) {
     return 'تعذّر إكمال تسجيل الدخول باستخدام $provider الآن. حاول مرة أخرى بعد قليل.';
   }
+
+  @override
+  String get adminTitle => 'إدارة النادي';
+
+  @override
+  String get adminSubtitle => 'أدِر ما يراه المشجعون في التطبيق.';
+
+  @override
+  String get adminNews => 'الأخبار';
+
+  @override
+  String get adminNewsSubtitle => 'اكتب المقالات وعدّلها وانشرها';
+
+  @override
+  String get adminShop => 'المتجر';
+
+  @override
+  String get adminShopSubtitle => 'المنتجات والصور والمقاسات والمخزون';
+
+  @override
+  String get adminVideos => 'الفيديوهات';
+
+  @override
+  String get adminVideosSubtitle => 'أضف فيديوهات النادي وانشرها';
+
+  @override
+  String get adminMoreOnWeb =>
+      'تُدار المباريات والتذاكر والاستطلاعات والإشراف من لوحة الإدارة على الويب.';
+
+  @override
+  String get adminNewArticle => 'مقال جديد';
+
+  @override
+  String get adminEditArticle => 'تعديل المقال';
+
+  @override
+  String get adminNewProduct => 'منتج جديد';
+
+  @override
+  String get adminEditProduct => 'تعديل المنتج';
+
+  @override
+  String get adminNewVideo => 'فيديو جديد';
+
+  @override
+  String get adminEditVideo => 'تعديل الفيديو';
+
+  @override
+  String get adminStatusDraft => 'مسودة';
+
+  @override
+  String get adminStatusScheduled => 'مجدول';
+
+  @override
+  String get adminStatusPublished => 'منشور';
+
+  @override
+  String get adminStatusArchived => 'مؤرشف';
+
+  @override
+  String get adminStatusOnSale => 'معروض للبيع';
+
+  @override
+  String get adminLanguageArabic => 'العربية';
+
+  @override
+  String get adminLanguageHebrew => 'العبرية';
+
+  @override
+  String get adminLanguageEnglish => 'الإنجليزية';
+
+  @override
+  String get adminFieldTitle => 'العنوان';
+
+  @override
+  String get adminFieldSummary => 'الملخص (اختياري)';
+
+  @override
+  String get adminFieldBody => 'نص المقال';
+
+  @override
+  String get adminFieldName => 'الاسم';
+
+  @override
+  String get adminFieldDescription => 'الوصف (اختياري)';
+
+  @override
+  String get adminFieldCategory => 'التصنيف';
+
+  @override
+  String get adminNoCategory => 'بدون تصنيف';
+
+  @override
+  String get adminFieldFeatured => 'مميّز';
+
+  @override
+  String get adminFeaturedArticleHint => 'يظهر بحجم أكبر في أعلى الأخبار';
+
+  @override
+  String get adminFeaturedVideoHint => 'يظهر أولاً في الفيديوهات';
+
+  @override
+  String get adminFieldPrice => 'السعر (₪)';
+
+  @override
+  String get adminFieldVideoUrl => 'رابط الفيديو';
+
+  @override
+  String get adminVideoUrlHint => 'رابط https://‎ لملف MP4 أو لبث HLS ‏(.m3u8)';
+
+  @override
+  String get adminFieldDuration => 'المدة (دقائق:ثوانٍ)';
+
+  @override
+  String get adminDurationHint => 'اتركه فارغاً لقراءته من الفيديو';
+
+  @override
+  String get adminTitlesSection => 'العناوين والنصوص';
+
+  @override
+  String get adminTitlesHint =>
+      'املأ لغة واحدة على الأقل. يرى المشجع لغته إن وُجدت، وإلا فالعربية.';
+
+  @override
+  String get adminPhoto => 'الصورة';
+
+  @override
+  String get adminCoverPhoto => 'صورة الغلاف';
+
+  @override
+  String get adminThumbnail => 'الصورة المصغّرة';
+
+  @override
+  String get adminChoosePhoto => 'اختر من المعرض';
+
+  @override
+  String get adminTakePhoto => 'التقط صورة';
+
+  @override
+  String get adminRemovePhoto => 'إزالة الصورة';
+
+  @override
+  String get adminPhotoDescription => 'صف الصورة (لقارئات الشاشة)';
+
+  @override
+  String get adminPhotoDescriptionHint => 'إن تُرك فارغاً، يُستخدم العنوان';
+
+  @override
+  String get adminPhotoUploading => 'جارٍ رفع الصورة…';
+
+  @override
+  String get adminPhotoNeedsDescription =>
+      'أضف عنواناً أو صف الصورة قبل اختيارها.';
+
+  @override
+  String get adminPhotoUnsupported =>
+      'صيغة الصورة غير مدعومة. استخدم JPEG أو PNG أو WebP.';
+
+  @override
+  String get adminPhotoTooLarge => 'يجب أن يكون حجم الصورة أقل من 8 ميغابايت.';
+
+  @override
+  String get adminPhotoUploadFailed => 'لم تُرفع الصورة. حاول مرة أخرى.';
+
+  @override
+  String get adminPhotoNoAccess => 'هذا الحساب لا يملك صلاحية رفع الصور.';
+
+  @override
+  String get adminSave => 'حفظ';
+
+  @override
+  String get adminSaved => 'تم الحفظ';
+
+  @override
+  String get adminPublish => 'نشر';
+
+  @override
+  String get adminPublishedNow => 'تم النشر — أصبح ظاهراً للمشجعين';
+
+  @override
+  String get adminUnpublish => 'إلغاء النشر';
+
+  @override
+  String get adminArchive => 'أرشفة';
+
+  @override
+  String get adminDelete => 'حذف';
+
+  @override
+  String get adminPutOnSale => 'اعرضه للبيع';
+
+  @override
+  String get adminMoveToDraft => 'إعادة إلى المسودة';
+
+  @override
+  String get adminCancel => 'إلغاء';
+
+  @override
+  String get adminDeleteVideoTitle => 'حذف هذا الفيديو؟';
+
+  @override
+  String get adminDeleteVideoBody => 'سيختفي من التطبيق ولا يمكن استعادته.';
+
+  @override
+  String get adminDiscardTitle => 'تجاهل التغييرات؟';
+
+  @override
+  String get adminDiscardBody => 'لم تُحفظ تغييراتك.';
+
+  @override
+  String get adminDiscard => 'تجاهل';
+
+  @override
+  String get adminKeepEditing => 'متابعة التعديل';
+
+  @override
+  String adminStatusLabel(String status) {
+    return 'الحالة: $status';
+  }
+
+  @override
+  String get adminNeedOneLanguage => 'املأ العنوان والنص بلغة واحدة على الأقل.';
+
+  @override
+  String adminLanguageIncomplete(String language) {
+    return '$language: املأ العنوان والنص معاً، أو اتركهما فارغين.';
+  }
+
+  @override
+  String get adminNeedVideoTitle => 'أضف عنواناً بلغة واحدة على الأقل.';
+
+  @override
+  String adminLanguageNeedsTitle(String language) {
+    return '$language: أضف عنواناً أو امسح الوصف.';
+  }
+
+  @override
+  String get adminNeedArabicName => 'الاسم بالعربية مطلوب.';
+
+  @override
+  String get adminInvalidPrice => 'أدخل السعر بالشيكل، مثلاً 249 أو 249.90.';
+
+  @override
+  String get adminInvalidVideoUrl => 'يجب أن يبدأ رابط الفيديو بـ https://';
+
+  @override
+  String get adminInvalidDuration =>
+      'أدخل المدة بصيغة دقائق:ثوانٍ، مثلاً 4:35.';
+
+  @override
+  String get adminDurationUndetected =>
+      'تعذّرت قراءة مدة الفيديو. تحقق من الرابط أو أدخل المدة بصيغة دقائق:ثوانٍ.';
+
+  @override
+  String get adminCheckingVideo => 'جارٍ قراءة الفيديو…';
+
+  @override
+  String get adminInvalidQuantity => 'أدخل عدداً صحيحاً، مثلاً 12 أو ‎-3.';
+
+  @override
+  String get adminNeedSku => 'رمز المخزون مطلوب.';
+
+  @override
+  String get adminSizes => 'المقاسات والمخزون';
+
+  @override
+  String get adminNoSizes =>
+      'لا توجد مقاسات بعد. أضف مقاساً قبل عرض المنتج للبيع.';
+
+  @override
+  String get adminSaveProductFirst => 'احفظ المنتج أولاً، ثم أضف مقاساته.';
+
+  @override
+  String get adminAddSize => 'إضافة مقاس';
+
+  @override
+  String get adminEditSize => 'تعديل المقاس';
+
+  @override
+  String get adminFieldSize => 'المقاس (مثلاً M أو 42؛ فارغ لمقاس واحد)';
+
+  @override
+  String get adminOneSize => 'مقاس واحد';
+
+  @override
+  String get adminFieldSku => 'رمز المخزون';
+
+  @override
+  String get adminFieldOpeningStock => 'المخزون الأوّلي';
+
+  @override
+  String get adminSizeOnSale => 'متاح للشراء';
+
+  @override
+  String adminVariantLine(String price, int available, int reserved) {
+    return '$price · $available متاح · $reserved محجوز';
+  }
+
+  @override
+  String adminProductLine(String price, int available) {
+    return '$price · $available متاح';
+  }
+
+  @override
+  String get adminSoldOut => 'نفد';
+
+  @override
+  String get adminLowStock => 'مخزون منخفض';
+
+  @override
+  String get adminMoveStock => 'تحديث المخزون';
+
+  @override
+  String get adminStockReason => 'السبب';
+
+  @override
+  String get adminStockReceived => 'استلام بضاعة';
+
+  @override
+  String get adminStockAdjustment => 'جرد / تصحيح';
+
+  @override
+  String get adminStockReturned => 'مُرتجع';
+
+  @override
+  String get adminStockChange => 'التغيير (‎+12 إضافة، ‎-3 خصم)';
+
+  @override
+  String get adminStockNote => 'ملاحظة (اختياري)';
+
+  @override
+  String adminOnHand(int count) {
+    return 'في المخزن: $count';
+  }
+
+  @override
+  String get adminEmptyNews => 'لا توجد مقالات بعد. اضغط + لكتابة أول مقال.';
+
+  @override
+  String get adminEmptyShop => 'لا توجد منتجات بعد. اضغط + لإضافة أول منتج.';
+
+  @override
+  String get adminEmptyVideos =>
+      'لا توجد فيديوهات بعد. اضغط + لإضافة أول فيديو.';
+
+  @override
+  String get adminUntitled => 'بدون عنوان';
+
+  @override
+  String adminLanguageNeedsName(String language) {
+    return '$language: أضف اسماً أو امسح الوصف.';
+  }
+
+  @override
+  String get adminJuniorSubtitle => 'قصص وصور لأصغر مشجعينا';
+
+  @override
+  String get adminNewJuniorStory => 'قصة جونيور جديدة';
+
+  @override
+  String get adminEmptyJunior =>
+      'لا توجد قصص جونيور بعد. اضغط + لكتابة الأولى.';
+
+  @override
+  String get adminFanPageSubtitle =>
+      'منشورات النادي مع الصور، ويمكن تثبيتها في الأعلى';
+
+  @override
+  String get adminNewPost => 'منشور جديد';
+
+  @override
+  String get adminEditPost => 'تعديل المنشور';
+
+  @override
+  String get adminEmptyFanPosts =>
+      'لا توجد منشورات للنادي بعد. اضغط + لكتابة الأول.';
+
+  @override
+  String get adminFieldPostText => 'ماذا تريد أن تقول للجماهير؟';
+
+  @override
+  String get adminPinPost => 'تثبيت في الأعلى';
+
+  @override
+  String get adminPinPostHint =>
+      'المنشورات المثبتة تبقى فوق كل شيء آخر في صفحة الجماهير.';
+
+  @override
+  String get adminPinnedLabel => 'مثبّت';
+
+  @override
+  String get adminFanPageClosed =>
+      'صفحة الجماهير مغلقة أمام المشجعين حالياً. تُحفظ منشوراتك وتظهر فور فتحها — افتحها من لوحة الإدارة على الويب، قسم Flags.';
+
+  @override
+  String get adminFanPageOpen =>
+      'صفحة الجماهير مفتوحة: المشجعون يرون هذه المنشورات الآن.';
+
+  @override
+  String get adminPostNeedsText => 'اكتب شيئاً أولاً.';
+
+  @override
+  String get adminPosted => 'تم النشر';
+
+  @override
+  String get adminDeletePostTitle => 'حذف هذا المنشور؟';
+
+  @override
+  String get adminDeletePostBody =>
+      'سيختفي من صفحة الجماهير مع إعجاباته وتعليقاته، ولا يمكن استعادته.';
+
+  @override
+  String adminPostStats(int likes, int comments) {
+    return 'إعجابات: $likes · تعليقات: $comments';
+  }
+
+  @override
+  String get adminStatusLive => 'منشور';
+
+  @override
+  String get adminStatusHidden => 'مخفي';
+
+  @override
+  String get adminPostHiddenNote =>
+      'أخفى أحد المشرفين هذا المنشور، لذلك لا يراه المشجعون.';
+
+  @override
+  String get adminDeleteArticleTitle => 'حذف هذا الخبر؟';
+
+  @override
+  String get adminDeleteJuniorTitle => 'حذف قصة الجونيور هذه؟';
+
+  @override
+  String get adminDeleteArticleBody =>
+      'سيختفي من التطبيق فوراً، ولا يمكن التراجع عن ذلك.';
+
+  @override
+  String get adminDeleteProductTitle => 'حذف هذا المنتج؟';
+
+  @override
+  String get adminDeleteProductBody =>
+      'سيُزال من المتجر ومن هذه القائمة. الطلبات السابقة تحتفظ بتفاصيلها.';
+
+  @override
+  String get adminDeleted => 'تم الحذف';
 }

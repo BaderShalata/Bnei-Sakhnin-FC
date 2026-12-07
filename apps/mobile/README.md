@@ -131,6 +131,36 @@ now requires.
 - Nothing at all after closing the sheet — a cancellation, deliberately silent. On Android it
   can also be a fingerprint or client id mismatch (Firebase console, step 3).
 
+## Club admin (staff)
+
+Staff manage **news, the shop and videos** from the phone: Account → **Club admin**. The row
+appears only for an account whose `/auth/me` permissions include `article.read` (news,
+videos) or `product.manage` (shop), and the API checks the same permissions on every call,
+so hiding the row is a convenience rather than the control. Match day, tickets, polls and
+moderation stay in the web admin (`apps/admin`).
+
+- **News** — write in Arabic, Hebrew and/or English, add a cover photo, pick a category,
+  feature it, then **Publish** (saves first) or **Unpublish**; archive from the ⋮ menu.
+- **Shop** — name and description per language, photo, shop-window price, category. Once
+  saved: add sizes (stock code, price, opening stock), edit a size's price or take it off
+  sale, update stock (received / counted / returned — always a change, never a new total),
+  then **Put on sale**.
+- **Videos** — an `https://` link to an MP4 file or HLS stream (not a YouTube page: the app
+  plays video natively), titles per language, a thumbnail. Leave the length empty and it is
+  read from the video on save. Publish, unpublish, delete.
+
+Create the first administrator with the API's script (the seed creates no users):
+
+```bash
+ADMIN_PASSWORD='…at least 12 characters…' \
+  npm run create-admin -w @sakhnin/api -- --email admin@example.test --role super_admin
+```
+
+Photos go straight from the phone to object storage on a link the API signs for
+`S3_ENDPOINT`. Locally that is `http://localhost:9000`, which the iOS simulator can reach
+and a real phone cannot — on a device, point `S3_ENDPOINT` at an address the phone can
+reach.
+
 ## Screenshots and RTL
 
 ```bash
