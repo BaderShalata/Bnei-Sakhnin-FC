@@ -145,8 +145,8 @@ describe('loadEnv', () => {
       loadEnv({ ...base, FOOTBALL_API_KEY: 'Bearer abcdef0123456789abcd' }),
     ).toThrow(/FOOTBALL_API_KEY/);
     expect(
-      loadEnv({ ...base, FOOTBALL_API_KEY: 'abcdef0123456789abcdef0123456789' }),
-    ).toMatchObject({ FOOTBALL_API_KEY: 'abcdef0123456789abcdef0123456789' });
+      loadEnv({ ...base, FOOTBALL_API_KEY: 'testkeytestkeytestkeytestkey' }),
+    ).toMatchObject({ FOOTBALL_API_KEY: 'testkeytestkeytestkeytestkey' });
   });
 
   it('will not poll a live match faster than every 15 seconds', () => {

@@ -20,3 +20,11 @@
 #   3. Rotation is the control that matters. It remains outstanding work in
 #      docs/CURRENT_STATE_AUDIT.md §9.2 — this line does not close it.
 134c5b3897cff016326035c409fee0696981f875:docs/CURRENT_STATE_AUDIT.md:facebook-secret:507
+
+# Placeholder API-Football keys in tests ("abcdef0123456789" twice over), never a real key,
+# added in the commit that brought the live feed's tests in. The tests now use a plainer
+# fake that the scan does not flag; these lines pin only the old placeholders in that one
+# commit, since a pull request's whole commit range is scanned.
+f0e2e3836a8a3bf8f8d2fd55a178e26136a570e9:apps/api/src/config/env.spec.ts:generic-api-key:148
+f0e2e3836a8a3bf8f8d2fd55a178e26136a570e9:apps/api/src/config/env.spec.ts:generic-api-key:149
+f0e2e3836a8a3bf8f8d2fd55a178e26136a570e9:apps/api/src/modules/football/feed/api-football.client.spec.ts:generic-api-key:13

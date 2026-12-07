@@ -105,11 +105,9 @@ export class ClubSitePhotoService implements OnModuleInit, OnModuleDestroy {
 
   /** Read the page and copy any photo the club does not hold yet. One run at a time. */
   sync(): Promise<ClubSiteSync> {
-    if (!this.running) {
-      this.running = this.runSync().finally(() => {
-        this.running = null;
-      });
-    }
+    this.running ??= this.runSync().finally(() => {
+      this.running = null;
+    });
     return this.running;
   }
 
