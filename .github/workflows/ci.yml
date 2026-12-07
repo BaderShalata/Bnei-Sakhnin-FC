@@ -138,6 +138,11 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # Pinned, not "latest stable": the generated l10n code differs between releases
+          # (3.50.2 writes the delegates differently from 3.50.1), so an unpinned runner
+          # fails the "generated files are current" check on every branch at once. Move
+          # this together with the version the team develops on.
+          flutter-version: 3.50.1
           cache: true
       - name: Verify token output is current
         # The app depends on packages/design-tokens by path. If the generated Dart is
