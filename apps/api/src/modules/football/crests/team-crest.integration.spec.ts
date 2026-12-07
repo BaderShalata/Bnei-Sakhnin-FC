@@ -82,6 +82,8 @@ const crestOf = async (externalRef: string) =>
     .crestUrl;
 
 beforeAll(async () => {
+  // The bucket, as the API makes it on boot; a fresh storage server has none.
+  await storage.onModuleInit();
   vi.stubGlobal('fetch', fetchMock);
   const row = await prisma.team.findFirst({ where: { isClub: true } });
   if (!row) throw new Error('No club team seeded — run db:seed-football first');

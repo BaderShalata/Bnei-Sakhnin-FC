@@ -63,11 +63,21 @@ jobs:
       # CI-only value. Not a secret in any meaningful sense — it signs tokens for a
       # database that is destroyed when the job ends.
       JWT_SECRET: ci-only-signing-key-not-used-anywhere-else-0123456789
-      S3_ACCESS_KEY: ci
-      S3_SECRET_KEY: ci
+      # Real object storage for the integration tests that copy crests and player photos
+      # (started below). 127.0.0.1, not localhost: Node tries ::1 first and nothing listens
+      # there. Silo wants a password of at least eight characters.
+      S3_ENDPOINT: http://127.0.0.1:9000
+      S3_ACCESS_KEY: sakhnin_ci
+      S3_SECRET_KEY: sakhnin_ci_storage
 
     steps:
       - uses: actions/checkout@v4
+      - name: Start object storage
+        # The same pinned Silo image as infrastructure/docker. Not a service container:
+        # those cannot be given a command, and Silo needs `server /data`. Started first so
+        # it is up by the time the integration tests run.
+        run: |
+          docker run -d --name silo -p 127.0.0.1:9000:9000             -e MINIO_ROOT_USER="$S3_ACCESS_KEY" -e MINIO_ROOT_PASSWORD="$S3_SECRET_KEY"             pgsty/silo:RELEASE.2026-11-12T00-00-00Z@sha256:c20d112390b9a9ce8c11b8af95ad35bcaa62f4759663c09c936cd8d2b511f329             server /data
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -111,7 +121,13 @@ jobs:
         # took search down for several commits while forty tests stayed green. These are
         # deliberately shallow: they exist to notice a total failure, not to characterise
         # behaviour.
-        run: npm run test:integration -w @sakhnin/api
+        run: |
+          for i in $(seq 1 30); do
+            docker exec silo silo healthcheck cluster >/dev/null 2>&1 && break
+            [ "$i" = 30 ] && { docker logs silo; exit 1; }
+            sleep 2
+          done
+          npm run test:integration -w @sakhnin/api
 
   admin:
     name: Admin

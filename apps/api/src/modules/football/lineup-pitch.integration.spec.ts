@@ -202,6 +202,8 @@ function fixture(): ApiFixture {
 }
 
 beforeAll(async () => {
+  // The bucket, as the API makes it on boot; a fresh storage server has none.
+  await storage.onModuleInit();
   vi.stubGlobal('fetch', fetchMock);
   competitionId = randomUUID();
   await prisma.competition.create({
