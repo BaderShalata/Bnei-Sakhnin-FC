@@ -1417,4 +1417,454 @@ class AppLocalizationsEn extends AppLocalizations {
   String socialSignInTryAgainShortly(String provider) {
     return 'We couldn’t finish signing you in with $provider just now. Please try again in a moment.';
   }
+
+  @override
+  String get adminTitle => 'Club admin';
+
+  @override
+  String get adminSubtitle => 'Manage what supporters see in the app.';
+
+  @override
+  String get adminNews => 'News';
+
+  @override
+  String get adminNewsSubtitle => 'Write, edit and publish articles';
+
+  @override
+  String get adminShop => 'Shop';
+
+  @override
+  String get adminShopSubtitle => 'Products, photos, sizes and stock';
+
+  @override
+  String get adminVideos => 'Videos';
+
+  @override
+  String get adminVideosSubtitle => 'Add and publish club videos';
+
+  @override
+  String get adminMoreOnWeb =>
+      'Matches, tickets, polls and moderation are managed in the web admin panel.';
+
+  @override
+  String get adminNewArticle => 'New article';
+
+  @override
+  String get adminEditArticle => 'Edit article';
+
+  @override
+  String get adminNewProduct => 'New product';
+
+  @override
+  String get adminEditProduct => 'Edit product';
+
+  @override
+  String get adminNewVideo => 'New video';
+
+  @override
+  String get adminEditVideo => 'Edit video';
+
+  @override
+  String get adminStatusDraft => 'Draft';
+
+  @override
+  String get adminStatusScheduled => 'Scheduled';
+
+  @override
+  String get adminStatusPublished => 'Published';
+
+  @override
+  String get adminStatusArchived => 'Archived';
+
+  @override
+  String get adminStatusOnSale => 'On sale';
+
+  @override
+  String get adminLanguageArabic => 'Arabic';
+
+  @override
+  String get adminLanguageHebrew => 'Hebrew';
+
+  @override
+  String get adminLanguageEnglish => 'English';
+
+  @override
+  String get adminFieldTitle => 'Title';
+
+  @override
+  String get adminFieldSummary => 'Summary (optional)';
+
+  @override
+  String get adminFieldBody => 'Article text';
+
+  @override
+  String get adminFieldName => 'Name';
+
+  @override
+  String get adminFieldDescription => 'Description (optional)';
+
+  @override
+  String get adminFieldCategory => 'Category';
+
+  @override
+  String get adminNoCategory => 'No category';
+
+  @override
+  String get adminFieldFeatured => 'Featured';
+
+  @override
+  String get adminFeaturedArticleHint => 'Shown larger, at the top of the news';
+
+  @override
+  String get adminFeaturedVideoHint => 'Shown first in Videos';
+
+  @override
+  String get adminFieldPrice => 'Price (₪)';
+
+  @override
+  String get adminFieldVideoUrl => 'Video link';
+
+  @override
+  String get adminVideoUrlHint =>
+      'An https:// link to an MP4 file or an HLS (.m3u8) stream';
+
+  @override
+  String get adminFieldDuration => 'Length (minutes:seconds)';
+
+  @override
+  String get adminDurationHint => 'Leave empty to read it from the video';
+
+  @override
+  String get adminTitlesSection => 'Titles and text';
+
+  @override
+  String get adminTitlesHint =>
+      'Fill in at least one language. Supporters see their own language when it is there, and Arabic otherwise.';
+
+  @override
+  String get adminPhoto => 'Photo';
+
+  @override
+  String get adminCoverPhoto => 'Cover photo';
+
+  @override
+  String get adminThumbnail => 'Thumbnail';
+
+  @override
+  String get adminChoosePhoto => 'Choose from library';
+
+  @override
+  String get adminTakePhoto => 'Take a photo';
+
+  @override
+  String get adminRemovePhoto => 'Remove photo';
+
+  @override
+  String get adminPhotoDescription => 'Describe the photo (for screen readers)';
+
+  @override
+  String get adminPhotoDescriptionHint => 'If left empty, the title is used';
+
+  @override
+  String get adminPhotoUploading => 'Uploading photo…';
+
+  @override
+  String get adminPhotoNeedsDescription =>
+      'Add a title or describe the photo before choosing it.';
+
+  @override
+  String get adminPhotoUnsupported =>
+      'That photo format isn’t supported. Use JPEG, PNG or WebP.';
+
+  @override
+  String get adminPhotoTooLarge => 'Photos must be under 8 MB.';
+
+  @override
+  String get adminPhotoUploadFailed => 'The photo didn’t upload. Try again.';
+
+  @override
+  String get adminPhotoNoAccess => 'This account can’t upload photos.';
+
+  @override
+  String get adminSave => 'Save';
+
+  @override
+  String get adminSaved => 'Saved';
+
+  @override
+  String get adminPublish => 'Publish';
+
+  @override
+  String get adminPublishedNow => 'Published — supporters can see it now';
+
+  @override
+  String get adminUnpublish => 'Unpublish';
+
+  @override
+  String get adminArchive => 'Archive';
+
+  @override
+  String get adminDelete => 'Delete';
+
+  @override
+  String get adminPutOnSale => 'Put on sale';
+
+  @override
+  String get adminMoveToDraft => 'Back to draft';
+
+  @override
+  String get adminCancel => 'Cancel';
+
+  @override
+  String get adminDeleteVideoTitle => 'Delete this video?';
+
+  @override
+  String get adminDeleteVideoBody =>
+      'It disappears from the app and can’t be restored.';
+
+  @override
+  String get adminDiscardTitle => 'Discard changes?';
+
+  @override
+  String get adminDiscardBody => 'Your changes haven’t been saved.';
+
+  @override
+  String get adminDiscard => 'Discard';
+
+  @override
+  String get adminKeepEditing => 'Keep editing';
+
+  @override
+  String adminStatusLabel(String status) {
+    return 'Status: $status';
+  }
+
+  @override
+  String get adminNeedOneLanguage =>
+      'Fill in the title and text in at least one language.';
+
+  @override
+  String adminLanguageIncomplete(String language) {
+    return '$language: fill in both the title and the text, or leave both empty.';
+  }
+
+  @override
+  String get adminNeedVideoTitle => 'Add a title in at least one language.';
+
+  @override
+  String adminLanguageNeedsTitle(String language) {
+    return '$language: add a title, or clear the description.';
+  }
+
+  @override
+  String get adminNeedArabicName => 'The Arabic name is required.';
+
+  @override
+  String get adminInvalidPrice =>
+      'Enter a price in shekels, for example 249 or 249.90.';
+
+  @override
+  String get adminInvalidVideoUrl => 'The video link must start with https://';
+
+  @override
+  String get adminInvalidDuration =>
+      'Enter the length as minutes:seconds, for example 4:35.';
+
+  @override
+  String get adminDurationUndetected =>
+      'Couldn’t read the video’s length. Check the link, or enter the length as minutes:seconds.';
+
+  @override
+  String get adminCheckingVideo => 'Reading the video…';
+
+  @override
+  String get adminInvalidQuantity =>
+      'Enter a whole number, for example 12 or -3.';
+
+  @override
+  String get adminNeedSku => 'A stock code is required.';
+
+  @override
+  String get adminSizes => 'Sizes and stock';
+
+  @override
+  String get adminNoSizes =>
+      'No sizes yet. Add one before putting the product on sale.';
+
+  @override
+  String get adminSaveProductFirst =>
+      'Save the product first, then add its sizes.';
+
+  @override
+  String get adminAddSize => 'Add size';
+
+  @override
+  String get adminEditSize => 'Edit size';
+
+  @override
+  String get adminFieldSize => 'Size (e.g. M or 42; empty for one size)';
+
+  @override
+  String get adminOneSize => 'One size';
+
+  @override
+  String get adminFieldSku => 'Stock code';
+
+  @override
+  String get adminFieldOpeningStock => 'Opening stock';
+
+  @override
+  String get adminSizeOnSale => 'Available to buy';
+
+  @override
+  String adminVariantLine(String price, int available, int reserved) {
+    return '$price · $available available · $reserved reserved';
+  }
+
+  @override
+  String adminProductLine(String price, int available) {
+    return '$price · $available available';
+  }
+
+  @override
+  String get adminSoldOut => 'Sold out';
+
+  @override
+  String get adminLowStock => 'Low stock';
+
+  @override
+  String get adminMoveStock => 'Update stock';
+
+  @override
+  String get adminStockReason => 'Reason';
+
+  @override
+  String get adminStockReceived => 'Received';
+
+  @override
+  String get adminStockAdjustment => 'Counted / corrected';
+
+  @override
+  String get adminStockReturned => 'Returned';
+
+  @override
+  String get adminStockChange => 'Change (+12 added, -3 removed)';
+
+  @override
+  String get adminStockNote => 'Note (optional)';
+
+  @override
+  String adminOnHand(int count) {
+    return 'On hand: $count';
+  }
+
+  @override
+  String get adminEmptyNews => 'No articles yet. Tap + to write the first one.';
+
+  @override
+  String get adminEmptyShop => 'No products yet. Tap + to add the first one.';
+
+  @override
+  String get adminEmptyVideos => 'No videos yet. Tap + to add the first one.';
+
+  @override
+  String get adminUntitled => 'Untitled';
+
+  @override
+  String adminLanguageNeedsName(String language) {
+    return '$language: add a name, or clear the description.';
+  }
+
+  @override
+  String get adminJuniorSubtitle => 'Stories and photos for our youngest fans';
+
+  @override
+  String get adminNewJuniorStory => 'New Junior story';
+
+  @override
+  String get adminEmptyJunior =>
+      'No Junior stories yet. Tap + to write the first one.';
+
+  @override
+  String get adminFanPageSubtitle =>
+      'Club posts with photos, pinned to the top if you like';
+
+  @override
+  String get adminNewPost => 'New post';
+
+  @override
+  String get adminEditPost => 'Edit post';
+
+  @override
+  String get adminEmptyFanPosts =>
+      'No club posts yet. Tap + to write the first one.';
+
+  @override
+  String get adminFieldPostText => 'What do you want to tell the fans?';
+
+  @override
+  String get adminPinPost => 'Pin to the top';
+
+  @override
+  String get adminPinPostHint =>
+      'Pinned posts stay above everything else on the Fan Page.';
+
+  @override
+  String get adminPinnedLabel => 'Pinned';
+
+  @override
+  String get adminFanPageClosed =>
+      'The Fan Page is closed to fans for now. Your posts are kept and appear the moment it opens — switch it on in the web admin under Flags.';
+
+  @override
+  String get adminFanPageOpen =>
+      'The Fan Page is open: fans see these posts now.';
+
+  @override
+  String get adminPostNeedsText => 'Write something first.';
+
+  @override
+  String get adminPosted => 'Posted';
+
+  @override
+  String get adminDeletePostTitle => 'Delete this post?';
+
+  @override
+  String get adminDeletePostBody =>
+      'It disappears from the Fan Page with its likes and comments, and can’t be restored.';
+
+  @override
+  String adminPostStats(int likes, int comments) {
+    return 'Likes: $likes · Comments: $comments';
+  }
+
+  @override
+  String get adminStatusLive => 'Live';
+
+  @override
+  String get adminStatusHidden => 'Hidden';
+
+  @override
+  String get adminPostHiddenNote =>
+      'A moderator hid this post, so fans can’t see it.';
+
+  @override
+  String get adminDeleteArticleTitle => 'Delete this article?';
+
+  @override
+  String get adminDeleteJuniorTitle => 'Delete this Junior story?';
+
+  @override
+  String get adminDeleteArticleBody =>
+      'It disappears from the app straight away. This can’t be undone.';
+
+  @override
+  String get adminDeleteProductTitle => 'Delete this product?';
+
+  @override
+  String get adminDeleteProductBody =>
+      'It’s removed from the shop and from this list. Past orders keep their details.';
+
+  @override
+  String get adminDeleted => 'Deleted';
 }

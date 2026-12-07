@@ -5,6 +5,23 @@ import { uuidv7 } from '@/shared/database/uuid';
 import { AppError } from '@/shared/errors/error-codes';
 import { resolveTranslation } from '../content/locale';
 
+/**
+ * Whether a size can be bought at all, before stock is asked. The same rule as checkout:
+ * the size on sale, its product on sale, and the product not deleted. A product taken off
+ * sale or deleted after it went into a basket stays visible there, at nothing available,
+ * rather than vanishing from under the supporter.
+ */
+function buyable(variant: {
+  isActive: boolean;
+  product: { status: string; deletedAt: Date | null };
+}): boolean {
+  return (
+    variant.isActive &&
+    variant.product.status === 'active' &&
+    variant.product.deletedAt === null
+  );
+}
+
 export interface CartLine {
   variantId: string;
   productSlug: string;
@@ -85,9 +102,9 @@ export class CartService {
 
     const variant = await this.prisma.productVariant.findUnique({
       where: { id: variantId },
-      include: { product: { select: { status: true } } },
+      include: { product: { select: { status: true, deletedAt: true } } },
     });
-    if (!variant || !variant.isActive || variant.product.status !== 'active') {
+    if (!variant || !buyable(variant)) {
       throw AppError.notFound('Product');
     }
 
@@ -130,8 +147,12 @@ export class CartService {
     } else {
       const variant = await this.prisma.productVariant.findUnique({
         where: { id: variantId },
+        include: { product: { select: { status: true, deletedAt: true } } },
       });
       if (!variant) throw AppError.notFound('Product');
+      if (!buyable(variant)) {
+        throw AppError.conflict('That item is no longer on sale. Remove it from your basket.');
+      }
       const available = variant.onHand - variant.reserved;
       if (quantity > available) {
         throw AppError.conflict(
@@ -175,8 +196,10 @@ export class CartService {
 
     const variants = await this.prisma.productVariant.findMany({
       where: { id: { in: guest.items.map((i) => i.variantId) } },
+      include: { product: { select: { status: true, deletedAt: true } } },
     });
-    const stock = new Map(variants.map((v) => [v.id, v.onHand - v.reserved]));
+    // Something no longer on sale counts as none in stock, so the clamp below drops it.
+    const stock = new Map(variants.map((v) => [v.id, buyable(v) ? v.onHand - v.reserved : 0]));
 
     await this.prisma.$transaction(async (tx) => {
       for (const item of guest.items) {
@@ -226,7 +249,9 @@ export class CartService {
     });
 
     const lines: CartLine[] = items.map((item) => {
-      const available = item.variant.onHand - item.variant.reserved;
+      const available = buyable(item.variant)
+        ? item.variant.onHand - item.variant.reserved
+        : 0;
       return {
         variantId: item.variantId,
         productSlug: item.variant.product.slug,

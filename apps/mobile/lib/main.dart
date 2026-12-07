@@ -130,6 +130,10 @@ class SakhninApp extends ConsumerWidget {
 /// The splash is the launch intro, laid over whichever screen comes first. It plays while
 /// the session restores and then lands its crest on the shell's header crest, or
 /// crossfades into the sign-in screen, which has none.
+///
+/// A launch that finds no session opens on the home page as a guest, not on the sign-in
+/// form: the club's content comes first, and signing in stays one tap away on the header's
+/// avatar. Signing out of an account still lands on the sign-in screen.
 class _RootScreen extends ConsumerStatefulWidget {
   const _RootScreen();
 
@@ -138,7 +142,8 @@ class _RootScreen extends ConsumerStatefulWidget {
 }
 
 class _RootScreenState extends ConsumerState<_RootScreen> {
-  bool _browsingAsGuest = false;
+  /// True from launch, so a supporter with no session lands on the home page.
+  bool _browsingAsGuest = true;
 
   /// On the shell's header crest, so the intro can find where its crest lands.
   final _headerCrest = GlobalKey(debugLabel: 'header crest');
@@ -146,6 +151,12 @@ class _RootScreenState extends ConsumerState<_RootScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(authControllerProvider);
+
+    // Once signed in, a later sign-out goes to the sign-in screen, as it always has; only
+    // a launch with no session skips it.
+    ref.listen(authControllerProvider, (_, next) {
+      if (next is AuthSignedIn) _browsingAsGuest = false;
+    });
 
     final screen = switch (state) {
       AuthUnknown() => const _Splash(),

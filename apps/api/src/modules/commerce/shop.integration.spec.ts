@@ -1,3 +1,4 @@
+import 'reflect-metadata';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 
@@ -6,11 +7,17 @@ import { CartService } from './cart.service';
 import { CatalogueService } from './catalogue.service';
 import { ShopCheckoutService } from './shop-checkout.service';
 import { AdminShopService } from './admin-shop.service';
-import type { MediaService } from '@/modules/media/media.service';
+import { MediaService } from '@/modules/media/media.service';
+import type { StorageService } from '@/modules/media/storage.service';
 import type { PrismaService } from '@/shared/database/prisma.service';
 import type { MembershipService } from '@/modules/membership/membership.service';
 import { NO_MEMBERSHIP } from '@/modules/membership/benefits';
 import type { AuditService } from '@/shared/audit/audit.service';
+import { PERMISSIONS_KEY } from '@/shared/authz/authz.decorators';
+import { PERMISSIONS, ROLE_DEFINITIONS } from '@/shared/authz/permissions';
+import { CheckoutService } from '@/modules/ticketing/checkout.service';
+import type { InventoryService } from '@/modules/ticketing/inventory.service';
+import { AdminShopController } from './admin-shop.controller';
 
 /**
  * A stub membership service. These suites are about the behaviour under test, not about
@@ -35,12 +42,22 @@ const db = prisma as unknown as PrismaService;
 
 const carts = () => new CartService(db);
 const checkout = () => new ShopCheckoutService(db, carts(), audit, noMembership);
-const admin = () => new AdminShopService(db, audit);
+/**
+ * The real media service, over storage that only signs. Whether a picture may be attached is
+ * a database question, so it is asked of the database; signing a URL needs a bucket, and what
+ * the URL looks like is not what these tests are about.
+ */
+const storage = {
+  signedDownloadUrl: (key: string) => Promise.resolve(`https://storage.test/${key}`),
+} as unknown as StorageService;
+const media = new MediaService(db, storage, audit);
+const admin = () => new AdminShopService(db, audit, media);
 
 const users: string[] = [];
 const products: string[] = [];
 const coupons: string[] = [];
 const orders: string[] = [];
+const assets: string[] = [];
 
 /**
  * Probe data is **neutralised, not deleted** — the same rule the audit log already forced on
@@ -99,10 +116,14 @@ afterAll(async () => {
     await prisma.product.deleteMany({
       where: { id: { in: products.filter((id) => !keep.has(id)) } },
     });
+    // Deleted as well as archived, so a kept probe leaves the admin list too.
     await prisma.product.updateMany({
       where: { id: { in: [...keep] } },
-      data: { status: 'archived' },
+      data: { status: 'archived', deletedAt: new Date() },
     });
+  }
+  if (assets.length) {
+    await prisma.mediaAsset.deleteMany({ where: { id: { in: assets } } });
   }
   if (coupons.length) {
     await prisma.couponRedemption.deleteMany({ where: { couponId: { in: coupons } } });
@@ -627,5 +648,360 @@ describe('the shop window', () => {
     const catalogue = new CatalogueService(db, undefined as unknown as MediaService);
     const view = await catalogue.bySlug(`probe-sizes-${productId.slice(0, 8)}`, 'ar');
     expect(view.variants.map((v) => v.size)).toEqual(['S', 'M', 'L', 'XL']);
+  });
+});
+
+async function picture(status: 'ready' | 'pending' = 'ready'): Promise<string> {
+  const id = randomUUID();
+  await prisma.mediaAsset.create({
+    data: {
+      id,
+      storageKey: `probe/shop-${id}.jpg`,
+      status,
+      declaredMimeType: 'image/jpeg',
+      altTextAr: 'صورة القميص',
+    },
+  });
+  assets.push(id);
+  return id;
+}
+
+async function draftProduct(): Promise<string> {
+  const slug = `probe-edit-${randomUUID().slice(0, 8)}`;
+  const { id } = await admin().create(
+    {
+      slug,
+      nameAr: 'قميص قديم',
+      nameHe: 'חולצה ישנה',
+      nameEn: 'Old shirt',
+      descriptionAr: 'وصف قديم',
+      descriptionEn: 'Old description',
+      fromPriceMinor: 10_000,
+      imageAssetId: await picture(),
+    },
+    randomUUID(),
+  );
+  products.push(id);
+  return id;
+}
+
+const row = async (id: string) => {
+  const found = (await admin().list()).find((p) => p.id === id);
+  if (!found) throw new Error(`product ${id} missing from the admin list`);
+  return found;
+};
+
+describe('editing a product', () => {
+  it('lists every language and the picture, so a form opens holding what is there', async () => {
+    const id = await draftProduct();
+
+    expect(await row(id)).toMatchObject({
+      name: 'قميص قديم',
+      nameAr: 'قميص قديم',
+      nameHe: 'חולצה ישנה',
+      nameEn: 'Old shirt',
+      descriptionAr: 'وصف قديم',
+      descriptionHe: null,
+      descriptionEn: 'Old description',
+      image: {
+        url: expect.stringMatching(/^https:\/\/storage\.test\//),
+        altText: 'صورة القميص',
+      },
+    });
+  });
+
+  it('replaces the words, price and picture as a whole, clearing what was left out', async () => {
+    const id = await draftProduct();
+    const replacement = await picture();
+
+    await admin().update(
+      id,
+      {
+        nameAr: 'قميص جديد',
+        nameHe: '   ',
+        nameEn: 'New shirt',
+        descriptionEn: 'Fresh',
+        fromPriceMinor: 12_900,
+        imageAssetId: replacement,
+      },
+      randomUUID(),
+    );
+
+    const after = await row(id);
+    expect(after).toMatchObject({
+      nameAr: 'قميص جديد',
+      nameHe: null, // blanked, so the Hebrew row is gone rather than kept
+      nameEn: 'New shirt',
+      descriptionAr: null, // left out, so cleared
+      descriptionEn: 'Fresh',
+      fromPriceMinor: 12_900,
+      image: { id: replacement },
+    });
+    expect(
+      await prisma.productTranslation.count({ where: { productId: id, locale: 'he' } }),
+    ).toBe(0);
+
+    await admin().update(id, { nameAr: 'قميص جديد', fromPriceMinor: 12_900 }, randomUUID());
+    expect((await row(id)).image).toBeNull();
+  });
+
+  it('refuses a picture that has not been confirmed, and changes nothing', async () => {
+    const id = await draftProduct();
+    const before = await row(id);
+
+    await expect(
+      admin().update(
+        id,
+        { nameAr: 'قميص جديد', fromPriceMinor: 1, imageAssetId: await picture('pending') },
+        randomUUID(),
+      ),
+    ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
+    expect(await row(id)).toMatchObject({ nameAr: before.nameAr, fromPriceMinor: 10_000 });
+  });
+
+  it('refuses a description in a language with no name, rather than dropping it', async () => {
+    const id = await draftProduct();
+
+    await expect(
+      admin().update(
+        id,
+        { nameAr: 'قميص', descriptionHe: 'תיאור', fromPriceMinor: 1 },
+        randomUUID(),
+      ),
+    ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
+  });
+
+  it('answers an unknown product with not-found', async () => {
+    await expect(
+      admin().update(randomUUID(), { nameAr: 'قميص', fromPriceMinor: 1 }, randomUUID()),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+});
+
+describe('editing a size', () => {
+  it('changes the price and label without touching stock', async () => {
+    const { variantId } = await shirt(7, 24_900);
+
+    await admin().updateVariant(variantId, { priceMinor: 19_900, size: 'XL' }, randomUUID());
+
+    const variant = await prisma.productVariant.findUniqueOrThrow({
+      where: { id: variantId },
+    });
+    expect(variant).toMatchObject({
+      priceMinor: 19_900,
+      size: 'XL',
+      onHand: 7,
+      isActive: true,
+    });
+    expect(await prisma.inventoryMovement.count({ where: { variantId } })).toBe(0);
+  });
+
+  it('will not take the last size of a product on sale off sale', async () => {
+    const { variantId } = await shirt(3);
+
+    await expect(
+      admin().updateVariant(variantId, { isActive: false }, randomUUID()),
+    ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
+  });
+
+  it('refuses an empty change', async () => {
+    const { variantId } = await shirt(3);
+
+    await expect(admin().updateVariant(variantId, {}, randomUUID())).rejects.toMatchObject({
+      code: 'VALIDATION_ERROR',
+    });
+  });
+});
+
+describe('who may delete a product', () => {
+  it('the route asks for product.manage', () => {
+    const method = Object.getOwnPropertyDescriptor(AdminShopController.prototype, 'remove')
+      ?.value as object;
+    expect(Reflect.getMetadata(PERMISSIONS_KEY, method)).toEqual([PERMISSIONS.PRODUCT_MANAGE]);
+  });
+
+  it('the shop team may; a content editor is refused (403)', () => {
+    const holds = (role: string) =>
+      ROLE_DEFINITIONS.find((r) => r.key === role)?.permissions.includes(
+        PERMISSIONS.PRODUCT_MANAGE,
+      );
+
+    expect(holds('store_manager')).toBe(true);
+    expect(holds('club_admin')).toBe(true);
+    expect(holds('super_admin')).toBe(true);
+    expect(holds('content_editor')).toBe(false);
+  });
+});
+
+describe('deleting a product', () => {
+  const recorded: { action: string; entityId?: string }[] = [];
+  const watched = () =>
+    new AdminShopService(
+      db,
+      {
+        record: (entry: { action: string; entityId?: string }) => {
+          recorded.push(entry);
+          return Promise.resolve();
+        },
+      } as unknown as AuditService,
+      media,
+    );
+  const catalogue = () => new CatalogueService(db, media);
+
+  async function onSale(
+    stock = 10,
+  ): Promise<{ productId: string; variantId: string; slug: string }> {
+    const { variantId } = await shirt(stock);
+    const variant = await prisma.productVariant.findUniqueOrThrow({
+      where: { id: variantId },
+      include: { product: { select: { id: true, slug: true } } },
+    });
+    return { productId: variant.product.id, variantId, slug: variant.product.slug };
+  }
+
+  it('is in the shop and the admin list before it is deleted, so the checks are not vacuous', async () => {
+    const { productId, slug } = await onSale();
+
+    expect((await admin().list()).some((p) => p.id === productId)).toBe(true);
+    expect((await catalogue().list('ar')).some((p) => p.slug === slug)).toBe(true);
+    await expect(catalogue().bySlug(slug, 'ar')).resolves.toMatchObject({ slug });
+  });
+
+  it('leaves the admin list and the shop window, archived in the same write', async () => {
+    const { productId, slug } = await onSale();
+
+    await expect(watched().remove(productId, randomUUID())).resolves.toEqual({ ok: true });
+
+    expect((await admin().list()).some((p) => p.id === productId)).toBe(false);
+    expect((await catalogue().list('ar')).some((p) => p.slug === slug)).toBe(false);
+    await expect(catalogue().bySlug(slug, 'ar')).rejects.toMatchObject({ code: 'NOT_FOUND' });
+
+    const row = await prisma.product.findUniqueOrThrow({ where: { id: productId } });
+    expect(row.status).toBe('archived');
+    expect(row.deletedAt).toBeInstanceOf(Date);
+  });
+
+  it('answers every product, size and stock route with not-found', async () => {
+    const { productId, variantId } = await onSale();
+    const actor = randomUUID();
+    await admin().remove(productId, actor);
+
+    await expect(
+      admin().update(productId, { nameAr: 'قميص', fromPriceMinor: 1 }, actor),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(admin().setStatus(productId, 'active', actor)).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
+    await expect(
+      admin().addVariant(
+        productId,
+        { sku: `PROBE-${randomUUID().slice(0, 8)}`, priceMinor: 1, openingStock: 0 },
+        actor,
+      ),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(
+      admin().updateVariant(variantId, { priceMinor: 1 }, actor),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(
+      admin().moveStock(variantId, 1, 'received', undefined, actor),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+  it('cannot be added to a basket', async () => {
+    const user = await shopper();
+    const { productId, variantId } = await onSale();
+    await admin().remove(productId, randomUUID());
+
+    await expect(cart.add({ userId: user }, variantId, 1, 'ar')).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
+  });
+
+  it('cannot be bought from a basket that already held it', async () => {
+    // The basket outlived the shop window. It shows the line at nothing available, and
+    // checkout refuses it by name rather than selling something the club withdrew.
+    const user = await shopper();
+    const { productId, variantId } = await onSale();
+    await cart.add({ userId: user }, variantId, 1, 'ar');
+    await admin().remove(productId, randomUUID());
+
+    const view = await cart.view({ userId: user }, 'ar');
+    expect(view.lines[0]).toMatchObject({ variantId, available: 0 });
+    expect(view.needsAttention).toBe(true);
+
+    await expect(checkout().checkout(user, key(), undefined, 'ar')).rejects.toThrow(
+      /no longer on sale/i,
+    );
+    const variant = await prisma.productVariant.findUniqueOrThrow({
+      where: { id: variantId },
+    });
+    expect(variant.reserved).toBe(0);
+  });
+
+  it('is dropped, not carried over, when a guest basket merges', async () => {
+    const user = await shopper();
+    const { productId, variantId } = await onSale();
+    const guestToken = randomUUID();
+    await cart.add({ guestToken }, variantId, 1, 'ar');
+    await admin().remove(productId, randomUUID());
+
+    const view = await cart.merge(guestToken, user, 'ar');
+
+    expect(view.lines.some((l) => l.variantId === variantId)).toBe(false);
+  });
+
+  it('leaves an order that contains it readable, at the counter and to the supporter', async () => {
+    const user = await shopper();
+    const { productId, variantId, slug } = await onSale();
+    await cart.add({ userId: user }, variantId, 2, 'ar');
+    const order = remember(await checkout().checkout(user, key(), undefined, 'ar'));
+    // As if the payment had landed: the state the pickup counter lists. Set directly, so no
+    // stock moves and the order can still be cleaned up.
+    await prisma.order.update({
+      where: { id: order.orderId },
+      data: { status: 'paid', fulfilmentStatus: 'awaiting_pickup' },
+    });
+
+    await admin().remove(productId, randomUUID());
+
+    const queued = (await admin().pickupQueue()).find((o) => o.id === order.orderId);
+    expect(queued?.lines).toEqual([
+      expect.objectContaining({ productSlug: slug, size: 'M', quantity: 2 }),
+    ]);
+
+    const tickets = new CheckoutService(
+      db,
+      undefined as unknown as InventoryService,
+      audit,
+      noMembership,
+    );
+    await expect(tickets.describe(order.orderId)).resolves.toMatchObject({
+      orderId: order.orderId,
+      totalMinor: order.totalMinor,
+    });
+    const item = await prisma.orderItem.findFirstOrThrow({
+      where: { orderId: order.orderId },
+    });
+    expect(item.productVariantId).toBe(variantId);
+  });
+
+  it('answers a second delete with not-found, and records only the first', async () => {
+    const { productId } = await onSale();
+    const actor = randomUUID();
+
+    await watched().remove(productId, actor);
+    await expect(watched().remove(productId, actor)).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
+
+    expect(
+      recorded.filter((e) => e.action === 'product.delete' && e.entityId === productId),
+    ).toHaveLength(1);
+  });
+
+  it('answers an unknown product with not-found', async () => {
+    await expect(admin().remove(randomUUID(), randomUUID())).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
   });
 });

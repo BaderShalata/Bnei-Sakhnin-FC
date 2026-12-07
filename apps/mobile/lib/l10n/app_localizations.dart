@@ -2508,6 +2508,828 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر إكمال تسجيل الدخول باستخدام {provider} الآن. حاول مرة أخرى بعد قليل.'**
   String socialSignInTryAgainShortly(String provider);
+
+  /// The club admin section: only accounts with staff permissions see it.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة النادي'**
+  String get adminTitle;
+
+  /// No description provided for @adminSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدِر ما يراه المشجعون في التطبيق.'**
+  String get adminSubtitle;
+
+  /// No description provided for @adminNews.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأخبار'**
+  String get adminNews;
+
+  /// No description provided for @adminNewsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب المقالات وعدّلها وانشرها'**
+  String get adminNewsSubtitle;
+
+  /// No description provided for @adminShop.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتجر'**
+  String get adminShop;
+
+  /// No description provided for @adminShopSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنتجات والصور والمقاسات والمخزون'**
+  String get adminShopSubtitle;
+
+  /// No description provided for @adminVideos.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفيديوهات'**
+  String get adminVideos;
+
+  /// No description provided for @adminVideosSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف فيديوهات النادي وانشرها'**
+  String get adminVideosSubtitle;
+
+  /// No description provided for @adminMoreOnWeb.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُدار المباريات والتذاكر والاستطلاعات والإشراف من لوحة الإدارة على الويب.'**
+  String get adminMoreOnWeb;
+
+  /// No description provided for @adminNewArticle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقال جديد'**
+  String get adminNewArticle;
+
+  /// No description provided for @adminEditArticle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل المقال'**
+  String get adminEditArticle;
+
+  /// No description provided for @adminNewProduct.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتج جديد'**
+  String get adminNewProduct;
+
+  /// No description provided for @adminEditProduct.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل المنتج'**
+  String get adminEditProduct;
+
+  /// No description provided for @adminNewVideo.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيديو جديد'**
+  String get adminNewVideo;
+
+  /// No description provided for @adminEditVideo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الفيديو'**
+  String get adminEditVideo;
+
+  /// No description provided for @adminStatusDraft.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسودة'**
+  String get adminStatusDraft;
+
+  /// No description provided for @adminStatusScheduled.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجدول'**
+  String get adminStatusScheduled;
+
+  /// No description provided for @adminStatusPublished.
+  ///
+  /// In ar, this message translates to:
+  /// **'منشور'**
+  String get adminStatusPublished;
+
+  /// No description provided for @adminStatusArchived.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤرشف'**
+  String get adminStatusArchived;
+
+  /// No description provided for @adminStatusOnSale.
+  ///
+  /// In ar, this message translates to:
+  /// **'معروض للبيع'**
+  String get adminStatusOnSale;
+
+  /// No description provided for @adminLanguageArabic.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربية'**
+  String get adminLanguageArabic;
+
+  /// No description provided for @adminLanguageHebrew.
+  ///
+  /// In ar, this message translates to:
+  /// **'العبرية'**
+  String get adminLanguageHebrew;
+
+  /// No description provided for @adminLanguageEnglish.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإنجليزية'**
+  String get adminLanguageEnglish;
+
+  /// No description provided for @adminFieldTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get adminFieldTitle;
+
+  /// No description provided for @adminFieldSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملخص (اختياري)'**
+  String get adminFieldSummary;
+
+  /// No description provided for @adminFieldBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص المقال'**
+  String get adminFieldBody;
+
+  /// No description provided for @adminFieldName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get adminFieldName;
+
+  /// No description provided for @adminFieldDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصف (اختياري)'**
+  String get adminFieldDescription;
+
+  /// No description provided for @adminFieldCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصنيف'**
+  String get adminFieldCategory;
+
+  /// No description provided for @adminNoCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون تصنيف'**
+  String get adminNoCategory;
+
+  /// No description provided for @adminFieldFeatured.
+  ///
+  /// In ar, this message translates to:
+  /// **'مميّز'**
+  String get adminFieldFeatured;
+
+  /// No description provided for @adminFeaturedArticleHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يظهر بحجم أكبر في أعلى الأخبار'**
+  String get adminFeaturedArticleHint;
+
+  /// No description provided for @adminFeaturedVideoHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يظهر أولاً في الفيديوهات'**
+  String get adminFeaturedVideoHint;
+
+  /// No description provided for @adminFieldPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر (₪)'**
+  String get adminFieldPrice;
+
+  /// No description provided for @adminFieldVideoUrl.
+  ///
+  /// In ar, this message translates to:
+  /// **'رابط الفيديو'**
+  String get adminFieldVideoUrl;
+
+  /// No description provided for @adminVideoUrlHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'رابط https://‎ لملف MP4 أو لبث HLS ‏(.m3u8)'**
+  String get adminVideoUrlHint;
+
+  /// No description provided for @adminFieldDuration.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدة (دقائق:ثوانٍ)'**
+  String get adminFieldDuration;
+
+  /// No description provided for @adminDurationHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتركه فارغاً لقراءته من الفيديو'**
+  String get adminDurationHint;
+
+  /// No description provided for @adminTitlesSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'العناوين والنصوص'**
+  String get adminTitlesSection;
+
+  /// No description provided for @adminTitlesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'املأ لغة واحدة على الأقل. يرى المشجع لغته إن وُجدت، وإلا فالعربية.'**
+  String get adminTitlesHint;
+
+  /// No description provided for @adminPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة'**
+  String get adminPhoto;
+
+  /// No description provided for @adminCoverPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الغلاف'**
+  String get adminCoverPhoto;
+
+  /// No description provided for @adminThumbnail.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة المصغّرة'**
+  String get adminThumbnail;
+
+  /// No description provided for @adminChoosePhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر من المعرض'**
+  String get adminChoosePhoto;
+
+  /// No description provided for @adminTakePhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقط صورة'**
+  String get adminTakePhoto;
+
+  /// No description provided for @adminRemovePhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة الصورة'**
+  String get adminRemovePhoto;
+
+  /// No description provided for @adminPhotoDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'صف الصورة (لقارئات الشاشة)'**
+  String get adminPhotoDescription;
+
+  /// No description provided for @adminPhotoDescriptionHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن تُرك فارغاً، يُستخدم العنوان'**
+  String get adminPhotoDescriptionHint;
+
+  /// No description provided for @adminPhotoUploading.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ رفع الصورة…'**
+  String get adminPhotoUploading;
+
+  /// No description provided for @adminPhotoNeedsDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف عنواناً أو صف الصورة قبل اختيارها.'**
+  String get adminPhotoNeedsDescription;
+
+  /// No description provided for @adminPhotoUnsupported.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيغة الصورة غير مدعومة. استخدم JPEG أو PNG أو WebP.'**
+  String get adminPhotoUnsupported;
+
+  /// No description provided for @adminPhotoTooLarge.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن يكون حجم الصورة أقل من 8 ميغابايت.'**
+  String get adminPhotoTooLarge;
+
+  /// No description provided for @adminPhotoUploadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُرفع الصورة. حاول مرة أخرى.'**
+  String get adminPhotoUploadFailed;
+
+  /// No description provided for @adminPhotoNoAccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الحساب لا يملك صلاحية رفع الصور.'**
+  String get adminPhotoNoAccess;
+
+  /// No description provided for @adminSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get adminSave;
+
+  /// No description provided for @adminSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحفظ'**
+  String get adminSaved;
+
+  /// No description provided for @adminPublish.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشر'**
+  String get adminPublish;
+
+  /// No description provided for @adminPublishedNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النشر — أصبح ظاهراً للمشجعين'**
+  String get adminPublishedNow;
+
+  /// No description provided for @adminUnpublish.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء النشر'**
+  String get adminUnpublish;
+
+  /// No description provided for @adminArchive.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرشفة'**
+  String get adminArchive;
+
+  /// No description provided for @adminDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get adminDelete;
+
+  /// No description provided for @adminPutOnSale.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرضه للبيع'**
+  String get adminPutOnSale;
+
+  /// No description provided for @adminMoveToDraft.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة إلى المسودة'**
+  String get adminMoveToDraft;
+
+  /// No description provided for @adminCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get adminCancel;
+
+  /// No description provided for @adminDeleteVideoTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف هذا الفيديو؟'**
+  String get adminDeleteVideoTitle;
+
+  /// No description provided for @adminDeleteVideoBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيختفي من التطبيق ولا يمكن استعادته.'**
+  String get adminDeleteVideoBody;
+
+  /// No description provided for @adminDiscardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل التغييرات؟'**
+  String get adminDiscardTitle;
+
+  /// No description provided for @adminDiscardBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُحفظ تغييراتك.'**
+  String get adminDiscardBody;
+
+  /// No description provided for @adminDiscard.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل'**
+  String get adminDiscard;
+
+  /// No description provided for @adminKeepEditing.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة التعديل'**
+  String get adminKeepEditing;
+
+  /// No description provided for @adminStatusLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالة: {status}'**
+  String adminStatusLabel(String status);
+
+  /// No description provided for @adminNeedOneLanguage.
+  ///
+  /// In ar, this message translates to:
+  /// **'املأ العنوان والنص بلغة واحدة على الأقل.'**
+  String get adminNeedOneLanguage;
+
+  /// No description provided for @adminLanguageIncomplete.
+  ///
+  /// In ar, this message translates to:
+  /// **'{language}: املأ العنوان والنص معاً، أو اتركهما فارغين.'**
+  String adminLanguageIncomplete(String language);
+
+  /// No description provided for @adminNeedVideoTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف عنواناً بلغة واحدة على الأقل.'**
+  String get adminNeedVideoTitle;
+
+  /// No description provided for @adminLanguageNeedsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'{language}: أضف عنواناً أو امسح الوصف.'**
+  String adminLanguageNeedsTitle(String language);
+
+  /// No description provided for @adminNeedArabicName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم بالعربية مطلوب.'**
+  String get adminNeedArabicName;
+
+  /// No description provided for @adminInvalidPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل السعر بالشيكل، مثلاً 249 أو 249.90.'**
+  String get adminInvalidPrice;
+
+  /// No description provided for @adminInvalidVideoUrl.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن يبدأ رابط الفيديو بـ https://'**
+  String get adminInvalidVideoUrl;
+
+  /// No description provided for @adminInvalidDuration.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل المدة بصيغة دقائق:ثوانٍ، مثلاً 4:35.'**
+  String get adminInvalidDuration;
+
+  /// No description provided for @adminDurationUndetected.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت قراءة مدة الفيديو. تحقق من الرابط أو أدخل المدة بصيغة دقائق:ثوانٍ.'**
+  String get adminDurationUndetected;
+
+  /// No description provided for @adminCheckingVideo.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ قراءة الفيديو…'**
+  String get adminCheckingVideo;
+
+  /// No description provided for @adminInvalidQuantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل عدداً صحيحاً، مثلاً 12 أو ‎-3.'**
+  String get adminInvalidQuantity;
+
+  /// No description provided for @adminNeedSku.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز المخزون مطلوب.'**
+  String get adminNeedSku;
+
+  /// No description provided for @adminSizes.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقاسات والمخزون'**
+  String get adminSizes;
+
+  /// No description provided for @adminNoSizes.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مقاسات بعد. أضف مقاساً قبل عرض المنتج للبيع.'**
+  String get adminNoSizes;
+
+  /// No description provided for @adminSaveProductFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ المنتج أولاً، ثم أضف مقاساته.'**
+  String get adminSaveProductFirst;
+
+  /// No description provided for @adminAddSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مقاس'**
+  String get adminAddSize;
+
+  /// No description provided for @adminEditSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل المقاس'**
+  String get adminEditSize;
+
+  /// No description provided for @adminFieldSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقاس (مثلاً M أو 42؛ فارغ لمقاس واحد)'**
+  String get adminFieldSize;
+
+  /// No description provided for @adminOneSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقاس واحد'**
+  String get adminOneSize;
+
+  /// No description provided for @adminFieldSku.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز المخزون'**
+  String get adminFieldSku;
+
+  /// No description provided for @adminFieldOpeningStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزون الأوّلي'**
+  String get adminFieldOpeningStock;
+
+  /// No description provided for @adminSizeOnSale.
+  ///
+  /// In ar, this message translates to:
+  /// **'متاح للشراء'**
+  String get adminSizeOnSale;
+
+  /// No description provided for @adminVariantLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{price} · {available} متاح · {reserved} محجوز'**
+  String adminVariantLine(String price, int available, int reserved);
+
+  /// No description provided for @adminProductLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{price} · {available} متاح'**
+  String adminProductLine(String price, int available);
+
+  /// No description provided for @adminSoldOut.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفد'**
+  String get adminSoldOut;
+
+  /// No description provided for @adminLowStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخزون منخفض'**
+  String get adminLowStock;
+
+  /// No description provided for @adminMoveStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث المخزون'**
+  String get adminMoveStock;
+
+  /// No description provided for @adminStockReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبب'**
+  String get adminStockReason;
+
+  /// No description provided for @adminStockReceived.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلام بضاعة'**
+  String get adminStockReceived;
+
+  /// No description provided for @adminStockAdjustment.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرد / تصحيح'**
+  String get adminStockAdjustment;
+
+  /// No description provided for @adminStockReturned.
+  ///
+  /// In ar, this message translates to:
+  /// **'مُرتجع'**
+  String get adminStockReturned;
+
+  /// No description provided for @adminStockChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'التغيير (‎+12 إضافة، ‎-3 خصم)'**
+  String get adminStockChange;
+
+  /// No description provided for @adminStockNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة (اختياري)'**
+  String get adminStockNote;
+
+  /// No description provided for @adminOnHand.
+  ///
+  /// In ar, this message translates to:
+  /// **'في المخزن: {count}'**
+  String adminOnHand(int count);
+
+  /// No description provided for @adminEmptyNews.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مقالات بعد. اضغط + لكتابة أول مقال.'**
+  String get adminEmptyNews;
+
+  /// No description provided for @adminEmptyShop.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد منتجات بعد. اضغط + لإضافة أول منتج.'**
+  String get adminEmptyShop;
+
+  /// No description provided for @adminEmptyVideos.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد فيديوهات بعد. اضغط + لإضافة أول فيديو.'**
+  String get adminEmptyVideos;
+
+  /// No description provided for @adminUntitled.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون عنوان'**
+  String get adminUntitled;
+
+  /// No description provided for @adminLanguageNeedsName.
+  ///
+  /// In ar, this message translates to:
+  /// **'{language}: أضف اسماً أو امسح الوصف.'**
+  String adminLanguageNeedsName(String language);
+
+  /// No description provided for @adminJuniorSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قصص وصور لأصغر مشجعينا'**
+  String get adminJuniorSubtitle;
+
+  /// No description provided for @adminNewJuniorStory.
+  ///
+  /// In ar, this message translates to:
+  /// **'قصة جونيور جديدة'**
+  String get adminNewJuniorStory;
+
+  /// No description provided for @adminEmptyJunior.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد قصص جونيور بعد. اضغط + لكتابة الأولى.'**
+  String get adminEmptyJunior;
+
+  /// No description provided for @adminFanPageSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'منشورات النادي مع الصور، ويمكن تثبيتها في الأعلى'**
+  String get adminFanPageSubtitle;
+
+  /// No description provided for @adminNewPost.
+  ///
+  /// In ar, this message translates to:
+  /// **'منشور جديد'**
+  String get adminNewPost;
+
+  /// No description provided for @adminEditPost.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل المنشور'**
+  String get adminEditPost;
+
+  /// No description provided for @adminEmptyFanPosts.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد منشورات للنادي بعد. اضغط + لكتابة الأول.'**
+  String get adminEmptyFanPosts;
+
+  /// No description provided for @adminFieldPostText.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماذا تريد أن تقول للجماهير؟'**
+  String get adminFieldPostText;
+
+  /// No description provided for @adminPinPost.
+  ///
+  /// In ar, this message translates to:
+  /// **'تثبيت في الأعلى'**
+  String get adminPinPost;
+
+  /// No description provided for @adminPinPostHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنشورات المثبتة تبقى فوق كل شيء آخر في صفحة الجماهير.'**
+  String get adminPinPostHint;
+
+  /// No description provided for @adminPinnedLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثبّت'**
+  String get adminPinnedLabel;
+
+  /// No description provided for @adminFanPageClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة الجماهير مغلقة أمام المشجعين حالياً. تُحفظ منشوراتك وتظهر فور فتحها — افتحها من لوحة الإدارة على الويب، قسم Flags.'**
+  String get adminFanPageClosed;
+
+  /// No description provided for @adminFanPageOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة الجماهير مفتوحة: المشجعون يرون هذه المنشورات الآن.'**
+  String get adminFanPageOpen;
+
+  /// No description provided for @adminPostNeedsText.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب شيئاً أولاً.'**
+  String get adminPostNeedsText;
+
+  /// No description provided for @adminPosted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النشر'**
+  String get adminPosted;
+
+  /// No description provided for @adminDeletePostTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف هذا المنشور؟'**
+  String get adminDeletePostTitle;
+
+  /// No description provided for @adminDeletePostBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيختفي من صفحة الجماهير مع إعجاباته وتعليقاته، ولا يمكن استعادته.'**
+  String get adminDeletePostBody;
+
+  /// No description provided for @adminPostStats.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعجابات: {likes} · تعليقات: {comments}'**
+  String adminPostStats(int likes, int comments);
+
+  /// No description provided for @adminStatusLive.
+  ///
+  /// In ar, this message translates to:
+  /// **'منشور'**
+  String get adminStatusLive;
+
+  /// No description provided for @adminStatusHidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخفي'**
+  String get adminStatusHidden;
+
+  /// No description provided for @adminPostHiddenNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخفى أحد المشرفين هذا المنشور، لذلك لا يراه المشجعون.'**
+  String get adminPostHiddenNote;
+
+  /// No description provided for @adminDeleteArticleTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف هذا الخبر؟'**
+  String get adminDeleteArticleTitle;
+
+  /// No description provided for @adminDeleteJuniorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف قصة الجونيور هذه؟'**
+  String get adminDeleteJuniorTitle;
+
+  /// No description provided for @adminDeleteArticleBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيختفي من التطبيق فوراً، ولا يمكن التراجع عن ذلك.'**
+  String get adminDeleteArticleBody;
+
+  /// No description provided for @adminDeleteProductTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف هذا المنتج؟'**
+  String get adminDeleteProductTitle;
+
+  /// No description provided for @adminDeleteProductBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُزال من المتجر ومن هذه القائمة. الطلبات السابقة تحتفظ بتفاصيلها.'**
+  String get adminDeleteProductBody;
+
+  /// No description provided for @adminDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحذف'**
+  String get adminDeleted;
 }
 
 class _AppLocalizationsDelegate

@@ -1,5 +1,5 @@
 import { Controller, Get, Headers, Param, Query } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOkResponse, ApiOperation, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 import { Type } from 'class-transformer';
 
@@ -9,10 +9,12 @@ import { ArticleDetailDto, ArticlePageDto } from './content.responses';
 import { isLocale, parseAcceptLanguage } from './locale';
 
 class ListArticlesQuery {
+  @ApiPropertyOptional({ enum: ['ar', 'he', 'en'] })
   @IsOptional()
   @IsString()
   locale?: string;
 
+  @ApiPropertyOptional({ minimum: 1, maximum: 50, default: 20 })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
@@ -21,13 +23,30 @@ class ListArticlesQuery {
   @Max(50)
   limit?: number;
 
+  @ApiPropertyOptional({ description: 'The nextCursor of the previous page' })
   @IsOptional()
   @IsString()
   cursor?: string;
 
+  @ApiPropertyOptional({
+    description: 'Only this category, by slug',
+    example: 'sakhnin-junior',
+  })
   @IsOptional()
   @IsString()
   category?: string;
+
+  /**
+   * A category to leave out. The app's main News list passes `sakhnin-junior`, whose
+   * articles have their own page; articles with no category are always kept.
+   */
+  @ApiPropertyOptional({
+    description: 'Leave this category out, by slug. Articles with no category are kept.',
+    example: 'sakhnin-junior',
+  })
+  @IsOptional()
+  @IsString()
+  excludeCategory?: string;
 }
 
 @ApiTags('content')
@@ -66,6 +85,7 @@ export class ContentController {
       limit: query.limit ?? 20,
       ...(query.cursor ? { cursor: query.cursor } : {}),
       ...(query.category ? { categorySlug: query.category } : {}),
+      ...(query.excludeCategory ? { excludeCategorySlug: query.excludeCategory } : {}),
     });
   }
 

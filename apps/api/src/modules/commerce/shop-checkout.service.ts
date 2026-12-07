@@ -147,12 +147,15 @@ export class ShopCheckoutService {
           on_hand: number;
           reserved: number;
           currency: string;
+          buyable: boolean;
         }[]
-      >`SELECT id, price_minor, on_hand, reserved, currency
-        FROM product_variants
-        WHERE id = ANY(${variantIds}::uuid[])
-        ORDER BY id
-        FOR UPDATE`;
+      >`SELECT v.id, v.price_minor, v.on_hand, v.reserved, v.currency,
+               (v.is_active AND p.status = 'active' AND p.deleted_at IS NULL) AS buyable
+        FROM product_variants v
+        JOIN products p ON p.id = v.product_id
+        WHERE v.id = ANY(${variantIds}::uuid[])
+        ORDER BY v.id
+        FOR UPDATE OF v`;
 
       const byId = new Map(locked.map((v) => [v.id, v]));
 
@@ -162,6 +165,19 @@ export class ShopCheckoutService {
       for (const item of cart.items) {
         const variant = byId.get(item.variantId);
         if (!variant) throw AppError.notFound('Product');
+
+        // A basket outlives the shop window: the club can take a product off sale, or delete
+        // it, after a supporter put it in. Adding it is refused, so paying for it is too.
+        if (!variant.buyable) {
+          const label = await tx.productVariant.findUnique({
+            where: { id: item.variantId },
+            select: { sku: true, size: true, product: { select: { slug: true } } },
+          });
+          throw AppError.conflict(
+            `${label?.product.slug ?? 'An item'}${label?.size ? ` (${label.size})` : ''} ` +
+              'is no longer on sale. Remove it from your basket to continue.',
+          );
+        }
 
         const available = variant.on_hand - variant.reserved;
         if (item.quantity > available) {

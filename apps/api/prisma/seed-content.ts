@@ -28,6 +28,9 @@ const CATEGORIES = [
   { slug: 'news', ar: 'أخبار', he: 'חדשות', en: 'News' },
   { slug: 'match-reports', ar: 'تقارير المباريات', he: 'דוחות משחק', en: 'Match reports' },
   { slug: 'club', ar: 'النادي', he: 'המועדון', en: 'Club' },
+  // The Sakhnin Junior page lists this category. A migration also creates it, so it exists
+  // in databases this seed never runs against.
+  { slug: 'sakhnin-junior', ar: 'سخنين جونيور', he: 'סכנין ג׳וניור', en: 'Sakhnin Junior' },
 ];
 
 /** Slugs from the placeholder era, retired the first time this seed runs against them. */

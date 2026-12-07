@@ -41,6 +41,10 @@ dependencies:
   flutter_cache_manager: ^3.5.0
   path_provider: ^2.1.6
 
+  # Club admin only: the photo on an article, a product or a video, from the library or the
+  # camera. Nothing a supporter sees asks for photo access.
+  image_picker: ^1.2.4
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

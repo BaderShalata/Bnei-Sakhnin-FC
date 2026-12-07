@@ -91,6 +91,14 @@ class _FakeApi implements ApiClient {
   }) => _request<T>('PATCH', path, body, authenticated);
 
   @override
+  Future<T> put<T>(
+    String path, {
+    Object? body,
+    bool authenticated = true,
+    Map<String, String>? headers,
+  }) => _request<T>('PUT', path, body, authenticated);
+
+  @override
   Future<T> delete<T>(
     String path, {
     bool authenticated = true,

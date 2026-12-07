@@ -7,6 +7,8 @@ import { ModerationService } from './moderation.service';
 import type { PrismaService } from '@/shared/database/prisma.service';
 import type { AuditService } from '@/shared/audit/audit.service';
 import type { FeatureFlagService } from '@/shared/flags/feature-flag.service';
+import { MediaService } from '../media/media.service';
+import type { StorageService } from '../media/storage.service';
 
 /**
  * The community, against a real database.
@@ -22,7 +24,15 @@ const db = prisma as unknown as PrismaService;
 /** Everything on. The "off" behaviour has its own describe block below. */
 const flagsOn = { isEnabled: () => Promise.resolve(true) } as unknown as FeatureFlagService;
 
-const community = (flags: FeatureFlagService = flagsOn) => new CommunityService(db, flags);
+const media = new MediaService(
+  db,
+  {
+    signedDownloadUrl: (key: string) => Promise.resolve(`https://storage.test/${key}`),
+  } as unknown as StorageService,
+  audit,
+);
+const community = (flags: FeatureFlagService = flagsOn) =>
+  new CommunityService(db, flags, media);
 const moderation = () => new ModerationService(db, audit);
 
 const users: string[] = [];

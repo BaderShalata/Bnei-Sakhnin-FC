@@ -64,7 +64,14 @@ const _heroRadius = BorderRadius.all(Radius.circular(SakhninTokens.radiusXl));
 /// "no connection" is actionable by the supporter, "something went wrong" is not, and
 /// telling them the wrong one wastes their time.
 class NewsFeedScreen extends ConsumerStatefulWidget {
-  const NewsFeedScreen({super.key});
+  const NewsFeedScreen({super.key, this.category, this.empty});
+
+  /// One category's stories instead of the News feed — the Sakhnin Junior page. Such a
+  /// page has no next-match card, and its stories do not repeat the category's name.
+  final String? category;
+
+  /// What an empty page says, in place of "no news yet".
+  final Widget? empty;
 
   @override
   ConsumerState<NewsFeedScreen> createState() => _NewsFeedScreenState();
@@ -114,15 +121,17 @@ class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen>
       });
     }
     final locale = _locale;
-    final next = ref
-        .read(matchesRepositoryProvider)
-        .nextMatch(locale)
-        .then<MatchView?>(
-          (match) => match,
-          onError: (Object error, StackTrace stack) => null,
-        );
+    final next = widget.category != null
+        ? Future<MatchView?>.value()
+        : ref
+              .read(matchesRepositoryProvider)
+              .nextMatch(locale)
+              .then<MatchView?>(
+                (match) => match,
+                onError: (Object error, StackTrace stack) => null,
+              );
     try {
-      final page = await ref.read(newsRepositoryProvider).fetch(locale: locale);
+      final page = await _fetch(locale);
       final match = await next;
       if (!mounted) return;
       setState(() {
@@ -156,6 +165,14 @@ class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen>
     }
   }
 
+  Future<ArticlePage> _fetch(String locale, {String? cursor}) {
+    final news = ref.read(newsRepositoryProvider);
+    final category = widget.category;
+    return category == null
+        ? news.fetch(locale: locale, cursor: cursor)
+        : news.fetchCategory(category, locale: locale, cursor: cursor);
+  }
+
   void _fail(ApiException error) {
     if (!mounted) return;
     setState(() {
@@ -172,9 +189,7 @@ class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen>
 
     setState(() => _loadingMore = true);
     try {
-      final page = await ref
-          .read(newsRepositoryProvider)
-          .fetch(locale: _locale, cursor: _cursor);
+      final page = await _fetch(_locale, cursor: _cursor);
       if (!mounted) return;
       setState(() {
         // Dropped rather than appended if the server hands back a row the list already
@@ -204,7 +219,7 @@ class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    if (_loading) return const _FeedSkeleton();
+    if (_loading) return _FeedSkeleton(withMatch: widget.category == null);
 
     // These keep the full width of the page. They sit in a frame of fixed height, and
     // insetting them narrows the message enough to wrap one more line than the frame holds
@@ -237,10 +252,13 @@ class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen>
           padding: bottom,
           children: [
             ?card,
-            Padding(
-              padding: const EdgeInsetsDirectional.all(SakhninTokens.space4),
-              child: EmptyView(message: l10n.newsEmpty),
-            ),
+            widget.empty ??
+                Padding(
+                  padding: const EdgeInsetsDirectional.all(
+                    SakhninTokens.space4,
+                  ),
+                  child: EmptyView(message: l10n.newsEmpty),
+                ),
           ],
         ),
       );
@@ -248,6 +266,7 @@ class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen>
 
     // The stories after the lead, each a card of its own.
     final stream = _items.length - 1;
+    final showCategory = widget.category == null;
     final itemCount =
         (card == null ? 0 : 1) + 1 + stream + (_cursor != null ? 1 : 0);
 
@@ -271,12 +290,20 @@ class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen>
                 SakhninTokens.space4,
                 0,
               ),
-              child: Entrance(child: _LeadStory(article: _items.first)),
+              child: Entrance(
+                child: _LeadStory(
+                  article: _items.first,
+                  showCategory: showCategory,
+                ),
+              ),
             );
           }
           i--;
           if (i < stream) {
-            final row = _ArticleRow(article: _items[i + 1]);
+            final row = _ArticleRow(
+              article: _items[i + 1],
+              showCategory: showCategory,
+            );
             return _RowSlot(
               first: i == 0,
               child: i + 1 < _staggeredRows
@@ -340,9 +367,10 @@ void _openArticle(BuildContext context, ArticleSummary article) {
 /// club's lit field with a tifo of the horse held up in its corner, which the club asked to
 /// keep for exactly this.
 class _LeadStory extends StatelessWidget {
-  const _LeadStory({required this.article});
+  const _LeadStory({required this.article, required this.showCategory});
 
   final ArticleSummary article;
+  final bool showCategory;
 
   @override
   Widget build(BuildContext context) => Pressable(
@@ -356,7 +384,7 @@ class _LeadStory extends StatelessWidget {
         // A photograph covers the field, sheen and all; with none, the field lights
         // itself.
         sheen: article.coverImage == null,
-        child: _LeadBody(article: article),
+        child: _LeadBody(article: article, showCategory: showCategory),
       ),
     ),
   );
@@ -364,9 +392,10 @@ class _LeadStory extends StatelessWidget {
 
 /// Built inside the field, so its words take the field's white and its muted tint.
 class _LeadBody extends StatelessWidget {
-  const _LeadBody({required this.article});
+  const _LeadBody({required this.article, required this.showCategory});
 
   final ArticleSummary article;
+  final bool showCategory;
 
   /// The scrim toward the stand's black, in two parts. Without it the headline's legibility
   /// depends on whatever is in the picture, which is not something a feed can promise.
@@ -398,7 +427,7 @@ class _LeadBody extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final photo = article.coverImage;
     final details = [
-      ?article.categoryName,
+      if (showCategory) ?article.categoryName,
       if (article.publishedAt != null)
         _relativeDate(context, article.publishedAt!),
     ].join(' · ');
@@ -643,9 +672,10 @@ class _TifoHorse extends StatelessWidget {
 /// beside it and the date and category under the headline — the club's first app's row,
 /// on this app's card, soft-shadowed by day and lifted in tone at night.
 class _ArticleRow extends StatelessWidget {
-  const _ArticleRow({required this.article});
+  const _ArticleRow({required this.article, this.showCategory = true});
 
   final ArticleSummary article;
+  final bool showCategory;
 
   /// The thumbnail for a card whose content is [width] wide: about a third of the line,
   /// four by three, so the headline keeps two thirds of a small phone and the picture still
@@ -662,7 +692,8 @@ class _ArticleRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     final tags = [
-      if (article.categoryName != null) _CategoryChip(article.categoryName!),
+      if (showCategory && article.categoryName != null)
+        _CategoryChip(article.categoryName!),
       if (article.publishedAt != null)
         Text(
           _relativeDate(context, article.publishedAt!),
@@ -838,7 +869,10 @@ class _CategoryChip extends StatelessWidget {
 /// cut into tifo cards where their pictures and words will be. The arrival of real stories
 /// changes what is in the cards and nothing else.
 class _FeedSkeleton extends StatelessWidget {
-  const _FeedSkeleton();
+  const _FeedSkeleton({required this.withMatch});
+
+  /// The countdown card's place, on the News feed only.
+  final bool withMatch;
 
   @override
   Widget build(BuildContext context) {
@@ -855,7 +889,7 @@ class _FeedSkeleton extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const NextMatchCardSkeleton(),
+              if (withMatch) const NextMatchCardSkeleton(),
               const Padding(
                 padding: EdgeInsetsDirectional.fromSTEB(
                   SakhninTokens.space4,

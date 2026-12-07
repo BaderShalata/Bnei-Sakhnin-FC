@@ -19,6 +19,7 @@ import '../../auth/data/auth_controller.dart';
 import '../data/community_models.dart';
 import '../data/community_repository.dart';
 import 'compose_screen.dart';
+import 'post_photo.dart';
 import 'post_screen.dart';
 
 final communityFeedProvider = FutureProvider.autoDispose<CommunityFeed>((
@@ -248,6 +249,10 @@ class _PostRowState extends ConsumerState<_PostRow> {
                     ),
                     const SizedBox(height: SakhninTokens.space1),
                     Text(_post.body, style: theme.textTheme.bodyMedium),
+                    if (_post.image != null) ...[
+                      const SizedBox(height: SakhninTokens.space2),
+                      PostPhoto(image: _post.image!),
+                    ],
                     Row(
                       children: [
                         // The press target keeps its full 48 points; the row is set

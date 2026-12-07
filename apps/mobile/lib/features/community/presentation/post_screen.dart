@@ -18,6 +18,7 @@ import '../../auth/data/auth_controller.dart';
 import '../data/community_models.dart';
 import '../data/community_repository.dart';
 import 'community_screen.dart' show communityFeedProvider;
+import 'post_photo.dart';
 
 final _postProvider = FutureProvider.autoDispose.family<PostDetail, String>((
   ref,
@@ -428,6 +429,10 @@ class _PostBody extends StatelessWidget {
           ),
           const SizedBox(height: SakhninTokens.space3),
           Text(post.body, style: theme.textTheme.bodyLarge),
+          if (post.image != null) ...[
+            const SizedBox(height: SakhninTokens.space3),
+            PostPhoto(image: post.image!),
+          ],
         ],
       ),
     );

@@ -1,5 +1,23 @@
 import '../../../l10n/app_localizations.dart';
 
+/// A photo on a post: the club's posts may carry one.
+class PostImage {
+  const PostImage({required this.url, this.altText});
+
+  final String url;
+
+  /// What the photo shows, for screen readers.
+  final String? altText;
+
+  static PostImage? fromJson(Object? json) => switch (json) {
+    {'url': final String url} => PostImage(
+      url: url,
+      altText: (json as Map<String, dynamic>)['altText'] as String?,
+    ),
+    _ => null,
+  };
+}
+
 /// A post in the supporter feed.
 class CommunityPost {
   const CommunityPost({
@@ -14,6 +32,7 @@ class CommunityPost {
     required this.pinned,
     required this.isOfficial,
     required this.mine,
+    this.image,
   });
 
   final String id;
@@ -23,6 +42,7 @@ class CommunityPost {
   final DateTime createdAt;
   final int likeCount;
   final int commentCount;
+  final PostImage? image;
 
   /// Whether *this* supporter has liked it. Drives the filled heart, and the toggle needs it
   /// to be right or the first tap does the opposite of what the icon promised.
@@ -40,8 +60,14 @@ class CommunityPost {
   /// The name to show. Empty when the API sent no author name — a nameless post reads as
   /// broken software, so it falls back to "Supporter". The sentence lives in the .arb files
   /// rather than here: a string baked into the model reaches an Arabic screen in English.
-  String displayAuthorName(AppLocalizations l10n) =>
-      authorName.isEmpty ? l10n.postAuthorSupporter : authorName;
+  ///
+  /// The club's own posts carry the club's name, not the account of whoever on the staff
+  /// wrote them: an announcement speaks for the club.
+  String displayAuthorName(AppLocalizations l10n) => isOfficial
+      ? l10n.appTitle
+      : authorName.isEmpty
+      ? l10n.postAuthorSupporter
+      : authorName;
 
   CommunityPost copyWith({int? likeCount, bool? likedByMe}) => CommunityPost(
     id: id,
@@ -55,6 +81,7 @@ class CommunityPost {
     pinned: pinned,
     isOfficial: isOfficial,
     mine: mine,
+    image: image,
   );
 
   factory CommunityPost.fromJson(Map<String, dynamic> json) {
@@ -73,6 +100,7 @@ class CommunityPost {
       pinned: json['pinned'] as bool? ?? false,
       isOfficial: json['isOfficial'] as bool? ?? false,
       mine: json['mine'] as bool? ?? false,
+      image: PostImage.fromJson(json['image']),
     );
   }
 }
@@ -230,15 +258,16 @@ class AppealableDecision {
   /// Null until the supporter files one.
   final MyAppeal? appeal;
 
-  factory AppealableDecision.fromJson(Map<String, dynamic> json) => AppealableDecision(
-    moderationEventId: json['moderationEventId'] as String,
-    action: json['action'] as String,
-    reason: json['reason'] as String,
-    decidedAt: DateTime.parse(json['decidedAt'] as String),
-    appeal: json['appeal'] == null
-        ? null
-        : MyAppeal.fromJson(json['appeal'] as Map<String, dynamic>),
-  );
+  factory AppealableDecision.fromJson(Map<String, dynamic> json) =>
+      AppealableDecision(
+        moderationEventId: json['moderationEventId'] as String,
+        action: json['action'] as String,
+        reason: json['reason'] as String,
+        decidedAt: DateTime.parse(json['decidedAt'] as String),
+        appeal: json['appeal'] == null
+            ? null
+            : MyAppeal.fromJson(json['appeal'] as Map<String, dynamic>),
+      );
 }
 
 class MyAppeal {

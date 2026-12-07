@@ -12,6 +12,8 @@ import {
   ProductStatusButtons,
   StockControl,
 } from './store-controls';
+import { ConfirmDelete } from '../confirm-delete';
+import { deleteProduct } from './actions';
 
 type AdminProduct = ApiOk<'/admin/shop/products'>[number];
 
@@ -108,8 +110,14 @@ export default async function StorePage() {
 
             <div style={{ marginTop: '0.75rem', display: 'grid', gap: '0.5rem' }}>
               <AddVariantForm productId={product.id} />
-              <div>
+              <div className={content.actions}>
                 <ProductStatusButtons id={product.id} status={product.status} />
+                <ConfirmDelete
+                  id={product.id}
+                  name={product.name}
+                  note="It leaves the shop; orders already placed keep their details."
+                  action={deleteProduct}
+                />
               </div>
             </div>
           </section>

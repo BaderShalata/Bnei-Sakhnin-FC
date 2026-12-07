@@ -1047,5 +1047,213 @@
         "type": "String"
       }
     }
-  }
+  },
+  "adminTitle": "إدارة النادي",
+  "@adminTitle": {
+    "description": "The club admin section: only accounts with staff permissions see it."
+  },
+  "adminSubtitle": "أدِر ما يراه المشجعون في التطبيق.",
+  "adminNews": "الأخبار",
+  "adminNewsSubtitle": "اكتب المقالات وعدّلها وانشرها",
+  "adminShop": "المتجر",
+  "adminShopSubtitle": "المنتجات والصور والمقاسات والمخزون",
+  "adminVideos": "الفيديوهات",
+  "adminVideosSubtitle": "أضف فيديوهات النادي وانشرها",
+  "adminMoreOnWeb": "تُدار المباريات والتذاكر والاستطلاعات والإشراف من لوحة الإدارة على الويب.",
+  "adminNewArticle": "مقال جديد",
+  "adminEditArticle": "تعديل المقال",
+  "adminNewProduct": "منتج جديد",
+  "adminEditProduct": "تعديل المنتج",
+  "adminNewVideo": "فيديو جديد",
+  "adminEditVideo": "تعديل الفيديو",
+  "adminStatusDraft": "مسودة",
+  "adminStatusScheduled": "مجدول",
+  "adminStatusPublished": "منشور",
+  "adminStatusArchived": "مؤرشف",
+  "adminStatusOnSale": "معروض للبيع",
+  "adminLanguageArabic": "العربية",
+  "adminLanguageHebrew": "العبرية",
+  "adminLanguageEnglish": "الإنجليزية",
+  "adminFieldTitle": "العنوان",
+  "adminFieldSummary": "الملخص (اختياري)",
+  "adminFieldBody": "نص المقال",
+  "adminFieldName": "الاسم",
+  "adminFieldDescription": "الوصف (اختياري)",
+  "adminFieldCategory": "التصنيف",
+  "adminNoCategory": "بدون تصنيف",
+  "adminFieldFeatured": "مميّز",
+  "adminFeaturedArticleHint": "يظهر بحجم أكبر في أعلى الأخبار",
+  "adminFeaturedVideoHint": "يظهر أولاً في الفيديوهات",
+  "adminFieldPrice": "السعر (₪)",
+  "adminFieldVideoUrl": "رابط الفيديو",
+  "adminVideoUrlHint": "رابط https://‎ لملف MP4 أو لبث HLS ‏(.m3u8)",
+  "adminFieldDuration": "المدة (دقائق:ثوانٍ)",
+  "adminDurationHint": "اتركه فارغاً لقراءته من الفيديو",
+  "adminTitlesSection": "العناوين والنصوص",
+  "adminTitlesHint": "املأ لغة واحدة على الأقل. يرى المشجع لغته إن وُجدت، وإلا فالعربية.",
+  "adminPhoto": "الصورة",
+  "adminCoverPhoto": "صورة الغلاف",
+  "adminThumbnail": "الصورة المصغّرة",
+  "adminChoosePhoto": "اختر من المعرض",
+  "adminTakePhoto": "التقط صورة",
+  "adminRemovePhoto": "إزالة الصورة",
+  "adminPhotoDescription": "صف الصورة (لقارئات الشاشة)",
+  "adminPhotoDescriptionHint": "إن تُرك فارغاً، يُستخدم العنوان",
+  "adminPhotoUploading": "جارٍ رفع الصورة…",
+  "adminPhotoNeedsDescription": "أضف عنواناً أو صف الصورة قبل اختيارها.",
+  "adminPhotoUnsupported": "صيغة الصورة غير مدعومة. استخدم JPEG أو PNG أو WebP.",
+  "adminPhotoTooLarge": "يجب أن يكون حجم الصورة أقل من 8 ميغابايت.",
+  "adminPhotoUploadFailed": "لم تُرفع الصورة. حاول مرة أخرى.",
+  "adminPhotoNoAccess": "هذا الحساب لا يملك صلاحية رفع الصور.",
+  "adminSave": "حفظ",
+  "adminSaved": "تم الحفظ",
+  "adminPublish": "نشر",
+  "adminPublishedNow": "تم النشر — أصبح ظاهراً للمشجعين",
+  "adminUnpublish": "إلغاء النشر",
+  "adminArchive": "أرشفة",
+  "adminDelete": "حذف",
+  "adminPutOnSale": "اعرضه للبيع",
+  "adminMoveToDraft": "إعادة إلى المسودة",
+  "adminCancel": "إلغاء",
+  "adminDeleteVideoTitle": "حذف هذا الفيديو؟",
+  "adminDeleteVideoBody": "سيختفي من التطبيق ولا يمكن استعادته.",
+  "adminDiscardTitle": "تجاهل التغييرات؟",
+  "adminDiscardBody": "لم تُحفظ تغييراتك.",
+  "adminDiscard": "تجاهل",
+  "adminKeepEditing": "متابعة التعديل",
+  "adminStatusLabel": "الحالة: {status}",
+  "@adminStatusLabel": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNeedOneLanguage": "املأ العنوان والنص بلغة واحدة على الأقل.",
+  "adminLanguageIncomplete": "{language}: املأ العنوان والنص معاً، أو اتركهما فارغين.",
+  "@adminLanguageIncomplete": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNeedVideoTitle": "أضف عنواناً بلغة واحدة على الأقل.",
+  "adminLanguageNeedsTitle": "{language}: أضف عنواناً أو امسح الوصف.",
+  "@adminLanguageNeedsTitle": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNeedArabicName": "الاسم بالعربية مطلوب.",
+  "adminInvalidPrice": "أدخل السعر بالشيكل، مثلاً 249 أو 249.90.",
+  "adminInvalidVideoUrl": "يجب أن يبدأ رابط الفيديو بـ https://",
+  "adminInvalidDuration": "أدخل المدة بصيغة دقائق:ثوانٍ، مثلاً 4:35.",
+  "adminDurationUndetected": "تعذّرت قراءة مدة الفيديو. تحقق من الرابط أو أدخل المدة بصيغة دقائق:ثوانٍ.",
+  "adminCheckingVideo": "جارٍ قراءة الفيديو…",
+  "adminInvalidQuantity": "أدخل عدداً صحيحاً، مثلاً 12 أو ‎-3.",
+  "adminNeedSku": "رمز المخزون مطلوب.",
+  "adminSizes": "المقاسات والمخزون",
+  "adminNoSizes": "لا توجد مقاسات بعد. أضف مقاساً قبل عرض المنتج للبيع.",
+  "adminSaveProductFirst": "احفظ المنتج أولاً، ثم أضف مقاساته.",
+  "adminAddSize": "إضافة مقاس",
+  "adminEditSize": "تعديل المقاس",
+  "adminFieldSize": "المقاس (مثلاً M أو 42؛ فارغ لمقاس واحد)",
+  "adminOneSize": "مقاس واحد",
+  "adminFieldSku": "رمز المخزون",
+  "adminFieldOpeningStock": "المخزون الأوّلي",
+  "adminSizeOnSale": "متاح للشراء",
+  "adminVariantLine": "{price} · {available} متاح · {reserved} محجوز",
+  "@adminVariantLine": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "available": {
+        "type": "int"
+      },
+      "reserved": {
+        "type": "int"
+      }
+    }
+  },
+  "adminProductLine": "{price} · {available} متاح",
+  "@adminProductLine": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "available": {
+        "type": "int"
+      }
+    }
+  },
+  "adminSoldOut": "نفد",
+  "adminLowStock": "مخزون منخفض",
+  "adminMoveStock": "تحديث المخزون",
+  "adminStockReason": "السبب",
+  "adminStockReceived": "استلام بضاعة",
+  "adminStockAdjustment": "جرد / تصحيح",
+  "adminStockReturned": "مُرتجع",
+  "adminStockChange": "التغيير (‎+12 إضافة، ‎-3 خصم)",
+  "adminStockNote": "ملاحظة (اختياري)",
+  "adminOnHand": "في المخزن: {count}",
+  "@adminOnHand": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminEmptyNews": "لا توجد مقالات بعد. اضغط + لكتابة أول مقال.",
+  "adminEmptyShop": "لا توجد منتجات بعد. اضغط + لإضافة أول منتج.",
+  "adminEmptyVideos": "لا توجد فيديوهات بعد. اضغط + لإضافة أول فيديو.",
+  "adminUntitled": "بدون عنوان",
+  "adminLanguageNeedsName": "{language}: أضف اسماً أو امسح الوصف.",
+  "@adminLanguageNeedsName": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "adminJuniorSubtitle": "قصص وصور لأصغر مشجعينا",
+  "adminNewJuniorStory": "قصة جونيور جديدة",
+  "adminEmptyJunior": "لا توجد قصص جونيور بعد. اضغط + لكتابة الأولى.",
+  "adminFanPageSubtitle": "منشورات النادي مع الصور، ويمكن تثبيتها في الأعلى",
+  "adminNewPost": "منشور جديد",
+  "adminEditPost": "تعديل المنشور",
+  "adminEmptyFanPosts": "لا توجد منشورات للنادي بعد. اضغط + لكتابة الأول.",
+  "adminFieldPostText": "ماذا تريد أن تقول للجماهير؟",
+  "adminPinPost": "تثبيت في الأعلى",
+  "adminPinPostHint": "المنشورات المثبتة تبقى فوق كل شيء آخر في صفحة الجماهير.",
+  "adminPinnedLabel": "مثبّت",
+  "adminFanPageClosed": "صفحة الجماهير مغلقة أمام المشجعين حالياً. تُحفظ منشوراتك وتظهر فور فتحها — افتحها من لوحة الإدارة على الويب، قسم Flags.",
+  "adminFanPageOpen": "صفحة الجماهير مفتوحة: المشجعون يرون هذه المنشورات الآن.",
+  "adminPostNeedsText": "اكتب شيئاً أولاً.",
+  "adminPosted": "تم النشر",
+  "adminDeletePostTitle": "حذف هذا المنشور؟",
+  "adminDeletePostBody": "سيختفي من صفحة الجماهير مع إعجاباته وتعليقاته، ولا يمكن استعادته.",
+  "adminPostStats": "إعجابات: {likes} · تعليقات: {comments}",
+  "@adminPostStats": {
+    "placeholders": {
+      "likes": {
+        "type": "int"
+      },
+      "comments": {
+        "type": "int"
+      }
+    }
+  },
+  "adminStatusLive": "منشور",
+  "adminStatusHidden": "مخفي",
+  "adminPostHiddenNote": "أخفى أحد المشرفين هذا المنشور، لذلك لا يراه المشجعون.",
+  "adminDeleteArticleTitle": "حذف هذا الخبر؟",
+  "adminDeleteJuniorTitle": "حذف قصة الجونيور هذه؟",
+  "adminDeleteArticleBody": "سيختفي من التطبيق فوراً، ولا يمكن التراجع عن ذلك.",
+  "adminDeleteProductTitle": "حذف هذا المنتج؟",
+  "adminDeleteProductBody": "سيُزال من المتجر ومن هذه القائمة. الطلبات السابقة تحتفظ بتفاصيلها.",
+  "adminDeleted": "تم الحذف"
 }

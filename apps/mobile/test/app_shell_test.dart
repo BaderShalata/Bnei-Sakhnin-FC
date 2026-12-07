@@ -25,6 +25,9 @@ import 'package:sakhnin_mobile/features/home/presentation/home_screen.dart';
 import 'package:sakhnin_mobile/features/home/presentation/more_sheet.dart';
 import 'package:sakhnin_mobile/features/home/presentation/sakhnin_junior_screen.dart';
 import 'package:sakhnin_mobile/features/home/presentation/stand_rail.dart';
+import 'package:sakhnin_mobile/features/news/data/article.dart';
+import 'package:sakhnin_mobile/features/news/data/news_repository.dart';
+import 'package:sakhnin_mobile/features/news/presentation/news_feed_screen.dart';
 import 'package:sakhnin_mobile/features/settings/data/settings_repository.dart';
 import 'package:sakhnin_mobile/features/shop/data/shop_repository.dart';
 import 'package:sakhnin_mobile/l10n/app_localizations.dart';
@@ -191,6 +194,7 @@ Future<_Auth> _pumpShell(
   CurrentUser? user = _nour,
   VoidCallback? onSignIn,
   Key? crestKey,
+  List<Override> overrides = const [],
 }) async {
   final auth = _Auth(user);
   await tester.pumpWidget(
@@ -198,7 +202,10 @@ Future<_Auth> _pumpShell(
       // A new scope each time, so a second pump with another supporter or language
       // starts from nothing rather than updating the first one's state.
       key: UniqueKey(),
-      overrides: [authControllerProvider.overrideWith((ref) => auth)],
+      overrides: [
+        authControllerProvider.overrideWith((ref) => auth),
+        ...overrides,
+      ],
       child: MaterialApp(
         locale: locale,
         supportedLocales: supportedLocales,
@@ -812,11 +819,15 @@ void main() {
       expect(find.byType(MoreSheet), findsNothing);
     });
 
-    testWidgets('Sakhnin Junior is not open yet, and says so under the horse', (
+    testWidgets('Sakhnin Junior says so under the horse until its first story', (
       tester,
     ) async {
       _phone(tester);
-      await _pumpShell(tester);
+      final news = _JuniorNews();
+      await _pumpShell(
+        tester,
+        overrides: [newsRepositoryProvider.overrideWithValue(news)],
+      );
       // Read before the page covers the shell, which then no longer counts as on screen.
       final l10n = _l10n(tester);
       await tester.tap(find.byKey(HomeScreen.moreKey));
@@ -825,8 +836,42 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(MoreSheet), findsNothing);
       expect(find.byType(SakhninJuniorScreen), findsOneWidget);
+      expect(news.asked, [juniorCategorySlug]);
       expect(find.byType(HorseWatermark), findsOneWidget);
       expect(find.text(l10n.sakhninJuniorNotOpenYet), findsOneWidget);
+    });
+
+    testWidgets('Sakhnin Junior shows the stories the club files under it', (
+      tester,
+    ) async {
+      _phone(tester);
+      final news = _JuniorNews([
+        for (final (i, title) in ['Academy open day', 'U12 cup final'].indexed)
+          ArticleSummary(
+            id: 'j$i',
+            slug: 'junior-$i',
+            title: title,
+            locale: 'en',
+            isFallbackLocale: false,
+            categoryName: 'Sakhnin Junior',
+            publishedAt: DateTime.now(),
+          ),
+      ]);
+      await _pumpShell(
+        tester,
+        overrides: [newsRepositoryProvider.overrideWithValue(news)],
+      );
+      final l10n = _l10n(tester);
+      await tester.tap(find.byKey(HomeScreen.moreKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(MoreSheet.juniorKey));
+      await tester.pumpAndSettle();
+      expect(find.text('Academy open day'), findsOneWidget);
+      expect(find.text('U12 cup final'), findsOneWidget);
+      expect(find.text(l10n.sakhninJuniorNotOpenYet), findsNothing);
+      // Every story here is a Junior story: the page's title says so once, and the
+      // cards do not repeat it.
+      expect(find.text('Sakhnin Junior'), findsOneWidget);
     });
 
     testWidgets('a guest sees what needs an account locked, and is offered the '
@@ -986,4 +1031,26 @@ void main() {
       },
     );
   });
+}
+
+/// The Junior page's stories, and which category it asked for.
+class _JuniorNews implements NewsRepository {
+  _JuniorNews([this.items = const []]);
+
+  final List<ArticleSummary> items;
+  final asked = <String>[];
+
+  @override
+  Future<ArticlePage> fetchCategory(
+    String category, {
+    required String locale,
+    String? cursor,
+    int limit = 20,
+  }) async {
+    asked.add(category);
+    return ArticlePage(items: items);
+  }
+
+  @override
+  noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }

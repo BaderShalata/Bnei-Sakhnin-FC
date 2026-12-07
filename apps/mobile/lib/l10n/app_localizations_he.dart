@@ -1411,4 +1411,451 @@ class AppLocalizationsHe extends AppLocalizations {
   String socialSignInTryAgainShortly(String provider) {
     return 'לא הצלחנו להשלים את ההתחברות באמצעות $provider כרגע. נסו שוב בעוד רגע.';
   }
+
+  @override
+  String get adminTitle => 'ניהול המועדון';
+
+  @override
+  String get adminSubtitle => 'נהלו את מה שהאוהדים רואים באפליקציה.';
+
+  @override
+  String get adminNews => 'חדשות';
+
+  @override
+  String get adminNewsSubtitle => 'כתיבה, עריכה ופרסום של כתבות';
+
+  @override
+  String get adminShop => 'חנות';
+
+  @override
+  String get adminShopSubtitle => 'מוצרים, תמונות, מידות ומלאי';
+
+  @override
+  String get adminVideos => 'סרטונים';
+
+  @override
+  String get adminVideosSubtitle => 'הוספה ופרסום של סרטוני המועדון';
+
+  @override
+  String get adminMoreOnWeb =>
+      'משחקים, כרטיסים, סקרים וניהול תגובות מנוהלים בלוח הניהול באתר.';
+
+  @override
+  String get adminNewArticle => 'כתבה חדשה';
+
+  @override
+  String get adminEditArticle => 'עריכת כתבה';
+
+  @override
+  String get adminNewProduct => 'מוצר חדש';
+
+  @override
+  String get adminEditProduct => 'עריכת מוצר';
+
+  @override
+  String get adminNewVideo => 'סרטון חדש';
+
+  @override
+  String get adminEditVideo => 'עריכת סרטון';
+
+  @override
+  String get adminStatusDraft => 'טיוטה';
+
+  @override
+  String get adminStatusScheduled => 'מתוזמן';
+
+  @override
+  String get adminStatusPublished => 'פורסם';
+
+  @override
+  String get adminStatusArchived => 'בארכיון';
+
+  @override
+  String get adminStatusOnSale => 'במכירה';
+
+  @override
+  String get adminLanguageArabic => 'ערבית';
+
+  @override
+  String get adminLanguageHebrew => 'עברית';
+
+  @override
+  String get adminLanguageEnglish => 'אנגלית';
+
+  @override
+  String get adminFieldTitle => 'כותרת';
+
+  @override
+  String get adminFieldSummary => 'תקציר (לא חובה)';
+
+  @override
+  String get adminFieldBody => 'טקסט הכתבה';
+
+  @override
+  String get adminFieldName => 'שם';
+
+  @override
+  String get adminFieldDescription => 'תיאור (לא חובה)';
+
+  @override
+  String get adminFieldCategory => 'קטגוריה';
+
+  @override
+  String get adminNoCategory => 'ללא קטגוריה';
+
+  @override
+  String get adminFieldFeatured => 'מודגש';
+
+  @override
+  String get adminFeaturedArticleHint => 'מוצג בגדול בראש החדשות';
+
+  @override
+  String get adminFeaturedVideoHint => 'מוצג ראשון בסרטונים';
+
+  @override
+  String get adminFieldPrice => 'מחיר (₪)';
+
+  @override
+  String get adminFieldVideoUrl => 'קישור לסרטון';
+
+  @override
+  String get adminVideoUrlHint =>
+      'קישור https://‎ לקובץ MP4 או לשידור HLS ‏(.m3u8)';
+
+  @override
+  String get adminFieldDuration => 'אורך (דקות:שניות)';
+
+  @override
+  String get adminDurationHint => 'השאירו ריק כדי לקרוא אותו מהסרטון';
+
+  @override
+  String get adminTitlesSection => 'כותרות וטקסט';
+
+  @override
+  String get adminTitlesHint =>
+      'מלאו לפחות שפה אחת. האוהדים רואים את השפה שלהם כשהיא קיימת, ואחרת ערבית.';
+
+  @override
+  String get adminPhoto => 'תמונה';
+
+  @override
+  String get adminCoverPhoto => 'תמונת שער';
+
+  @override
+  String get adminThumbnail => 'תמונה ממוזערת';
+
+  @override
+  String get adminChoosePhoto => 'בחירה מהגלריה';
+
+  @override
+  String get adminTakePhoto => 'צילום תמונה';
+
+  @override
+  String get adminRemovePhoto => 'הסרת התמונה';
+
+  @override
+  String get adminPhotoDescription => 'תיאור התמונה (לקוראי מסך)';
+
+  @override
+  String get adminPhotoDescriptionHint => 'אם יישאר ריק, תשמש הכותרת';
+
+  @override
+  String get adminPhotoUploading => 'מעלה תמונה…';
+
+  @override
+  String get adminPhotoNeedsDescription =>
+      'הוסיפו כותרת או תארו את התמונה לפני שבוחרים אותה.';
+
+  @override
+  String get adminPhotoUnsupported =>
+      'פורמט התמונה אינו נתמך. השתמשו ב-JPEG, ‏PNG או WebP.';
+
+  @override
+  String get adminPhotoTooLarge => 'גודל התמונה חייב להיות פחות מ-8MB.';
+
+  @override
+  String get adminPhotoUploadFailed => 'התמונה לא הועלתה. נסו שוב.';
+
+  @override
+  String get adminPhotoNoAccess => 'לחשבון הזה אין הרשאה להעלות תמונות.';
+
+  @override
+  String get adminSave => 'שמירה';
+
+  @override
+  String get adminSaved => 'נשמר';
+
+  @override
+  String get adminPublish => 'פרסום';
+
+  @override
+  String get adminPublishedNow => 'פורסם — האוהדים רואים את זה עכשיו';
+
+  @override
+  String get adminUnpublish => 'ביטול פרסום';
+
+  @override
+  String get adminArchive => 'העברה לארכיון';
+
+  @override
+  String get adminDelete => 'מחיקה';
+
+  @override
+  String get adminPutOnSale => 'העלאה למכירה';
+
+  @override
+  String get adminMoveToDraft => 'החזרה לטיוטה';
+
+  @override
+  String get adminCancel => 'ביטול';
+
+  @override
+  String get adminDeleteVideoTitle => 'למחוק את הסרטון?';
+
+  @override
+  String get adminDeleteVideoBody =>
+      'הוא ייעלם מהאפליקציה ולא ניתן יהיה לשחזר אותו.';
+
+  @override
+  String get adminDiscardTitle => 'לבטל את השינויים?';
+
+  @override
+  String get adminDiscardBody => 'השינויים שלכם לא נשמרו.';
+
+  @override
+  String get adminDiscard => 'ביטול שינויים';
+
+  @override
+  String get adminKeepEditing => 'המשך עריכה';
+
+  @override
+  String adminStatusLabel(String status) {
+    return 'סטטוס: $status';
+  }
+
+  @override
+  String get adminNeedOneLanguage => 'מלאו כותרת וטקסט לפחות בשפה אחת.';
+
+  @override
+  String adminLanguageIncomplete(String language) {
+    return '$language: מלאו גם כותרת וגם טקסט, או השאירו את שניהם ריקים.';
+  }
+
+  @override
+  String get adminNeedVideoTitle => 'הוסיפו כותרת לפחות בשפה אחת.';
+
+  @override
+  String adminLanguageNeedsTitle(String language) {
+    return '$language: הוסיפו כותרת או מחקו את התיאור.';
+  }
+
+  @override
+  String get adminNeedArabicName => 'השם בערבית הוא חובה.';
+
+  @override
+  String get adminInvalidPrice => 'הזינו מחיר בשקלים, למשל 249 או 249.90.';
+
+  @override
+  String get adminInvalidVideoUrl => 'הקישור לסרטון חייב להתחיל ב-https://';
+
+  @override
+  String get adminInvalidDuration => 'הזינו את האורך כדקות:שניות, למשל 4:35.';
+
+  @override
+  String get adminDurationUndetected =>
+      'לא הצלחנו לקרוא את אורך הסרטון. בדקו את הקישור או הזינו את האורך כדקות:שניות.';
+
+  @override
+  String get adminCheckingVideo => 'קורא את הסרטון…';
+
+  @override
+  String get adminInvalidQuantity => 'הזינו מספר שלם, למשל 12 או ‎-3.';
+
+  @override
+  String get adminNeedSku => 'קוד מלאי הוא חובה.';
+
+  @override
+  String get adminSizes => 'מידות ומלאי';
+
+  @override
+  String get adminNoSizes =>
+      'אין עדיין מידות. הוסיפו מידה לפני שמעלים את המוצר למכירה.';
+
+  @override
+  String get adminSaveProductFirst => 'שמרו קודם את המוצר ואז הוסיפו מידות.';
+
+  @override
+  String get adminAddSize => 'הוספת מידה';
+
+  @override
+  String get adminEditSize => 'עריכת מידה';
+
+  @override
+  String get adminFieldSize => 'מידה (למשל M או 42; ריק למידה אחת)';
+
+  @override
+  String get adminOneSize => 'מידה אחת';
+
+  @override
+  String get adminFieldSku => 'קוד מלאי';
+
+  @override
+  String get adminFieldOpeningStock => 'מלאי התחלתי';
+
+  @override
+  String get adminSizeOnSale => 'זמין לקנייה';
+
+  @override
+  String adminVariantLine(String price, int available, int reserved) {
+    return '$price · $available זמינים · $reserved שמורים';
+  }
+
+  @override
+  String adminProductLine(String price, int available) {
+    return '$price · $available זמינים';
+  }
+
+  @override
+  String get adminSoldOut => 'אזל';
+
+  @override
+  String get adminLowStock => 'מלאי נמוך';
+
+  @override
+  String get adminMoveStock => 'עדכון מלאי';
+
+  @override
+  String get adminStockReason => 'סיבה';
+
+  @override
+  String get adminStockReceived => 'התקבל';
+
+  @override
+  String get adminStockAdjustment => 'ספירה / תיקון';
+
+  @override
+  String get adminStockReturned => 'הוחזר';
+
+  @override
+  String get adminStockChange => 'שינוי (‎+12 נוסף, ‎-3 הוסר)';
+
+  @override
+  String get adminStockNote => 'הערה (לא חובה)';
+
+  @override
+  String adminOnHand(int count) {
+    return 'במלאי: $count';
+  }
+
+  @override
+  String get adminEmptyNews => 'אין עדיין כתבות. הקישו + כדי לכתוב את הראשונה.';
+
+  @override
+  String get adminEmptyShop =>
+      'אין עדיין מוצרים. הקישו + כדי להוסיף את הראשון.';
+
+  @override
+  String get adminEmptyVideos =>
+      'אין עדיין סרטונים. הקישו + כדי להוסיף את הראשון.';
+
+  @override
+  String get adminUntitled => 'ללא כותרת';
+
+  @override
+  String adminLanguageNeedsName(String language) {
+    return '$language: הוסיפו שם או מחקו את התיאור.';
+  }
+
+  @override
+  String get adminJuniorSubtitle => 'סיפורים ותמונות לאוהדים הצעירים שלנו';
+
+  @override
+  String get adminNewJuniorStory => 'סיפור ג׳וניור חדש';
+
+  @override
+  String get adminEmptyJunior =>
+      'אין עדיין סיפורי ג׳וניור. הקישו + כדי לכתוב את הראשון.';
+
+  @override
+  String get adminFanPageSubtitle =>
+      'פוסטים של המועדון עם תמונות, שאפשר להצמיד למעלה';
+
+  @override
+  String get adminNewPost => 'פוסט חדש';
+
+  @override
+  String get adminEditPost => 'עריכת פוסט';
+
+  @override
+  String get adminEmptyFanPosts =>
+      'אין עדיין פוסטים של המועדון. הקישו + כדי לכתוב את הראשון.';
+
+  @override
+  String get adminFieldPostText => 'מה תרצו לספר לאוהדים?';
+
+  @override
+  String get adminPinPost => 'הצמדה למעלה';
+
+  @override
+  String get adminPinPostHint =>
+      'פוסטים מוצמדים נשארים מעל כל השאר בעמוד האוהדים.';
+
+  @override
+  String get adminPinnedLabel => 'מוצמד';
+
+  @override
+  String get adminFanPageClosed =>
+      'עמוד האוהדים סגור כרגע לאוהדים. הפוסטים שלכם נשמרים ויופיעו ברגע שייפתח — פותחים אותו בממשק הניהול באתר, תחת Flags.';
+
+  @override
+  String get adminFanPageOpen =>
+      'עמוד האוהדים פתוח: האוהדים רואים את הפוסטים האלה עכשיו.';
+
+  @override
+  String get adminPostNeedsText => 'כתבו משהו קודם.';
+
+  @override
+  String get adminPosted => 'פורסם';
+
+  @override
+  String get adminDeletePostTitle => 'למחוק את הפוסט?';
+
+  @override
+  String get adminDeletePostBody =>
+      'הוא ייעלם מעמוד האוהדים יחד עם הלייקים והתגובות, ולא ניתן לשחזר אותו.';
+
+  @override
+  String adminPostStats(int likes, int comments) {
+    return 'לייקים: $likes · תגובות: $comments';
+  }
+
+  @override
+  String get adminStatusLive => 'פורסם';
+
+  @override
+  String get adminStatusHidden => 'מוסתר';
+
+  @override
+  String get adminPostHiddenNote =>
+      'מנהל קהילה הסתיר את הפוסט, ולכן האוהדים לא רואים אותו.';
+
+  @override
+  String get adminDeleteArticleTitle => 'למחוק את הכתבה?';
+
+  @override
+  String get adminDeleteJuniorTitle => 'למחוק את סיפור הג׳וניור?';
+
+  @override
+  String get adminDeleteArticleBody =>
+      'הוא ייעלם מהאפליקציה מיד, ואי אפשר לבטל זאת.';
+
+  @override
+  String get adminDeleteProductTitle => 'למחוק את המוצר?';
+
+  @override
+  String get adminDeleteProductBody =>
+      'הוא יוסר מהחנות ומהרשימה הזו. הזמנות קודמות שומרות על הפרטים שלהן.';
+
+  @override
+  String get adminDeleted => 'נמחק';
 }

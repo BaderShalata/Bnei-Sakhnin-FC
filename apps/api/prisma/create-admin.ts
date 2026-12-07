@@ -3,6 +3,8 @@
  *
  *   npm run create-admin -w @sakhnin/api -- --email you@club.test --role super_admin
  *
+ * The password must be at least 12 characters unless --allow-short-password is passed.
+ *
  * The password comes from ADMIN_PASSWORD in the environment, never from an argument —
  * arguments land in shell history and in the process list, where any other user on the
  * machine can read them.
@@ -36,7 +38,13 @@ async function main(): Promise<void> {
         '  ADMIN_PASSWORD="$(openssl rand -base64 24)" npm run create-admin -w @sakhnin/api -- --email you@club.test',
     );
   }
-  if (password.length < 12) throw new Error('ADMIN_PASSWORD must be at least 12 characters');
+  // Twelve is what supporters must choose at sign-up. A shorter one is the operator's
+  // explicit call, never the default.
+  if (password.length < 12 && !process.argv.includes('--allow-short-password')) {
+    throw new Error(
+      'ADMIN_PASSWORD must be at least 12 characters (or pass --allow-short-password)',
+    );
+  }
 
   if (!ROLE_DEFINITIONS.some((r) => r.key === roleKey)) {
     throw new Error(
