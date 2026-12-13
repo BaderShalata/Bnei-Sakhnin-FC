@@ -1,0 +1,37 @@
+name: sakhnin_scanner
+description: 'Bnei Sakhnin stadium entry scanner — staff only'
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Design tokens by path, not copied in. A copy is a thing that drifts.
+  sakhnin_tokens:
+    path: ../../packages/design-tokens
+
+  dio: ^5.11.0
+  flutter_secure_storage: ^10.3.1
+  # The manifest and the offline queue. Both must survive the app being killed by Android
+  # while a steward's phone sits in a pocket between two people at a turnstile.
+  shared_preferences: ^2.3.4
+  uuid: ^4.6.0
+  mobile_scanner: ^7.0.1
+  # SHA-256, for comparing a scanned nonce against the manifest.
+  crypto: ^3.0.6
+  # Ed25519 verification, so a gate with no network can still tell a real ticket from a
+  # screenshot of an invented one. **Verification only** — this app holds no signing key, and
+  # a scanner that walks out of the ground can check tickets but never mint one.
+  cryptography: ^2.7.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

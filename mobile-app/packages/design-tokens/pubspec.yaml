@@ -1,0 +1,15 @@
+# Dart package wrapper for the generated design tokens.
+#
+# apps/mobile depends on this by path, so the Flutter app reads exactly the same values
+# the admin dashboard does. There is no copy of the tokens inside the app, because a copy
+# is a thing that drifts.
+#
+# lib/sakhnin_tokens.dart is GENERATED. Edit tokens.json and run:
+#   npm run build -w @sakhnin/design-tokens
+name: sakhnin_tokens
+description: Generated Sakhnin FC design tokens for Flutter.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'

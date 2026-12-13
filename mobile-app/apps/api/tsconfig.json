@@ -1,0 +1,38 @@
+{
+  "extends": "../../packages/shared-config/tsconfig.strict.json",
+  "compilerOptions": {
+    // Node's own module rules. Still compiled to CommonJS — package.json has no
+    // "type": "module" — but not the old `node10` resolution, which TypeScript 6 deprecates.
+    "module": "node16",
+    "moduleResolution": "node16",
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "outDir": "./dist",
+    // No baseUrl (also deprecated in TypeScript 6): paths resolve from this file.
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+
+    // Strictness comes from packages/shared-config/tsconfig.strict.json — one place
+    // deciding what "checked" means for every TypeScript workspace.
+    "declaration": false,
+    "sourceMap": true,
+
+    // The build info MUST live inside outDir. `nest build` sets deleteOutDir, so if this
+    // file sat outside dist/ it would survive the wipe, tsc would conclude everything was
+    // already emitted, and the build would silently produce no main.js — a green build
+    // with no output. Keeping them together means they are always deleted as a pair.
+    "incremental": true,
+    "tsBuildInfoFile": "./dist/.tsbuildinfo"
+  },
+  // Tests are included here on purpose. Excluding them meant `tsc --noEmit` — the
+  // command this project treats as its type-safety gate — never looked at a single
+  // test file, so a test could reference a field that did not exist and typecheck
+  // would still report clean. The build uses tsconfig.build.json, which does exclude
+  // them, so they are checked without being compiled into dist/.
+  "include": ["src/**/*", "prisma/**/*", "scripts/**/*"],
+  "exclude": ["node_modules", "dist"]
+}

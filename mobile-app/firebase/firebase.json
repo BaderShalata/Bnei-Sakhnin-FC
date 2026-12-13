@@ -1,0 +1,23 @@
+{
+  "_comment": [
+    "Cloud Storage is NOT enabled on the bnei-sakhnin project and MUST NOT be enabled or",
+    "deployed. The 'storage' deploy target and the storage emulator are therefore removed",
+    "deliberately, so that `firebase deploy` cannot target Storage even if run with",
+    "--only storage. The rules file is parked at storage.rules.BLOCKED.",
+    "See docs/STORAGE_ASSESSMENT.md — restore only after that document's questions S1-S4",
+    "are answered and an ADR records the decision."
+  ],
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "emulators": {
+    "firestore": {
+      "port": 8085
+    },
+    "ui": {
+      "enabled": true,
+      "port": 4000
+    },
+    "singleProjectMode": true
+  }
+}

@@ -1,0 +1,1259 @@
+{
+  "@@locale": "ar",
+  "appTitle": "بني سخنين",
+  "@appTitle": {
+    "description": "The club name, shown as the app title"
+  },
+  "designSystemTitle": "نظام التصميم",
+  "@designSystemTitle": {
+    "description": "Title of the design system showcase screen"
+  },
+  "sectionColour": "الألوان",
+  "sectionTypography": "الخطوط",
+  "sectionSpacing": "المسافات",
+  "sectionRadius": "الاستدارة",
+  "sectionMotion": "الحركة",
+  "sectionTouchTargets": "مناطق اللمس",
+  "sectionStates": "الحالات",
+  "sectionImagery": "صور النادي",
+  "sectionWorld": "الكشافات والتيفو",
+  "@sectionWorld": {
+    "description": "Design system showcase section title for the Floodlight & Tifo visual world's primitives (lit red field, seat rows, scoreboard figures, tifo card mosaic)"
+  },
+  "showcaseTurnCards": "اقلب البطاقات",
+  "@showcaseTurnCards": {
+    "description": "Design system showcase button that replays the tifo card mosaic turning over to reveal the club's horse"
+  },
+  "stateLoading": "جارٍ التحميل",
+  "stateEmpty": "لا يوجد محتوى",
+  "stateError": "حدث خطأ",
+  "stateOffline": "لا يوجد اتصال",
+  "actionRetry": "إعادة المحاولة",
+  "themeLight": "فاتح",
+  "themeDark": "داكن",
+  "languageLabel": "اللغة",
+  "touchTargetNote": "الحد الأدنى ٤٨×٤٨",
+  "@touchTargetNote": {
+    "description": "Note that minimum touch target is 48x48dp"
+  },
+  "signInSubtitle": "سجّل الدخول لمتابعة النادي",
+  "fieldEmail": "البريد الإلكتروني",
+  "fieldPassword": "كلمة المرور",
+  "fieldDisplayName": "الاسم المعروض",
+  "actionSignIn": "تسجيل الدخول",
+  "actionContinueAsGuest": "المتابعة كضيف",
+  "actionSignOut": "تسجيل الخروج",
+  "actionCreateAccount": "إنشاء حساب",
+  "actionBackToSignIn": "العودة لتسجيل الدخول",
+  "showPassword": "إظهار كلمة المرور",
+  "hidePassword": "إخفاء كلمة المرور",
+  "errorEmailInvalid": "أدخل بريدًا إلكترونيًا صحيحًا",
+  "errorPasswordRequired": "أدخل كلمة المرور",
+  "errorPasswordTooShort": "يجب أن تكون كلمة المرور ١٢ حرفًا على الأقل",
+  "passwordHint": "١٢ حرفًا على الأقل. عبارة تتذكّرها أفضل من كلمة قصيرة معقّدة.",
+  "checkYourEmailTitle": "تحقّق من بريدك الإلكتروني",
+  "checkYourEmailBody": "أرسلنا رابط تفعيل إلى {email}. افتح الرابط لتفعيل حسابك.",
+  "homeSignedInTitle": "تم تسجيل الدخول",
+  "homeSignedInBody": "حسابك متصل بالخادم. ستُضاف الأقسام تباعًا.",
+  "homeAccountId": "معرّف الحساب",
+  "@checkYourEmailBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "newsTab": "الأخبار",
+  "homeTab": "الرئيسية",
+  "fixturesTab": "المباريات",
+  "videosTab": "فيديو",
+  "videosEmpty": "لا توجد فيديوهات بعد",
+  "@videosEmpty": {
+    "description": "The Videos section when the club has published no videos yet, shown under the club's horse."
+  },
+  "videoPlay": "تشغيل",
+  "@videoPlay": {
+    "description": "The video player's play button, as a tooltip and a screen reader say it."
+  },
+  "videoPause": "إيقاف مؤقت",
+  "@videoPause": {
+    "description": "The video player's pause button, as a tooltip and a screen reader say it."
+  },
+  "videoReplay": "إعادة التشغيل",
+  "@videoReplay": {
+    "description": "The video player's button once a video has finished: plays it again from the start."
+  },
+  "videoSeek": "موضع التشغيل",
+  "@videoSeek": {
+    "description": "The video player's scrubber (the slider that moves through the video), as a screen reader names it."
+  },
+  "videoLoading": "جارٍ تحميل الفيديو",
+  "@videoLoading": {
+    "description": "Announced to screen readers while a video is loading, or waiting for more of it to arrive."
+  },
+  "videoPlaybackError": "تعذّر تشغيل الفيديو الآن. تحقّق من اتصالك ثم أعد المحاولة.",
+  "@videoPlaybackError": {
+    "description": "Shown in place of a video that failed to load or stalled, above a Try again button. Says what happened and what to do."
+  },
+  "videoHours": "{count, plural, =1{ساعة واحدة} =2{ساعتان} few{{count} ساعات} many{{count} ساعة} other{{count} ساعة}}",
+  "@videoHours": {
+    "description": "A number of hours in a video's length, as a screen reader says it; on screen the length shows as 1:05:30. Standalone, so the dual is ساعتان. Digits stay Western.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "videoMinutes": "{count, plural, =1{دقيقة واحدة} =2{دقيقتان} few{{count} دقائق} many{{count} دقيقة} other{{count} دقيقة}}",
+  "@videoMinutes": {
+    "description": "A number of minutes in a video's length, as a screen reader says it; on screen it shows as 10:35. Standalone, so the dual is دقيقتان. Digits stay Western.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "videoSeconds": "{count, plural, =1{ثانية واحدة} =2{ثانيتان} few{{count} ثوانٍ} many{{count} ثانية} other{{count} ثانية}}",
+  "@videoSeconds": {
+    "description": "A number of seconds in a video's length, as a screen reader says it. Standalone, so the dual is ثانيتان. Digits stay Western.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "videoDurationPair": "{first} و{second}",
+  "@videoDurationPair": {
+    "description": "Joins the two units of a spoken video length: '10 minutes, 35 seconds'. Built from videoHours, videoMinutes and videoSeconds, two at most. In Arabic the و attaches to the second unit.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "videoPositionOf": "{elapsed} من {total}",
+  "@videoPositionOf": {
+    "description": "Where playback has got to, as a screen reader says the scrubber's value: '1 minute, 5 seconds of 10 minutes, 35 seconds'.",
+    "placeholders": {
+      "elapsed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "moreTab": "المزيد",
+  "moreClose": "إغلاق",
+  "settingsTitle": "الإعدادات",
+  "settingsLanguageDevice": "لغة الجهاز",
+  "@settingsLanguageDevice": {
+    "description": "Settings: the language choice that follows the phone's own language. The language it comes to is shown beneath it, in that language's own script."
+  },
+  "settingsAppearance": "المظهر",
+  "@settingsAppearance": {
+    "description": "Settings: heading of the light or dark choice."
+  },
+  "settingsThemeSystem": "حسب الجهاز",
+  "@settingsThemeSystem": {
+    "description": "Settings: follow the phone's own light or dark setting."
+  },
+  "settingsNotificationsSignIn": "سجّل الدخول لاختيار إشعاراتك",
+  "@settingsNotificationsSignIn": {
+    "description": "Settings: shown to a guest under Notifications. Notification choices are kept on an account, so a guest has none to change."
+  },
+  "fanPageTitle": "صفحة الجمهور",
+  "sakhninJuniorTitle": "سخنين جونيور",
+  "sakhninJuniorNotOpenYet": "صفحة سخنين جونيور لم تُفتح بعد",
+  "newsEmpty": "لا توجد أخبار بعد",
+  "notAvailableInYourLanguage": "غير متوفر بلغتك",
+  "coachingStaff": "الجهاز الفني",
+  "featured": "مميّز",
+  "today": "اليوم",
+  "yesterday": "أمس",
+  "daysAgo": "{count, plural, =1{قبل يوم} =2{قبل يومين} few{قبل {count} أيام} many{قبل {count} يومًا} other{قبل {count} يوم}}",
+  "@daysAgo": {
+    "description": "How long ago a story was published, from two days back (today and yesterday have their own keys). Plural, so Arabic agrees with the number: يومين, 3–10 أيام, 11–99 يومًا. Digits stay Western.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountTab": "حسابي",
+  "matchesTab": "المباريات",
+  "matchesEmpty": "لا توجد مباريات",
+  "nextMatch": "المباراة القادمة",
+  "matchLive": "مباشر",
+  "kickOffNow": "انطلقت المباراة",
+  "matchFullTime": "نهاية المباراة",
+  "matchHalfTime": "استراحة بين الشوطين",
+  "matchPostponed": "مباراة مؤجّلة",
+  "matchCancelled": "مباراة ملغاة",
+  "sectionFixtures": "المباريات القادمة",
+  "sectionResults": "النتائج",
+  "unitDays": "يوم",
+  "unitHours": "ساعة",
+  "unitMinutes": "دقيقة",
+  "unitSeconds": "ثانية",
+  "unitPoints": "نقطة",
+  "@unitPoints": {
+    "description": "The unit after a points balance, as in \"1250 points\"; shown beside a scoreboard figure."
+  },
+  "countdownKickoffIn": "تنطلق المباراة بعد {time}",
+  "@countdownKickoffIn": {
+    "description": "What a screen reader says for the next-match countdown, instead of reading out its figures. time is built from countdownDays, countdownHours and countdownMinutes — two of them at most, joined with countdownPair — or countdownUnderAMinute. English: 'Kick-off in 3 days, 4 hours'.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "countdownDays": "{count, plural, =1{يوم واحد} =2{يومين} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}",
+  "@countdownDays": {
+    "description": "A number of days in the spoken countdown, as it reads after countdownKickoffIn's 'in' (in Arabic after بعد, so the dual is يومين). Digits stay Western.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownHours": "{count, plural, =1{ساعة واحدة} =2{ساعتين} few{{count} ساعات} many{{count} ساعة} other{{count} ساعة}}",
+  "@countdownHours": {
+    "description": "A number of hours in the spoken countdown, as it reads after 'in'. Digits stay Western.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownMinutes": "{count, plural, =1{دقيقة واحدة} =2{دقيقتين} few{{count} دقائق} many{{count} دقيقة} other{{count} دقيقة}}",
+  "@countdownMinutes": {
+    "description": "A number of minutes in the spoken countdown, as it reads after 'in'. Digits stay Western.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownUnderAMinute": "أقل من دقيقة",
+  "@countdownUnderAMinute": {
+    "description": "The spoken countdown in the last minute before kick-off, as it reads after 'in'."
+  },
+  "countdownPair": "{first} و{second}",
+  "@countdownPair": {
+    "description": "Joins the two units of the spoken countdown: '3 days, 4 hours'. In Arabic the و attaches to the second unit.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "actionMatchDetails": "تفاصيل المباراة",
+  "@actionMatchDetails": {
+    "description": "Button on the next-match scoreboard that opens the match's own screen: timeline, lineups and statistics."
+  },
+  "matchLiveMinute": "الدقيقة {minute}",
+  "@matchLiveMinute": {
+    "description": "What a screen reader says for the minute of a match in progress, which shows on screen as 67'.",
+    "placeholders": {
+      "minute": {
+        "type": "int"
+      }
+    }
+  },
+  "scorelineSemantics": "{home} {homeScore}، {away} {awayScore}",
+  "@scorelineSemantics": {
+    "description": "A scoreline as a screen reader says it, always the home team first.",
+    "placeholders": {
+      "home": {
+        "type": "String"
+      },
+      "homeScore": {
+        "type": "int"
+      },
+      "away": {
+        "type": "String"
+      },
+      "awayScore": {
+        "type": "int"
+      }
+    }
+  },
+  "resultWin": "فوز",
+  "@resultWin": {
+    "description": "A win in the club's recent-form strip, as a screen reader says it. On screen the strip shows tableWonShort."
+  },
+  "resultDraw": "تعادل",
+  "@resultDraw": {
+    "description": "A draw in the club's recent-form strip, as a screen reader says it."
+  },
+  "resultLoss": "خسارة",
+  "@resultLoss": {
+    "description": "A defeat in the club's recent-form strip, as a screen reader says it."
+  },
+  "standingsRowSemantics": "{position}. {team}. النقاط {points}. لعب {played}، فاز {won}، تعادل {drawn}، خسر {lost}، فارق الأهداف {difference}.",
+  "@standingsRowSemantics": {
+    "description": "One row of the league table as a screen reader says it, in place of reading the grid cell by cell. difference is signed: +4, -2, 0.",
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "team": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      },
+      "played": {
+        "type": "int"
+      },
+      "won": {
+        "type": "int"
+      },
+      "drawn": {
+        "type": "int"
+      },
+      "lost": {
+        "type": "int"
+      },
+      "difference": {
+        "type": "String"
+      }
+    }
+  },
+  "squadTab": "الفريق",
+  "squadEmpty": "لا توجد بيانات الفريق",
+  "positionGoalkeepers": "حراس المرمى",
+  "positionDefenders": "المدافعون",
+  "positionMidfielders": "لاعبو الوسط",
+  "positionForwards": "المهاجمون",
+  "statAppearances": "مباريات",
+  "statGoals": "أهداف",
+  "statAssists": "تمريرات حاسمة",
+  "factAge": "العمر",
+  "factHeight": "الطول",
+  "playerHeightCm": "{cm} سم",
+  "@playerHeightCm": {
+    "description": "A player's height in centimetres; the figure stays in Western numerals.",
+    "placeholders": {
+      "cm": {
+        "type": "int"
+      }
+    }
+  },
+  "factNationality": "الجنسية",
+  "playerStatLine": "{apps} مباراة · {goals} هدف · {assists} تمريرة",
+  "@playerStatLine": {
+    "placeholders": {
+      "apps": {
+        "type": "int"
+      },
+      "goals": {
+        "type": "int"
+      },
+      "assists": {
+        "type": "int"
+      }
+    }
+  },
+  "standingsTitle": "جدول الترتيب",
+  "standingsEmpty": "لا يوجد جدول ترتيب",
+  "tableTeam": "الفريق",
+  "tablePlayed": "لعب",
+  "tableWon": "فاز",
+  "tableDrawn": "تعادل",
+  "tableLost": "خسر",
+  "tableGoalDifference": "الفارق",
+  "tablePoints": "نقاط",
+  "tableForm": "آخر 5",
+  "tablePlayedShort": "ل",
+  "tableWonShort": "ف",
+  "tableDrawnShort": "ت",
+  "tableLostShort": "خ",
+  "tableDiffShort": "+/-",
+  "tablePointsShort": "نق",
+  "newsLatest": "آخر الأخبار",
+  "tabTimeline": "الأحداث",
+  "tabLineups": "التشكيلة",
+  "tabStats": "إحصائيات",
+  "timelineEmpty": "لا توجد أحداث مسجلة",
+  "lineupStarting": "التشكيلة الأساسية",
+  "lineupBench": "البدلاء",
+  "assistedBy": "صناعة",
+  "eventGoal": "هدف",
+  "eventOwnGoal": "هدف عكسي",
+  "eventPenalty": "ركلة جزاء",
+  "eventYellowCard": "بطاقة صفراء",
+  "eventRedCard": "بطاقة حمراء",
+  "eventSubstitution": "تبديل",
+  "eventPenaltyMissed": "ركلة جزاء ضائعة",
+  "eventVar": "مراجعة الفيديو",
+  "eventPeriodStart": "بداية الشوط",
+  "eventPeriodEnd": "نهاية الشوط",
+  "statPossession": "الاستحواذ %",
+  "statShots": "التسديدات",
+  "statShotsOnTarget": "على المرمى",
+  "statCorners": "الركنيات",
+  "statFouls": "الأخطاء",
+  "statOffsides": "تسلل",
+  "statYellowCards": "البطاقات الصفراء",
+  "statRedCards": "البطاقات الحمراء",
+  "matchesSegmentFixtures": "المباريات",
+  "@matchesSegmentFixtures": {
+    "description": "The first segment at the top of the Fixtures section: the next match and the upcoming matches. Short: it shares a segmented control with matchesSegmentResults and matchesSegmentStandings."
+  },
+  "matchesSegmentStandings": "الترتيب",
+  "@matchesSegmentStandings": {
+    "description": "The third segment at the top of the Fixtures section, which shows the league table in place."
+  },
+  "matchesSegmentResults": "النتائج",
+  "@matchesSegmentResults": {
+    "description": "The middle segment at the top of the Fixtures section: the club's finished matches, the latest first. Short: it shares a segmented control with matchesSegmentFixtures and matchesSegmentStandings."
+  },
+  "resultsEmpty": "لا توجد نتائج بعد",
+  "@resultsEmpty": {
+    "description": "Shown on the Results segment when the club has not finished a match yet this season."
+  },
+  "matchRound": "الجولة {number}",
+  "@matchRound": {
+    "description": "A league round on a fixture card, after the competition's name: 'Round 14'.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "matchRoundOf": "دور الـ{number}",
+  "@matchRoundOf": {
+    "description": "A cup round named by how many teams are left in it, after the competition's name: 'Round of 32'.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "matchRoundOfSixteen": "دور الـ16",
+  "@matchRoundOfSixteen": {
+    "description": "A cup's round of the last sixteen teams, after the competition's name. Its own message because some languages give it its own name (Hebrew: 'שמינית הגמר')."
+  },
+  "matchQuarterFinal": "ربع النهائي",
+  "@matchQuarterFinal": {
+    "description": "A cup's quarter-final round, after the competition's name."
+  },
+  "matchSemiFinal": "نصف النهائي",
+  "@matchSemiFinal": {
+    "description": "A cup's semi-final round, after the competition's name."
+  },
+  "matchFinal": "النهائي",
+  "@matchFinal": {
+    "description": "A cup's final, after the competition's name."
+  },
+  "matchChampionshipRound": "البلاي أوف العلوي",
+  "@matchChampionshipRound": {
+    "description": "The league's top-six group after the season splits, after the competition's name — the name supporters use for it."
+  },
+  "matchRelegationRound": "البلاي أوف السفلي",
+  "@matchRelegationRound": {
+    "description": "The league's bottom group after the season splits, after the competition's name — the name supporters use for it."
+  },
+  "standingsNotes": "ملاحظات الجدول",
+  "@standingsNotes": {
+    "description": "The heading of the box under the league table that lists the points the league took from teams."
+  },
+  "standingsDeduction": "{team}: {points, plural, =1{خُصمت نقطة واحدة} =2{خُصمت نقطتان} few{خُصمت {points} نقاط} many{خُصمت {points} نقطة} other{خُصمت {points} نقطة}}",
+  "@standingsDeduction": {
+    "description": "A footnote under the league table for a team the league took points from. The table's points already count the deduction. A screen reader also hears it on that team's row.",
+    "placeholders": {
+      "team": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "matchDetailsTitle": "تفاصيل المباراة",
+  "@matchDetailsTitle": {
+    "description": "The title of one match's own screen."
+  },
+  "tabOverview": "نظرة عامة",
+  "@tabOverview": {
+    "description": "The first segment on a match's screen: the timeline of the match and the lineups."
+  },
+  "tabEvents": "الأحداث",
+  "@tabEvents": {
+    "description": "The third segment on a match's screen: every event of the match as a list."
+  },
+  "timelineKickOff": "صافرة البداية",
+  "@timelineKickOff": {
+    "description": "The marker at the top of a match's timeline, beside the minute 0'."
+  },
+  "statsEmpty": "لا توجد إحصائيات مسجلة",
+  "tableGoals": "الأهداف",
+  "@tableGoals": {
+    "description": "Column head in the league table over goals for and against, shown as 31–12."
+  },
+  "eventTagCard": "بطاقة",
+  "@eventTagCard": {
+    "description": "A short tag at the end of an event row for a yellow or a red card."
+  },
+  "eventTagSub": "تبديل",
+  "@eventTagSub": {
+    "description": "A short tag at the end of an event row for a substitution."
+  },
+  "eventTagVar": "الفار",
+  "@eventTagVar": {
+    "description": "A short tag at the end of an event row for a video review."
+  },
+  "substitutionSemantics": "دخول {on} بدلًا من {off}",
+  "@substitutionSemantics": {
+    "description": "A substitution as a screen reader says it: the player coming on, then the player going off.",
+    "placeholders": {
+      "on": {
+        "type": "String"
+      },
+      "off": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationSettings": "الإشعارات",
+  "notifyAboutSection": "أعلمني عن",
+  "notifyNews": "الأخبار",
+  "notifyMatches": "المباريات",
+  "notifyGoals": "الأهداف",
+  "notifyTickets": "التذاكر",
+  "notifyStore": "المتجر",
+  "notifyCommunity": "المجتمع",
+  "notifyFavouritePlayers": "لاعبيّ المفضلون",
+  "marketingSection": "العروض التسويقية",
+  "marketingExplanation": "منفصلة عن إشعارات الخدمة. إيقافها لا يؤثر على تأكيدات التذاكر أو الطلبات.",
+  "notifyMarketing": "العروض والتخفيضات",
+  "quietHoursSection": "ساعات الهدوء",
+  "quietHoursNone": "غير مفعّلة",
+  "quietHoursSet": "من {start} إلى {end}",
+  "@quietHoursSet": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "searchTitle": "بحث",
+  "searchHint": "ابحث في الأخبار واللاعبين",
+  "searchPrompt": "اكتب حرفين على الأقل للبحث",
+  "searchNoResults": "لا نتائج لـ «{term}»",
+  "searchClear": "مسح",
+  "@searchNoResults": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "follow": "متابعة",
+  "following": "تتم المتابعة",
+  "followExplanation": "سنعلمك عندما يسجّل، إذا كانت إشعارات «لاعبيّ المفضلون» مفعّلة.",
+  "followedPlayers": "لاعبيّ",
+  "noFollowedPlayers": "لا تتابع أي لاعب بعد",
+  "errorGeneric": "حدث خطأ. حاول مرة أخرى.",
+  "errorOffline": "لا يوجد اتصال. تحقق من الشبكة وحاول مرة أخرى.",
+  "errorNotFound": "لم يتم العثور على هذا المحتوى.",
+  "errorRateLimited": "محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.",
+  "errorForbidden": "ليس لديك صلاحية لهذا الإجراء.",
+  "errorSessionEnded": "انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.",
+  "forgotPasswordLink": "نسيت كلمة المرور؟",
+  "forgotPasswordTitle": "إعادة تعيين كلمة المرور",
+  "forgotPasswordBody": "سنرسل لك رابطًا بالبريد. يُستخدم مرة واحدة وينتهي خلال ساعة.",
+  "forgotPasswordAction": "أرسل الرابط",
+  "forgotPasswordSent": "إذا كان لهذا العنوان حساب، فالرابط في طريقه إليك. تفقّد بريدك.",
+  "resetPasswordTitle": "اختر كلمة مرور جديدة",
+  "resetPasswordBody": "سيتم تسجيل الخروج من جميع الأجهزة، بما فيها هذا الجهاز.",
+  "resetPasswordAction": "تغيير كلمة المرور",
+  "resetPasswordDone": "تم تغيير كلمة المرور. يُرجى تسجيل الدخول من جديد.",
+  "resetPasswordTokenLabel": "الرمز من البريد",
+  "newPasswordLabel": "كلمة المرور الجديدة",
+  "actionBuyTickets": "شراء التذاكر",
+  "matchVersus": "ضد",
+  "pollMotm": "رجل المباراة",
+  "pollGeneric": "استطلاع",
+  "actionVote": "صوّت",
+  "pollThanks": "شكرًا — تم تسجيل صوتك.",
+  "pollClosed": "انتهى التصويت.",
+  "actionApply": "تطبيق",
+  "actionDone": "تم",
+  "actionOk": "حسنًا",
+  "actionPay": "ادفع",
+  "actionOneFewer": "واحد أقل",
+  "actionOneMore": "واحد أكثر",
+  "statePleaseWait": "يُرجى الانتظار…",
+  "shopTitle": "المتجر",
+  "shopEmpty": "لا توجد منتجات في المتجر بعد",
+  "shopErrorLoad": "تعذّر تحميل المتجر.",
+  "shopErrorProduct": "تعذّر تحميل هذا المنتج.",
+  "shopSoldOut": "نفدت الكمية",
+  "shopSizeLabel": "المقاس",
+  "shopChooseSize": "اختر المقاس",
+  "shopAdding": "جارٍ الإضافة…",
+  "shopAddToBasket": "أضف إلى السلة",
+  "shopAddedToBasket": "تمت إضافة {size} إلى سلتك",
+  "@shopAddedToBasket": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "shopVariantSoldOut": "{size} — نفدت الكمية",
+  "@shopVariantSoldOut": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "shopOnlyLeft": "لم يتبقَّ سوى {count}",
+  "@shopOnlyLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shopCollectionNotice": "تُستلم الطلبات من الملعب. لا يوجد توصيل.",
+  "cartTitle": "السلة",
+  "cartWithCount": "السلة ({count})",
+  "@cartWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartEmpty": "سلتك فارغة",
+  "cartEmptyHint": "كل ما تضيفه يُحفظ لك.",
+  "cartErrorLoad": "تعذّر تحميل سلتك.",
+  "cartSubtotal": "المجموع الفرعي",
+  "cartDiscount": "الخصم",
+  "cartDiscountWithCode": "الخصم ({code})",
+  "@cartDiscountWithCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "cartTotal": "الإجمالي",
+  "fieldDiscountCode": "رمز الخصم",
+  "cartSignInToPay": "سجّل الدخول لإتمام الدفع. ستبقى سلتك في انتظارك.",
+  "cartFixBasket": "عدّل سلتك للمتابعة",
+  "cartPayAmount": "ادفع {amount}",
+  "@cartPayAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cartCollectionNotice": "تُستلم الطلبات من الملعب. سنُعلمك عندما يصبح طلبك جاهزًا.",
+  "cartOrderPlaced": "تم تأكيد الطلب",
+  "cartQuoteReference": "اذكر …{reference} عند الاستلام.",
+  "@cartQuoteReference": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "cartLineSize": "المقاس: {size}",
+  "@cartLineSize": {
+    "description": "The size of one line in the bag, under the product's name.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "cartRemoveItem": "إزالة من السلة",
+  "@cartRemoveItem": {
+    "description": "Tooltip of the bag's minus button when one is left: pressing it takes the line out of the bag."
+  },
+  "ticketsTitle": "التذاكر",
+  "ticketsMatchTickets": "تذاكر المباراة",
+  "ticketsNotOnSaleYet": "لم تُطرح تذاكر هذه المباراة للبيع بعد.",
+  "ticketAvailableCount": "متوفّر {count}",
+  "@ticketAvailableCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ticketNotOnSale": "غير متاحة للبيع",
+  "ticketHowMany": "كم تذكرة؟",
+  "ticketReserving": "جارٍ الحجز…",
+  "ticketReserveAmount": "احجز بـ {amount}",
+  "@ticketReserveAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketReservedForYou": "محجوزة باسمك",
+  "ticketHeldFor": "الحجز ساري لمدة {time}",
+  "@ticketHeldFor": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketHoldExpired": "انتهت مدة الحجز.",
+  "ticketStartingPayment": "جارٍ بدء الدفع…",
+  "ticketPaymentStartedTitle": "بدأت عملية الدفع",
+  "ticketPaymentStartedBody": "ستظهر تذاكرك في محفظتك فور تأكيد الدفع.",
+  "walletAddToPhone": "أضِف إلى محفظة الهاتف",
+  "walletPassUnavailable": "بطاقات المحفظة غير متاحة بعد. تذكرتك تعمل من هذه الشاشة كالمعتاد.",
+  "appealsTitle": "الإشراف والاعتراضات",
+  "appealsIntro": "القرارات التي اتخذها المشرفون بشأن منشوراتك، وأي اعتراضات قدّمتها.",
+  "appealsEmpty": "لا شيء هنا. لم تُتخذ أي قرارات إشرافية بشأن حسابك.",
+  "appealActionHide": "أُخفي أحد منشوراتك",
+  "appealActionRemove": "حُذف أحد منشوراتك",
+  "appealActionSuspend": "تم إيقافك عن النشر",
+  "appealFileButton": "اعترِض على هذا",
+  "appealFileTitle": "الاعتراض على القرار",
+  "appealFileHint": "اشرح لماذا تعتقد أن القرار كان خاطئًا. سيقرأ هذا أحد المشرفين.",
+  "appealSubmit": "إرسال الاعتراض",
+  "appealStatusOpen": "الاعتراض قيد المراجعة",
+  "appealStatusUpheld": "تمت مراجعة الاعتراض — القرار قائم",
+  "appealStatusOverturned": "قُبل الاعتراض — أُلغي القرار",
+  "appealYourWords": "ما قلته",
+  "appealModeratorReply": "رد المشرف",
+  "appealTooShort": "اكتب المزيد قليلًا — يحتاج المشرف إلى معرفة وجهة نظرك.",
+  "ticketsMyTickets": "تذاكري",
+  "ticketsWalletEmpty": "لا توجد لديك تذاكر بعد.",
+  "ticketShowAtGate": "اعرض هذا الرمز عند البوابة",
+  "ticketCodeRefreshes": "يتجدّد هذا الرمز باستمرار — افتح التطبيق عند وصولك إلى الملعب.",
+  "membershipTitle": "العضوية",
+  "membershipCurrentTier": "خطتك الحالية",
+  "@membershipCurrentTier": {
+    "description": "A tag on the membership tier the supporter already holds."
+  },
+  "membershipChangeOrRenew": "تغيير العضوية أو تجديدها",
+  "membershipErrorLoad": "تعذّر تحميل العضوية.",
+  "membershipSignInToJoin": "سجّل الدخول للانضمام.",
+  "membershipJoinForYear": "اشترك لمدة سنة",
+  "membershipPaymentStarted": "بدأت عملية الدفع. ستظهر بطاقتك فور اكتمالها.",
+  "membershipValidUntil": "سارية حتى {date}",
+  "@membershipValidUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "membershipExpiryNotice": "تنتهي عضويتك خلال {days} يومًا. التجديد الآن يضيف سنة إلى تاريخ الانتهاء، فلا تخسر شيئًا بالتجديد المبكر.",
+  "@membershipExpiryNotice": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "membershipBenefitPoints": "{multiplier} نقاط على كل عملية",
+  "@membershipBenefitPoints": {
+    "placeholders": {
+      "multiplier": {
+        "type": "String"
+      }
+    }
+  },
+  "membershipBenefitShopDiscount": "خصم {percent}% في متجر النادي",
+  "@membershipBenefitShopDiscount": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "membershipBenefitTicketPriority": "التذاكر قبل {hours} ساعة من البيع العام",
+  "@membershipBenefitTicketPriority": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "membershipBenefitSeasonTicket": "اشتراك موسمي لكل مباراة على أرضنا",
+  "actionCancel": "إلغاء",
+  "actionSend": "إرسال",
+  "actionMore": "المزيد",
+  "fansTab": "الجمهور",
+  "postTitle": "المنشور",
+  "postActionPost": "انشر",
+  "postComposeTitle": "قل رأيك",
+  "postComposeHint": "ما الذي تريد قوله؟",
+  "postPosting": "جارٍ النشر…",
+  "postModerationNotice": "المنشورات تخضع للمراجعة. أي إساءة تُحذف وقد تُفقدك حقّ النشر.",
+  "postClubBadge": "النادي",
+  "postAuthorSupporter": "مشجّع",
+  "postActionLike": "أعجبني",
+  "postActionUnlike": "إلغاء الإعجاب",
+  "postActionReply": "ردّ",
+  "postActionStopReplying": "إلغاء الردّ",
+  "postReplyingTo": "ردًّا على {name}",
+  "@postReplyingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "postCommentHint": "أضف تعليقًا",
+  "postNoComments": "لا توجد تعليقات بعد",
+  "postHiddenNotice": "أخفى أحد المشرفين هذا المنشور.",
+  "postGone": "لم يعد هذا المنشور موجودًا.",
+  "postErrorLoad": "تعذّر تحميل هذا المنشور.",
+  "postFeedEmpty": "لا شيء هنا بعد — كن أول من يقول شيئًا",
+  "postFeedNotOpenYet": "ساحة المشجعين لم تُفتح بعد",
+  "postFeedOpensLater": "ستُفتح عندما يصبح النادي جاهزًا.",
+  "postFeedErrorLoad": "تعذّر تحميل ساحة المشجعين",
+  "postActionReport": "إبلاغ",
+  "postActionBlock": "حظر",
+  "postActionBlockSupporter": "حظر هذا المشجّع",
+  "postBlockConfirmTitle": "حظر {name}؟",
+  "@postBlockConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "postBlockConfirmBody": "لن ترى منشوراته، ولن يرى منشوراتك.",
+  "postReportWhy": "ما سبب الإبلاغ؟",
+  "postReportThanks": "تم الإبلاغ. سيطّلع عليه أحد المشرفين.",
+  "postReportSpam": "رسائل مزعجة",
+  "postReportAbuse": "إساءة",
+  "postReportHate": "خطاب كراهية",
+  "postReportHarassment": "مضايقة",
+  "postReportViolence": "عنف",
+  "postReportIllegal": "أمر مخالف للقانون",
+  "postReportOther": "سبب آخر",
+  "postTimeNow": "الآن",
+  "postTimeMinutes": "{count} د",
+  "@postTimeMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postTimeHours": "{count} س",
+  "@postTimeHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postTimeDays": "{count} ي",
+  "@postTimeDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pointsTitle": "النقاط",
+  "pointsAndLeaderboard": "النقاط ولوحة المتصدّرين",
+  "pointsYourPoints": "نقاطك",
+  "pointsRankOf": "ترتيبك {rank} من {total}",
+  "@pointsRankOf": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pointsLeaderboard": "لوحة المتصدّرين",
+  "pointsLeaderboardEmpty": "لم يسجّل أحد نقاطًا بعد.",
+  "pointsHowEarned": "كيف جمعت نقاطك",
+  "pointsBalanceAfter": "الرصيد بعدها: {balance}",
+  "@pointsBalanceAfter": {
+    "placeholders": {
+      "balance": {
+        "type": "int"
+      }
+    }
+  },
+  "pointsReasonPrediction": "توقّع نتيجة مباراة",
+  "pointsReasonPoll": "التصويت في استطلاع",
+  "pointsReasonCorrection": "تعديل",
+  "lineupCaptainShort": "ك",
+  "lineupCaptain": "قائد الفريق",
+  "@lineupCaptain": {
+    "description": "Said by a screen reader after a starter's name when they wear the armband."
+  },
+  "lineupPositionGoalkeeper": "حارس مرمى",
+  "@lineupPositionGoalkeeper": {
+    "description": "One player's position, beside their name on the bench and to a screen reader on the pitch."
+  },
+  "lineupPositionDefender": "مدافع",
+  "@lineupPositionDefender": {
+    "description": "One player's position, beside their name on the bench and to a screen reader on the pitch."
+  },
+  "lineupPositionMidfielder": "لاعب وسط",
+  "@lineupPositionMidfielder": {
+    "description": "One player's position, beside their name on the bench and to a screen reader on the pitch."
+  },
+  "lineupPositionForward": "مهاجم",
+  "@lineupPositionForward": {
+    "description": "One player's position, beside their name on the bench and to a screen reader on the pitch."
+  },
+  "lineupShirtNumber": "رقم {number}",
+  "@lineupShirtNumber": {
+    "description": "A player's shirt number as a screen reader says it, before their name.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "lineupFormation": "الخطة {formation}",
+  "@lineupFormation": {
+    "description": "A team's shape on the lineup pitch, as a screen reader says it: 'Formation 4-2-3-1'.",
+    "placeholders": {
+      "formation": {
+        "type": "String"
+      }
+    }
+  },
+  "lineupsPending": "تُعلن التشكيلة قبل المباراة بنحو ساعة",
+  "@lineupsPending": {
+    "description": "The lineups view before a team's lineup is known. Lineups are published about an hour before kick-off."
+  },
+  "lineupCameOn": "دخل في الدقيقة {minute}",
+  "@lineupCameOn": {
+    "description": "A substitute who came on, as a screen reader says it after the player's name. The badge on screen shows only an arrow and the minute.",
+    "placeholders": {
+      "minute": {
+        "type": "int"
+      }
+    }
+  },
+  "lineupWentOff": "استُبدل في الدقيقة {minute}",
+  "@lineupWentOff": {
+    "description": "A starter who was replaced, as a screen reader says it after the player's name.",
+    "placeholders": {
+      "minute": {
+        "type": "int"
+      }
+    }
+  },
+  "lineupGoals": "{count, plural, =1{هدف واحد} =2{هدفان} few{{count} أهداف} many{{count} هدفًا} other{{count} هدف}}",
+  "@lineupGoals": {
+    "description": "How many goals a player scored in the match, as a screen reader says it after the player's name. On screen each goal is a ball.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resetPasswordPasteHint": "يمكنك لصق الرابط كاملًا إن كان أسهل",
+  "socialContinueWithApple": "الاستمرار باستخدام Apple",
+  "@socialContinueWithApple": {
+    "description": "Sign in with Apple button title. Apple allows only its own titles, so each language uses Apple's own wording for 'Continue with Apple' (from Apple's localized Sign in with Apple JS buttons). 'Apple' is never translated or transliterated."
+  },
+  "socialContinueWithGoogle": "المتابعة باستخدام حساب Google",
+  "@socialContinueWithGoogle": {
+    "description": "Sign in with Google button title, in Google's own wording for 'Continue with Google' (from Google's localized branding guidelines). 'Google' is never translated or transliterated."
+  },
+  "socialDividerOr": "أو",
+  "@socialDividerOr": {
+    "description": "Short word on the divider between the email form and the Apple and Google buttons"
+  },
+  "socialSignInNotInThisBuild": "تسجيل الدخول باستخدام {provider} غير متاح في هذا الإصدار من التطبيق بعد. يمكنك استخدام بريدك الإلكتروني بدلًا من ذلك.",
+  "@socialSignInNotInThisBuild": {
+    "description": "Shown when a social button is tapped in a build compiled without the Firebase settings. provider is 'Apple' or 'Google'.",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "socialSignInUnavailable": "تسجيل الدخول باستخدام {provider} غير متاح بعد. يمكنك استخدام بريدك الإلكتروني بدلًا من ذلك.",
+  "@socialSignInUnavailable": {
+    "description": "Shown when the server or the provider is not set up for social sign-in yet. Not a fault, and retrying will not help. provider is 'Apple' or 'Google'.",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "socialSignInInvalidToken": "تعذّر التحقق من تسجيل دخولك باستخدام {provider}. حاول مرة أخرى.",
+  "@socialSignInInvalidToken": {
+    "description": "Shown when the server could not verify the sign-in. provider is 'Apple' or 'Google'.",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "socialSignInEmailRequired": "لم يشارك حسابك في {provider} عنوان بريد إلكتروني، ونحتاج إليه لإنشاء حسابك. حاول مرة أخرى واسمح بمشاركته، أو أنشئ حسابًا باستخدام بريدك الإلكتروني.",
+  "@socialSignInEmailRequired": {
+    "description": "Shown when a new account would have no email address because the provider shared none. Any address the provider relays is fine; it is not asking for a personal one. provider is 'Apple' or 'Google'.",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "socialSignInAccountUnavailable": "لا يمكن تسجيل الدخول إلى هذا الحساب. إذا كنت تعتقد أن هذا خطأ، فتواصل مع النادي.",
+  "@socialSignInAccountUnavailable": {
+    "description": "Shown when the account exists but may not sign in (suspended or deleted). Deliberately says no more than that."
+  },
+  "socialSignInDifferentMethod": "عنوان البريد الإلكتروني هذا مرتبط بطريقة تسجيل دخول أخرى. جرّب تلك الطريقة بدلًا من ذلك.",
+  "@socialSignInDifferentMethod": {
+    "description": "Shown when the email address is already used with the other provider"
+  },
+  "socialSignInFailed": "لم يكتمل تسجيل الدخول باستخدام {provider}. حاول مرة أخرى.",
+  "@socialSignInFailed": {
+    "description": "Any other social sign-in failure. provider is 'Apple' or 'Google'.",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "socialSignInTryAgainShortly": "تعذّر إكمال تسجيل الدخول باستخدام {provider} الآن. حاول مرة أخرى بعد قليل.",
+  "@socialSignInTryAgainShortly": {
+    "description": "Shown when the server could not reach the provider for a moment (a temporary outage, not missing configuration). Retrying shortly should work. provider is 'Apple' or 'Google'.",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "adminTitle": "إدارة النادي",
+  "@adminTitle": {
+    "description": "The club admin section: only accounts with staff permissions see it."
+  },
+  "adminSubtitle": "أدِر ما يراه المشجعون في التطبيق.",
+  "adminNews": "الأخبار",
+  "adminNewsSubtitle": "اكتب المقالات وعدّلها وانشرها",
+  "adminShop": "المتجر",
+  "adminShopSubtitle": "المنتجات والصور والمقاسات والمخزون",
+  "adminVideos": "الفيديوهات",
+  "adminVideosSubtitle": "أضف فيديوهات النادي وانشرها",
+  "adminMoreOnWeb": "تُدار المباريات والتذاكر والاستطلاعات والإشراف من لوحة الإدارة على الويب.",
+  "adminNewArticle": "مقال جديد",
+  "adminEditArticle": "تعديل المقال",
+  "adminNewProduct": "منتج جديد",
+  "adminEditProduct": "تعديل المنتج",
+  "adminNewVideo": "فيديو جديد",
+  "adminEditVideo": "تعديل الفيديو",
+  "adminStatusDraft": "مسودة",
+  "adminStatusScheduled": "مجدول",
+  "adminStatusPublished": "منشور",
+  "adminStatusArchived": "مؤرشف",
+  "adminStatusOnSale": "معروض للبيع",
+  "adminLanguageArabic": "العربية",
+  "adminLanguageHebrew": "العبرية",
+  "adminLanguageEnglish": "الإنجليزية",
+  "adminFieldTitle": "العنوان",
+  "adminFieldSummary": "الملخص (اختياري)",
+  "adminFieldBody": "نص المقال",
+  "adminFieldName": "الاسم",
+  "adminFieldDescription": "الوصف (اختياري)",
+  "adminFieldCategory": "التصنيف",
+  "adminNoCategory": "بدون تصنيف",
+  "adminFieldFeatured": "مميّز",
+  "adminFeaturedArticleHint": "يظهر بحجم أكبر في أعلى الأخبار",
+  "adminFeaturedVideoHint": "يظهر أولاً في الفيديوهات",
+  "adminFieldPrice": "السعر (₪)",
+  "adminFieldVideoUrl": "رابط الفيديو",
+  "adminVideoUrlHint": "رابط https://‎ لملف MP4 أو لبث HLS ‏(.m3u8)",
+  "adminFieldDuration": "المدة (دقائق:ثوانٍ)",
+  "adminDurationHint": "اتركه فارغاً لقراءته من الفيديو",
+  "adminTitlesSection": "العناوين والنصوص",
+  "adminTitlesHint": "املأ لغة واحدة على الأقل. يرى المشجع لغته إن وُجدت، وإلا فالعربية.",
+  "adminPhoto": "الصورة",
+  "adminCoverPhoto": "صورة الغلاف",
+  "adminThumbnail": "الصورة المصغّرة",
+  "adminChoosePhoto": "اختر من المعرض",
+  "adminTakePhoto": "التقط صورة",
+  "adminRemovePhoto": "إزالة الصورة",
+  "adminPhotoDescription": "صف الصورة (لقارئات الشاشة)",
+  "adminPhotoDescriptionHint": "إن تُرك فارغاً، يُستخدم العنوان",
+  "adminPhotoUploading": "جارٍ رفع الصورة…",
+  "adminPhotoNeedsDescription": "أضف عنواناً أو صف الصورة قبل اختيارها.",
+  "adminPhotoUnsupported": "صيغة الصورة غير مدعومة. استخدم JPEG أو PNG أو WebP.",
+  "adminPhotoTooLarge": "يجب أن يكون حجم الصورة أقل من 8 ميغابايت.",
+  "adminPhotoUploadFailed": "لم تُرفع الصورة. حاول مرة أخرى.",
+  "adminPhotoNoAccess": "هذا الحساب لا يملك صلاحية رفع الصور.",
+  "adminSave": "حفظ",
+  "adminSaved": "تم الحفظ",
+  "adminPublish": "نشر",
+  "adminPublishedNow": "تم النشر — أصبح ظاهراً للمشجعين",
+  "adminUnpublish": "إلغاء النشر",
+  "adminArchive": "أرشفة",
+  "adminDelete": "حذف",
+  "adminPutOnSale": "اعرضه للبيع",
+  "adminMoveToDraft": "إعادة إلى المسودة",
+  "adminCancel": "إلغاء",
+  "adminDeleteVideoTitle": "حذف هذا الفيديو؟",
+  "adminDeleteVideoBody": "سيختفي من التطبيق ولا يمكن استعادته.",
+  "adminDiscardTitle": "تجاهل التغييرات؟",
+  "adminDiscardBody": "لم تُحفظ تغييراتك.",
+  "adminDiscard": "تجاهل",
+  "adminKeepEditing": "متابعة التعديل",
+  "adminStatusLabel": "الحالة: {status}",
+  "@adminStatusLabel": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNeedOneLanguage": "املأ العنوان والنص بلغة واحدة على الأقل.",
+  "adminLanguageIncomplete": "{language}: املأ العنوان والنص معاً، أو اتركهما فارغين.",
+  "@adminLanguageIncomplete": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNeedVideoTitle": "أضف عنواناً بلغة واحدة على الأقل.",
+  "adminLanguageNeedsTitle": "{language}: أضف عنواناً أو امسح الوصف.",
+  "@adminLanguageNeedsTitle": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNeedArabicName": "الاسم بالعربية مطلوب.",
+  "adminInvalidPrice": "أدخل السعر بالشيكل، مثلاً 249 أو 249.90.",
+  "adminInvalidVideoUrl": "يجب أن يبدأ رابط الفيديو بـ https://",
+  "adminInvalidDuration": "أدخل المدة بصيغة دقائق:ثوانٍ، مثلاً 4:35.",
+  "adminDurationUndetected": "تعذّرت قراءة مدة الفيديو. تحقق من الرابط أو أدخل المدة بصيغة دقائق:ثوانٍ.",
+  "adminCheckingVideo": "جارٍ قراءة الفيديو…",
+  "adminInvalidQuantity": "أدخل عدداً صحيحاً، مثلاً 12 أو ‎-3.",
+  "adminNeedSku": "رمز المخزون مطلوب.",
+  "adminSizes": "المقاسات والمخزون",
+  "adminNoSizes": "لا توجد مقاسات بعد. أضف مقاساً قبل عرض المنتج للبيع.",
+  "adminSaveProductFirst": "احفظ المنتج أولاً، ثم أضف مقاساته.",
+  "adminAddSize": "إضافة مقاس",
+  "adminEditSize": "تعديل المقاس",
+  "adminFieldSize": "المقاس (مثلاً M أو 42؛ فارغ لمقاس واحد)",
+  "adminOneSize": "مقاس واحد",
+  "adminFieldSku": "رمز المخزون",
+  "adminFieldOpeningStock": "المخزون الأوّلي",
+  "adminSizeOnSale": "متاح للشراء",
+  "adminVariantLine": "{price} · {available} متاح · {reserved} محجوز",
+  "@adminVariantLine": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "available": {
+        "type": "int"
+      },
+      "reserved": {
+        "type": "int"
+      }
+    }
+  },
+  "adminProductLine": "{price} · {available} متاح",
+  "@adminProductLine": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "available": {
+        "type": "int"
+      }
+    }
+  },
+  "adminSoldOut": "نفد",
+  "adminLowStock": "مخزون منخفض",
+  "adminMoveStock": "تحديث المخزون",
+  "adminStockReason": "السبب",
+  "adminStockReceived": "استلام بضاعة",
+  "adminStockAdjustment": "جرد / تصحيح",
+  "adminStockReturned": "مُرتجع",
+  "adminStockChange": "التغيير (‎+12 إضافة، ‎-3 خصم)",
+  "adminStockNote": "ملاحظة (اختياري)",
+  "adminOnHand": "في المخزن: {count}",
+  "@adminOnHand": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminEmptyNews": "لا توجد مقالات بعد. اضغط + لكتابة أول مقال.",
+  "adminEmptyShop": "لا توجد منتجات بعد. اضغط + لإضافة أول منتج.",
+  "adminEmptyVideos": "لا توجد فيديوهات بعد. اضغط + لإضافة أول فيديو.",
+  "adminUntitled": "بدون عنوان",
+  "adminLanguageNeedsName": "{language}: أضف اسماً أو امسح الوصف.",
+  "@adminLanguageNeedsName": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "adminJuniorSubtitle": "قصص وصور لأصغر مشجعينا",
+  "adminNewJuniorStory": "قصة جونيور جديدة",
+  "adminEmptyJunior": "لا توجد قصص جونيور بعد. اضغط + لكتابة الأولى.",
+  "adminFanPageSubtitle": "منشورات النادي مع الصور، ويمكن تثبيتها في الأعلى",
+  "adminNewPost": "منشور جديد",
+  "adminEditPost": "تعديل المنشور",
+  "adminEmptyFanPosts": "لا توجد منشورات للنادي بعد. اضغط + لكتابة الأول.",
+  "adminFieldPostText": "ماذا تريد أن تقول للجماهير؟",
+  "adminPinPost": "تثبيت في الأعلى",
+  "adminPinPostHint": "المنشورات المثبتة تبقى فوق كل شيء آخر في صفحة الجماهير.",
+  "adminPinnedLabel": "مثبّت",
+  "adminFanPageClosed": "صفحة الجماهير مغلقة أمام المشجعين حالياً. تُحفظ منشوراتك وتظهر فور فتحها — افتحها من لوحة الإدارة على الويب، قسم Flags.",
+  "adminFanPageOpen": "صفحة الجماهير مفتوحة: المشجعون يرون هذه المنشورات الآن.",
+  "adminPostNeedsText": "اكتب شيئاً أولاً.",
+  "adminPosted": "تم النشر",
+  "adminDeletePostTitle": "حذف هذا المنشور؟",
+  "adminDeletePostBody": "سيختفي من صفحة الجماهير مع إعجاباته وتعليقاته، ولا يمكن استعادته.",
+  "adminPostStats": "إعجابات: {likes} · تعليقات: {comments}",
+  "@adminPostStats": {
+    "placeholders": {
+      "likes": {
+        "type": "int"
+      },
+      "comments": {
+        "type": "int"
+      }
+    }
+  },
+  "adminStatusLive": "منشور",
+  "adminStatusHidden": "مخفي",
+  "adminPostHiddenNote": "أخفى أحد المشرفين هذا المنشور، لذلك لا يراه المشجعون.",
+  "adminDeleteArticleTitle": "حذف هذا الخبر؟",
+  "adminDeleteJuniorTitle": "حذف قصة الجونيور هذه؟",
+  "adminDeleteArticleBody": "سيختفي من التطبيق فوراً، ولا يمكن التراجع عن ذلك.",
+  "adminDeleteProductTitle": "حذف هذا المنتج؟",
+  "adminDeleteProductBody": "سيُزال من المتجر ومن هذه القائمة. الطلبات السابقة تحتفظ بتفاصيلها.",
+  "adminDeleted": "تم الحذف"
+}

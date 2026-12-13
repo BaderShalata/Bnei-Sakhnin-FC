@@ -1,0 +1,13 @@
+{
+  "name": "@sakhnin/design-tokens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Single source of truth for colour, typography, spacing, radius, elevation and motion",
+  "license": "UNLICENSED",
+  "main": "dist/tokens.ts",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check",
+    "test": "node build.mjs --check && node tokens.test.mjs"
+  }
+}

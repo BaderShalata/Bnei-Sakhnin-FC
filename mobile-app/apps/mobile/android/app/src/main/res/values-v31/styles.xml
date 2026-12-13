@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ draws its own splash from these. It is the plain colour the intro starts
+         on and nothing else — no icon over it, which Android would otherwise take from the
+         launcher icon — so a launch goes straight from the tap into the intro, without a
+         small logo in between. Android cannot be told to skip its splash; it can be told
+         to show nothing. -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:windowSplashScreenBackground">@color/launch_ground</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+</resources>

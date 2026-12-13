@@ -1,0 +1,105 @@
+# macOS Finder
+.DS_Store
+*/.DS_Store
+
+# Xcode user data
+*.xcuserstate
+*.xcuserdata/
+xcuserdata/
+
+# Build products
+build/
+DerivedData/
+*.o
+*.LinkFileList
+*.hmap
+
+# Swift Package Manager
+.swiftpm/
+.build/
+
+# CocoaPods
+Pods/
+Podfile.lock
+
+# Carthage
+Carthage/Build/
+
+# Accidental backups
+*.orig
+*.rej
+
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots
+
+# Xcode project schemes (shared are okay, user ones are not)
+xcshareddata/WorkspaceSettings.xcsettings
+
+# Firebase, GoogleService files (keep manually if needed)
+# GoogleService-Info.plist  <-- remove the '#' if you keep this private
+
+# Optional: ignore environment-specific settings
+*.xcodeproj/project.xcworkspace/
+
+# Per-developer build settings and secrets. NEVER commit.
+# Contains DEVELOPMENT_TEAM and FOOTBALL_API_KEY.
+# See docs/CURRENT_STATE_AUDIT.md §9.1 and §9.4.
+#
+# Deliberately UNANCHORED (no leading path). A pattern containing a slash, such as
+# "Config/Local.user.xcconfig", is anchored to this file's directory and matches only
+# at the repository root. The Phase 1 monorepo restructure moved the file to
+# legacy/ios-swiftui/Config/ and silently un-ignored it — the secret became stageable.
+# A bare basename matches at any depth and survives future moves.
+Local.user.xcconfig
+**/Config/Local.user.xcconfig
+
+# Secret scanning / tooling output
+gitleaks-report.json
+
+# Node (firebase rules tests; later the monorepo apps)
+node_modules/
+npm-debug.log*
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+
+
+# Node / build output
+dist/
+
+# ...except the design tokens, whose generated output is committed on purpose: a colour
+# change must show up in the diff of the Dart and CSS files, not only in tokens.json, and
+# CI regenerates and diffs them to prove the platforms cannot drift apart.
+!packages/design-tokens/dist/
+!packages/design-tokens/dist/**
+!packages/design-tokens/lib/
+!packages/design-tokens/lib/**
+.env
+.env.local
+*.tsbuildinfo
+
+# Stray copy of project.pbxproj (objectVersion 70) found at BneiSakhninApp/text during
+# the Phase 0 audit — build debris, not source. Ignored so it is not re-committed.
+legacy/ios-swiftui/BneiSakhninApp/text
+
+# Flutter — two apps, both with the same build debris. Globbed rather than listed twice, so
+# adding a third does not silently start committing a build directory.
+apps/*/.dart_tool/
+apps/*/build/
+apps/*/.flutter-plugins-dependencies
+apps/*/ios/Flutter/ephemeral/
+apps/*/ios/Pods/
+apps/*/android/.gradle/
+apps/*/android/local.properties
+apps/*/*.iml
+**/*.g.dart
+**/*.freezed.dart
+
+# Next.js
+apps/admin/.next/
+apps/admin/.env.local
+apps/admin/next-env.d.ts
+apps/mobile/screenshots/

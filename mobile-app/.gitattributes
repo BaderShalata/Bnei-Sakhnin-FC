@@ -1,0 +1,24 @@
+# Xcode project files
+#
+# NOTE: `*.pbxproj merge=ours` was removed in Phase 0.5 (Containment).
+# It silently discarded the incoming branch's changes on every merge conflict,
+# which across 14 branches is a mechanism for quietly losing file registrations:
+# a Swift file added on one branch could vanish from the build on merge with no
+# conflict reported. See docs/CURRENT_STATE_AUDIT.md §1.2.
+#
+# Conflicts in project.pbxproj must now be resolved by hand. They are noisy but
+# they are visible, which is the point.
+*.pbxproj text
+*.pbxproj -diff
+*.xcconfig text
+*.entitlements text
+*.strings text
+
+# Swift sources
+*.swift text diff=swift
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary

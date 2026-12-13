@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- USERS ROOT DOCUMENT ---
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      // --- USER BAG SUBCOLLECTION ---
+      match /bag/{bagItemId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    // --- NEWS ---
+    match /news/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.token.admin == true;
+    }
+
+    // --- VIDEOS ---
+    match /videos/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.token.admin == true;
+    }
+
+    // --- SHOP ITEMS ---
+    match /shopItems/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.token.admin == true;
+    }
+
+    // --- ADMIN EMAIL LIST ---
+    match /adminEmails/{docId} {
+      allow read, write: if request.auth != null && request.auth.token.admin == true;
+    }
+
+    // --- DEFAULT BLOCK (UNMATCHED PATHS ONLY) ---
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,36 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block: var(--space-3) var(--space-4);
+}
+
+.filter {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--admin-field-border);
+  border-radius: var(--radius-full);
+  color: var(--admin-text-muted);
+  font-size: var(--font-size-label-sm);
+  text-decoration: none;
+}
+
+.filterActive {
+  border-color: var(--color-brand-primary);
+  color: var(--color-brand-primary);
+}
+
+.action {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-label-sm);
+}
+
+/* An entry with no actor was written by a schedule, not a person. Saying "system" beats
+   an empty cell, which reads as data that failed to load. */
+.system {
+  color: var(--admin-text-muted);
+  font-style: italic;
+}
+
+.more {
+  margin-block-start: var(--space-4);
+}

@@ -1,0 +1,106 @@
+name: sakhnin_mobile
+description: 'Official Bnei Sakhnin supporter app'
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # Design tokens by path, not copied in. A copy is a thing that drifts.
+  sakhnin_tokens:
+    path: ../../packages/design-tokens
+
+  intl: any
+  flutter_riverpod: ^2.6.1
+  go_router: ^14.6.2
+  dio: ^5.11.0
+  flutter_secure_storage: ^10.3.1
+  uuid: ^4.6.0
+  qr_flutter: ^4.1.0
+
+  # Social sign-in only. Firebase Auth is kept as the upstream identity provider for
+  # Google and Apple so supporters who signed in that way in the old app keep their
+  # accounts (ARCHITECTURE.md §8.1, ADR-005). Its ID token is exchanged once at
+  # /auth/social and Firebase is signed out straight afterwards, so nothing else in the
+  # app may come to depend on it. Configured from --dart-define values, not from
+  # google-services.json — see README.md § Social sign-in.
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  google_sign_in: ^7.2.0
+
+  # The Videos tab. The Flutter team's own player, on the platforms' native ones (ExoPlayer,
+  # AVPlayer), so MP4 and HLS both play without a codec of our own to maintain.
+  video_player: ^2.14.1
+  cached_network_image: ^4.1.1
+  flutter_cache_manager: ^3.5.0
+  path_provider: ^2.1.6
+
+  # Club admin only: the photo on an article, a product or a video, from the library or the
+  # camera. Nothing a supporter sees asks for photo access.
+  image_picker: ^1.2.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  # The crest and the horse. The design system calls the horse "the strongest piece of
+  # visual equity available" and specifies it for empty states; neither had ever been
+  # bundled, which is why every screen was text on white.
+  assets:
+    - assets/brand/
+
+  # Bundled, not fetched at runtime: a supporter at a stadium may have no usable
+  # connection, and a font that arrives late causes a visible reflow. See
+  # assets/fonts/LICENSE.md — all three families are SIL OFL 1.1.
+  #
+  # Only real weights are declared. Tajawal has no 600 upstream, so Flutter picks the
+  # nearest real weight there rather than synthesising one, because synthetic bold is
+  # particularly damaging to Arabic letterforms.
+  fonts:
+    - family: Tajawal
+      fonts:
+        - asset: assets/fonts/Tajawal-400.ttf
+          weight: 400
+        - asset: assets/fonts/Tajawal-500.ttf
+          weight: 500
+        - asset: assets/fonts/Tajawal-700.ttf
+          weight: 700
+        - asset: assets/fonts/Tajawal-800.ttf
+          weight: 800
+    - family: Assistant
+      fonts:
+        - asset: assets/fonts/Assistant-400.ttf
+          weight: 400
+        - asset: assets/fonts/Assistant-500.ttf
+          weight: 500
+        - asset: assets/fonts/Assistant-600.ttf
+          weight: 600
+        - asset: assets/fonts/Assistant-700.ttf
+          weight: 700
+        - asset: assets/fonts/Assistant-800.ttf
+          weight: 800
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-400.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-500.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-600.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-700.ttf
+          weight: 700
+        - asset: assets/fonts/Inter-800.ttf
+          weight: 800
