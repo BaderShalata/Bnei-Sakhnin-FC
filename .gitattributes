@@ -1,13 +1,3 @@
-# Keep files byte-identical to the server (Linux): LF in every working copy
-* text=auto eol=lf
-*.png binary
-*.jpg binary
-*.jpeg binary
-*.webp binary
-*.gif binary
-*.ico binary
-*.pdf binary
-*.woff binary
-*.woff2 binary
-*.ttf binary
-*.mp4 binary
+# This repository is deployed byte-for-byte to the website server, so Git must never
+# convert line endings (some server files use CRLF). Store and check out every file as-is.
+* -text
