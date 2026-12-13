@@ -1,0 +1,95 @@
+// =============================================================================
+//  DO NOT DEPLOY. DO NOT ENABLE CLOUD STORAGE.
+// =============================================================================
+//
+// Cloud Storage is NOT enabled on the `bnei-sakhnin` Firebase project — the console
+// shows "Get started". There are therefore no production Storage rules, and nothing
+// to diff this file against.
+//
+// This file is parked with a .BLOCKED extension so it cannot be picked up by a glob,
+// a `firebase deploy`, or a future firebase.json edit. The `storage` target has also
+// been removed from firebase.json.
+//
+// Deploying these rules would require enabling Storage, which would newly expose four
+// upload paths that have no size limits, no MIME verification, and no malware
+// scanning — one of which (the avatar upload) is reachable by ANY signed-in user.
+//
+// The recommendation is to migrate media to the S3-compatible object storage in the
+// target architecture rather than enable Firebase Storage. See:
+//   docs/STORAGE_ASSESSMENT.md   (full analysis, open questions S1-S5)
+//   docs/ARCHITECTURE.md §6.3    (target media architecture)
+//
+// To lift this block: answer S1-S4, record an ADR, restore the filename and the
+// firebase.json target, remove the CI guard in .github/workflows/security.yml, and
+// diff against production rules before deploying.
+// =============================================================================
+
+rules_version = '2';
+
+// Cloud Storage security rules — Bnei Sakhnin App (PARKED, NOT DEPLOYED)
+//
+// Phase 0.5 (Containment). See docs/CURRENT_STATE_AUDIT.md §9.
+//
+// The legacy app uploads to Storage from two places: profile avatars
+// (ProfileDetails.swift) and admin media (AdminDashboardView.swift). No rules were
+// committed, so the effective posture in production is unknown.
+//
+// Posture here: public read for published club media, tightly scoped writes, and
+// hard size/type limits enforced at the rules layer. Rules cannot inspect file
+// contents, so declared content type is only a first line of defence — real MIME
+// verification and malware scanning arrive with the media module in Phase 2
+// (see docs/ARCHITECTURE.md §6.3).
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Matches the Firestore rules: admin status comes from a custom auth claim set
+    // with the Admin SDK, not from a document lookup. A client cannot self-assign it.
+    //
+    // NOTE: the live production Storage rules were NOT supplied — only the Firestore
+    // rules were. This file is written to mirror the Firestore posture, but it has not
+    // been diffed against production. Export and diff before deploying.
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    function isImage() {
+      return request.resource.contentType.matches('image/(jpeg|png|webp|heic)');
+    }
+
+    function isVideo() {
+      return request.resource.contentType.matches('video/(mp4|quicktime)');
+    }
+
+    function underMB(mb) {
+      return request.resource.size < mb * 1024 * 1024;
+    }
+
+    // ---- user avatars ------------------------------------------------------
+    // Publicly readable (they appear next to community content), writable only by
+    // the owning user, images only, 5 MB cap.
+    match /avatars/{userId}/{fileName} {
+      allow read: if true;
+      allow write: if isSignedIn()
+                   && request.auth.uid == userId
+                   && isImage()
+                   && underMB(5);
+    }
+
+    // ---- club media --------------------------------------------------------
+    // Published news images, video thumbnails, and shop imagery.
+    match /media/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin() && (isImage() || isVideo()) && underMB(200);
+    }
+
+    // ---- deny by default ---------------------------------------------------
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

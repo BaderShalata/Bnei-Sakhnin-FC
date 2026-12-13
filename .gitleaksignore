@@ -1,0 +1,44 @@
+# Accepted secret-scan findings, one fingerprint per line.
+#
+# A fingerprint pins the exception to one secret, in one file, at one line, in one commit.
+# The same value appearing anywhere else still fails the build — this is deliberately not a
+# path or rule exclusion, which would silently stop scanning things nobody has written yet.
+#
+# Every entry needs a reason. An unexplained line here is indistinguishable from someone
+# silencing a real leak.
+
+# docs/CURRENT_STATE_AUDIT.md quoted the Facebook client token verbatim while reporting it
+# as exposed. The live file is redacted now, but the value remains in the commit that first
+# added the document, and gitleaks scans a pull request's entire commit range.
+#
+# Accepted rather than rewritten:
+#   1. It is a shipped-app client identifier, already present in the tracked legacy
+#      Info.plist and in every published copy of the app. It was never secret the way a
+#      server key is.
+#   2. Rewriting a pushed 30-commit branch to remove a value that is public in the app
+#      binary is real disruption for no reduction in exposure.
+#   3. Rotation is the control that matters. It remains outstanding work in
+#      docs/CURRENT_STATE_AUDIT.md §9.2 — this line does not close it.
+134c5b3897cff016326035c409fee0696981f875:docs/CURRENT_STATE_AUDIT.md:facebook-secret:507
+
+# Placeholder API-Football keys in tests ("abcdef0123456789" twice over), never a real key,
+# added in the commit that brought the live feed's tests in. The tests now use a plainer
+# fake that the scan does not flag; these lines pin only the old placeholders in that one
+# commit, since a pull request's whole commit range is scanned.
+f0e2e3836a8a3bf8f8d2fd55a178e26136a570e9:apps/api/src/config/env.spec.ts:generic-api-key:148
+f0e2e3836a8a3bf8f8d2fd55a178e26136a570e9:apps/api/src/config/env.spec.ts:generic-api-key:149
+f0e2e3836a8a3bf8f8d2fd55a178e26136a570e9:apps/api/src/modules/football/feed/api-football.client.spec.ts:generic-api-key:13
+
+# The club website's own source, in the commit that first brought it into this repository.
+# Not secrets: random hex IDs that name the website's pop-up modals (flagged because their
+# names contain PASSWORD), and the name of the browser-storage key in which the cookie
+# banner keeps a visitor's choice.
+bf5260ee1fac6cb2cb9c9ac499da9ccb9f9cae9a:src/custom_components/Modal/modalIDs.ts:generic-api-key:4
+bf5260ee1fac6cb2cb9c9ac499da9ccb9f9cae9a:src/custom_components/Modal/modalIDs.ts:generic-api-key:5
+bf5260ee1fac6cb2cb9c9ac499da9ccb9f9cae9a:src/custom_components/Modal/modalIDs.ts:generic-api-key:6
+bf5260ee1fac6cb2cb9c9ac499da9ccb9f9cae9a:src/custom_components/website/redesign/CookieConsent.tsx:generic-api-key:6
+
+# A made-up reset token, the test input for pulling a token out of a pasted reset link, in
+# the commit that added the test. Never a real credential. The old repository's weekly
+# full-history sweep had been failing on it since at least 2026-11-30.
+f4054d928e1b036e2f24ad2ec76f36890ac2d6b0:apps/mobile/test/reset_link_test.dart:generic-api-key:10

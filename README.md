@@ -1,4 +1,19 @@
-# Bnei Sakhnin FC — club website
+# Bnei Sakhnin FC — club website and mobile app
+
+This repository holds both of the club's software projects:
+
+| Where         | What                                                                              |
+| ------------- | --------------------------------------------------------------------------------- |
+| the root      | The club website (sakhninfc.com): Next.js, its own admin, Prisma, PostgreSQL      |
+| `mobile-app/` | The mobile platform: API, admin dashboard, Flutter apps — see its own `README.md` |
+
+`mobile-app/` came from TarekZSh/Bnei-Sakhnin-App on 2026-12-13 with its full history. Its
+API takes match data from the website's database, read-only (ADR-017 in
+`mobile-app/docs/ARCHITECTURE.md`). Its checks run in the **Mobile app CI** and **Mobile app
+security** workflows, only when something under `mobile-app/` changes; the website deploy
+below never uploads anything from it.
+
+## The website
 
 Source of the club website (sakhninfc.com): a Next.js App Router site with its own admin
 dashboard, Prisma, and PostgreSQL.
@@ -17,7 +32,7 @@ The paths here are the paths on the server.
 lockfile) is outside the SFTP folders, so it isn't here. You can't build this repository on
 its own until those files are added.
 
-## Deploying
+### Deploying
 
 GitHub is the source of truth. Every push to `main` that touches `src/`, `public/` or
 `prisma/` is uploaded to the live server by the **Deploy** workflow
@@ -44,7 +59,7 @@ Both workflows need four repository secrets: `SFTP_HOST`, `SFTP_PORT`, `SFTP_USE
 `SFTP_PASSWORD`. The server's SSH host key is pinned in
 [`deploy/known_hosts`](deploy/known_hosts), so the upload refuses an impostor server.
 
-## Connecting
+### Connecting
 
 Ask the club for the host, port, user and password. Never commit them.
 
@@ -61,7 +76,7 @@ Ask the club for the host, port, user and password. Never commit them.
 This is the live website's data. The account can read and write every table, so test
 changes on a copy first.
 
-## Environment variables the code reads
+### Environment variables the code reads
 
 `DATABASE_URL`, `JWT_SECRET`, `JWT_ALGORITHM`, `JWT_ACCESS_TOKEN_EXPIRATION_TIME_HOURS`,
 `JWT_REFRESH_TOKEN_EXPIRATION_TIME_DAYS`, `NEXT_PUBLIC_BASE_URL`, `NEXT_PUBLIC_SITE_URL`,

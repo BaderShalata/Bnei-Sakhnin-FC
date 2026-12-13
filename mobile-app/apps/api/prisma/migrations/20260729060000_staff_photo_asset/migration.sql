@@ -1,0 +1,16 @@
+-- Staff photos join the media pipeline.
+--
+-- `photo_url` has been on this table since the football model landed and nothing has ever
+-- written to it. A stored URL cannot carry alternative text and goes stale the moment
+-- storage moves, which is exactly why articles and players reference a media asset
+-- instead. This brings staff onto the same pipeline.
+--
+-- Written by hand, not generated. `prisma migrate diff` compares the live database against
+-- schema.prisma and treats anything added by raw SQL as drift — that is how an earlier
+-- migration silently DROPped the full-text search columns and four indexes. Adding one
+-- nullable column does not need a generated diff.
+--
+-- No foreign key, matching `players.photo_asset_id` and `articles.cover_image_id`: a
+-- constraint here would make deleting a media asset fail rather than leave a dangling
+-- reference, and MediaService.resolve already returns null for anything not `ready`.
+ALTER TABLE "staff_members" ADD COLUMN "photo_asset_id" UUID;

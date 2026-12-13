@@ -1,0 +1,16 @@
+// Copy to: Config/Local.user.xcconfig (DO NOT COMMIT THAT FILE)
+// Find your Personal Team ID in Xcode > Settings > Accounts
+DEVELOPMENT_TEAM = ABCDE12345
+
+// Give yourself a unique Debug suffix to avoid provisioning collisions
+BUNDLE_SUFFIX = .tarek   // or .$(USER)
+
+// --- Secrets -----------------------------------------------------------------
+// API-Sports (api-football) key. Get the current key from the team secret store.
+//
+// The previous key was committed to source and to git history and MUST be treated
+// as compromised — see docs/CURRENT_STATE_AUDIT.md §9.1. Use the rotated key here.
+//
+// This file is git-ignored. Never commit it.
+FOOTBALL_API_KEY = your_rotated_api_sports_key_here
+

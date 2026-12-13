@@ -1,0 +1,14 @@
+{
+  // The compile target: application source only.
+  //
+  // tsconfig.json deliberately includes tests, seeds and scripts so the type checker and
+  // the editor see them. None of those belong in dist/, and `rootDir: src` would reject
+  // the ones outside src/ anyway.
+  "extends": "./tsconfig.json",
+  // rootDir lives here rather than in the base config: it constrains what may be
+  // compiled, and the base config intentionally sees files outside src/ that are
+  // type-checked but never emitted.
+  "compilerOptions": { "rootDir": "./src" },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "**/*.spec.ts", "test/**/*"]
+}

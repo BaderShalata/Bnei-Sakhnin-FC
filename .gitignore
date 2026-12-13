@@ -8,14 +8,15 @@
 *.pem
 *.key
 
-# Build output and dependencies
+# Build output and dependencies. Website-only rules are anchored with a leading slash so they
+# don't reach into mobile-app/, which has its own .gitignore (and commits a generated dist/).
 node_modules/
-.next/
-out/
-dist/
+/.next/
+/out/
+/dist/
 
-# OS / editor
+# OS / editor (mobile-app/ keeps its own shared .vscode settings)
 .DS_Store
 Thumbs.db
-.vscode/
-.idea/
+/.vscode/
+/.idea/

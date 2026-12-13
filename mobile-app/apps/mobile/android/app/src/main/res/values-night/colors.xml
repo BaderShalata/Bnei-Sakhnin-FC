@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- At night the intro plays on the app's own dark page (SakhninTokens.standPageDark),
+         so a dark phone is not flashed with white on launch. -->
+    <color name="launch_ground">#FF0E0E10</color>
+</resources>
