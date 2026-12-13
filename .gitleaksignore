@@ -37,3 +37,8 @@ bf5260ee1fac6cb2cb9c9ac499da9ccb9f9cae9a:src/custom_components/Modal/modalIDs.ts
 bf5260ee1fac6cb2cb9c9ac499da9ccb9f9cae9a:src/custom_components/Modal/modalIDs.ts:generic-api-key:5
 bf5260ee1fac6cb2cb9c9ac499da9ccb9f9cae9a:src/custom_components/Modal/modalIDs.ts:generic-api-key:6
 bf5260ee1fac6cb2cb9c9ac499da9ccb9f9cae9a:src/custom_components/website/redesign/CookieConsent.tsx:generic-api-key:6
+
+# A made-up reset token, the test input for pulling a token out of a pasted reset link, in
+# the commit that added the test. Never a real credential. The old repository's weekly
+# full-history sweep had been failing on it since at least 2026-11-30.
+f4054d928e1b036e2f24ad2ec76f36890ac2d6b0:apps/mobile/test/reset_link_test.dart:generic-api-key:10
