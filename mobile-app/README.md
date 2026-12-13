@@ -3,6 +3,11 @@
 The official mobile platform for **Bnei Sakhnin Football Club** — mobile apps, backend API,
 administration dashboard, and stadium ticket scanner.
 
+> **Moved 2026-12-13.** This used to be the TarekZSh/Bnei-Sakhnin-App repository. It now lives
+> in the `mobile-app/` folder of BaderShalata/Bnei-Sakhnin-FC, next to the club website, with
+> its full history. Run every command in this README from `mobile-app/`. CI is
+> `.github/workflows/ci.yml` and `security.yml` at the repository root.
+
 > **Status, corrected 2026-08-04: every phase is built; none of the gated ones has passed
 > its gate.** The 2026-07-29 version of this note said ticketing, commerce and community
 > were not started, which stopped being true within the day. The API, Flutter supporter

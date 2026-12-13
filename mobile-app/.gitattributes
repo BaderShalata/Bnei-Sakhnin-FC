@@ -1,3 +1,8 @@
+# The repository root sets `* -text`, because the club website deploys byte-for-byte. The app
+# wants the usual behaviour back: line endings normalised to LF when files are committed,
+# whatever editor or platform wrote them (Prettier and CI expect LF).
+* text=auto
+
 # Xcode project files
 #
 # NOTE: `*.pbxproj merge=ours` was removed in Phase 0.5 (Containment).

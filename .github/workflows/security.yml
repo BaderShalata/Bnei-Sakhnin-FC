@@ -1,4 +1,4 @@
-name: Security
+name: Mobile app security
 
 # Phase 0.5 (Containment). See docs/CURRENT_STATE_AUDIT.md §9.1.
 #
@@ -8,13 +8,23 @@ name: Security
 on:
   push:
     branches: ['**']
+    paths: ['mobile-app/**', '.github/workflows/security.yml', '.gitleaksignore']
   pull_request:
+    paths: ['mobile-app/**', '.github/workflows/security.yml', '.gitleaksignore']
   schedule:
     # Weekly full-history sweep, in case something lands via a path that skips PR checks.
     - cron: '0 6 * * 1'
 
 permissions:
   contents: read
+
+# The app lives in mobile-app/ (the club website sits at the repository root and has its own
+# workflows). gitleaks scans the whole repository and reads .gitleaksignore from its root.
+# Steps run from mobile-app/ unless a step names another working directory;
+# a step's own working-directory is relative to the repository root.
+defaults:
+  run:
+    working-directory: mobile-app
 
 jobs:
   secret-scan:
@@ -156,6 +166,8 @@ jobs:
           echo "OK: storage rules parked as .BLOCKED"
 
       - name: no workflow may deploy storage
+        # Workflows live at the repository root, not in mobile-app/.
+        working-directory: ${{ github.workspace }}
         run: |
           set -e
           # Scan every workflow EXCEPT this one. Excluding self is required: this guard
@@ -180,6 +192,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: mobile-app/package-lock.json
       - run: npm ci
       # Production dependencies only, high and above.
       #
@@ -210,9 +223,9 @@ jobs:
           java-version: 17
 
       - name: Install
-        working-directory: firebase
+        working-directory: mobile-app/firebase
         run: npm install
 
       - name: Run rules tests against the emulator
-        working-directory: firebase
+        working-directory: mobile-app/firebase
         run: npm test
