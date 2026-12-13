@@ -1,0 +1,1 @@
+export const MOBILE_EXAMPLE = "+972547123456"

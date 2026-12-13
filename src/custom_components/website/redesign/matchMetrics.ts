@@ -1,0 +1,103 @@
+// Bamboo's football/stats fields. Identity and transport fields never enter the UI.
+// Keep null separate from zero: missing data is not a measured zero.
+export const metricRows = [
+ ['ballPossession','الاستحواذ','החזקה בכדור','Possession','%'],
+ ['expectedGoals','الأهداف المتوقعة','שערים צפויים','Expected goals (xG)','decimal'],
+ ['Goal','الأهداف','שערים','Goals'],
+ ['totalScoringAtt','إجمالي التسديدات','סך הבעיטות','Total shots'],
+ ['OnTarget','على المرمى','למסגרת','Shots on target'],
+ ['OffTarget','خارج المرمى','מחוץ למסגרת','Shots off target'],
+ ['blockedShot','تسديدات محجوبة','בעיטות שנחסמו','Blocked shots'],
+ ['ShotInsidetheArea','تسديدات داخل المنطقة','בעיטות מתוך הרחבה','Shots inside the box'],
+ ['ShotOutsidetheArea','تسديدات خارج المنطقة','בעיטות מחוץ לרחבה','Shots outside the box'],
+ ['chanceTotal','الفرص','הזדמנויות','Chances'],
+ ['Assist','تمريرات حاسمة','בישולים','Assists'],
+ ['passes','التمريرات','מסירות','Passes'],
+ ['accuratePasses','تمريرات ناجحة','מסירות מדויקות','Accurate passes'],
+ ['Corner','الركنيات','קרנות','Corners'],
+ ['Cross','العرضيات','הגבהות','Crosses'],
+ ['accurateCrosses','عرضيات ناجحة','הגבהות מדויקות','Accurate crosses'],
+ ['longBall','كرات طويلة','כדורים ארוכים','Long balls'],
+ ['accurateLongBall','كرات طويلة ناجحة','כדורים ארוכים מדויקים','Accurate long balls'],
+ ['dribble','المراوغات','כדרורים','Dribbles'],
+ ['wonDribble','مراوغات ناجحة','כדרורים מוצלחים','Successful dribbles'],
+ ['duel','الالتحامات','מאבקים','Duels'],
+ ['duelWon','التحامات ناجحة','מאבקים מוצלחים','Duels won'],
+ ['tackles','التدخلات','תיקולים','Tackles'],
+ ['tacklesSuccess','تدخلات ناجحة','תיקולים מוצלחים','Successful tackles'],
+ ['Clearance','إبعاد الكرة','הרחקות כדור','Clearances'],
+ ['CopedAttemptOnTargetSavedbyGK','تصديات الحارس','הצלות שוער','Goalkeeper saves'],
+ ['ballRecovery','استعادة الكرة','חילוצי כדור','Ball recoveries'],
+ ['lostBall','فقدان الكرة','איבודי כדור','Ball losses'],
+ ['foul','أخطاء مرتكبة','עבירות שבוצעו','Fouls committed'],
+ ['opponentFoul','أخطاء مكتسبة','עבירות שספג','Fouls won'],
+ ['Offside','التسلل','נבדלים','Offsides'],
+ ['YellowCard','بطاقات صفراء','כרטיסים צהובים','Yellow cards'],
+ ['RedCard','بطاقات حمراء','כרטיסים אדומים','Red cards'],
+ ['touchesInOppBox','لمسات داخل منطقة الخصم','נגיעות ברחבת היריב','Touches in opposition box'],
+ ['possWonAtt3rd','استعادة الكرة بالثلث الهجومي','חילוצים בשליש ההתקפי','Possession won in attacking third'],
+ ['CounterAttacks','هجمات مرتدة','התקפות מתפרצות','Counterattacks'],
+ ['PositionalAttacks','هجمات منظمة','התקפות מסודרות','Positional attacks'],
+ ['SetPieceAttacks','هجمات من كرات ثابتة','התקפות ממצבים נייחים','Set-piece attacks'],
+ ['PenaltyKick','ركلات جزاء','פנדלים','Penalties'],
+ ['PenaltyShot_Goal','أهداف من ركلات جزاء','שערים מפנדלים','Penalty goals'],
+ ['MissedPenalty','ركلات جزاء ضائعة','החמצות פנדל','Missed penalties'],
+ ['OwnGoal','أهداف عكسية','שערים עצמיים','Own goals'],
+ ['GoalRegular','أهداف من اللعب','שערי שדה','Open-play goals'],
+ ['cleanNet','شباك نظيفة','רשת נקייה','Clean sheets'],
+ ['expectedGoalsByShot','أهداف متوقعة لكل تسديدة','שערים צפויים לכל בעיטה','Expected goals per shot','decimal'],
+ ['Header','ضربات رأس','נגיחות','Headers'],
+ ['AttemptonGoal','محاولات على المرمى','ניסיונות לשער','Attempts on goal'],
+ ['Blocked','محاولات محجوبة','ניסיונות שנחסמו','Blocked attempts'],
+ ['ThreatToGK','تهديدات على الحارس','איומים על השוער','Threats to goalkeeper'],
+ ['CopedAttemptonGoal','محاولات الخصم','ניסיונות היריב','Opposition attempts'],
+ ['CopedOnTarget','تسديدات الخصم على المرمى','בעיטות היריב למסגרת','Opposition shots on target'],
+ ['CopedGoal','أهداف مستقبلة','שערים שנספגו','Goals conceded'],
+ ['CopedMissedPenalty','ركلات جزاء أضاعها الخصم','פנדלים שהיריב החמיץ','Opposition missed penalties'],
+ ['CopedPenaltyShot','ركلات جزاء للخصم','פנדלים ליריב','Opposition penalties'],
+ ['CopedPenaltyShot_Goal','أهداف جزاء مستقبلة','שערי פנדל שנספגו','Penalty goals conceded'],
+ ['flankAttacks','هجمات على الأطراف','התקפות מהאגפים','Flank attacks'],
+ ['leftSideAttack','هجمات من اليسار (قيمة المصدر)','התקפות משמאל (ערך מקור)','Left-side attacks (source value)','decimal'],
+ ['rightSideAttack','هجمات من اليمين (قيمة المصدر)','התקפות מימין (ערך מקור)','Right-side attacks (source value)','decimal'],
+ ['centerAttack','هجمات من العمق (قيمة المصدر)','התקפות מהמרכז (ערך מקור)','Central attacks (source value)','decimal'],
+ ['leftSideAttackWithShot','هجمات يسارية بتسديدة','התקפות משמאל עם בעיטה','Left-side attacks with a shot'],
+ ['rightSideAttackWithShot','هجمات يمينية بتسديدة','התקפות מימין עם בעיטה','Right-side attacks with a shot'],
+ ['centerAttackWithShot','هجمات من العمق بتسديدة','התקפות מהמרכז עם בעיטה','Central attacks with a shot'],
+ ['ownHalfLostBall','فقدان الكرة في نصف الملعب','איבודי כדור בחצי העצמי','Own-half ball losses'],
+ ['opponentHalfBallRecovery','استعادة الكرة في نصف الخصم','חילוצים בחצי היריב','Opposition-half recoveries'],
+ ['goalMistake','أخطاء أدت إلى أهداف','טעויות שהובילו לשער','Errors leading to goals'],
+ ['goodInterceptionGoalie','اعتراضات ناجحة للحارس','יירוטים מוצלחים של השוער','Goalkeeper interceptions'],
+ ['appearances','المشاركات','הופעות','Appearances'],
+ ['totalMinutesPlayed','دقائق اللعب','דקות משחק','Minutes played'],
+ ['SubIn','الدخول كبديل','כניסה כמחליף','Substitutions on'],
+ ['SubOut','الخروج بتبديل','הוחלף','Substitutions off'],
+ ['totalDistance','المسافة الإجمالية','מרחק כולל','Total distance'],
+ ['averageDistance','متوسط المسافة','מרחק ממוצע','Average distance'],
+ ['topSpeed','السرعة القصوى','מהירות מרבית','Top speed'],
+ ['averageSpeed','متوسط السرعة','מהירות ממוצעת','Average speed'],
+ ['sprints','الانطلاقات السريعة','ספרינטים','Sprints'],
+ ['averageSprints','متوسط الانطلاقات','ממוצע ספרינטים','Average sprints'],
+ ['opponentTotalDistance','المسافة الإجمالية للخصم','מרחק כולל של היריב','Opposition total distance'],
+ ['opponentSprints','انطلاقات الخصم','ספרינטים של היריב','Opposition sprints'],
+ ['opponentShotInsidetheArea','تسديدات الخصم داخل المنطقة','בעיטות היריב מתוך הרחבה','Opposition shots inside box'],
+ ['opponentShotOutsidetheArea','تسديدات الخصم خارج المنطقة','בעיטות היריב מחוץ לרחבה','Opposition shots outside box'],
+ ['opponentHeader','ضربات رأس للخصم','נגיחות היריב','Opposition headers'],
+ ['opponentPenaltyShot_Goal','أهداف جزاء للخصم','שערי פנדל של היריב','Opposition penalty goals'],
+ ['opponentCross','عرضيات الخصم','הגבהות היריב','Opposition crosses'],
+ ['opponentGoal','أهداف الخصم','שערי היריב','Opposition goals'],
+] as const;
+
+export type MatchMetrics = Record<string, number | null>;
+export function readMetrics(raw: unknown): MatchMetrics {
+ const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw as Record<string, unknown> : {};
+ return Object.fromEntries(metricRows.map(([key]) => {
+  const value = source[key];
+  const n = typeof value === 'number' ? value : typeof value === 'string' && value.trim() ? Number(value) : NaN;
+  return [key, Number.isFinite(n) ? n : null];
+ }));
+}
+export function metricLabel(row: readonly string[], lng: string) { return row[lng === 'ara' ? 1 : lng === 'heb' ? 2 : 3]; }
+export function metricValue(value: number | null | undefined, unit?: string) {
+ if (value == null || !Number.isFinite(value)) return '—';
+ return `${Number(value.toFixed(unit === 'decimal' ? 3 : 2))}${unit === '%' ? '%' : ''}`;
+}

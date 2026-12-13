@@ -1,0 +1,25 @@
+"use client";
+import {useState} from 'react';
+import Link from 'next/link';
+import {Search,ArrowUpLeft,ArrowUpRight,CalendarDays} from 'lucide-react';
+import {useClub,local,date,Photo} from './ClubUI';
+import type {BlogCardModel,BlogPaginationModel} from '../blog/BlogIndex/BlogIndexServer';
+import './news.css';
+const words={ara:{title:'أخبار النادي',intro:'آخر أخبار النادي ومستجدات الفريق الأول والفئات العمرية.',latest:'آخر المستجدات',feature:'في الواجهة',all:'كل الأخبار',search:'ابحث عن خبر…',read:'اقرأ الخبر',more:'تحميل المزيد',empty:'لا توجد أخبار مطابقة',reset:'مسح البحث والفلاتر',results:'خبرًا'},heb:{title:'חדשות המועדון',intro:'כל החדשות והעדכונים של המועדון, הקבוצה הבוגרת ומחלקת הנוער.',latest:'העדכונים האחרונים',feature:'בכותרות',all:'כל החדשות',search:'חיפוש חדשות…',read:'לכתבה המלאה',more:'טעינת חדשות נוספות',empty:'לא נמצאו חדשות מתאימות',reset:'ניקוי החיפוש והמסננים',results:'כתבות'},eng:{title:'Club news',intro:'The latest club news and updates from the first team and youth teams.',latest:'Latest updates',feature:'In focus',all:'All news',search:'Search club news…',read:'Read the story',more:'Load more news',empty:'No matching stories',reset:'Clear search and filters',results:'stories'}};
+const normalize=(s:string)=>s.normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f\u0591-\u05c7]/g,'').toLowerCase().replace(/[أإآ]/g,'ا').trim();
+const plain=(s:string)=>s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+export default function NewsPage({items,pagination}:{items:BlogCardModel[];pagination:BlogPaginationModel}){
+const {lng,w}=useClub(),language=lng==='heb'?'heb':lng==='eng'?'eng':'ara',c=words[language],Arrow=language==='eng'?ArrowUpRight:ArrowUpLeft;
+const [search,setSearch]=useState(''),[category,setCategory]=useState(''),[limit,setLimit]=useState(12);
+const categories=[...new Map(items.filter(p=>p.category).map(p=>[p.category!.id,p.category!])).values()];
+const filtered=items.filter(p=>(!category||p.category?.id===category)&&(!search||normalize(local(p.title,lng)+' '+plain(local(p.summary,lng))).includes(normalize(search))));
+const feature=!search&&!category?items[0]:null,feed=filtered.filter(p=>p.id!==feature?.id),visible=feed.slice(0,limit);
+function reset(){setSearch('');setCategory('');setLimit(12);}
+const meta=(p:BlogCardModel)=><div className="nw-meta">{p.category&&<span>{local(p.category.name,lng)}</span>}<time dateTime={p.dateISO}><CalendarDays size={14}/>{date(p.dateISO,lng)}</time></div>;
+return <article className="nw-page" dir={language==='eng'?'ltr':'rtl'}><header className="nw-hero"><div className="club-wrap"><nav aria-label={c.title}><Link href={`/${lng}/home`}>{w.home}</Link><span>/</span><span>{c.title}</span></nav><div className="nw-hero-content"><div><p className="nw-eyebrow">{w.club}</p><h1>{c.title}<span>.</span></h1><p>{c.intro}</p></div><img src="/assets/brand/sakhnin-crest.png" alt=""/></div></div></header><div className="club-wrap nw-body">
+{feature&&<section className="nw-feature" aria-label={c.feature}><Link href={feature.href} className="nw-feature-image" aria-label={local(feature.title,lng)}><Photo src={feature.image} alt="" priority/><span>{c.feature}</span></Link><div className="nw-feature-copy">{meta(feature)}<h2><Link href={feature.href}>{local(feature.title,lng)}</Link></h2><p>{plain(local(feature.summary,lng))}</p><Link className="nw-read" href={feature.href}>{c.read}<Arrow size={19}/></Link></div></section>}
+<section className="nw-feed" aria-labelledby="nw-latest"><div className="nw-feed-heading"><div><p className="nw-eyebrow">{c.all}</p><h2 id="nw-latest">{c.latest}</h2></div><label className="nw-search"><Search size={19}/><input type="search" value={search} placeholder={c.search} aria-label={c.search} onChange={e=>{setSearch(e.target.value);setLimit(12);}}/></label></div><div className="nw-filterbar"><div className="nw-categories" aria-label={c.all}><button type="button" aria-pressed={!category} onClick={()=>{setCategory('');setLimit(12);}}>{c.all}</button>{categories.map(cat=><button type="button" key={cat.id} aria-pressed={category===cat.id} onClick={()=>{setCategory(cat.id);setLimit(12);}}>{local(cat.name,lng)}</button>)}</div><span className="nw-count" role="status">{filtered.length} {c.results}</span></div>
+<div className="nw-grid">{visible.map(p=><article className="nw-card" key={p.id}><Link className="nw-card-image" href={p.href} aria-label={local(p.title,lng)}><Photo src={p.image} alt=""/></Link><div className="nw-card-copy">{meta(p)}<h3><Link href={p.href}>{local(p.title,lng)}</Link></h3><p>{plain(local(p.summary,lng))}</p><Link className="nw-read" href={p.href}>{c.read}<Arrow size={17}/></Link></div></article>)}</div>
+{!filtered.length&&<div className="nw-empty"><Search size={32}/><h3>{c.empty}</h3><button type="button" onClick={reset}>{c.reset}</button></div>}
+{visible.length<feed.length&&<div className="nw-more"><button type="button" onClick={()=>setLimit(n=>n+12)}>{c.more}</button><span>{visible.length} / {feed.length}</span></div>}
+</section></div></article>;}

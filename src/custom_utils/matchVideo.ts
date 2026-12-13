@@ -1,0 +1,2 @@
+export const matchVideoKey=(id:string)=>`match-video:${id}`;
+export function youtubeMatchId(value:unknown):string|null{if(typeof value!=='string')return null;try{const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password)return null;let id:string|null=null;if(u.hostname==='youtu.be')id=u.pathname.slice(1);else if(['youtube.com','www.youtube.com','m.youtube.com'].includes(u.hostname))id=u.pathname==='/watch'?u.searchParams.get('v'):u.pathname.match(/^\/(?:embed|shorts)\/([\w-]{11})$/)?.[1]||null;return id&&/^[\w-]{11}$/.test(id)?id:null;}catch{return null;}}

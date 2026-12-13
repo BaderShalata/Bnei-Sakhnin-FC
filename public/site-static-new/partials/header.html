@@ -1,0 +1,67 @@
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" id="site-brand" href="/site-static/">
+      <img id="site-logo" src="assets/images/logos/logo.png" alt="اتحاد أبناء سخنين" />
+      <span>
+        <strong id="site-brand-name">اتحاد أبناء سخنين</strong>
+        <small id="site-brand-subtitle">Football Club</small>
+      </span>
+    </a>
+
+    <nav class="main-nav" id="main-nav" aria-label="القائمة الرئيسية">
+      <a class="is-active" href="/site-static/">الرئيسية</a>
+    </nav>
+
+    <div class="header-tools" aria-label="أدوات الموقع">
+      <div class="popup-wrap">
+        <button class="tool-button" id="auth-trigger" type="button" aria-label="تسجيل الدخول" aria-expanded="false">
+          <span class="icon-user"></span>
+        </button>
+        <div class="popup-card auth-card" id="auth-card">
+          <p class="popup-title">تسجيل الدخول</p>
+          <label class="auth-field">
+            <span class="icon-user"></span>
+            <input type="email" placeholder="البريد الإلكتروني" autocomplete="email" />
+          </label>
+          <label class="auth-field">
+            <span class="icon-lock"></span>
+            <input type="password" placeholder="كلمة المرور" autocomplete="current-password" />
+          </label>
+          <button class="btn-enter" type="button">دخول</button>
+          <div class="auth-links">
+            <a href="#">نسيت كلمة المرور</a>
+            <a href="#">إنشاء حساب جديد</a>
+          </div>
+        </div>
+      </div>
+
+      <button class="tool-button" id="search-trigger" type="button" aria-label="بحث">
+        <span class="icon-search"></span>
+      </button>
+
+      <div class="popup-wrap">
+        <button class="tool-button" id="social-trigger" type="button" aria-label="روابط التواصل" aria-expanded="false">
+          <span class="icon-share"></span>
+        </button>
+        <div class="popup-card social-card" id="social-card" data-dynamic-social>
+          <a href="#" aria-label="Facebook" data-social-kind="facebook"></a>
+          <a href="#" aria-label="Instagram" data-social-kind="instagram"></a>
+          <a href="#" aria-label="YouTube" data-social-kind="youtube"></a>
+          <a href="#" aria-label="TikTok" data-social-kind="tiktok"></a>
+        </div>
+      </div>
+
+      <div class="popup-wrap">
+        <button class="lang-trigger" id="lang-trigger" type="button" aria-label="تغيير اللغة" aria-expanded="false">
+          <span id="lang-label">AR</span>
+          <span class="chevron"></span>
+        </button>
+        <ul class="popup-card lang-card" id="lang-card">
+          <li><button class="is-active" data-lang="AR" type="button"><span>العربية</span><small>AR</small></button></li>
+          <li><button data-lang="HE" type="button"><span>עברית</span><small>HE</small></button></li>
+          <li><button data-lang="EN" type="button"><span>English</span><small>EN</small></button></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>

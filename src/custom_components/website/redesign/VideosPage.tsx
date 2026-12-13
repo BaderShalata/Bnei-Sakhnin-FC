@@ -1,0 +1,15 @@
+"use client";
+import {useState} from 'react';
+import Link from 'next/link';
+import {Play, Search} from 'lucide-react';
+import {useClub, local, date, Photo} from './ClubUI';
+import type {HighlightCardModel, HighlightsPaginationModel} from '../highlights/HighlightsIndex/HighlightsIndexServer';
+import './videos.css';
+const texts={ara:{title:'سخنين TV',sub:'أهداف، ملخصات، ولحظات من قلب النادي.',search:'ابحث عن فيديو أو مباراة',all:'كل الفيديوهات',watch:'شاهد الفيديو',more:'المزيد من الفيديوهات',empty:'لا توجد فيديوهات مطابقة',reset:'مسح البحث',latest:'أحدث الفيديوهات'},heb:{title:'סכנין TV',sub:'שערים, תקצירים ורגעים מלב המועדון.',search:'חיפוש סרטון או משחק',all:'כל הסרטונים',watch:'צפייה בסרטון',more:'סרטונים נוספים',empty:'לא נמצאו סרטונים',reset:'ניקוי החיפוש',latest:'הסרטונים האחרונים'},eng:{title:'SAKHNIN TV',sub:'Goals, highlights and moments from the heart of the club.',search:'Search videos or matches',all:'All videos',watch:'Watch video',more:'More videos',empty:'No matching videos',reset:'Clear search',latest:'Latest videos'}};
+export default function VideosPage({items}:{items:HighlightCardModel[];pagination:HighlightsPaginationModel}){
+ const {lng}=useClub();const c=texts[lng as keyof typeof texts]||texts.ara;const [q,setQ]=useState('');const [limit,setLimit]=useState(12);
+ const norm=(s:string)=>s.normalize('NFKD').replace(/[\u0300-\u036f\u0591-\u05bd\u064b-\u065f]/g,'').toLowerCase();
+ const filtered=items.filter(x=>norm(local(x.title,lng)).includes(norm(q.trim())));const featured=!q.trim()?filtered[0]:undefined;const rest=featured?filtered.slice(1):filtered;
+ const image=(x:HighlightCardModel)=><div className="vt-image"><Photo src={x.image} alt=""/><span className="vt-play"><Play size={23} fill="currentColor"/></span>{x.durationSec!=null&&x.durationSec>0&&<bdi className="vt-duration">{Math.floor(x.durationSec/60)}:{String(x.durationSec%60).padStart(2,'0')}</bdi>}</div>;
+ return <div className="vt-page" dir={lng==='eng'?'ltr':'rtl'}><header className="vt-hero"><div className="club-wrap"><span>VIDEO ROOM / BNEI SAKHNIN</span><h1>{c.title}</h1><p>{c.sub}</p></div></header><div className="club-wrap vt-body"><div className="vt-toolbar"><h2>{c.all}<small>{filtered.length}</small></h2><label><Search size={18}/><input aria-label={c.search} placeholder={c.search} value={q} onChange={e=>{setQ(e.target.value);setLimit(12)}} type="search"/></label></div>{featured&&<Link href={featured.href} className="vt-feature">{image(featured)}<div className="vt-feature-copy"><span className="vt-label">{c.latest}</span><time>{date(featured.dateISO,lng)}</time><h2>{local(featured.title,lng)}</h2><b>{c.watch} ↗</b></div></Link>}<div className="vt-grid">{rest.slice(0,limit).map(x=><Link className="vt-card" href={x.href} key={x.id}>{image(x)}<div className="vt-copy"><time>{date(x.dateISO,lng)}</time><h3>{local(x.title,lng)}</h3><span>{c.watch} ↗</span></div></Link>)}</div>{!filtered.length&&<div className="vt-empty"><Play size={36}/><h2>{c.empty}</h2><button onClick={()=>setQ('')}>{c.reset}</button></div>}{rest.length>limit&&<button className="vt-more" onClick={()=>setLimit(n=>n+12)}>{c.more}</button>}</div></div>
+}

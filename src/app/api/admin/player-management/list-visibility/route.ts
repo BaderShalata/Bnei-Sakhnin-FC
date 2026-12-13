@@ -1,0 +1,10 @@
+import {NextRequest} from 'next/server';
+import {withAll} from '@/custom_utils/apiUtils';
+import {ServerResponse,successResponse,errorResponse,isValidUUID} from '@nextjs-shared/shared';
+import prisma from '@/custom_utils/prisma';
+import Permissions from '@/config/permissions';
+import {revalidatePath} from 'next/cache';
+const config={apiUrl:'/api/admin/player-management/list-visibility',requiresAuth:true,requiredPermission:[Permissions.UPDATE_PLAYER.key]};
+const key=(id:string)=>`player-list-hidden:${id}`;
+export const GET=withAll(async(req:NextRequest)=>{const id=req.nextUrl.searchParams.get('playerId')||'';if(!isValidUUID(id))return new ServerResponse(errorResponse({message:'Invalid player'}),400);return new ServerResponse(successResponse({data:{hidden:!!await prisma.systemSetting.findUnique({where:{key:key(id)}})}}),200);},config);
+export const POST=withAll(async(req:NextRequest)=>{const d=await req.json();if(!isValidUUID(d.playerId)||typeof d.hidden!=='boolean')return new ServerResponse(errorResponse({message:'Invalid player'}),400);if(!await prisma.player.findUnique({where:{id:d.playerId},select:{id:true}}))return new ServerResponse(errorResponse({message:'Player not found'}),404);if(d.hidden)await prisma.systemSetting.upsert({where:{key:key(d.playerId)},create:{key:key(d.playerId),value:'true'},update:{value:'true'}});else await prisma.systemSetting.deleteMany({where:{key:key(d.playerId)}});for(const lng of ['ara','heb','eng'])revalidatePath(`/${lng}/players`);return new ServerResponse(successResponse({data:{hidden:d.hidden}}),200);},config);

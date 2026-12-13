@@ -1,0 +1,1457 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum SyncProvider {
+  BAMBOO
+  OPTA
+  MANUAL
+}
+
+enum EmailOutgoingAttemptsStatusType {
+  SENT
+  IN_PROGRESS
+  FAILED
+}
+
+enum SlideActionType {
+  NONE
+  POST
+  URL
+}
+
+enum PlayerRole {
+  GK // Goalkeeper
+  DF // Defender
+  MF // Midfielder
+  FW // Forward
+}
+
+enum PlayerPosition {
+  GK
+  RB
+  RWB
+  CB
+  LB
+  LWB
+  DM
+  CM
+  AM
+  RM
+  LM
+  RW
+  LW
+  SS
+  ST
+  CF
+}
+
+enum PreferredFoot {
+  RIGHT
+  LEFT
+  BOTH
+}
+
+enum ContentStatus {
+  DRAFT
+  REVIEW
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum Visibility {
+  PUBLIC
+  UNLISTED
+  PRIVATE
+}
+
+enum PostType {
+  NEWS
+  ARTICLE
+  MATCH_REPORT
+  TRANSFER
+  INTERVIEW
+}
+
+enum UserMediaPurpose {
+  PERSONAL_PHOTO
+}
+
+enum EmailTransporterType {
+  SMTP
+}
+
+enum MediaType {
+  IMAGE
+  DOCUMENT
+  VIDEO
+  TEXT
+  AUDIO
+  COMPRESSED
+  OTHER
+}
+
+enum NotificationStatus {
+  PROCESSING
+  SENT
+  EXPIRED
+  FAILED
+}
+
+enum NotificationType {
+  WELCOME_NEW_USER
+}
+
+enum WalletStatus {
+  CLOSED
+  INACTIVE
+}
+
+enum HighlightVideoSource {
+  YOUTUBE
+  FACEBOOK
+  MEDIA
+}
+
+enum MatchStatusType {
+  SCHEDULED
+  LIVE
+  FINISHED
+  POSTPONED
+  CANCELLED
+  UNKNOWN
+}
+
+enum MatchStageType {
+  REGULAR_SEASON
+  PLAYOFFS
+  CUP
+  QUALIFICATION
+  CHAMPIONSHIP_ROUND
+  RELEGATION_ROUND
+  UNKNOWN
+}
+
+model Language {
+  id                          String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                        Json?
+  iso639v1                    String?                       @unique @db.VarChar(2)
+  iso639v2T                   String                        @unique @db.VarChar(3)
+  iso639v2B                   String                        @unique @db.VarChar(3)
+  iso639v3                    String                        @unique @db.VarChar(3)
+  isRTL                       Boolean?                      @default(false)
+  countryLanguages            CountryLanguages[]
+  administrativeAreaLanguages AdministrativeAreaLanguages[]
+  createdAt                   DateTime                      @default(now())
+  updatedAt                   DateTime?                     @updatedAt
+}
+
+model CountryBlacklist {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  listKey   String
+  countryId String    @db.Uuid
+  country   Country   @relation(fields: [countryId], references: [id])
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @updatedAt
+}
+
+model Country {
+  id                       String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                     Json?
+  alternativeName          Json?
+  alpha2Code               String                    @unique @db.VarChar(2)
+  alpha3Code               String                    @unique @db.VarChar(3)
+  numberCode               String                    @unique @db.VarChar(3)
+  phonePrefix              String                    @db.VarChar(10)
+  countryCurrencies        CountryCurrencies[]
+  countryLanguages         CountryLanguages[]
+  countryBlacklist         CountryBlacklist[]
+  countryBanks             CountryBanks[]
+  createdAt                DateTime                  @default(now())
+  updatedAt                DateTime?                 @updatedAt
+  administrativeDivisions  AdministrativeDivisions[]
+  playerNationalityCountry Player[]                  @relation("Player_Nationality_Country")
+}
+
+model CountryBanks {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  countryId             String                  @db.Uuid
+  country               Country                 @relation(fields: [countryId], references: [id])
+  bankId                String                  @db.Uuid
+  bank                  Bank                    @relation(fields: [bankId], references: [id])
+  countryBankCurrencies CountryBankCurrencies[]
+  throughDate           DateTime?
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime?               @updatedAt
+}
+
+model CountryBankCurrencies {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  countryBanks   CountryBanks? @relation(fields: [countryBanksId], references: [id])
+  countryBanksId String?       @db.Uuid
+  currencyId     String        @db.Uuid
+  currency       Currency      @relation(fields: [currencyId], references: [id])
+  throughDate    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime?     @updatedAt
+}
+
+model Bank {
+  id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bankCode     String         @db.VarChar(4) // first 4 chars of swift code
+  name         Json?
+  countryBanks CountryBanks[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime?      @updatedAt
+}
+
+model AdministrativeAreaLanguages {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  areaId           String    @db.Uuid
+  area             Area      @relation(fields: [areaId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  languageId       String    @db.Uuid
+  language         Language  @relation(fields: [languageId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  officialLanguage Boolean?  @default(false)
+  throughDate      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime? @updatedAt
+}
+
+model Currency {
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                  Json?
+  alpha3Code            String                  @unique @db.VarChar(3)
+  numberCode            String                  @unique @db.VarChar(3)
+  symbol                String?                 @db.VarChar(5)
+  countryCurrencies     CountryCurrencies[]
+  countryBankCurrencies CountryBankCurrencies[]
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime?               @updatedAt
+}
+
+model CountryCurrencies {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  countryId   String    @db.Uuid
+  country     Country   @relation(fields: [countryId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  currencyId  String    @db.Uuid
+  currency    Currency  @relation(fields: [currencyId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  isPrimary   Boolean // central bank of the country issues this currency
+  throughDate DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime? @updatedAt
+}
+
+model AdministrativeDivisions {
+  id                  String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                Json?
+  fromDate            DateTime?                  @db.Date
+  throughDate         DateTime?                  @db.Date
+  countryId           String?                    @db.Uuid
+  country             Country?                   @relation(fields: [countryId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  areaId              String?                    @db.Uuid
+  area                Area?                      @relation(name: "Area_AdminDivisions", fields: [areaId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  Area                Area[]                     @relation(name: "Area_AdminDivision")
+  userResidenceAreas  UserResidenceAreas[]
+  childDivisionTypeId String                     @db.Uuid
+  childDivisionType   AdministrativeDivisionType @relation(fields: [childDivisionTypeId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  createdAt           DateTime                   @default(now())
+  updatedAt           DateTime?                  @updatedAt
+}
+
+model Area {
+  id                       String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  administrativeDivisionId String                        @db.Uuid
+  administrativeDivision   AdministrativeDivisions       @relation(name: "Area_AdminDivision", fields: [administrativeDivisionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  name                     Json?
+  alternativeName          Json?
+  additionalData           Json?
+  hasc                     String?
+  boundingBox              Float[]                       @default([]) // [minLon, minLat, maxLon, maxLat]
+  administrativeDivisions  AdministrativeDivisions[]     @relation(name: "Area_AdminDivisions")
+  languages                AdministrativeAreaLanguages[]
+  userResidenceAreas       UserResidenceAreas[]
+  createdAt                DateTime                      @default(now())
+  updatedAt                DateTime?                     @updatedAt
+}
+
+model AdministrativeDivisionType {
+  id                      String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  typeKey                 String                    @unique @db.VarChar(30)
+  name                    Json?
+  nameOfSum               Json?
+  administrativeDivisions AdministrativeDivisions[]
+  createdAt               DateTime                  @default(now())
+  updatedAt               DateTime?                 @updatedAt
+}
+
+model UserResidenceAreas {
+  id                       String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                   String                  @db.Uuid
+  user                     User                    @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  administrativeDivisionId String                  @db.Uuid
+  administrativeDivision   AdministrativeDivisions @relation(fields: [administrativeDivisionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  areaId                   String                  @db.Uuid
+  area                     Area                    @relation(fields: [areaId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  throughDate              DateTime?
+  createdAt                DateTime                @default(now())
+}
+
+model CountryLanguages {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  countryId        String    @db.Uuid
+  country          Country   @relation(fields: [countryId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  languageId       String    @db.Uuid
+  language         Language  @relation(fields: [languageId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  officialLanguage Boolean?  @default(false)
+  throughDate      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime? @updatedAt
+}
+
+model Server {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         String? // Human-readable name of the server
+  endpoint     String // URL or IP address of the server
+  absolutePath String // Just work around... todo: change this way later
+  media        Media[] // One-to-many relation with Media
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime? @updatedAt
+}
+
+model MediaUploadProcess {
+  id                     String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  processKey             String                   @unique
+  mediaUploadProcessRule MediaUploadProcessRule[]
+  requiresAuth           Boolean?                 @default(false)
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime?                @updatedAt
+}
+
+model MediaUploadProcessRule {
+  id                   String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  minFileSize          Int? // Minimum file size in bytes
+  maxFileSize          Int? // Maximum file size in bytes
+  allowedExtensions    String[] // Allowed file extensions like ['jpg', 'png']
+  allowedMimeTypes     String[] // Allowed MIME types like ['image/jpeg', 'image/png']
+  minWidth             Int? // Minimum width in pixels (for images)
+  minHeight            Int? // Minimum height in pixels (for images)
+  maxWidth             Int? // Maximum width in pixels (for images)
+  maxHeight            Int? // Maximum height in pixels (for images)
+  minVideoLength       Int? // Maximum video length in seconds
+  maxVideoLength       Int? // Maximum video length in seconds
+  throughDate          DateTime?
+  media                Media[]
+  MediaUploadProcessId String             @db.Uuid
+  MediaUploadProcess   MediaUploadProcess @relation(fields: [MediaUploadProcessId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  createdAt            DateTime           @default(now())
+}
+
+model Media {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  url           String
+  filename      String
+  fileExtension String
+  mimeType      String
+  type          MediaType
+  size          BigInt
+  details       Json?
+  tags          String[]
+  order         Int       @default(0)
+
+  server   Server? @relation(fields: [serverId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  serverId String? @db.Uuid
+
+  variants Media[] @relation(name: "MediaVariants")
+  parentId String? @map("parent_id") @db.Uuid
+  parent   Media?  @relation(name: "MediaVariants", fields: [parentId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  uploadedByUserId String? @db.Uuid
+  uploadedByUser   User?   @relation(fields: [uploadedByUserId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  mediaUploadProcessRuleId String                 @db.Uuid
+  mediaUploadProcessRule   MediaUploadProcessRule @relation(fields: [mediaUploadProcessRuleId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  // Existing relations
+  emailOutgoingLogMessage     EmailOutgoingLog[]  @relation(name: "Email_Outgoing_Log_Message")
+  emailOutgoingLogAttachments EmailOutgoingLog[]  @relation(name: "Email_Outgoing_Log_Media_Attachments")
+  heroImageMedia              Post[]              @relation(name: "Hero_Image_Media")
+  matchHighlightCoverMedia    MatchHighlight[]    @relation(name: "Match_Highlight_Cover_Media")
+  matchHighlightVideoMedia    MatchHighlight[]    @relation(name: "Match_Highlight_Viedo_Media")
+  playerProfileImageMedia     Player[]            @relation(name: "Player_Profile_Image_Media")
+  userMedia                   UserMedia[]
+  sliderSlides                SliderSlide[]
+  contactSubmission           ContactSubmission[]
+
+  // NEW: teams' logos
+  teamLogoMedia Team[] @relation(name: "Team_Logo_Media")
+
+  throughDate DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime? @updatedAt
+  Team        Team[]
+}
+
+model UserMedia {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String           @db.Uuid
+  mediaId     String           @db.Uuid
+  purpose     UserMediaPurpose
+  grantedAt   DateTime         @default(now())
+  throughDate DateTime?
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  media Media @relation(fields: [mediaId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([userId, purpose, throughDate])
+}
+
+model EmailSMTPConfiguration {
+  id              String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  emailProviderId String              @unique @db.Uuid
+  emailProvider   EmailSenderProvider @relation(name: "SMTP_Configuration", fields: [emailProviderId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  host            String
+  port            Int
+  secure          Boolean
+  user            String
+  password        String
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime?           @updatedAt
+}
+
+model EmailMailgunConfiguration {
+  id              String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  emailProviderId String              @unique @db.Uuid
+  emailProvider   EmailSenderProvider @relation(name: "Mailgun_Configuration", fields: [emailProviderId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  apiKey          String
+  domain          String
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime?           @updatedAt
+}
+
+model EmailList {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email            String             @unique @db.VarChar(64)
+  emailOutgoingLog EmailOutgoingLog[]
+  createdAt        DateTime           @default(now())
+}
+
+model EmailOutgoingLog {
+  id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  locale                String                 @db.VarChar(3)
+  title                 String                 @db.VarChar(250)
+  emailListId           String                 @db.Uuid
+  emailList             EmailList              @relation(fields: [emailListId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  textBody              String
+  htmlBodyMediaId       String                 @db.Uuid
+  htmlBodyMedia         Media                  @relation(name: "Email_Outgoing_Log_Message", fields: [htmlBodyMediaId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  attachments           Media[]                @relation(name: "Email_Outgoing_Log_Media_Attachments")
+  emailOutgoingAttempts EmailOutgoingAttempt[]
+  createdAt             DateTime               @default(now())
+}
+
+model EmailOutgoingAttempt {
+  id                 String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  status             EmailOutgoingAttemptsStatusType
+  emailProviderId    String                          @db.Uuid
+  emailProvider      EmailSenderProvider             @relation(fields: [emailProviderId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  emailOutgoingLogId String                          @db.Uuid
+  emailOutgoingLog   EmailOutgoingLog                @relation(fields: [emailOutgoingLogId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  sentAt             DateTime?
+  createdAt          DateTime                        @default(now())
+  updatedAt          DateTime?                       @updatedAt
+}
+
+model User {
+  id                        String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userProfile               UserProfile?               @relation(fields: [profileId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  profileId                 String?                    @unique @db.Uuid
+  userSetting               UserSetting[]
+  userPasswords             UserPasswords[]
+  userEmails                UserEmails[]
+  userMobiles               UserMobiles[]
+  userWhatsApps             UserWhatsApps[]
+  userSessions              UserSessions[]
+  userRole                  UserRole[]                 @relation("UserRole_User")
+  userRoleAssignedBy        UserRole[]                 @relation("UserRole_AssignedBy")
+  userPermissions           UserPermissions[]          @relation("UserPermissions_User")
+  userPermissionsAssignedBy UserPermissions[]          @relation("UserPermissions_AssignedBy")
+  userResidenceAreas        UserResidenceAreas[]
+  media                     Media[]
+  userMedia                 UserMedia[]
+  userVerify                UserVerify[]               @relation(name: "User_Verified")
+  userVerifyBy              UserVerify[]               @relation(name: "User_Verified_By")
+  userRejected              UserRejected[]             @relation(name: "User_Rejected")
+  userRejectedBy            UserRejected[]             @relation(name: "User_Rejected_By")
+  userDataRejected          UserDataRejected[]         @relation(name: "User_Data_Rejected")
+  userDataRejectedBy        UserDataRejected[]         @relation(name: "User_Data_Rejected_By")
+  blacklistedPermissions    UserPermissionBlacklist[]  @relation("BlacklistedUser")
+  blacklistedActions        UserPermissionBlacklist[]  @relation("BlacklisterUser")
+  userResetPasswordRequests UserResetPasswordRequest[] @relation("User_Reset_Password_Request")
+  postCategoryCreators      PostCategory[]             @relation("Post_Category_Created_By_User")
+  postCreators              Post[]                     @relation("Post_Created_By_User")
+  createdAt                 DateTime                   @default(now())
+  updatedAt                 DateTime?                  @updatedAt
+  Post                      Post[]
+}
+
+model UserProfile {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user       User?
+  firstName  Json?
+  secondName Json?
+  thirdName  Json?
+  lastName   Json?
+  birthdate  DateTime? @db.Date
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime? @updatedAt
+}
+
+model UserSetting {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @db.Uuid
+  key       String
+  value     String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @updatedAt
+}
+
+model UserPasswords {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String    @db.Uuid
+  user        User      @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  password    String    @db.VarChar(80)
+  throughDate DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model EmailSenderProvider {
+  id                         String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                       String
+  transporter                EmailTransporterType
+  sMTPConfigurationId        String?                    @unique @db.Uuid
+  sMTPConfiguration          EmailSMTPConfiguration?    @relation(name: "SMTP_Configuration")
+  mailgunSMTPConfigurationId String?                    @unique @db.Uuid
+  mailgunSMTPConfiguration   EmailMailgunConfiguration? @relation(name: "Mailgun_Configuration")
+  attempts                   EmailOutgoingAttempt[]
+  throughDate                DateTime?
+  createdAt                  DateTime                   @default(now())
+  updatedAt                  DateTime?                  @updatedAt
+}
+
+model UserEmails {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String    @db.Uuid
+  user         User      @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  email        String    @db.VarChar(64)
+  verifiedDate DateTime?
+  throughDate  DateTime?
+  createdAt    DateTime  @default(now())
+}
+
+model UserMobiles {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String    @db.Uuid
+  user         User      @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  mobileNumber String    @db.VarChar(15)
+  verifiedDate DateTime?
+  throughDate  DateTime?
+  createdAt    DateTime  @default(now())
+}
+
+model UserWhatsApps {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String    @db.Uuid
+  user         User      @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  mobileNumber String    @db.VarChar(15)
+  verifiedDate DateTime?
+  throughDate  DateTime?
+  createdAt    DateTime  @default(now())
+}
+
+model UserSessions {
+  id           String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String                   @db.Uuid
+  user         User                     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  refreshToken String                   @unique
+  expiryDate   DateTime
+  throughDate  DateTime?
+  activities   UserSessionsActivities[]
+  createdAt    DateTime                 @default(now())
+}
+
+model UserSessionsActivities {
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sessionId   String       @db.Uuid
+  session     UserSessions @relation(fields: [sessionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  ipAddress   String       @db.VarChar(45)
+  userAgent   String
+  expiryDate  DateTime
+  throughDate DateTime?
+  createdAt   DateTime     @default(now())
+}
+
+model Role {
+  id                String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  roleKey           String           @unique
+  name              Json?
+  hasAllPermissions Boolean?         @default(false)
+  permissions       RolePermission[]
+  users             UserRole[]
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime?        @updatedAt
+}
+
+model Permission {
+  id                     String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  permissionKey          String                    @unique
+  name                   Json?
+  forAllRoles            Boolean?                  @default(false)
+  justForAdmin           Boolean?                  @default(false)
+  roles                  RolePermission[]
+  users                  UserPermissions[]
+  blacklistedPermissions UserPermissionBlacklist[]
+  createdAt              DateTime                  @default(now())
+  updatedAt              DateTime?                 @updatedAt
+}
+
+model UserRole {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  userId String @db.Uuid
+  user   User   @relation("UserRole_User", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  roleId String @db.Uuid
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  grantedAt   DateTime  @default(now())
+  throughDate DateTime?
+
+  assignedById String? @db.Uuid
+  assignedBy   User?   @relation("UserRole_AssignedBy", fields: [assignedById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([userId, roleId])
+  @@index([userId, roleId, throughDate])
+  @@index([assignedById])
+}
+
+model UserPermissions {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  userId String @db.Uuid
+  user   User   @relation("UserPermissions_User", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  permissionId String     @db.Uuid
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  grantedAt   DateTime  @default(now())
+  throughDate DateTime?
+
+  assignedById String? @db.Uuid
+  assignedBy   User?   @relation("UserPermissions_AssignedBy", fields: [assignedById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([userId, permissionId])
+  @@index([userId, permissionId, throughDate])
+  @@index([assignedById])
+}
+
+model RolePermission {
+  roleId       String     @db.Uuid
+  permissionId String     @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model UserPermissionBlacklist {
+  userId              String     @db.Uuid
+  permissionId        String     @db.Uuid
+  user                User       @relation("BlacklistedUser", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  permission          Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  blacklistedAt       DateTime   @default(now())
+  blacklistedByUserId String     @db.Uuid
+  blacklistedByUser   User       @relation("BlacklisterUser", fields: [blacklistedByUserId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@id([userId, permissionId])
+}
+
+model UserVerify {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String    @db.Uuid
+  user           User      @relation(name: "User_Verified", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  verifyByUserId String    @db.Uuid
+  verifyByUser   User      @relation(name: "User_Verified_By", fields: [verifyByUserId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  throughDate    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime? @updatedAt
+}
+
+model UserRejected {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId           String    @db.Uuid
+  user             User      @relation(name: "User_Rejected", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  rejectedByUserId String    @db.Uuid
+  rejectedByUser   User      @relation(name: "User_Rejected_By", fields: [rejectedByUserId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  rejectedDate     DateTime?
+  throughDate      DateTime?
+  notes            String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime? @updatedAt
+}
+
+model UserDataRejected {
+  id               String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId           String                  @db.Uuid
+  user             User                    @relation(name: "User_Data_Rejected", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  rejectedByUserId String                  @db.Uuid
+  rejectedByUser   User                    @relation(name: "User_Data_Rejected_By", fields: [rejectedByUserId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  sendNotify       Boolean?                @default(false)
+  notes            String?
+  fieldRejected    UserDataFieldRejected[]
+  throughDate      DateTime?
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime?               @updatedAt
+}
+
+model UserDataFieldRejected {
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userDataRejectedId String           @db.Uuid
+  userDataRejected   UserDataRejected @relation(fields: [userDataRejectedId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  fieldRejected      String
+  valueRejected      String?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime?        @updatedAt
+}
+
+model UserResetPasswordRequest {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String    @db.Uuid
+  user           User      @relation(name: "User_Reset_Password_Request", fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  resetCode      String    @db.VarChar(10)
+  expirationDate DateTime
+  throughDate    DateTime?
+  queriesCount   Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime? @updatedAt
+}
+
+model SystemSetting {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key       String    @unique
+  value     String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @updatedAt
+}
+
+model Notification {
+  id               String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  notificationType NotificationType
+  additionalData   Json?
+  status           NotificationStatus?
+  maxReceiptPeriod DateTime?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime?           @updatedAt
+}
+
+model Slider {
+  id       String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key      String        @unique @db.VarChar(64) // e.g. "home-hero"
+  name     Json? // multi-lang name/label for the slider
+  isActive Boolean       @default(true)
+  slides   SliderSlide[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @updatedAt
+}
+
+model SliderSlide {
+  id       String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sliderId String @db.Uuid
+  slider   Slider @relation(fields: [sliderId], references: [id], onDelete: Cascade)
+
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  visibleFrom DateTime?
+  visibleTo   DateTime?
+
+  // Image source (choose one): either Media relation or a direct URL/path
+  imageMediaId String? @db.Uuid
+  imageMedia   Media?  @relation(fields: [imageMediaId], references: [id])
+  imageUrl     String? @db.VarChar(2048)
+
+  // Multi-lang content
+  title       Json?
+  highlight   Json?
+  actionLabel Json?
+
+  // Action
+  actionType   SlideActionType @default(NONE)
+  postId       String?         @db.Uuid
+  post         Post?           @relation(fields: [postId], references: [id])
+  href         String?         @db.VarChar(2048)
+  openInNewTab Boolean         @default(false)
+
+  throughDate DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime? @updatedAt
+
+  @@unique([sliderId, sortOrder]) // deterministic ordering inside a slider
+  @@index([sliderId])
+  @@index([sortOrder])
+  @@index([actionType])
+  @@index([postId])
+}
+
+model PostCategory {
+  id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key         String @unique @db.VarChar(64) // e.g. "news", "club-announcements"
+  name        Json?
+  description Json?
+
+  posts Post[]
+
+  createdByUserId String @db.Uuid
+  createdBy       User   @relation(name: "Post_Category_Created_By_User", fields: [createdByUserId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @updatedAt
+}
+
+model Post {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  // Classification
+  type        PostType      @default(NEWS)
+  status      ContentStatus @default(DRAFT)
+  visibility  Visibility    @default(PUBLIC)
+  isFeatured  Boolean       @default(false)
+  pinnedOrder Int? // optional: for manual ordering in sections
+
+  // Localized content
+  title   Json?
+  summary Json?
+  content Json?
+  slug    Json?
+
+  // Canonical slug/key used internally for routing (unique & language-agnostic)
+  slugKey String? @unique @db.VarChar(160)
+
+  // Media
+  heroImageMediaId String? @db.Uuid
+  heroImageMedia   Media?  @relation(name: "Hero_Image_Media", fields: [heroImageMediaId], references: [id])
+  heroImageUrl     String? @db.VarChar(2048) // fallback when not using Media
+
+  // Author (either link to User or fallback to a free-text name)
+  authorUserId String? @db.Uuid
+  authorUser   User?   @relation(fields: [authorUserId], references: [id])
+  authorName   String? @db.VarChar(160)
+
+  // Source (optional for citations)
+  sourceName String? @db.VarChar(160)
+  sourceUrl  String? @db.VarChar(2048)
+
+  // SEO (localized)
+  metaTitle       Json?
+  metaDescription Json?
+
+  // Timing
+  publishedAt DateTime?
+  scheduledAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime? @updatedAt
+
+  // Analytics
+  viewsCount     Int  @default(0)
+  readingTimeMin Int?
+
+  // Category
+  categoryId String?       @db.Uuid
+  category   PostCategory? @relation(fields: [categoryId], references: [id])
+
+  matchId String? @db.Uuid
+  match   Match?  @relation(fields: [matchId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  sliderSlides SliderSlide[]
+
+  createdByUserId String           @db.Uuid
+  createdBy       User             @relation(name: "Post_Created_By_User", fields: [createdByUserId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  MatchHighlight  MatchHighlight[]
+
+  @@index([status, publishedAt])
+  @@index([type, isFeatured])
+  @@index([pinnedOrder])
+}
+
+model VideoCategory {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name Json
+  highlights MatchHighlight[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime? @updatedAt
+}
+
+model MatchHighlight {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  // Core & i18n
+  title     Json? //
+  highlight Json? // short tag line
+  slug      Json? // optional per-locale slugs
+  slugKey   String? @unique @db.VarChar(160) // language-agnostic unique key
+
+  // Status & visibility (reuse PostVisibility if you already have it)
+  visibility  Visibility @default(PUBLIC)
+  isFeatured  Boolean    @default(false)
+  pinnedOrder Int?
+
+  // Media: cover image and video
+  coverMediaId String? @db.Uuid
+  coverMedia   Media?  @relation(name: "Match_Highlight_Cover_Media", fields: [coverMediaId], references: [id])
+
+  categoryId String? @db.Uuid
+  category VideoCategory? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  facebookUrl String? @db.VarChar(2048)
+  videoSource  HighlightVideoSource @default(YOUTUBE)
+  youtubeUrl   String?              @db.VarChar(2048)
+  videoMediaId String?              @db.Uuid
+  videoMedia   Media?               @relation(name: "Match_Highlight_Viedo_Media", fields: [videoMediaId], references: [id])
+
+  // Timing & analytics
+  eventDate       DateTime? // the match date
+  publishedAt     DateTime?
+  durationSeconds Int? // store duration in seconds (format in UI)
+  viewsCount      Int       @default(0)
+
+  // Optional linkage to a Post (if you want a post page around the highlight)
+  postId String? @db.Uuid
+  post   Post?   @relation(fields: [postId], references: [id])
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @updatedAt
+
+  @@index([categoryId])
+  @@index([isFeatured, pinnedOrder])
+  @@index([eventDate])
+}
+
+model Player {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  // Identity & i18n
+  name    Json?
+  slug    Json?
+  slugKey String? @unique @db.VarChar(160)
+
+  // Bio
+  biography Json?
+
+  // Media (profile photo)
+  profileImageMediaId String? @db.Uuid
+  profileImageMedia   Media?  @relation(name: "Player_Profile_Image_Media", fields: [profileImageMediaId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  profileImageUrl     String? @db.VarChar(2048) // fallback when not using Media
+
+  // Football info
+  role              PlayerRole?
+  positionPrimary   PlayerPosition?
+  positionSecondary PlayerPosition?
+  shirtNumber       Int? // 0..99 (validate in app)
+  preferredFoot     PreferredFoot?
+
+  // Personal
+  dateOfBirth DateTime?
+  heightCm    Int?
+  weightKg    Int?
+
+  // Nationality
+  nationalityCountryId String?  @db.Uuid
+  nationalityCountry   Country? @relation(name: "Player_Nationality_Country", fields: [nationalityCountryId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  currentTeamId String? @db.Uuid
+  currentTeam   Team?   @relation("Team_Players", fields: [currentTeamId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  // Membership timeline
+  joinedAt DateTime?
+  leftAt   DateTime?
+
+  // Publishing & ordering
+  status      ContentStatus @default(PUBLISHED)
+  visibility  Visibility    @default(PUBLIC)
+  isFeatured  Boolean       @default(false)
+  pinnedOrder Int?
+  publishedAt DateTime?
+
+  playerSyncMeta   PlayerSyncMeta[]
+  matchPlayerStats MatchPlayerStats[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([role, positionPrimary])
+  @@index([shirtNumber])
+  @@index([nationalityCountryId])
+  @@index([profileImageMediaId])
+  @@index([currentTeamId])
+}
+
+model PlayerSyncMeta {
+  id       String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  playerId String @db.Uuid
+  player   Player @relation(fields: [playerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  provider   SyncProvider
+  externalId String // keep as string to avoid int/string drift across sources
+
+  // If true, skip any automatic updates for this player
+  disabledAutoSync Boolean @default(false)
+
+  // JSON object: { "name": true, "biography": true, ... } meaning “locked by local edit”
+  fieldLocks Json @default("{}")
+
+  // Last DB snapshot of tracked fields (used to detect manual edits)
+  lastSnapshot Json?
+
+  // Last raw external payload we saw (optional for audit)
+  lastExternal Json?
+
+  lastImportedAt DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime? @updatedAt
+
+  @@unique([provider, externalId])
+  @@index([playerId])
+}
+
+model League {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name              Json? // Optional: multilingual league names (e.g., { ara, eng, heb })
+  externalNumericId Int       @unique // e.g., 902, 719
+  optaId            String?   @unique
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime? @updatedAt
+
+  // Back-relation for Team.currentLeague
+  currentLeagueTeams Team[] @relation("Team_Current_League")
+
+  teamSeasons    TeamSeasonLeague[]
+  matchs         Match[]
+  matchRounds    MatchRound[]
+  leagueStanding LeagueStanding[]
+}
+
+model Stadium {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name              Json?
+  externalNumericId Int       @unique // e.g., 7284, 1536
+  mongoObjectId     String?   @unique // e.g., "5b2a1abf132b870f37162971"
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime? @updatedAt
+  teamsAsHome       Team[]    @relation("Team_Home_Stadium")
+  matchs            Match[]
+}
+
+model Season {
+  id             String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code           String             @unique // e.g., "25/26"
+  startYear      Int? // 2025 (optional)
+  endYear        Int? // 2026 (optional)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime?          @updatedAt
+  teamSeasons    TeamSeasonLeague[]
+  matchs         Match[]
+  matchRounds    MatchRound[]
+  leagueStanding LeagueStanding[]
+}
+
+model Team {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  // External identifiers from the source
+  externalNumericId Int?    @unique // e.g., 4539, 4530
+  mongoObjectId     String? @unique // e.g., "585662ee37d7dd1f48376023"
+  optaId            String? @unique // e.g., "bglyqy0awtu6lzvpab390rir2"
+
+  // Identity & names (multilingual)
+  name        Json? // short name: { ara, eng, heb }
+  fullName    Json? // full name: { ara, eng, heb }
+  sponsorName Json? // if present: { ara, eng, heb }
+  coachName   Json? // head coach: { ara, eng, heb }
+
+  // Colors (HEX with #). VarChar(9) supports #RRGGBB or #RRGGBBAA
+  primaryColor   String? @db.VarChar(9)
+  secondaryColor String? @db.VarChar(9)
+  goalieColor    String? @db.VarChar(9)
+  playerColor    String? @db.VarChar(9)
+
+  // Media (URL fallbacks; consider deprecating if always using Media relations)
+  logoUrl     String? @db.Text
+  coverImgUrl String? @db.Text
+
+  logoMediaId String? @db.Uuid
+  logoMedia   Media?  @relation(name: "Team_Logo_Media", fields: [logoMediaId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  // Relations
+  homeStadiumId String?  @db.Uuid
+  homeStadium   Stadium? @relation("Team_Home_Stadium", fields: [homeStadiumId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  currentLeagueId String? @db.Uuid // mirrors the source's leagueId (current/latest)
+  currentLeague   League? @relation("Team_Current_League", fields: [currentLeagueId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  // Team-to-season-to-league links
+  seasons TeamSeasonLeague[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @updatedAt
+  Media     Media?    @relation(fields: [mediaId], references: [id])
+  mediaId   String?   @db.Uuid
+
+  teamSyncMeta     TeamSyncMeta[]
+  leagueStanding   LeagueStanding[]
+  matchPlayerStats MatchPlayerStats[]
+  matchTeamStats   MatchTeamStats[]
+  matchsHomeTeam   Match[]            @relation("Match_HomeTeam")
+  matchsAwayTeam   Match[]            @relation("Match_AwayTeam")
+  players          Player[]           @relation("Team_Players")
+
+  @@index([currentLeagueId])
+  @@index([homeStadiumId])
+  @@index([logoMediaId])
+}
+
+model TeamSyncMeta {
+  id     String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  teamId String @db.Uuid
+  team   Team   @relation(fields: [teamId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  provider   SyncProvider
+  externalId String
+
+  disabledAutoSync Boolean   @default(false)
+  fieldLocks       Json      @default("{}") // e.g. { "name": true, "primaryColor": true }
+  lastSnapshot     Json?
+  lastExternal     Json?
+  lastImportedAt   DateTime?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @updatedAt
+
+  @@unique([provider, externalId])
+  @@index([teamId])
+}
+
+// Represents the "leagues" map in the source (e.g., "25/26": 902)
+model TeamSeasonLeague {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  teamId String @db.Uuid
+  team   Team   @relation(fields: [teamId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  seasonId String @db.Uuid
+  season   Season @relation(fields: [seasonId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  leagueId String @db.Uuid
+  league   League @relation(fields: [leagueId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  // In the source, a team has a single league per season
+  @@unique([teamId, seasonId])
+  @@index([leagueId])
+}
+
+model MatchRound {
+  id       String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  leagueId String @db.Uuid
+  league   League @relation(fields: [leagueId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  seasonId String @db.Uuid
+  season   Season @relation(fields: [seasonId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  stage    MatchStageType @default(REGULAR_SEASON)
+  stageRaw String?        @db.VarChar(80)
+
+  roundNumber Int
+  name        String?   @db.VarChar(40)
+  startDate   DateTime? @db.Date
+
+  matches Match[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @updatedAt
+
+  @@unique([leagueId, seasonId, stage, roundNumber])
+  @@index([leagueId, seasonId])
+}
+
+model Match {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  // External identifiers
+  externalNumericId Int     @unique // Bamboo game "id" (e.g., 285266)
+  optaId            String? @unique
+
+  // Context
+  leagueId String @db.Uuid
+  league   League @relation(fields: [leagueId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  seasonId String @db.Uuid
+  season   Season @relation(fields: [seasonId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  roundId String?     @db.Uuid
+  round   MatchRound? @relation(fields: [roundId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  stage    MatchStageType @default(REGULAR_SEASON)
+  stageRaw String?        @db.VarChar(80)
+
+  // Scheduling & venue
+  dateUtc   DateTime?
+  localDate String?   @db.VarChar(20) // e.g., "23.08.25" from Bamboo
+  localHour String?   @db.VarChar(10) // e.g., "20:15"
+  dayOfWeek Int? // 0..6 from Bamboo
+  stadiumId String?   @db.Uuid
+  stadium   Stadium?  @relation(fields: [stadiumId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  // Teams
+  homeTeamId String @db.Uuid
+  homeTeam   Team   @relation("Match_HomeTeam", fields: [homeTeamId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  awayTeamId String @db.Uuid
+  awayTeam   Team   @relation("Match_AwayTeam", fields: [awayTeamId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  // Scores & live
+  homeScore     Int?
+  awayScore     Int?
+  status        MatchStatusType @default(UNKNOWN)
+  statusRaw     Int?
+  currentMinute Int?
+
+  // Misc from Bamboo
+  instanceId     String? @db.VarChar(40)
+  engineUrl      String? @db.VarChar(2048)
+  additionalData Json?
+
+  // Analytics / housekeeping
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @updatedAt
+
+  matchSyncMeta    MatchSyncMeta[]
+  matchPlayerStats MatchPlayerStats[]
+  matchTeamStats   MatchTeamStats[]
+  posts            Post[]
+
+  @@index([leagueId, seasonId, roundId])
+  @@index([homeTeamId, awayTeamId, dateUtc])
+}
+
+model MatchSyncMeta {
+  id      String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  matchId String @db.Uuid
+  match   Match  @relation(fields: [matchId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  provider   SyncProvider
+  externalId String
+
+  disabledAutoSync Boolean   @default(false)
+  fieldLocks       Json      @default("{}") // reserved (not heavily used for matches)
+  lastSnapshot     Json?
+  lastExternal     Json?
+  lastImportedAt   DateTime?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @updatedAt
+
+  @@unique([provider, externalId])
+  @@index([matchId])
+}
+
+model LeagueStanding {
+  id       String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  leagueId String         @db.Uuid
+  league   League         @relation(fields: [leagueId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  seasonId String         @db.Uuid
+  season   Season         @relation(fields: [seasonId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  stage    MatchStageType @default(REGULAR_SEASON)
+  teamId   String         @db.Uuid
+  team     Team           @relation(fields: [teamId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  position      Int
+  points        Int
+  gamesCount    Int
+  wins          Int
+  draws         Int
+  losses        Int
+  goalsFor      Int
+  goalsAgainst  Int
+  goalDiff      Int
+  penaltyPoints Int?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @updatedAt
+
+  @@unique([leagueId, seasonId, stage, teamId])
+  @@index([leagueId, seasonId, stage, position])
+}
+
+model MatchTeamStats {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  // Identity
+  matchId String @db.Uuid
+  match   Match  @relation(fields: [matchId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  teamId  String @db.Uuid
+  team    Team   @relation(fields: [teamId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  provider         SyncProvider
+  externalId       String       @db.VarChar(200) // e.g. "902_25/26_RegularSeason_1_285266_4530_-1"
+  sourceInstanceId String?      @db.VarChar(64)
+  sourceUpdatedAt  DateTime? // mapped from Bamboo "updatedAt" (epoch sec)
+
+  // Normalized metrics (subset of most useful ones)
+  expectedGoals         Float?
+  expectedGoalsByShot   Float?
+  goals                 Int?
+  assists               Int?
+  passes                Int?
+  accuratePasses        Int?
+  totalScoringAtt       Int?
+  shotsOnTarget         Int?
+  shotsOffTarget        Int?
+  blockedShots          Int?
+  crosses               Int?
+  accurateCrosses       Int?
+  corners               Int?
+  shotsInsideArea       Int?
+  shotsOutsideArea      Int?
+  dribbles              Int?
+  wonDribbles           Int?
+  longBalls             Int?
+  accurateLongBalls     Int?
+  tackles               Int?
+  tacklesSuccess        Int?
+  ballPossessionPct     Float?
+  foulsCommitted        Int?
+  foulsDrawn            Int?
+  duels                 Int?
+  duelsWon              Int?
+  offsides              Int?
+  yellowCards           Int?
+  redCards              Int?
+  touchesInOppBox       Int?
+  possWonAtt3rd         Int?
+  bigChances            Int?
+  concededGoals         Int?
+  concededPenalties     Int?
+  concededPenaltiesGoal Int?
+  savedShotsByGK        Int?
+  threatToGK            Int?
+  cleanSheet            Int?
+
+  raw Json? // full original provider payload for audit
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @updatedAt
+
+  @@unique([provider, externalId])
+  @@unique([matchId, teamId, provider])
+  @@index([matchId])
+  @@index([teamId])
+}
+
+model MatchPlayerStats {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  // Identity
+  matchId String @db.Uuid
+  match   Match  @relation(fields: [matchId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  teamId  String @db.Uuid
+  team    Team   @relation(fields: [teamId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  // Optional link to Player if resolvable from sync meta; otherwise keep it null
+  playerId String? @db.Uuid
+  player   Player? @relation(fields: [playerId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  provider         SyncProvider
+  externalId       String       @db.VarChar(200) // bamboo key
+  sourceInstanceId String?      @db.VarChar(64)
+  sourceUpdatedAt  DateTime?
+
+  // Source identifiers to resolve later if player not yet imported
+  sourcePlayerNumericId Int?
+  sourcePlayerOptaId    String? @db.VarChar(100)
+
+  // Normalized metrics (subset)
+  expectedGoals       Float?
+  expectedGoalsByShot Float?
+  goals               Int?
+  assists             Int?
+  passes              Int?
+  accuratePasses      Int?
+  totalScoringAtt     Int?
+  shotsOnTarget       Int?
+  shotsOffTarget      Int?
+  blockedShots        Int?
+  crosses             Int?
+  accurateCrosses     Int?
+  corners             Int?
+  shotsInsideArea     Int?
+  shotsOutsideArea    Int?
+  dribbles            Int?
+  wonDribbles         Int?
+  longBalls           Int?
+  accurateLongBalls   Int?
+  tackles             Int?
+  tacklesSuccess      Int?
+  ballPossessionPct   Float?
+  foulsCommitted      Int?
+  foulsDrawn          Int?
+  duels               Int?
+  duelsWon            Int?
+  offsides            Int?
+  yellowCards         Int?
+  redCards            Int?
+  minutesPlayed       Int?
+  subIn               Int?
+  subOut              Int?
+  touchesInOppBox     Int?
+  possWonAtt3rd       Int?
+  bigChances          Int?
+
+  raw Json?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @updatedAt
+
+  @@unique([provider, externalId])
+  @@unique([matchId, teamId, sourcePlayerNumericId, provider])
+  @@index([matchId])
+  @@index([teamId])
+  @@index([playerId])
+}
+
+model ContactSubmission {
+  id           String   @id @default(uuid())
+  userId       String?
+  fullName     String
+  phone        String?
+  email        String?
+  message      String
+  imageMediaId String?  @db.Uuid
+  imageMedia   Media?   @relation(fields: [imageMediaId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  locale       String?
+  ip           String?
+  userAgent    String?
+  createdAt    DateTime @default(now())
+}
+
+model NewsletterSubscription {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  userId    String?
+  locale    String?
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

@@ -1,0 +1,9 @@
+export const userPersonalPhotoKey: string = "userPersonalPhoto";
+export const markdownImageAttachmentKey: string = "markdownImageAttachment";
+export const sliderSlideImageKey: string = "sliderSlideImage";
+export const postHeroImageKey: string = "postHeroImage";
+export const matchHighlightCoverMediaKey = "matchHighlightCoverMediaKey";
+export const matchHighlightVideoMediaKey = "matchHighlightVideoMediaKey";
+export const playerProfileImageKey = "playerProfileImageKey";
+export const teamLogoImageKey = "teamLogoImageKey";
+export const contactUsImageAttachmentKey = "contactUsImageAttachmentKey";

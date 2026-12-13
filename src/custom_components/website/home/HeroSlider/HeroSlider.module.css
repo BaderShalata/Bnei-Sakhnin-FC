@@ -1,0 +1,40 @@
+.root {}
+
+.root :global(.swiper-pagination) {
+    position: absolute !important;
+    inset-block-end: 18px !important;
+    inset-inline-end: 18px !important;
+    display: flex !important;
+    gap: 8px;
+}
+
+.root :global(.swiper-pagination-bullet) {
+    all: unset;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+    transition: background-color .3s, color .3s;
+}
+
+.root :global(.swiper-pagination-bullet-active) {
+    background-color: #dc2626;
+    color: white;
+}
+
+@media (min-width: 640px) {
+    .root :global(.swiper-pagination) {
+        inset-block-end: 22px !important;
+        gap: 10px;
+    }
+    .root :global(.swiper-pagination-bullet) {
+        width: 32px;
+        height: 32px;
+        font-size: .875rem;
+    }
+}

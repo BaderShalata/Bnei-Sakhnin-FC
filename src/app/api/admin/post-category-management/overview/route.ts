@@ -1,0 +1,20 @@
+import {NextRequest} from "next/server";
+import {withAll} from "@/custom_utils/apiUtils";
+import {ServerResponse,successResponse} from "@nextjs-shared/shared";
+import Permissions from "@/config/permissions";
+import prisma from "@/custom_utils/prisma";
+import {Prisma} from "@/generated/prisma/client";
+import {getUserFromRequest} from "@/custom_services/user/userServices";
+export const dynamic="force-dynamic";
+export const GET=withAll(async(request:NextRequest)=>{
+ const p=request.nextUrl.searchParams,where:Prisma.PostCategoryWhereInput={},q=(p.get("q")??"").trim().slice(0,200);
+ if(q)where.OR=[{key:{contains:q,mode:"insensitive"}},...["ara","heb","eng"].flatMap(lng=>[{name:{path:[lng],string_contains:q}},{description:{path:[lng],string_contains:q}}])];
+ if(p.get("usage")==="used")where.posts={some:{}};
+ if(p.get("usage")==="empty")where.posts={none:{}};
+ const [total,all,used,user]=await Promise.all([prisma.postCategory.count({where}),prisma.postCategory.count(),prisma.postCategory.count({where:{posts:{some:{}}}}),getUserFromRequest(request)]);
+ const pages=Math.max(1,Math.ceil(total/12)),raw=Number(p.get("page")||1),page=Math.min(pages,Number.isSafeInteger(raw)&&raw>0?raw:1);
+ const orderBy:Prisma.PostCategoryOrderByWithRelationInput[]=p.get("sort")==="popular"?[{posts:{_count:"desc"}},{key:"asc"}]:p.get("sort")==="key"?[{key:"asc"}]:[{createdAt:"desc"},{id:"asc"}];
+ const rows=await prisma.postCategory.findMany({where,orderBy,take:12,skip:(page-1)*12,select:{id:true,key:true,name:true,description:true,_count:{select:{posts:true}}}});
+ const can=(key:string)=>!!user?.properties?.isSuperAdmin||!!user?.permissions.some(p=>p.permissionKey===key);
+ return new ServerResponse(successResponse({data:{rows:rows.map(r=>({id:r.id,key:r.key,name:r.name??{},description:r.description??{},posts:r._count.posts})),total,page,pages,counts:{all,used,empty:all-used},canCreate:can(Permissions.CREATE_POST_CATEGORY.key),canEdit:can(Permissions.UPDATE_POST_CATEGORY.key),canReadPosts:can(Permissions.READ_POST.key)}}),200);
+},{apiUrl:"/api/admin/post-category-management/overview",requiresAuth:true,requiredPermission:[Permissions.READ_POST_CATEGORY.key]});

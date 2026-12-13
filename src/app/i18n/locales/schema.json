@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "ara": { "type": "string" },
+      "eng": { "type": "string" }
+    },
+    "required": ["ara", "eng"]
+  }
+}

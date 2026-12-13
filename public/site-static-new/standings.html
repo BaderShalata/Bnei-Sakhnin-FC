@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اللائحة | اتحاد أبناء سخنين</title>
+  <link rel="icon" href="assets/images/logos/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20260608-svg-icons" />
+  <link rel="stylesheet" href="assets/css/internal-standings.css?v=20260610-tabs-hidden-fix" />
+</head>
+<body class="internal-page standings-page">
+  <a href="#standings-content" class="skip-link">تخطي إلى المحتوى</a>
+  <div class="internal-shell">
+    <div data-site-header></div>
+
+    <main id="standings-content">
+      <section class="inner-hero">
+        <div class="inner-hero-bg"></div>
+        <div class="inner-container inner-hero-content">
+          <nav class="breadcrumbs" aria-label="مسار الصفحة">
+            <a href="/site-static/" data-standings-copy="home">الرئيسية</a>
+            <span>/</span>
+            <strong data-standings-copy="pageTitle">اللائحة</strong>
+          </nav>
+          <div class="inner-title-row">
+            <div>
+              <span class="inner-kicker" data-standings-copy="kicker">الدوري الإسرائيلي الممتاز</span>
+              <h1 data-standings-copy="pageTitle">اللائحة</h1>
+            </div>
+            <div class="season-chip">
+              <span data-standings-copy="season">الموسم</span>
+              <strong id="standings-season">25/26</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="inner-container standings-card" aria-labelledby="standings-heading">
+        <form class="standings-filters" id="standings-filters" aria-label="اختيارات اللائحة">
+          <label>
+            <span data-standings-copy="seasonSelect">اختيار العام</span>
+            <select id="season-select" class="native-match-select"></select>
+            <div class="match-filter-combo" data-combo="season"></div>
+          </label>
+          <label>
+            <span data-standings-copy="leagueSelect">اختيار البطولة</span>
+            <select id="league-select" class="native-match-select"></select>
+            <div class="match-filter-combo" data-combo="league"></div>
+          </label>
+          <label>
+            <span id="round-filter-label">بحث عن الجولة</span>
+            <select id="round-select" class="native-match-select"></select>
+            <div class="match-filter-combo" data-combo="round"></div>
+          </label>
+        </form>
+
+        <aside class="standings-side-menu" id="standings-side-menu" hidden>
+          <strong data-standings-copy="pageTitle">اللائحة</strong>
+          <a href="/site-static/" data-standings-copy="home">الرئيسية</a>
+          <a href="/site-static/standings.html" data-standings-copy="pageTitle">اللائحة</a>
+        </aside>
+
+        <div class="standings-card-head">
+          <div>
+            <span class="standings-eyebrow" id="standings-stage-label">الدوري</span>
+            <h2 id="standings-heading">جدول الترتيب</h2>
+          </div>
+          <div class="standings-tabs" id="standings-tabs" role="tablist" aria-label="مراحل اللائحة" hidden>
+            <button class="is-active" type="button" role="tab" data-stage="ChampionshipRound" data-standings-copy="upper">البلي أوف العلوي</button>
+            <button type="button" role="tab" data-stage="RelegationRound" data-standings-copy="lower">البلي أوف السفلي</button>
+          </div>
+        </div>
+
+        <div class="standings-meta">
+          <span id="standings-count">-</span>
+          <span id="standings-updated">-</span>
+        </div>
+
+        <div class="standings-table-wrap">
+          <table class="standings-table">
+            <thead>
+              <tr>
+                <th class="rank-col">#</th>
+                <th data-standings-copy="team">الفريق</th>
+                <th title="مباريات" data-standings-copy="playedShort">ل</th>
+                <th title="فوز" data-standings-copy="winsShort">ف</th>
+                <th title="تعادل" data-standings-copy="drawsShort">ت</th>
+                <th title="خسارة" data-standings-copy="lossesShort">خ</th>
+                <th title="أهداف له" data-standings-copy="goalsForShort">له</th>
+                <th title="أهداف عليه" data-standings-copy="goalsAgainstShort">عليه</th>
+                <th title="الفارق" data-standings-copy="diffShort">+/-</th>
+                <th class="points-col" title="النقاط" data-standings-copy="pointsShort">نق</th>
+              </tr>
+            </thead>
+            <tbody id="standings-body">
+              <tr><td colspan="10" class="standings-empty">جاري تحميل اللائحة...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="standings-notes" id="standings-notes" hidden>
+          <div class="standings-notes-head">
+            <span data-standings-copy="notesTitle">ملاحظات اللائحة</span>
+          </div>
+          <div class="standings-notes-list" id="standings-notes-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <div data-site-footer></div>
+  </div>
+
+  <script src="assets/js/site-shell.js?v=20260608-svg-icons"></script>
+  <script src="assets/js/standings-page.js?v=20260610-playoff-tabs-by-round"></script>
+</body>
+</html>

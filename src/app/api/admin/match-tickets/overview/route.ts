@@ -1,0 +1,24 @@
+import {NextRequest} from "next/server";
+import {withAll} from "@/custom_utils/apiUtils";
+import {ServerResponse,successResponse,getStringFromPrismaJson} from "@nextjs-shared/shared";
+import prisma from "@/custom_utils/prisma";
+import Permissions from "@/config/permissions";
+import {CURRENT_SEASON,FAV_TEAM_ID} from "@/config/apiConfigs";
+import {getTranslations} from "@/app/i18n/server_translation";
+import {getUserFromRequest} from "@/custom_services/user/userServices";
+import {safeTicketUrl,ticketSettingKey} from "@/custom_utils/matchTickets";
+export const dynamic="force-dynamic";
+export const GET=withAll(async(request:NextRequest)=>{
+ const {iso3Locale}=await getTranslations(),p=request.nextUrl.searchParams;
+ const [matches,user]=await Promise.all([prisma.match.findMany({where:{season:{code:CURRENT_SEASON},OR:[{homeTeam:{externalNumericId:FAV_TEAM_ID}},{awayTeam:{externalNumericId:FAV_TEAM_ID}}]},orderBy:[{dateUtc:{sort:"asc",nulls:"last"}},{id:"asc"}],select:{id:true,externalNumericId:true,dateUtc:true,status:true,homeTeam:{select:{name:true}},awayTeam:{select:{name:true}},stadium:{select:{name:true}}}}),getUserFromRequest(request)]);
+ const settings=await prisma.systemSetting.findMany({where:{key:{in:matches.map(m=>ticketSettingKey(m.id))}},select:{key:true,value:true}});
+ const links=new Map(settings.map(s=>[s.key,safeTicketUrl(s.value)])),now=Date.now();
+ const text=(v:unknown)=>getStringFromPrismaJson(v as never,iso3Locale)||"—";
+ const rows=matches.map(m=>({id:m.id,externalId:m.externalNumericId,home:text(m.homeTeam.name),away:text(m.awayTeam.name),stadium:text(m.stadium?.name),date:m.dateUtc?.toISOString()??null,status:m.status,past:m.status==="FINISHED"||!!(m.dateUtc&&m.dateUtc.getTime()<now&&m.status!=="LIVE"),ticketUrl:links.get(ticketSettingKey(m.id))??null}));
+ const counts={all:rows.length,upcoming:rows.filter(r=>!r.past).length,past:rows.filter(r=>r.past).length,linked:rows.filter(r=>r.ticketUrl).length,missing:rows.filter(r=>!r.ticketUrl).length};
+ const q=(p.get("q")||"").trim().toLocaleLowerCase().slice(0,200),scope=p.get("scope"),link=p.get("link");
+ const filtered=rows.filter(r=>(scope!=="past"||r.past)&&(scope!=="upcoming"||!r.past)&&(link!=="linked"||!!r.ticketUrl)&&(link!=="missing"||!r.ticketUrl)&&(!q||[r.home,r.away,r.stadium,String(r.externalId)].some(v=>v.toLocaleLowerCase().includes(q))));
+ if(scope==="past")filtered.sort((a,b)=>(b.date||"").localeCompare(a.date||"")||a.id.localeCompare(b.id));
+ const total=filtered.length,pages=Math.max(1,Math.ceil(total/12)),raw=Number(p.get("page")||1),page=Math.min(pages,Number.isSafeInteger(raw)&&raw>0?raw:1);
+ return new ServerResponse(successResponse({data:{rows:filtered.slice((page-1)*12,page*12),total,pages,page,counts,season:CURRENT_SEASON,canEdit:!!user?.properties?.isSuperAdmin||!!user?.permissions.some(p=>p.permissionKey===Permissions.UPDATE_MATCH_HIGHLIGHT.key)}}),200);
+},{apiUrl:"/api/admin/match-tickets/overview",requiresAuth:true,requiredPermission:[Permissions.READ_MATCH_HIGHLIGHT.key]});

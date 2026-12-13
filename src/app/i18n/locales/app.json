@@ -1,0 +1,3477 @@
+{
+  "matchTickets": {
+    "ara": "تذاكر المباريات",
+    "heb": "כרטיסים למשחקים",
+    "eng": "Match tickets"
+  },
+  "appTitle": {
+    "ara": "نادي إتحاد أبناء سخنين",
+    "eng": "Bnei Sakhnin F.C.",
+    "heb": "הפועל בני סכנין"
+  },
+  "ara": {
+    "ara": "العربية",
+    "eng": "Arabic",
+    "heb": "ערבית"
+  },
+  "eng": {
+    "ara": "الإنجليزية",
+    "eng": "English",
+    "heb": "אנגלית"
+  },
+  "heb": {
+    "ara": "العبرية",
+    "eng": "Hebrew",
+    "heb": "עברית"
+  },
+  "clubName": {
+    "ara": "إتحاد أبناء سخنين",
+    "eng": "Bnei Sakhnin",
+    "heb": "הפועל בני סכנין"
+  },
+  "clubType": {
+    "ara": "نادي كرة قدم",
+    "eng": "Football Club",
+    "heb": "מועדון כדורגל"
+  },
+  "home": {
+    "ara": "الرئيسية",
+    "eng": "Home",
+    "heb": "בית"
+  },
+  "usersManagement": {
+    "ara": "إدارة المستخدمين",
+    "eng": "Users Management",
+    "heb": "ניהול משתמשים"
+  },
+  "usersManagementDescription": {
+    "ara": "قم بإدارة المستخدمين وتصفية النتائج وإضافة مستخدمين جدد.",
+    "eng": "Manage users, filter results, and add new users.",
+    "heb": "נהל משתמשים, סנן תוצאות והוסף משתמשים חדשים."
+  },
+  "totalOfDescription": {
+    "ara": "إجمالي عدد {{nameOfSum}}: {{countNumber}}",
+    "eng": "Total number of {{nameOfSum}}: {{countNumber}}",
+    "heb": "סך כל {{nameOfSum}}: {{countNumber}}"
+  },
+  "theResults": {
+    "ara": "النتائج",
+    "eng": "Results",
+    "heb": "תוצאות"
+  },
+  "modify": {
+    "ara": "تعديل",
+    "eng": "Modify",
+    "heb": "ערוך"
+  },
+  "rowActions": {
+    "ara": "الإجرائات",
+    "eng": "Actions",
+    "heb": "פעולות"
+  },
+  "filtersApplied": {
+    "ara": "الفلاتر المطبقة",
+    "eng": "Filters applied",
+    "heb": "מסננים שהוחלו"
+  },
+  "generalSearch": {
+    "ara": "بحث عام",
+    "eng": "General search",
+    "heb": "חיפוש כללי"
+  },
+  "registrationDate": {
+    "ara": "تاريخ التسجيل",
+    "eng": "Registration date",
+    "heb": "תאריך רישום"
+  },
+  "resetFilters": {
+    "ara": "إعادة تعيين الفلاتر",
+    "eng": "Reset filters",
+    "heb": "איפוס מסננים"
+  },
+  "advancedFilter": {
+    "ara": "فلترة متقدمة",
+    "eng": "Advanced filter",
+    "heb": "סינון מתקדם"
+  },
+  "addNewUser": {
+    "ara": "إضافة مستخدم جديد",
+    "eng": "Add new user",
+    "heb": "הוסף משתמש חדש"
+  },
+  "modifyUser": {
+    "ara": "تعديل مستخدم",
+    "eng": "Modify User",
+    "heb": "ערוך משתמש"
+  },
+  "sortBy": {
+    "ara": "ترتيب حسب",
+    "eng": "Sort by",
+    "heb": "מיון לפי"
+  },
+  "personalName": {
+    "ara": "الاسم الشخصي",
+    "eng": "Personal name",
+    "heb": "שם פרטי"
+  },
+  "personalPhoto": {
+    "ara": "الصورة الشخصية",
+    "eng": "Personal photo",
+    "heb": "תמונת פרופיל"
+  },
+  "na": {
+    "ara": "غير متوفر",
+    "eng": "N/A",
+    "heb": "לא זמין"
+  },
+  "aboutUs": {
+    "ara": "من نحن",
+    "eng": "About Us",
+    "heb": "עלינו"
+  },
+  "products": {
+    "ara": "المنتجات",
+    "eng": "Products",
+    "heb": "מוצרים"
+  },
+  "language": {
+    "ara": "اللغة",
+    "eng": "Language",
+    "heb": "שפה"
+  },
+  "blog": {
+    "ara": "المدونة",
+    "eng": "Blog",
+    "heb": "בלוג"
+  },
+  "menu": {
+    "ara": "القائمة",
+    "eng": "Menu",
+    "heb": "תפריט"
+  },
+  "viewPlayerProfile": {
+    "ara": "الملف الشخصي",
+    "eng": "Player profile",
+    "heb": "פרופיל שחקן"
+  },
+  "contacts": {
+    "ara": "اتصل بنا",
+    "eng": "Contact Us",
+    "heb": "צור קשר"
+  },
+  "reports": {
+    "ara": "تقارير",
+    "eng": "Reports",
+    "heb": "דוחות"
+  },
+  "activityDescription": {
+    "ara": "وصف النشاط",
+    "eng": "Description of the Activity",
+    "heb": "תיאור הפעילות"
+  },
+  "financialReports2025": {
+    "ara": "بيانات التقارير المالية لموسم 2025",
+    "eng": "Financial report data for the 2025 season",
+    "heb": "נתוני הדוחות הכספיים לעונת 2025"
+  },
+  "upcomingMatch": {
+    "ara": "المباراة القادمة",
+    "eng": "Upcoming Match",
+    "heb": "המשחק הבא"
+  },
+  "lastNews": {
+    "ara": "آخر أخبارنا",
+    "eng": "Latest News",
+    "heb": "החדשות האחרונות שלנו"
+  },
+  "leagueTable": {
+    "ara": "جدول الدوري",
+    "eng": "League Table",
+    "heb": "טבלת הליגה"
+  },
+  "footballClub": {
+    "ara": "الفريق",
+    "eng": "FC",
+    "heb": "מכ"
+  },
+  "pl": {
+    "ara": "ل",
+    "eng": "PL",
+    "heb": "מש"
+  },
+  "w": {
+    "ara": "ف",
+    "eng": "W",
+    "heb": "נ"
+  },
+  "d": {
+    "ara": "ت",
+    "eng": "D",
+    "heb": "ת"
+  },
+  "l": {
+    "ara": "خ",
+    "eng": "L",
+    "heb": "ה"
+  },
+  "gd": {
+    "ara": "فأ",
+    "eng": "GD",
+    "heb": "ה״ש"
+  },
+  "pts": {
+    "ara": "نق",
+    "eng": "PTS",
+    "heb": "נק"
+  },
+  "fixturesAndMatches": {
+    "ara": "المباريات",
+    "eng": "Fixtures",
+    "heb": "משחקים"
+  },
+  "season": {
+    "ara": "موسم",
+    "eng": "Season",
+    "heb": "עונה"
+  },
+  "matchLink": {
+    "ara": "ربط المباراة",
+    "eng": "Match linking",
+    "heb": "קישור משחק"
+  },
+  "matchId": {
+    "ara": "المباراة",
+    "eng": "Match",
+    "heb": "משחק"
+  },
+  "related": {
+    "ara": "ذات صلة",
+    "eng": "Related",
+    "heb": "קשור"
+  },
+  "match": {
+    "ara": "المباراة",
+    "eng": "Match",
+    "heb": "משחק"
+  },
+  "linkMatchWithPostTip": {
+    "ara": "استخدم هذا الحقل لربط المنشور بمباراة محددة من النظام.",
+    "eng": "Use this field to link the post with a specific match from the system.",
+    "heb": "השתמש בשדה זה כדי לקשר את הפוסט למשחק מסוים במערכת."
+  },
+  "position": {
+    "ara": "المركز",
+    "eng": "Position",
+    "heb": "עמדה"
+  },
+  "fullInfo": {
+    "ara": "معلومات كاملة",
+    "eng": "Full Info",
+    "heb": "מידע מלא"
+  },
+  "subscribeTitle": {
+    "ara": "اشترك",
+    "eng": "Subscribe",
+    "heb": "הירשם"
+  },
+  "subscribeDescription": {
+    "ara": "في نشرتنا الإخبارية",
+    "eng": "to our newsletter",
+    "heb": "לניוזלטר שלנו"
+  },
+  "subscribeEmailLabel": {
+    "ara": "البريد الإلكتروني",
+    "eng": "Email address",
+    "heb": "דוא\"ל"
+  },
+  "subscribeButton": {
+    "ara": "اشترك",
+    "eng": "Subscribe",
+    "heb": "הירשם"
+  },
+  "matchHighlights": {
+    "ara": "ملخصات المباريات",
+    "eng": "Match Highlights",
+    "heb": "תקצירי משחקים"
+  },
+  "allHighlights": {
+    "ara": "ملخصات المباريات",
+    "eng": "Match highlights",
+    "heb": "תקצירי משחקים"
+  },
+  "moreHighlights": {
+    "ara": "المزيد من الملخصات",
+    "eng": "More highlights",
+    "heb": "עוד תקצירי משחקים"
+  },
+  "backToHighlights": {
+    "ara": "العودة إلى الملخصات",
+    "eng": "Back to highlights",
+    "heb": "חזרה לתקצירים"
+  },
+  "watchHighlight": {
+    "ara": "مشاهدة الملخص",
+    "eng": "Watch highlight",
+    "heb": "צפה בתקציר"
+  },
+  "views": {
+    "ara": "المشاهدات",
+    "eng": "Views",
+    "heb": "צפיות"
+  },
+  "footerLogoAlt": {
+    "ara": "شعار نادي اتحاد أبناء سخنين",
+    "eng": "Bnei Sakhnin Club Logo",
+    "heb": "לוגו מועדון בני סכנין"
+  },
+  "footerTagline": {
+    "ara": "نحن نلعب من أجل جمهورنا، من القلب إلى القلب.",
+    "eng": "We play for our fans – from heart to heart.",
+    "heb": "אנחנו משחקים עבור האוהדים שלנו – מהלב אל הלב."
+  },
+  "footerRights": {
+    "ara": "جميع الحقوق محفوظة لنادي أبناء سخنين",
+    "eng": "All rights reserved for Bnei Sakhnin",
+    "heb": "כל הזכויות שמורות לבני סכנין"
+  },
+  "footerScrollTop": {
+    "ara": "العودة للأعلى",
+    "eng": "Go to top",
+    "heb": "חזור לראש הדף"
+  },
+  "matches": {
+    "ara": "المباريات",
+    "eng": "Matches",
+    "heb": "משחקים"
+  },
+  "view": {
+    "ara": "عرض",
+    "eng": "View",
+    "heb": "צפה"
+  },
+  "team": {
+    "ara": "الفريق",
+    "eng": "Team",
+    "heb": "קבוצה"
+  },
+  "sort": {
+    "ara": "فرز",
+    "eng": "Sort",
+    "heb": "מיון"
+  },
+  "month": {
+    "ara": "الشهر",
+    "eng": "Month",
+    "heb": "חודש"
+  },
+  "allTeams": {
+    "ara": "كل الفرق",
+    "eng": "All teams",
+    "heb": "כל הקבוצות"
+  },
+  "allStatuses": {
+    "ara": "كل الحالات",
+    "eng": "All statuses",
+    "heb": "כל הסטטוסים"
+  },
+  "sortNewest": {
+    "ara": "الأحدث أولًا",
+    "eng": "Newest first",
+    "heb": "חדש תחילה"
+  },
+  "sortOldest": {
+    "ara": "الأقدم أولًا",
+    "eng": "Oldest first",
+    "heb": "ישן תחילה"
+  },
+  "shooting": {
+    "ara": "التسديد",
+    "eng": "Shooting",
+    "heb": "בעיטות"
+  },
+  "passing": {
+    "ara": "التمرير",
+    "eng": "Passing",
+    "heb": "מסירות"
+  },
+  "defendingDuels": {
+    "ara": "الدفاع والتحامات",
+    "eng": "Defending & duels",
+    "heb": "הגנה ומאבקים"
+  },
+  "disciplineOthers": {
+    "ara": "الانضباط وأخرى",
+    "eng": "Discipline & others",
+    "heb": "משמעת ועוד"
+  },
+  "shotOnTarget": {
+    "ara": "تسديدة على المرمى",
+    "eng": "Shot on target",
+    "heb": "בעיטה למסגרת"
+  },
+  "xG": {
+    "ara": "الأهداف المتوقعة",
+    "eng": "Expected goals",
+    "heb": "שערים צפויים"
+  },
+  "sortRoundDesc": {
+    "ara": "الجولة (تنازليًا)",
+    "eng": "Round (desc)",
+    "heb": "מחזור (יורד)"
+  },
+  "sortRoundAsc": {
+    "ara": "الجولة (تصاعديًا)",
+    "eng": "Round (asc)",
+    "heb": "מחזור (עולה)"
+  },
+  "goBack": {
+    "ara": "عودة للخلف",
+    "eng": "Go back",
+    "heb": "חזור אחורה"
+  },
+  "minutes": {
+    "ara": "الدقائق",
+    "eng": "Minutes",
+    "heb": "דקות"
+  },
+  "keyMetrics": {
+    "ara": "مؤشرات رئيسية",
+    "eng": "Key metrics",
+    "heb": "מדדים מרכזיים"
+  },
+  "accuracyEfficiency": {
+    "ara": "الدقة والنجاعة",
+    "eng": "Accuracy & efficiency",
+    "heb": "דיוק ויעילות"
+  },
+  "per90Minutes": {
+    "ara": "لكل 90 دقيقة",
+    "eng": "Per 90 minutes",
+    "heb": "לכל 90 דקות"
+  },
+  "detailedBreakdown": {
+    "ara": "تفصيل إحصائي",
+    "eng": "Detailed breakdown",
+    "heb": "פירוט נתונים"
+  },
+  "recentMatches": {
+    "ara": "المباريات الأخيرة",
+    "eng": "Recent matches",
+    "heb": "משחקים אחרונים"
+  },
+  "date": {
+    "ara": "التاريخ",
+    "eng": "Date",
+    "heb": "תאריך"
+  },
+  "opponent": {
+    "ara": "الخصم",
+    "eng": "Opponent",
+    "heb": "יריבה"
+  },
+  "resultShort": {
+    "ara": "النتيجة",
+    "eng": "Res.",
+    "heb": "תוצאה"
+  },
+  "minutesShort": {
+    "ara": "دقائق",
+    "eng": "Min",
+    "heb": "דק׳"
+  },
+  "goalsShort": {
+    "ara": "أهداف",
+    "eng": "G",
+    "heb": "שערים"
+  },
+  "assistsShort": {
+    "ara": "تمريرات حاسمة",
+    "eng": "A",
+    "heb": "בישולים"
+  },
+  "expectedGoalsShort": {
+    "ara": "الأهداف المتوقعة",
+    "eng": "Expected Goals",
+    "heb": "שערים צפויים"
+  },
+  "yellowCardsShort": {
+    "ara": "بطاقات صفراء",
+    "eng": "YC",
+    "heb": "צהובים"
+  },
+  "redCardsShort": {
+    "ara": "بطاقات حمراء",
+    "eng": "RC",
+    "heb": "אדומים"
+  },
+  "expectedGoals": {
+    "ara": "الأهداف المتوقعة (xG)",
+    "eng": "Expected goals (xG)",
+    "heb": "שערים צפויים (xG)"
+  },
+  "shots": {
+    "ara": "التسديدات",
+    "eng": "Shots",
+    "heb": "בעיטות"
+  },
+  "onTarget": {
+    "ara": "على المرمى",
+    "eng": "On target",
+    "heb": "למסגרת"
+  },
+  "shotAccuracy": {
+    "ara": "دقة التسديد",
+    "eng": "Shot accuracy",
+    "heb": "דיוק בעיטות"
+  },
+  "shotsInsideArea": {
+    "ara": "تسديدات داخل المنطقة",
+    "eng": "Shots inside area",
+    "heb": "בעיטות בתוך הרחבה"
+  },
+  "shotsOutsideArea": {
+    "ara": "تسديدات خارج المنطقة",
+    "eng": "Shots outside area",
+    "heb": "בעיטות מחוץ לרחבה"
+  },
+  "blockedShots": {
+    "ara": "تسديدات محجوبة",
+    "eng": "Blocked shots",
+    "heb": "בעיטות שנחסמו"
+  },
+  "bigChances": {
+    "ara": "فرص محققة",
+    "eng": "Big chances",
+    "heb": "מצבים גדולים"
+  },
+  "touchesInBox": {
+    "ara": "لمسات داخل المنطقة",
+    "eng": "Touches in box",
+    "heb": "נגיעות ברחבה"
+  },
+  "passAccuracy": {
+    "ara": "دقة التمرير",
+    "eng": "Pass accuracy",
+    "heb": "דיוק מסירה"
+  },
+  "accurateCrosses": {
+    "ara": "عرضيات دقيقة",
+    "eng": "Accurate crosses",
+    "heb": "הגבהות מדויקות"
+  },
+  "crossAccuracy": {
+    "ara": "دقة العرضيات",
+    "eng": "Cross accuracy",
+    "heb": "דיוק הגבהות"
+  },
+  "longBalls": {
+    "ara": "كرات طويلة",
+    "eng": "Long balls",
+    "heb": "כדורים ארוכים"
+  },
+  "accurateLongBalls": {
+    "ara": "كرات طويلة دقيقة",
+    "eng": "Accurate long balls",
+    "heb": "כדורים ארוכים מדויקים"
+  },
+  "longBallAccuracy": {
+    "ara": "دقة الكرات الطويلة",
+    "eng": "Long ball accuracy",
+    "heb": "דיוק כדורים ארוכים"
+  },
+  "dribbles": {
+    "ara": "مراوغات",
+    "eng": "Dribbles",
+    "heb": "דריבלים"
+  },
+  "dribblesWon": {
+    "ara": "مراوغات ناجحة",
+    "eng": "Dribbles won",
+    "heb": "דריבלים מוצלחים"
+  },
+  "dribbleSuccess": {
+    "ara": "نسبة نجاح المراوغات",
+    "eng": "Dribble success",
+    "heb": "אחוז הצלחת דריבלים"
+  },
+  "tackles": {
+    "ara": "افتكاكات",
+    "eng": "Tackles",
+    "heb": "תיקולים"
+  },
+  "tacklesWon": {
+    "ara": "افتكاكات ناجحة",
+    "eng": "Tackles won",
+    "heb": "תיקולים מוצלחים"
+  },
+  "tackleSuccess": {
+    "ara": "نسبة نجاح الافتكاكات",
+    "eng": "Tackle success",
+    "heb": "אחוז הצלחת תיקולים"
+  },
+  "duels": {
+    "ara": "التحامات",
+    "eng": "Duels",
+    "heb": "מאבקים"
+  },
+  "duelsWon": {
+    "ara": "التحامات ناجحة",
+    "eng": "Duels won",
+    "heb": "מאבקים מוצלחים"
+  },
+  "duelWinRate": {
+    "ara": "نسبة الفوز بالتحامات",
+    "eng": "Duel win rate",
+    "heb": "אחוז ניצחון במאבקים"
+  },
+  "possWonAtt3rd": {
+    "ara": "استعادة الاستحواذ (الثلث الهجومي)",
+    "eng": "Possession won (att 1/3)",
+    "heb": "זכייה בכדור בשליש ההתקפי"
+  },
+  "foulsCommitted": {
+    "ara": "أخطاء مرتكبة",
+    "eng": "Fouls committed",
+    "heb": "עבירות שבוצעו"
+  },
+  "foulsDrawn": {
+    "ara": "أخطاء محتسبة لصالحه",
+    "eng": "Fouls drawn",
+    "heb": "עבירות שנשרקו לזכותו"
+  },
+  "offsides": {
+    "ara": "حالات تسلل",
+    "eng": "Offsides",
+    "heb": "נבדלים"
+  },
+  "averagePossession": {
+    "ara": "متوسط الاستحواذ",
+    "eng": "Average possession",
+    "heb": "החזקת כדור ממוצעת"
+  },
+  "goalsPer90": {
+    "ara": "أهداف/90",
+    "eng": "Goals/90",
+    "heb": "שערים/90"
+  },
+  "assistsPer90": {
+    "ara": "أسيست/90",
+    "eng": "Assists/90",
+    "heb": "בישולים/90"
+  },
+  "xgPer90": {
+    "ara": "الأهداف المتوقعة/90",
+    "eng": "Expected goals/90",
+    "heb": "שערים צפויים/90"
+  },
+  "shotsPer90": {
+    "ara": "تسديدات/90",
+    "eng": "Shots/90",
+    "heb": "בעיטות/90"
+  },
+  "passesPer90": {
+    "ara": "تمريرات/90",
+    "eng": "Passes/90",
+    "heb": "מסירות/90"
+  },
+  "crossesPer90": {
+    "ara": "عرضيات/90",
+    "eng": "Crosses/90",
+    "heb": "הגבהות/90"
+  },
+  "tacklesPer90": {
+    "ara": "افتكاكات/90",
+    "eng": "Tackles/90",
+    "heb": "תיקולים/90"
+  },
+  "dribblesPer90": {
+    "ara": "مراوغات/90",
+    "eng": "Dribbles/90",
+    "heb": "דריבלים/90"
+  },
+  "duelsPer90": {
+    "ara": "تحامات/90",
+    "eng": "Duels/90",
+    "heb": "מאבקים/90"
+  },
+  "all": {
+    "ara": "الكل",
+    "eng": "All",
+    "heb": "הכול"
+  },
+  "upcoming": {
+    "ara": "قادمة",
+    "eng": "Upcoming",
+    "heb": "בקרוב"
+  },
+  "live": {
+    "ara": "مباشر",
+    "eng": "Live",
+    "heb": "בשידור חי"
+  },
+  "finished": {
+    "ara": "منتهية",
+    "eng": "Finished",
+    "heb": "הסתיים"
+  },
+  "matchStats": {
+    "ara": "إحصاءات المباراة",
+    "eng": "Match stats",
+    "heb": "סטטיסטיקת משחק"
+  },
+  "shotsOnTarget": {
+    "ara": "تسديدات على المرمى",
+    "eng": "Shots on target",
+    "heb": "בעיטות למסגרת"
+  },
+  "shotsOffTarget": {
+    "ara": "تسديدات خارج المرمى",
+    "eng": "Shots off target",
+    "heb": "בעיטות מחוץ למסגרת"
+  },
+  "totalShots": {
+    "ara": "إجمالي التسديدات",
+    "eng": "Total shots",
+    "heb": "סך הבעיטות"
+  },
+  "passes": {
+    "ara": "التمريرات",
+    "eng": "Passes",
+    "heb": "מסירות"
+  },
+  "accuratePasses": {
+    "ara": "تمريرات دقيقة",
+    "eng": "Accurate passes",
+    "heb": "מסירות מדויקות"
+  },
+  "possession": {
+    "ara": "الاستحواذ",
+    "eng": "Possession",
+    "heb": "החזקת כדור"
+  },
+  "corners": {
+    "ara": "ركلات ركنية",
+    "eng": "Corners",
+    "heb": "קרנות"
+  },
+  "crosses": {
+    "ara": "عرضيات",
+    "eng": "Crosses",
+    "heb": "הרמות"
+  },
+  "ourTeam": {
+    "ara": "فريقنا الأسطوري",
+    "eng": "Our Legendary Team",
+    "heb": "הקבוצה האגדית שלנו"
+  },
+  "ourTeamDescription": {
+    "ara": "قوة، شغف، وانتماء لا يُهزم",
+    "eng": "Power, passion, and unbreakable pride",
+    "heb": "כוח, תשוקה וגאווה בלתי ניתנת לשבירה"
+  },
+  "noMatches": {
+    "ara": "لا توجد مباريات متاحة حاليًا",
+    "eng": "No matches available currently",
+    "heb": "אין משחקים זמינים כעת"
+  },
+  "firstTeam": {
+    "ara": "الفريق الأول",
+    "eng": "First Team",
+    "heb": "הקבוצה הבוגרת"
+  },
+  "secondTeam": {
+    "ara": "الفريق الثاني",
+    "eng": "Second Team",
+    "heb": "הקבוצה השנייה"
+  },
+  "usernameToolTip": {
+    "ara": "إسم المستخدم هو إما بريدك الإلكتروني أو رقم الهاتف المحمول بالصيغة التالية: ({{exampleNumber}})",
+    "eng": "The username is either your email address or your mobile phone number in the following format: ({{exampleNumber}})",
+    "heb": "שם המשתמש הוא כתובת האימייל שלך או מספר הטלפון הנייד בפורמט הבא: ({{exampleNumber}})"
+  },
+  "yourUsername": {
+    "ara": "بريدك الإلكتروني أو رقم الهاتف المحمول",
+    "eng": "Your email or mobile number",
+    "heb": "האימייל או מספר הנייד שלך"
+  },
+  "userName": {
+    "ara": "اسم المستخدم",
+    "eng": "User name",
+    "heb": "שם משתמש"
+  },
+  "passwordToolTip": {
+    "ara": "كلمة المرور يجب أن تتكون من ثمانية (أو أكثر) خانة.",
+    "eng": "The password must consist of at least 8 characters.",
+    "heb": "הסיסמה חייבת להיות באורך של לפחות 8 תווים."
+  },
+  "password": {
+    "ara": "كلمة المرور",
+    "eng": "Password",
+    "heb": "סיסמה"
+  },
+  "newPassword": {
+    "ara": "كلمة المرور",
+    "eng": "Password",
+    "heb": "סיסמה"
+  },
+  "forgotPassword": {
+    "ara": "هل نسيت كلمة المرور؟",
+    "eng": "Forgot password?",
+    "heb": "שכחת סיסמה?"
+  },
+  "rememberMe": {
+    "ara": "تذكرني",
+    "eng": "Remember me",
+    "heb": "זכור אותי"
+  },
+  "signUp": {
+    "ara": "تسجيل عضوية جديدة",
+    "eng": "Sign Up",
+    "heb": "הרשמה"
+  },
+  "notFound": {
+    "ara": "غير موجود",
+    "eng": "Not found",
+    "heb": "לא נמצא"
+  },
+  "upload": {
+    "ara": "رفع",
+    "eng": "Upload",
+    "heb": "העלה"
+  },
+  "uploaded": {
+    "ara": "تم الرفع",
+    "eng": "Uploaded",
+    "heb": "הועלה בהצלחה"
+  },
+  "replace": {
+    "ara": "استبدال",
+    "eng": "Replace",
+    "heb": "החלף"
+  },
+  "userRoles": {
+    "ara": "أدوار المستخدم",
+    "eng": "User Roles",
+    "heb": "תפקידי משתמש"
+  },
+  "userPermissions": {
+    "ara": "صلاحيات المستخدم",
+    "eng": "User Permissions",
+    "heb": "הרשאות משתמש"
+  },
+  "sliderManagement": {
+    "ara": "إدارة السلايدر",
+    "eng": "Slider Management",
+    "heb": "ניהול סליידר"
+  },
+  "sliderManagementDescription": {
+    "ara": "قم بإنشاء وتعديل السلايدرات المعروضة على واجهة الموقع الرئيسية.",
+    "eng": "Create and manage sliders displayed on the main website interface.",
+    "heb": "צור ונהל סליידרים המוצגים בממשק האתר הראשי."
+  },
+  "key": {
+    "ara": "المفتاح",
+    "eng": "Key",
+    "heb": "מפתח"
+  },
+  "addNewSlide": {
+    "ara": "إضافة شريحة جديدة",
+    "eng": "Add new slide",
+    "heb": "הוסף שקופית חדשה"
+  },
+  "slider": {
+    "ara": "السلايدر",
+    "eng": "Slider",
+    "heb": "סליידר"
+  },
+  "sliderId": {
+    "ara": "السلايدر",
+    "eng": "Slider",
+    "heb": "סליידר"
+  },
+  "actionType": {
+    "ara": "نوع الإجراء",
+    "eng": "Action type",
+    "heb": "סוג פעולה"
+  },
+  "image": {
+    "ara": "الصورة",
+    "eng": "Image",
+    "heb": "תמונה"
+  },
+  "imageUrl": {
+    "ara": "رابط الصورة",
+    "eng": "Image URL",
+    "heb": "כתובת תמונה"
+  },
+  "title": {
+    "ara": "العنوان",
+    "eng": "Title",
+    "heb": "כותרת"
+  },
+  "highlight": {
+    "ara": "النص المميز",
+    "eng": "Highlight",
+    "heb": "הדגשה"
+  },
+  "post": {
+    "ara": "المنشور",
+    "eng": "Post",
+    "heb": "פוסט"
+  },
+  "to": {
+    "ara": "إلى",
+    "eng": "To",
+    "heb": "אל"
+  },
+  "description": {
+    "ara": "الوصف",
+    "eng": "Description",
+    "heb": "תיאור"
+  },
+  "createdAt": {
+    "ara": "تاريخ الإنشاء",
+    "eng": "Created At",
+    "heb": "תאריך יצירה"
+  },
+  "updatedAt": {
+    "ara": "تاريخ التحديث",
+    "eng": "Updated At",
+    "heb": "תאריך עדכון"
+  },
+  "postsCount": {
+    "ara": "عدد المنشورات",
+    "eng": "Posts Count",
+    "heb": "מספר פוסטים"
+  },
+  "manageSlider": {
+    "ara": "إدارة السلايدر",
+    "eng": "Manage Slider",
+    "heb": "ניהול סליידר"
+  },
+  "sliderKeyPlaceholder": {
+    "ara": "أدخل المفتاح الفريد للسلايدر",
+    "eng": "Enter a unique slider key",
+    "heb": "הכנס מפתח ייחודי לסליידר"
+  },
+  "sliderNamePlaceholder": {
+    "ara": "أدخل اسم السلايدر",
+    "eng": "Enter slider name",
+    "heb": "הכנס שם סליידר"
+  },
+  "postCategoryManagement": {
+    "ara": "إدارة تصنيفات المنشورات",
+    "eng": "Post Category Management",
+    "heb": "ניהול קטגוריות פוסטים"
+  },
+  "postCategoryManagementDescription": {
+    "ara": "إضافة وتعديل وإدارة تصنيفات المحتوى",
+    "eng": "Create, edit, and manage content categories",
+    "heb": "הוספה, עריכה וניהול של קטגוריות תוכן"
+  },
+  "addNewPostCategory": {
+    "ara": "إضافة تصنيف منشورات جديد",
+    "eng": "Add New Post Category",
+    "heb": "הוסף קטגוריית פוסטים"
+  },
+  "modifyPostCategory": {
+    "ara": "تعديل تصنيف المنشورات",
+    "eng": "Modify Post Category",
+    "heb": "ערוך קטגוריית פוסטים"
+  },
+  "managePostCategory": {
+    "ara": "إدارة تصنيف المنشورات",
+    "eng": "Manage Post Category",
+    "heb": "ניהול קטגוריית פוסטים"
+  },
+  "postManagement": {
+    "ara": "إدارة المنشورات",
+    "eng": "Post Management",
+    "heb": "ניהול פוסטים"
+  },
+  "postManagementDescription": {
+    "ara": "إنشاء وتحرير وإدارة المنشورات",
+    "eng": "Create, edit, and manage posts",
+    "heb": "יצירה, עריכה וניהול פוסטים"
+  },
+  "addNewPost": {
+    "ara": "إضافة منشور جديد",
+    "eng": "Add New Post",
+    "heb": "הוסף פוסט חדש"
+  },
+  "modifyPost": {
+    "ara": "تعديل المنشور",
+    "eng": "Modify Post",
+    "heb": "ערוך פוסט"
+  },
+  "managePost": {
+    "ara": "إدارة المنشور",
+    "eng": "Manage Post",
+    "heb": "ניהול פוסט"
+  },
+  "summary": {
+    "ara": "الملخص",
+    "eng": "Summary",
+    "heb": "תקציר"
+  },
+  "content": {
+    "ara": "المحتوى",
+    "eng": "Content",
+    "heb": "תוכן"
+  },
+  "titleTip": {
+    "ara": "اكتب عنوانًا واضحًا وموجزًا.",
+    "eng": "Write a clear, concise title.",
+    "heb": "כתוב כותרת ברורה ותמציתית."
+  },
+  "contentTip": {
+    "ara": "المحتوى يدعم الماركداون.",
+    "eng": "Content supports Markdown.",
+    "heb": "התוכן תומך ב-Markdown."
+  },
+  "summaryTip": {
+    "ara": "ملخص قصير يظهر في القوائم ووسوم المشاركة.",
+    "eng": "Short summary shown in lists and shares.",
+    "heb": "תקציר קצר שמוצג ברשימות ובשיתופים."
+  },
+  "typeTip": {
+    "ara": "حدد نوع المنشور لأغراض التصنيف.",
+    "eng": "Select the post type for classification.",
+    "heb": "בחר סוג פוסט למיון."
+  },
+  "statusTip": {
+    "ara": "اختر حالة النشر الحالية للمحتوى.",
+    "eng": "Choose the current publishing status.",
+    "heb": "בחר את סטטוס הפרסום הנוכחי."
+  },
+  "visibilityTip": {
+    "ara": "تحكم بمن يمكنه رؤية هذا المنشور.",
+    "eng": "Control who can see this post.",
+    "heb": "קבע מי יכול לראות את הפוסט."
+  },
+  "isFeaturedTip": {
+    "ara": "إظهار هذا المنشور كبنر أو في قسم مميز.",
+    "eng": "Show this post in featured sections.",
+    "heb": "הצג פוסט זה במדורים מומלצים."
+  },
+  "pinnedOrderTip": {
+    "ara": "رقم ترتيب التثبيت (أقل يظهر أولاً).",
+    "eng": "Pin order (lower appears first).",
+    "heb": "סדר הצמדה (מספר נמוך מופיע ראשון)."
+  },
+  "categoryTip": {
+    "ara": "اختر التصنيف الأنسب للمحتوى.",
+    "eng": "Pick the most relevant category.",
+    "heb": "בחר את הקטגוריה המתאימה ביותר."
+  },
+  "heroImageMediaTip": {
+    "ara": "صورة الغلاف الرئيسية للمنشور.",
+    "eng": "Main hero image for the post.",
+    "heb": "תמונת ה־Hero הראשית של הפוסט."
+  },
+  "heroImageUrlTip": {
+    "ara": "رابط صورة بديل في حال عدم استخدام وسائط مرفوعة.",
+    "eng": "Fallback image URL if no uploaded media.",
+    "heb": "כתובת תמונה חלופית אם אין מדיה שהועלתה."
+  },
+  "slugKeyTip": {
+    "ara": "مفتاح قانوني ثابت للمسار، غير متعدد اللغات.",
+    "eng": "Language-agnostic canonical key for routing.",
+    "heb": "מפתח קנוני לניווט שאינו תלוי שפה."
+  },
+  "slugTip": {
+    "ara": "سلوغ مترجم يُستخدم لمسارات SEO لكل لغة.",
+    "eng": "Localized slug used for language-specific SEO paths.",
+    "heb": "Slug מתורגם למסלולי SEO לפי שפה."
+  },
+  "authorUserIdTip": {
+    "ara": "معرّف المستخدم إن كان الكاتب مستخدمًا مسجلاً.",
+    "eng": "User ID if the author is a registered user.",
+    "heb": "מזהה משתמש אם הכותב הוא משתמש רשום."
+  },
+  "authorNameTip": {
+    "ara": "اسم الكاتب في حال عدم ربطه بحساب.",
+    "eng": "Author name when not linked to a user.",
+    "heb": "שם הכותב כאשר אינו מקושר למשתמש."
+  },
+  "sourceNameTip": {
+    "ara": "اسم المصدر إن كان المحتوى مقتبسًا.",
+    "eng": "Source name if the content is cited.",
+    "heb": "שם המקור אם התוכן מצוטט."
+  },
+  "sourceUrlTip": {
+    "ara": "رابط المصدر للمراجعة أو النسبة.",
+    "eng": "Source URL for attribution or reference.",
+    "heb": "קישור למקור לייחוס או עיון."
+  },
+  "publishedAtTip": {
+    "ara": "تاريخ ووقت النشر الفعلي.",
+    "eng": "Actual publish date and time.",
+    "heb": "תאריך ושעת הפרסום בפועל."
+  },
+  "scheduledAtTip": {
+    "ara": "اضبط وقتًا مستقبليًا لجدولة النشر.",
+    "eng": "Set a future time to schedule publishing.",
+    "heb": "קבע זמן עתידי לתזמון הפרסום."
+  },
+  "metaTitleTip": {
+    "ara": "عنوان الميتا لمحركات البحث.",
+    "eng": "Meta title for search engines.",
+    "heb": "כותרת מטא למנועי חיפוש."
+  },
+  "metaDescriptionTip": {
+    "ara": "وصف الميتا المختصر للنتائج والمشاركة.",
+    "eng": "Short meta description for results and sharing.",
+    "heb": "תיאור מטא קצר לתוצאות ולשיתוף."
+  },
+  "readingTimeMinTip": {
+    "ara": "مدة القراءة التقريبية بالدقائق.",
+    "eng": "Approximate reading time in minutes.",
+    "heb": "זמן קריאה משוער בדקות."
+  },
+  "viewsCountTip": {
+    "ara": "عدد المشاهدات (للعرض فقط).",
+    "eng": "Views count (read-only).",
+    "heb": "מספר צפיות (לקריאה בלבד)."
+  },
+  "slug": {
+    "ara": "السلوغ (محلي)",
+    "eng": "Slug (localized)",
+    "heb": "סלאג (לוקאלי)"
+  },
+  "slugKeyPlaceholder": {
+    "ara": "أدخل معرفًا دائمًا بدون مسافات (حتى 160 حرفًا)",
+    "eng": "Enter URL-safe slug key (up to 160 chars)",
+    "heb": "הכנס מפתח סלאג ללא רווחים (עד 160 תווים)"
+  },
+  "type": {
+    "ara": "النوع",
+    "eng": "Type",
+    "heb": "סוג"
+  },
+  "status": {
+    "ara": "الحالة",
+    "eng": "Status",
+    "heb": "סטטוס"
+  },
+  "visibility": {
+    "ara": "الظهور",
+    "eng": "Visibility",
+    "heb": "נראות"
+  },
+  "isFeatured": {
+    "ara": "مميز",
+    "eng": "Featured",
+    "heb": "מוצג"
+  },
+  "pinnedOrder": {
+    "ara": "ترتيب التثبيت",
+    "eng": "Pinned Order",
+    "heb": "סדר הצמדה"
+  },
+  "pinnedOrderPlaceholder": {
+    "ara": "رقم ترتيب اختياري",
+    "eng": "Optional order number",
+    "heb": "מספר סדר אופציונלי"
+  },
+  "noNews": {
+    "ara": "لا يوجد أخبار!",
+    "eng": "No news!",
+    "heb": "אין חדשות!"
+  },
+  "heroImageUrl": {
+    "ara": "رابط الصورة الرئيسية",
+    "eng": "Hero Image URL",
+    "heb": "כתובת תמונת Hero"
+  },
+  "posts": {
+    "ara": "المنشورات",
+    "eng": "Posts",
+    "heb": "פוסטים"
+  },
+  "postCategories": {
+    "ara": "تصنيفات المنشورات",
+    "eng": "Post Categories",
+    "heb": "קטגוריות פוסטים"
+  },
+  "readMore": {
+    "ara": "اقرأ المزيد",
+    "eng": "Read More",
+    "heb": "קרא עוד"
+  },
+  "matchDetails": {
+    "ara": "تفاصيل المباراة",
+    "eng": "Match details",
+    "heb": "פרטי המשחק"
+  },
+  "allNews": {
+    "ara": "جميع الأخبار",
+    "eng": "",
+    "heb": ""
+  },
+  "backToBlog": {
+    "ara": "الرجوع للمدونة",
+    "eng": "Back to Blog",
+    "heb": "חזרה לבלוג"
+  },
+  "publishedOn": {
+    "ara": "تاريخ النشر",
+    "eng": "Published on",
+    "heb": "פורסם בתאריך"
+  },
+  "readingTime": {
+    "ara": "وقت القراءة",
+    "eng": "Reading time",
+    "heb": "זמן קריאה"
+  },
+  "min": {
+    "ara": "دقيقة",
+    "eng": "min",
+    "heb": "דק׳"
+  },
+  "byAuthor": {
+    "ara": "بواسطة",
+    "eng": "By",
+    "heb": "מאת"
+  },
+  "share": {
+    "ara": "مشاركة",
+    "eng": "Share",
+    "heb": "שתף"
+  },
+  "copyLink": {
+    "ara": "نسخ الرابط",
+    "eng": "Copy link",
+    "heb": "העתק קישור"
+  },
+  "copied": {
+    "ara": "تم النسخ!",
+    "eng": "Copied!",
+    "heb": "הועתק!"
+  },
+  "heroImageUrlPlaceholder": {
+    "ara": "أدخل رابط الصورة",
+    "eng": "Enter image URL",
+    "heb": "הזן כתובת תמונה"
+  },
+  "authorName": {
+    "ara": "اسم الكاتب",
+    "eng": "Author Name",
+    "heb": "שם הכותב"
+  },
+  "authorNamePlaceholder": {
+    "ara": "اكتب اسم الكاتب (اختياري)",
+    "eng": "Enter author name (optional)",
+    "heb": "הכנס שם כותב (אופציונלי)"
+  },
+  "sourceName": {
+    "ara": "اسم المصدر",
+    "eng": "Source Name",
+    "heb": "שם המקור"
+  },
+  "sourceNamePlaceholder": {
+    "ara": "اكتب اسم المصدر (اختياري)",
+    "eng": "Enter source name (optional)",
+    "heb": "הכנס שם מקור (אופציונלי)"
+  },
+  "sourceUrl": {
+    "ara": "رابط المصدر",
+    "eng": "Source URL",
+    "heb": "כתובת מקור"
+  },
+  "sourceUrlPlaceholder": {
+    "ara": "https://example.com",
+    "eng": "https://example.com",
+    "heb": "https://example.com"
+  },
+  "metaTitle": {
+    "ara": "عنوان الميتا",
+    "eng": "Meta Title",
+    "heb": "כותרת מטא"
+  },
+  "metaTitlePlaceholder": {
+    "ara": "اكتب عنوان الميتا",
+    "eng": "Enter meta title",
+    "heb": "הכנס כותרת מטא"
+  },
+  "metaDescription": {
+    "ara": "وصف الميتا",
+    "eng": "Meta Description",
+    "heb": "תיאור מטא"
+  },
+  "metaDescriptionPlaceholder": {
+    "ara": "اكتب وصف الميتا",
+    "eng": "Enter meta description",
+    "heb": "הכנס תיאור מטא"
+  },
+  "publishedAt": {
+    "ara": "تاريخ النشر",
+    "eng": "Published At",
+    "heb": "תאריך פרסום"
+  },
+  "publishedAtPlaceholder": {
+    "ara": "YYYY-MM-DDTHH:mm:ssZ (اختياري)",
+    "eng": "YYYY-MM-DDTHH:mm:ssZ (optional)",
+    "heb": "YYYY-MM-DDTHH:mm:ssZ (אופציונלי)"
+  },
+  "mainContent": {
+    "ara": "المحتوى الرئيسي",
+    "eng": "Main Content",
+    "heb": "תוכן ראשי"
+  },
+  "postTitlePlaceholder": {
+    "ara": "اكتب عنوان المنشور",
+    "eng": "Enter post title",
+    "heb": "הקלד כותרת לפוסט"
+  },
+  "postContentPlaceholder": {
+    "ara": "اكتب محتوى المنشور",
+    "eng": "Write the post content",
+    "heb": "הקלד תוכן הפוסט"
+  },
+  "postSummaryPlaceholder": {
+    "ara": "اكتب ملخص المنشور",
+    "eng": "Write the post summary",
+    "heb": "הקלד תקציר הפוסט"
+  },
+  "textPreview": {
+    "ara": "معاينة النص",
+    "eng": "Text Preview",
+    "heb": "תצוגה מקדימה"
+  },
+  "basics": {
+    "ara": "الأساسيات",
+    "eng": "Basics",
+    "heb": "יסודות"
+  },
+  "category": {
+    "ara": "التصنيف",
+    "eng": "Category",
+    "heb": "קטגוריה"
+  },
+  "media": {
+    "ara": "الوسائط",
+    "eng": "Media",
+    "heb": "מדיה"
+  },
+  "heroImageMedia": {
+    "ara": "صورة الغلاف (ميديا)",
+    "eng": "Hero Image (Media)",
+    "heb": "תמונת שער (מדיה)"
+  },
+  "titlesAndSlugs": {
+    "ara": "العناوين والروابط",
+    "eng": "Titles & Slugs",
+    "heb": "כותרות וסלגים"
+  },
+  "postSlugPlaceholder": {
+    "ara": "أدخل الرابط المعرّف (Slug)",
+    "eng": "Enter post slug",
+    "heb": "הזן סלג לפוסט"
+  },
+  "authorAndSource": {
+    "ara": "الكاتب والمصدر",
+    "eng": "Author & Source",
+    "heb": "מחבר ומקור"
+  },
+  "authorUserIdPlaceholder": {
+    "ara": "أدخل معرّف المستخدم للكاتب",
+    "eng": "Enter author user ID",
+    "heb": "הזן מזהה משתמש של המחבר"
+  },
+  "authorUserId": {
+    "ara": "معرّف مستخدم الكاتب",
+    "eng": "Author User ID",
+    "heb": "מזהה משתמש המחבר"
+  },
+  "publishScheduling": {
+    "ara": "النشر والجدولة",
+    "eng": "Publish & Scheduling",
+    "heb": "פרסום ותזמון"
+  },
+  "seoSection": {
+    "ara": "تهيئة محركات البحث (SEO)",
+    "eng": "SEO",
+    "heb": "SEO"
+  },
+  "analytics": {
+    "ara": "التحليلات",
+    "eng": "Analytics",
+    "heb": "אנליטיקה"
+  },
+  "readingTimeMinPlaceholder": {
+    "ara": "أدخل وقت القراءة بالدقائق",
+    "eng": "Enter reading time in minutes",
+    "heb": "הזן זמן קריאה בדקות"
+  },
+  "readingTimeMin": {
+    "ara": "وقت القراءة (دقائق)",
+    "eng": "Reading Time (min)",
+    "heb": "זמן קריאה (דקות)"
+  },
+  "scheduledAt": {
+    "ara": "تاريخ الجدولة",
+    "eng": "Scheduled At",
+    "heb": "תאריך מתוזמן"
+  },
+  "scheduledAtPlaceholder": {
+    "ara": "YYYY-MM-DDTHH:mm:ssZ (اختياري)",
+    "eng": "YYYY-MM-DDTHH:mm:ssZ (optional)",
+    "heb": "YYYY-MM-DDTHH:mm:ssZ (אופציונלי)"
+  },
+  "postCategoryIdPlaceholder": {
+    "ara": "أدخل معرف التصنيف (UUID)",
+    "eng": "Enter category ID (UUID)",
+    "heb": "הזן מזהה קטגוריה (UUID)"
+  },
+  "viewsCount": {
+    "ara": "عدد المشاهدات",
+    "eng": "Views",
+    "heb": "צפיות"
+  },
+  "postNotFound": {
+    "ara": "المنشور غير موجود",
+    "eng": "Post not found",
+    "heb": "הפוסט לא נמצא"
+  },
+  "slugKeyInvalid": {
+    "ara": "slugKey غير صالح",
+    "eng": "Invalid slug key",
+    "heb": "Slug key לא תקין"
+  },
+  "postCategoryKeyPlaceholder": {
+    "ara": "أدخل المفتاح الفريد للتصنيف",
+    "eng": "Enter a unique category key",
+    "heb": "הכנס מפתח ייחודי לקטגוריה"
+  },
+  "postCategoryNamePlaceholder": {
+    "ara": "أدخل اسم التصنيف",
+    "eng": "Enter category name",
+    "heb": "הכנס שם קטגוריה"
+  },
+  "postCategoryDescriptionPlaceholder": {
+    "ara": "أدخل وصف التصنيف",
+    "eng": "Enter category description",
+    "heb": "הכנס תיאור קטגוריה"
+  },
+  "sliderNotFound": {
+    "ara": "السلايدر غير موجود",
+    "eng": "Slider not found",
+    "heb": "הסליידר לא נמצא"
+  },
+  "postCategoryNotFound": {
+    "ara": "تصنيف المنشورات غير موجود",
+    "eng": "Post category not found",
+    "heb": "קטגוריית הפוסטים לא נמצאה"
+  },
+  "unexpectedError": {
+    "ara": "خطأ غير متوقع",
+    "eng": "Unexpected error",
+    "heb": "שגיאה בלתי צפויה"
+  },
+  "failedToPrepareResponse": {
+    "ara": "فشل في تجهيز الاستجابة",
+    "eng": "Failed to prepare response",
+    "heb": "הכנת המענה נכשלה"
+  },
+  "sliderKeyInvalid": {
+    "ara": "مفتاح السلايدر غير صالح",
+    "eng": "Invalid slider key",
+    "heb": "מפתח סליידר לא חוקי"
+  },
+  "postCategoryKeyInvalid": {
+    "ara": "مفتاح التصنيف غير صالح",
+    "eng": "Invalid post category key",
+    "heb": "מפתח קטגוריה לא חוקי"
+  },
+  "noActiveSlides": {
+    "ara": "لا توجد شرائح مفعّلة.",
+    "eng": "No active slides.",
+    "heb": "אין שקופיות פעילות."
+  },
+  "postId": {
+    "ara": "المنشور",
+    "eng": "Post",
+    "heb": "פוסט"
+  },
+  "modifySlide": {
+    "ara": "تعديل الشريحة",
+    "eng": "Modify slide",
+    "heb": "ערוך שקופית"
+  },
+  "noOptions": {
+    "ara": "لا توجد خيارات",
+    "eng": "No options",
+    "heb": "אין אפשרויות"
+  },
+  "openInNewTab": {
+    "ara": "فتح في علامة تبويب جديدة",
+    "eng": "Open in new tab",
+    "heb": "פתח בכרטיסייה חדשה"
+  },
+  "slideTitle": {
+    "ara": "عنوان الشريحة",
+    "eng": "Slide title",
+    "heb": "כותרת השקופית"
+  },
+  "slideHighlight": {
+    "ara": "تمييز الشريحة",
+    "eng": "Slide highlight",
+    "heb": "הדגשת שקופית"
+  },
+  "actionLabel": {
+    "ara": "تسمية الإجراء",
+    "eng": "Action label",
+    "heb": "תווית פעולה"
+  },
+  "sortOrder": {
+    "ara": "ترتيب العرض",
+    "eng": "Sort order",
+    "heb": "סדר הצגה"
+  },
+  "visibleFrom": {
+    "ara": "مرئي من تاريخ",
+    "eng": "Visible from",
+    "heb": "גלוי מ־"
+  },
+  "visibleTo": {
+    "ara": "مرئي حتى تاريخ",
+    "eng": "Visible to",
+    "heb": "גלוי עד־"
+  },
+  "sliderKey": {
+    "ara": "مفتاح السلايدر",
+    "eng": "Slider key",
+    "heb": "מפתח סליידר"
+  },
+  "href": {
+    "ara": "رابط الانتقال",
+    "eng": "Link (href)",
+    "heb": "קישור (href)"
+  },
+  "noDataToShow": {
+    "ara": "لا توجد بيانات للعرض",
+    "eng": "No data to show",
+    "heb": "אין נתונים להצגה"
+  },
+  "select": {
+    "ara": "اختيار",
+    "eng": "Select",
+    "heb": "בחר"
+  },
+  "slidesManagement": {
+    "ara": "إدارة الشرائح",
+    "eng": "Slides management",
+    "heb": "ניהול שקופיות"
+  },
+  "allSliders": {
+    "ara": "السلايدرات",
+    "eng": "Sliders",
+    "heb": "סליידרים"
+  },
+  "allSlides": {
+    "ara": "شرائح السلايدر",
+    "eng": "Slider slides",
+    "heb": "שקופיות הסליידר"
+  },
+  "slidesManagementDescription": {
+    "ara": "قم بإدارة الشرائح المعروضة في السلايدر، بما في ذلك الصور، العناوين، وروابط الإجراءات.",
+    "eng": "Manage the slides displayed in the slider, including images, titles, and action links.",
+    "heb": "נהל את השקופיות המוצגות בסליידר, כולל תמונות, כותרות וקישורי פעולה."
+  },
+  "name": {
+    "ara": "الاسم",
+    "eng": "Name",
+    "heb": "שם"
+  },
+  "slidesCount": {
+    "ara": "عدد الشرائح",
+    "eng": "Slides Count",
+    "heb": "מספר שקופיות"
+  },
+  "isActive": {
+    "ara": "فعّال",
+    "eng": "Active",
+    "heb": "פעיל"
+  },
+  "addNewSlider": {
+    "ara": "إضافة سلايدر جديد",
+    "eng": "Add New Slider",
+    "heb": "הוסף סליידר חדש"
+  },
+  "modifySlider": {
+    "ara": "تعديل السلايدر",
+    "eng": "Edit Slider",
+    "heb": "ערוך סליידר"
+  },
+  "profilePicture": {
+    "ara": "صورة الملف الشخصي",
+    "eng": "Profile Picture",
+    "heb": "תמונת פרופיל"
+  },
+  "remove": {
+    "ara": "إزالة",
+    "eng": "Remove",
+    "heb": "הסר"
+  },
+  "clickToUpload": {
+    "ara": "انقر للرفع",
+    "eng": "Click to upload",
+    "heb": "לחץ להעלאה"
+  },
+  "userNotFound": {
+    "ara": "المستخدم غير موجود",
+    "eng": "User not found",
+    "heb": "המשתמש לא נמצא"
+  },
+  "username": {
+    "ara": "اسم المستخدم",
+    "eng": "Username",
+    "heb": "שם משתמש"
+  },
+  "donNotHaveAnAccountYet": {
+    "ara": "ليس لديك حساب؟",
+    "eng": "Don’t have an account yet?",
+    "heb": "אין לך חשבון?"
+  },
+  "requiredField": {
+    "ara": "حقل إجباري",
+    "eng": "Required",
+    "heb": "שדה חובה"
+  },
+  "close": {
+    "ara": "أغلق",
+    "eng": "Close",
+    "heb": "סגור"
+  },
+  "signIn": {
+    "ara": "تسجيل الدخول",
+    "eng": "Sign In",
+    "heb": "התחברות"
+  },
+  "signInShort": {
+    "ara": "دخول",
+    "eng": "Sign In",
+    "heb": "התחברות"
+  },
+  "signOut": {
+    "ara": "تسجيل الخروج",
+    "eng": "Sign Out",
+    "heb": "התנתקות"
+  },
+  "users": {
+    "ara": "المستخدمين",
+    "eng": "Users",
+    "heb": "משתמשים"
+  },
+  "allUsers": {
+    "ara": "جميع المستخدمين",
+    "eng": "All users",
+    "heb": "כל המשתמשים"
+  },
+  "myAccount": {
+    "ara": "حسابي",
+    "eng": "My account",
+    "heb": "החשבון שלי"
+  },
+  "update": {
+    "ara": "تحديث",
+    "eng": "Update",
+    "heb": "עדכון"
+  },
+  "submit": {
+    "ara": "تقديم",
+    "eng": "Submit",
+    "heb": "שליחה"
+  },
+  "rememberMeToolTip": {
+    "ara": "في حال عدم تحديد الخيار سيتذكر المتصفح بيانات دخولك لمدة ساعة فقط، وفي حال تحديده ستكون مدة التذكر 90 يوم.",
+    "eng": "If checked, the browser will remember your login information for only one hour. If you select the option, the browser will remember your login information for 90 days.",
+    "heb": "אם לא תסמן את האפשרות, הדפדפן יזכור את פרטי ההתחברות שלך למשך שעה אחת בלבד; ואם תסמן אותה, הדפדפן יזכור את פרטי ההתחברות למשך 90 יום."
+  },
+  "firstName": {
+    "ara": "الاسم الشخصي",
+    "eng": "First name",
+    "heb": "שם פרטי"
+  },
+  "yourFirstName": {
+    "ara": "اسمك الشخصي الأول",
+    "eng": "Your first name",
+    "heb": "השם הפרטי שלך"
+  },
+  "lastName": {
+    "ara": "اسم العائلة",
+    "eng": "Last name",
+    "heb": "שם משפחה"
+  },
+  "yourLastName": {
+    "ara": "ادخل اسم عائلتك",
+    "eng": "Your last name",
+    "heb": "שם המשפחה שלך"
+  },
+  "email": {
+    "ara": "البريد الإلكتروني",
+    "eng": "Email",
+    "heb": "דואר אלקטרוני"
+  },
+  "yourEmail": {
+    "ara": "بريدك الإلكتروني",
+    "eng": "Your email",
+    "heb": "כתובת הדוא\"ל שלך"
+  },
+  "active": {
+    "ara": "فعّال",
+    "eng": "Active",
+    "heb": "פעיל"
+  },
+  "incorrectPasswordMsg": {
+    "ara": "لقد أدخلت كلمة مرور خاطئة. الرجاء المحاولة مرة أخرى!",
+    "eng": "You have entered an incorrect password. Please try again!",
+    "heb": "הזנת סיסמה שגויה. אנא נסה שוב!"
+  },
+  "youAreNotAuthorizedMessage": {
+    "ara": "عذراً، لست تمتلك الصلاحيات اللازمة لإستعراض بيانات هذه الصفحة.",
+    "eng": "Sorry, you do not have permission to view this content.",
+    "heb": "מצטערים, אין לך הרשאות לצפות בתוכן זה."
+  },
+  "inactive": {
+    "ara": "غير فعّال",
+    "eng": "Inactive",
+    "heb": "לא פעיל"
+  },
+  "mobileNumber": {
+    "ara": "رقم الهاتف المحمول",
+    "eng": "Mobile number",
+    "heb": "מספר הטלפון הנייד"
+  },
+  "whatsAppNumber": {
+    "ara": "رقم الواتساب",
+    "eng": "WhatsApp number",
+    "heb": "מספר וואטסאפ"
+  },
+  "yourMobileNumber": {
+    "ara": "رقم هاتفك المحمول",
+    "eng": "Your mobile number",
+    "heb": "מספר הטלפון הנייד שלך"
+  },
+  "mobileNumberDescription": {
+    "ara": "الصيغة المقبولة يجب أن تبدأ بإشارة + يتبعها مقدمة الدولة ثم رقم المحمول، كمثال: ({{exampleNumber}}).",
+    "eng": "The acceptable format should start with a \"+\" sign followed by the country code, followed by the phone number. For example: ({{exampleNumber}}).",
+    "heb": "הפורמט המקובל צריך להתחיל בסימן \"+\", ואחריו קידומת המדינה ולאחריה מספר הטלפון. לדוגמה: ({{exampleNumber}})."
+  },
+  "iAcceptThe": {
+    "ara": "انا أقبل",
+    "eng": "I accept the",
+    "heb": "אני מאשר/ת את"
+  },
+  "termsAndConditions": {
+    "ara": "الأحكام والشروط",
+    "eng": "Terms and Conditions",
+    "heb": "תנאים והגבלות"
+  },
+  "alreadyRegistered": {
+    "ara": "مسجل لدينا مسبقاً؟",
+    "eng": "Already registered with us?",
+    "heb": "כבר יש לך חשבון אצלנו?"
+  },
+  "validationErrorTitle": {
+    "ara": "بيانات خاطئة",
+    "eng": "Wrong data",
+    "heb": "נתונים שגויים"
+  },
+  "formSubmissionError": {
+    "ara": "خطأ في البيانات المقدمة",
+    "eng": "Form Submission Error",
+    "heb": "שגיאה בהגשת הטופס"
+  },
+  "serverError": {
+    "ara": "خطأ في الخادم",
+    "eng": "Server error",
+    "heb": "שגיאת שרת"
+  },
+  "connectionErrorMessage": {
+    "ara": "حدث خطأ أثناء محاولة الإتصال بالخادم.",
+    "eng": "An error occurred while trying to connect to the server.",
+    "heb": "אירעה שגיאה בעת ניסיון להתחבר לשרת."
+  },
+  "serverErrorMessageWithoutCode": {
+    "ara": "حدث خطأ غير متوقع أثناء معالجة البيانات من طرف الخادم، نعتذر وجار العمل على إصلاحه.",
+    "eng": "An unexpected error has occurred on our end. We apologize for the inconvenience and are working to fix it.",
+    "heb": "אירעה שגיאה בלתי צפויה בעת עיבוד הנתונים בצד השרת. אנו מתנצלים על חוסר הנוחות ופועלים לתקן זאת."
+  },
+  "serverErrorMessage": {
+    "ara": "حدث خطأ غير متوقع أثناء معالجة البيانات من طرف الخادم، نعتذر وجار العمل على إصلاحه، رمز الخطأ ({{errorCode}}).",
+    "eng": "An unexpected error has occurred on our end. We apologize for the inconvenience and are working to fix it, error code ({{errorCode}}).",
+    "heb": "אירעה שגיאה בלתי צפויה בעת עיבוד הנתונים בצד השרת. אנו מתנצלים על חוסר הנוחות ופועלים לתקן זאת, קוד שגיאה ({{errorCode}})."
+  },
+  "defaultErrorMessage": {
+    "ara": "حدث خطأ أثناء معالجة البيانات!",
+    "eng": "An error occurred while processing the data!",
+    "heb": "אירעה שגיאה בעת עיבוד הנתונים!"
+  },
+  "connectionError": {
+    "ara": "خطأ في الإتصال",
+    "eng": "Connection Error",
+    "heb": "שגיאת חיבור"
+  },
+  "401Unauthorized": {
+    "ara": "401 - غير مخوّل",
+    "eng": "401 - Unauthorized",
+    "heb": "401 - לא מורשה"
+  },
+  "403Forbidden": {
+    "ara": "403 - غير مصرّح",
+    "eng": "403 - Forbidden",
+    "heb": "403 - אסור"
+  },
+  "formSubmissionErrorMessage": {
+    "ara": "يرجى مراجعة الحقول المشار إليها باللون الأحمر واتباع التعليمات المقدمة. قم بتصحيحها حسب الضرورة وإعادة تقديم النموذج.",
+    "eng": "Please review the fields marked in red and follow the instructions provided. Correct them as necessary and resubmit the form.",
+    "heb": "אנא בדוק את השדות המסומנים באדום ופעל לפי ההוראות שניתנו. תקן אותם לפי הצורך ושלח מחדש את הטופס."
+  },
+  "aboutTitle": {
+    "ara": "من نحن",
+    "eng": "About Us",
+    "heb": "אודות"
+  },
+  "aboutSubtitle": {
+    "ara": "اتحاد أبناء سخنين — نادي كرة قدم يجمع بين الرياضة والهوية والانتماء.",
+    "eng": "Bnei Sakhnin FC — where football, identity, and community meet.",
+    "heb": "בני סכנין — המקום שבו כדורגל, זהות וקהילה נפגשים."
+  },
+  "aboutMissionTitle": {
+    "ara": "رسالتنا",
+    "eng": "Our Mission",
+    "heb": "המשימה שלנו"
+  },
+  "aboutMissionBody": {
+    "ara": "نُمكّن جيلنا والمجتمع من خلال كرة القدم الاحترافية، ونزرع قيم الاحترام والانضباط والروح الرياضية، ونعطي منصة للمواهب المحلية.",
+    "eng": "Empower our community through professional football, instilling respect, discipline, and sportsmanship while providing a platform for local talent.",
+    "heb": "להעצים את הקהילה דרך כדורגל מקצועי, לטפח כבוד, משמעת וספורטיביות, ולתת במה לכישרונות מקומיים."
+  },
+  "aboutVisionTitle": {
+    "ara": "رؤيتنا",
+    "eng": "Our Vision",
+    "heb": "החזון שלנו"
+  },
+  "aboutVisionBody": {
+    "ara": "أن نكون ناديًا تنافسيًا ومستدامًا يفتخر به أهل سخنين والجليل، وأن يكون قدوة للتعايش والإلهام داخل وخارج الملعب.",
+    "eng": "Be a competitive, sustainable club that Sakhnin and the Galilee are proud of, and a model of coexistence and inspiration on and off the pitch.",
+    "heb": "להיות מועדון תחרותי ובר-קיימא שהעיר סכנין והגליל גאים בו, ודוגמה לדו-קיום ולהשראה על המגרש ומחוצה לו."
+  },
+  "aboutValuesTitle": {
+    "ara": "قيمنا",
+    "eng": "Our Values",
+    "heb": "הערכים שלנו"
+  },
+  "aboutValuePrideTitle": {
+    "ara": "الفخر",
+    "eng": "Pride",
+    "heb": "גאווה"
+  },
+  "aboutValuePrideBody": {
+    "ara": "نحمل اسم سخنين أينما لعبنا ونعكس ثقافتها وهويتها.",
+    "eng": "We carry Sakhnin’s name wherever we play and reflect its culture and identity.",
+    "heb": "אנחנו נושאים את שמה של סכנין בכל מקום ומייצגים את תרבותה וזהותה."
+  },
+  "aboutValueUnityTitle": {
+    "ara": "الوحدة",
+    "eng": "Unity",
+    "heb": "אחדות"
+  },
+  "aboutValueUnityBody": {
+    "ara": "نؤمن بأن قوة الفريق تبدأ من تماسك المدينة والجماهير.",
+    "eng": "Team strength begins with a cohesive city and supporters.",
+    "heb": "הכוח של הקבוצה מתחיל בלכידות של העיר והאוהדים."
+  },
+  "aboutValueRespectTitle": {
+    "ara": "الاحترام",
+    "eng": "Respect",
+    "heb": "כבוד"
+  },
+  "aboutValueRespectBody": {
+    "ara": "نحترم الخصم، الحكم، والجمهور، قبل وبعد صفارة النهاية.",
+    "eng": "We respect opponents, referees, and fans—before and after the final whistle.",
+    "heb": "אנחנו מכבדים את היריב, את השופטים ואת הקהל — לפני ואחרי שריקת הסיום."
+  },
+  "aboutValueExcellenceTitle": {
+    "ara": "التميّز",
+    "eng": "Excellence",
+    "heb": "מצוינות"
+  },
+  "aboutValueExcellenceBody": {
+    "ara": "نسعى للتحسّن المستمر في الأكاديمية، الفريق الأول، والإدارة.",
+    "eng": "We pursue continuous improvement across the academy, first team, and management.",
+    "heb": "שאיפה מתמדת להשתפר באקדמיה, בקבוצה הבוגרת ובניהול."
+  },
+  "aboutHistoryTitle": {
+    "ara": "لمحة تاريخية",
+    "eng": "A Brief History",
+    "heb": "היסטוריה בקצרה"
+  },
+  "aboutHistoryBody": {
+    "ara": "نشأ النادي من جذور محلية وواصل نموّه ليكون ممثل سخنين والجليل في المنافسات الوطنية؛ عبر سنوات بنينا قاعدة جماهيرية واسعة وبرامج تطوير للفئات العمرية.",
+    "eng": "Rooted in the local community, the club grew to represent Sakhnin and the Galilee in national competitions, building a loyal fan base and structured youth programs.",
+    "heb": "המועדון צמח מהקהילה המקומית והפך לנציג סכנין והגליל בתחרויות הלאומיות, עם קהל נאמן ותוכניות נוער מסודרות."
+  },
+  "aboutAcademyTitle": {
+    "ara": "الأكاديمية",
+    "eng": "Academy",
+    "heb": "אקדמיה"
+  },
+  "aboutAcademyBody": {
+    "ara": "ندير منظومة فئات سنية منظّمة تُخرّج لاعبين محترفين ملتزمين أكاديميًا وبدنيًا، مع طواقم فنية وتعليمية معتمدة.",
+    "eng": "We operate a structured youth system that graduates professionals with academic and physical discipline, led by certified technical and educational staff.",
+    "heb": "מערכת נוער מסודרת שמכשירה שחקנים מקצוענים עם משמעת לימודית וגופנית, בהובלת צוותים מוסמכים."
+  },
+  "aboutCommunityTitle": {
+    "ara": "المجتمع",
+    "eng": "Community",
+    "heb": "קהילה"
+  },
+  "aboutCommunityBody": {
+    "ara": "النادي بيت لكل المشجعين؛ ننظّم مبادرات تربوية وخيرية، ونفتح أبوابنا للمدارس والمؤسسات.",
+    "eng": "The club is home to all supporters. We run educational and charitable initiatives and welcome schools and institutions.",
+    "heb": "המועדון הוא בית לכל האוהדים; אנו מקיימים יוזמות חינוכיות וחברתיות ומארחים בתי ספר ומוסדות."
+  },
+  "aboutStadiumTitle": {
+    "ara": "الملعب",
+    "eng": "Stadium",
+    "heb": "אצטדיון"
+  },
+  "aboutStadiumBody": {
+    "ara": "ملعبنا في سخنين هو مساحتنا المشتركة للاحتفال، نلتقي فيه أسبوعيًا لنصنع الذكريات ونحمي روح المنافسة.",
+    "eng": "Our home ground in Sakhnin is our shared space to celebrate, meet weekly, build memories, and honor the spirit of competition.",
+    "heb": "המגרש הביתי שלנו בסכנין הוא המרחב המשותף לחגוג, להיפגש מדי שבוע וליצור זיכרונות — תוך שמירה על רוח התחרות."
+  },
+  "aboutCtaTitle": {
+    "ara": "تواصل معنا أو شاركنا المبادرات",
+    "eng": "Get in touch or collaborate",
+    "heb": "צרו קשר או שתפו פעולה"
+  },
+  "aboutCtaBody": {
+    "ara": "للاستفسارات، الرعايات، أو الشراكات المجتمعية—يسعدنا سماعكم.",
+    "eng": "For inquiries, sponsorships, or community partnerships, we’d love to hear from you.",
+    "heb": "לפניות, חסויות או שיתופי פעולה קהילתיים — נשמח לשמוע מכם."
+  },
+  "matchHighlight": {
+    "ara": "لقطة مباراة",
+    "eng": "Match Highlight",
+    "heb": "תקציר משחק"
+  },
+  "noHighlights": {
+    "ara": "لا توجد ملخصات مباريات حالياً",
+    "eng": "No match highlights available",
+    "heb": "אין תקצירי משחקים זמינים"
+  },
+  "unauthorized": {
+    "ara": "غير مصرح لك",
+    "eng": "Unauthorized",
+    "heb": "לא מורשה"
+  },
+  "adminDashboard": {
+    "ara": "لوحة الإدارة",
+    "eng": "Admin Dashboard",
+    "heb": "לוח ניהול"
+  },
+  "stadiumsManagement": {
+    "ara": "إدارة الملاعب",
+    "eng": "Stadiums Management",
+    "heb": "ניהול אצטדיונים"
+  },
+  "stadiumsManagementDescription": {
+    "ara": "عرض وتعديل بيانات الملاعب. المعرفات الخارجية تأتي من الـ API ولا يمكن تعديلها من هنا.",
+    "eng": "View and edit stadiums. External IDs come from the API and can't be edited here.",
+    "heb": "צפייה ועריכת אצטדיונים. מזהים חיצוניים מגיעים מ-API ואינם ניתנים לעריכה כאן."
+  },
+  "manageStadium": {
+    "ara": "إدارة ملعب",
+    "eng": "Manage Stadium",
+    "heb": "ניהול אצטדיון"
+  },
+  "modifyStadium": {
+    "ara": "تعديل ملعب",
+    "eng": "Modify Stadium",
+    "heb": "עריכת אצטדיון"
+  },
+  "stadium": {
+    "ara": "الملعب",
+    "eng": "Stadium",
+    "heb": "אצטדיון"
+  },
+  "stadiums": {
+    "ara": "الملاعب",
+    "eng": "Stadiums",
+    "heb": "אצטדיונים"
+  },
+  "stadiumName": {
+    "ara": "اسم الملعب",
+    "eng": "Stadium name",
+    "heb": "שם האצטדיון"
+  },
+  "teamsCount": {
+    "ara": "عدد فرق الديار",
+    "eng": "Home Teams Count",
+    "heb": "מספר קבוצות בית"
+  },
+  "matchesCount": {
+    "ara": "عدد المباريات",
+    "eng": "Matches Count",
+    "heb": "מספר משחקים"
+  },
+  "stadiumNotFound": {
+    "ara": "الملعب غير موجود",
+    "eng": "Stadium not found",
+    "heb": "האצטדיון לא נמצא"
+  },
+  "manualCreationNotAllowedForStadium": {
+    "ara": "الإنشاء اليدوي للملاعب غير مسموح. تأتي السجلات من API فقط.",
+    "eng": "Manual creation of stadiums is not allowed. Records come from the API only.",
+    "heb": "יצירה ידנית של אצטדיונים אינה מותרת. הרשומות מגיעות רק מה-API."
+  },
+  "noPlayers": {
+    "ara": "لا يوجد لاعبون حالياً",
+    "eng": "No players available",
+    "heb": "אין שחקנים זמינים"
+  },
+  "player": {
+    "ara": "لاعب",
+    "eng": "Player",
+    "heb": "שחקן"
+  },
+  "players": {
+    "ara": "اللاعبين",
+    "eng": "Players",
+    "heb": "שחקנים"
+  },
+  "playerManagement": {
+    "ara": "إدارة اللاعبين",
+    "eng": "Player Management",
+    "heb": "ניהול שחקנים"
+  },
+  "playerManagementDescription": {
+    "ara": "إنشاء وتحرير وإدارة ملفات اللاعبين.",
+    "eng": "Create, edit, and manage player profiles.",
+    "heb": "יצירה, עריכה וניהול פרופילי שחקנים."
+  },
+  "managePlayer": {
+    "ara": "إدارة لاعب",
+    "eng": "Manage Player",
+    "heb": "ניהול שחקן"
+  },
+  "addNewPlayer": {
+    "ara": "إضافة لاعب جديد",
+    "eng": "Add New Player",
+    "heb": "הוספת שחקן חדש"
+  },
+  "modifyPlayer": {
+    "ara": "تعديل لاعب",
+    "eng": "Modify Player",
+    "heb": "עריכת שחקן"
+  },
+  "nameTip": {
+    "ara": "اكتب اسم اللاعب بكل اللغات الضرورية.",
+    "eng": "Enter the player's name in needed locales.",
+    "heb": "הזן/י את שם השחקן בשפות הנדרשות."
+  },
+  "playerNamePlaceholder": {
+    "ara": "أدخل اسم اللاعب",
+    "eng": "Enter player name",
+    "heb": "הכנס/י שם שחקן"
+  },
+  "biography": {
+    "ara": "السيرة الذاتية",
+    "eng": "Biography",
+    "heb": "ביוגרפיה"
+  },
+  "playerBioPlaceholder": {
+    "ara": "سيرة مختصرة عن اللاعب (اختياري)",
+    "eng": "Short player bio (optional)",
+    "heb": "ביוגרפיה קצרה (אופציונלי)"
+  },
+  "biographyTip": {
+    "ara": "يمكنك استخدام صيغة Markdown.",
+    "eng": "Markdown supported.",
+    "heb": "תמיכה ב־Markdown."
+  },
+  "playerSlugPlaceholder": {
+    "ara": "أدخل رابطًا دائمًا لكل لغة (اختياري)",
+    "eng": "Enter per-locale slug (optional)",
+    "heb": "הכנס/י קישור קבוע לכל שפה (אופציונלי)"
+  },
+  "profileImageMedia": {
+    "ara": "صورة الملف",
+    "eng": "Profile Image",
+    "heb": "תמונת פרופיל"
+  },
+  "profileImageMediaTip": {
+    "ara": "ارفع أو اختر صورة مفرغة بصيغة PNG، بمقاس 800 بكسل عرض × 1200 بكسل طول، مناسبة للاعب.",
+    "eng": "Upload or choose a transparent PNG image with 800 pixels width × 1200 pixels height, suitable for the player.",
+    "heb": "העלה/י או בחר/י תמונת PNG שקופה ברוחב ‎800‎ פיקסלים ובגובה ‎1200‎ פיקסלים, המתאימה לשחקן."
+  },
+  "teamManagement": {
+    "ara": "إدارة الأندية",
+    "eng": "Team Management",
+    "heb": "ניהול מועדונים"
+  },
+  "teamManagementDescription": {
+    "ara": "إدارة معلومات الأندية، الألوان، الشعار، والمدربين والعلاقات مع الدوري والملعب.",
+    "eng": "Manage teams' info, colors, logo, coach, and relations with leagues and stadiums.",
+    "heb": "ניהול מידע מועדונים, צבעים, לוגו, מאמן וקשרים עם ליגות ואצטדיונים."
+  },
+  "addNewTeam": {
+    "ara": "إضافة نادٍ جديد",
+    "eng": "Add New Team",
+    "heb": "הוסף מועדון חדש"
+  },
+  "modifyTeam": {
+    "ara": "تعديل النادي",
+    "eng": "Modify Team",
+    "heb": "עריכת מועדון"
+  },
+  "manageTeam": {
+    "ara": "إدارة النادي",
+    "eng": "Manage Team",
+    "heb": "ניהול מועדון"
+  },
+  "fullName": {
+    "ara": "الاسم الكامل",
+    "eng": "Full name",
+    "heb": "שם מלא"
+  },
+  "coachName": {
+    "ara": "اسم المدرب",
+    "eng": "Coach name",
+    "heb": "שם המאמן"
+  },
+  "sponsorName": {
+    "ara": "اسم الراعي",
+    "eng": "Sponsor name",
+    "heb": "שם נותן חסות"
+  },
+  "currentLeague": {
+    "ara": "الدوري الحالي",
+    "eng": "Current League",
+    "heb": "הליגה הנוכחית"
+  },
+  "homeStadium": {
+    "ara": "الملعب الرئيسي",
+    "eng": "Home Stadium",
+    "heb": "אצטדיון ביתי"
+  },
+  "primaryColor": {
+    "ara": "اللون الأساسي",
+    "eng": "Primary color",
+    "heb": "צבע ראשי"
+  },
+  "secondaryColor": {
+    "ara": "اللون الثانوي",
+    "eng": "Secondary color",
+    "heb": "צבע משני"
+  },
+  "goalieColor": {
+    "ara": "لون حارس المرمى",
+    "eng": "Goalie color",
+    "heb": "צבע שוער"
+  },
+  "playerColor": {
+    "ara": "لون اللاعبين",
+    "eng": "Player color",
+    "heb": "צבע שחקנים"
+  },
+  "colors": {
+    "ara": "الألوان",
+    "eng": "Colors",
+    "heb": "צבעים"
+  },
+  "relations": {
+    "ara": "العلاقات",
+    "eng": "Relations",
+    "heb": "קשרים"
+  },
+  "identifiers": {
+    "ara": "المعرّفات",
+    "eng": "Identifiers",
+    "heb": "מזהים"
+  },
+  "teamNamePlaceholder": {
+    "ara": "اسم النادي المختصر (عربي/إنجليزي/عبري)",
+    "eng": "Short team name (ARA/ENG/HEB)",
+    "heb": "שם מועדון מקוצר (ער/אנ/עב)"
+  },
+  "teamNameTip": {
+    "ara": "الاسم الذي يظهر في الجداول والبطاقات.",
+    "eng": "Short name shown in tables and cards.",
+    "heb": "שם מקוצר שמוצג בטבלאות ובכרטיסים."
+  },
+  "teamFullNamePlaceholder": {
+    "ara": "الاسم الكامل للنادي",
+    "eng": "Team full name",
+    "heb": "שם מלא של המועדון"
+  },
+  "teamFullNameTip": {
+    "ara": "الاسم الرسمي الكامل للنادي.",
+    "eng": "Official full team name.",
+    "heb": "השם הרשמי המלא של המועדון."
+  },
+  "sponsorNamePlaceholder": {
+    "ara": "اسم الراعي (اختياري)",
+    "eng": "Sponsor name (optional)",
+    "heb": "שם נותן חסות (אופציונלי)"
+  },
+  "sponsorNameTip": {
+    "ara": "أدخل اسم الراعي إن وجد.",
+    "eng": "Enter sponsor name if available.",
+    "heb": "הזן שם נותן חסות אם קיים."
+  },
+  "coachNamePlaceholder": {
+    "ara": "اسم المدرب (اختياري)",
+    "eng": "Coach name (optional)",
+    "heb": "שם מאמן (אופציונלי)"
+  },
+  "coachNameTip": {
+    "ara": "أدخل اسم المدرب الحالي (متعدد اللغات).",
+    "eng": "Enter the current coach name (multi-language).",
+    "heb": "הזן את שם המאמן הנוכחי (רב-לשוני)."
+  },
+  "logoMedia": {
+    "ara": "شعار النادي (ملف)",
+    "eng": "Team logo (file)",
+    "heb": "לוגו המועדון (קובץ)"
+  },
+  "logoMediaTip": {
+    "ara": "حمّل الشعار الرسمي للنادي.",
+    "eng": "Upload the team's official logo.",
+    "heb": "העלה את הלוגו הרשמי של הקבוצה."
+  },
+  "logoUrl": {
+    "ara": "رابط الشعار",
+    "eng": "Logo URL",
+    "heb": "קישור ללוגו"
+  },
+  "logoUrlPlaceholder": {
+    "ara": "https://example.com/logo.png",
+    "eng": "https://example.com/logo.png",
+    "heb": "https://example.com/logo.png"
+  },
+  "logoUrlTip": {
+    "ara": "سيُستخدم هذا الرابط في حال عدم وجود ملف شعار.",
+    "eng": "Used if no file logo is provided.",
+    "heb": "משמש אם לא הועלה קובץ לוגו."
+  },
+  "coverImgUrl": {
+    "ara": "صورة الغلاف",
+    "eng": "Cover image URL",
+    "heb": "קישור לתמונת שער"
+  },
+  "coverImgUrlPlaceholder": {
+    "ara": "https://example.com/cover.jpg",
+    "eng": "https://example.com/cover.jpg",
+    "heb": "https://example.com/cover.jpg"
+  },
+  "coverImgUrlTip": {
+    "ara": "صورة بانر أو غلاف للنادي (اختياري).",
+    "eng": "Optional banner/cover image for the team.",
+    "heb": "תמונת שער אופציונלית למועדון."
+  },
+  "hexColorTip": {
+    "ara": "استخدم صيغة HEX مع ‎#‎ مثل ‎#RRGGBB‎ أو ‎#RRGGBBAA‎.",
+    "eng": "Use HEX with #: #RRGGBB or #RRGGBBAA.",
+    "heb": "השתמשו ב-HEX עם #: ‎#RRGGBB או ‎#RRGGBBAA."
+  },
+  "hexColorInvalid": {
+    "ara": "قيمة اللون غير صالحة. استخدم ‎#RRGGBB‎ أو ‎#RRGGBBAA‎.",
+    "eng": "Invalid color format. Use #RRGGBB or #RRGGBBAA.",
+    "heb": "פורמט צבע לא חוקי. השתמשו ב-#RRGGBB או #RRGGBBAA."
+  },
+  "currentLeagueTip": {
+    "ara": "اختر الدوري الحالي للنادي.",
+    "eng": "Select the league the team currently plays in.",
+    "heb": "בחרו את הליגה בה הקבוצה משחקת כעת."
+  },
+  "homeStadiumTip": {
+    "ara": "اختر الملعب الرئيسي للنادي.",
+    "eng": "Select the team's home stadium.",
+    "heb": "בחרו את אצטדיון הבית של הקבוצה."
+  },
+  "externalNumericId": {
+    "ara": "المعرّف الرقمي الخارجي",
+    "eng": "External numeric ID",
+    "heb": "מזהה מספרי חיצוני"
+  },
+  "externalNumericIdPlaceholder": {
+    "ara": "مثال: 4539",
+    "eng": "e.g., 4539",
+    "heb": "למשל: 4539"
+  },
+  "externalNumericIdTip": {
+    "ara": "يُستخدم للتكامل مع النظام الخارجي إن وُجد.",
+    "eng": "Used for integration with external systems.",
+    "heb": "משמש לאינטגרציה עם מערכות חיצוניות."
+  },
+  "mongoObjectId": {
+    "ara": "معرّف Mongo ObjectId",
+    "eng": "Mongo ObjectId",
+    "heb": "מזהה Mongo ObjectId"
+  },
+  "mongoObjectIdPlaceholder": {
+    "ara": "24 خانة hex (اختياري)",
+    "eng": "24-character hex (optional)",
+    "heb": "hex באורך 24 (אופציונלי)"
+  },
+  "mongoObjectIdTip": {
+    "ara": "اتركه فارغًا إن لم يكن هناك Mongo.",
+    "eng": "Leave empty if Mongo is not used.",
+    "heb": "השאירו ריק אם לא משתמשים ב-Mongo."
+  },
+  "mongoObjectIdInvalid": {
+    "ara": "قيمة ObjectId غير صالحة.",
+    "eng": "Invalid ObjectId value.",
+    "heb": "ערך ObjectId לא חוקי."
+  },
+  "optaId": {
+    "ara": "OPTA ID",
+    "eng": "OPTA ID",
+    "heb": "OPTA ID"
+  },
+  "optaIdPlaceholder": {
+    "ara": "مثال: bglyqy0awtu6lzvpab390rir2",
+    "eng": "e.g., bglyqy0awtu6lzvpab390rir2",
+    "heb": "למשל: bglyqy0awtu6lzvpab390rir2"
+  },
+  "optaIdTip": {
+    "ara": "معرّف OPTA للنادي إن وُجد.",
+    "eng": "Team's OPTA identifier if available.",
+    "heb": "מזהה OPTA של הקבוצה אם קיים."
+  },
+  "profileImageUrl": {
+    "ara": "رابط صورة بديل",
+    "eng": "Fallback Image URL",
+    "heb": "קישור תמונת גיבוי"
+  },
+  "profileImageUrlPlaceholder": {
+    "ara": "https://...",
+    "eng": "https://...",
+    "heb": "https://..."
+  },
+  "profileImageUrlTip": {
+    "ara": "يُستخدم عند عدم وجود وسائط مرفوعة.",
+    "eng": "Used when no uploaded media is set.",
+    "heb": "משמש כשאין מדיה שהועלתה."
+  },
+  "footballInfo": {
+    "ara": "معلومات كروية",
+    "eng": "Football Info",
+    "heb": "מידע כדורגל"
+  },
+  "role": {
+    "ara": "الدور",
+    "eng": "Role",
+    "heb": "תפקיד"
+  },
+  "roleTip": {
+    "ara": "مثل الفريق الأول/الشباب/الرديف.",
+    "eng": "e.g., First team / Youth / Reserve.",
+    "heb": "לדוגמה, קבוצה ראשונה/נוער/מילואים."
+  },
+  "positionPrimary": {
+    "ara": "المركز الأساسي",
+    "eng": "Primary Position",
+    "heb": "עמדה ראשית"
+  },
+  "positionPrimaryTip": {
+    "ara": "اختر المركز الأساسي المفضّل.",
+    "eng": "Select the main playing position.",
+    "heb": "בחר/י את העמדה העיקרית."
+  },
+  "positionSecondary": {
+    "ara": "المركز الثانوي",
+    "eng": "Secondary Position",
+    "heb": "עמדה משנית"
+  },
+  "positionSecondaryTip": {
+    "ara": "اختر مركزًا بديلًا (اختياري).",
+    "eng": "Alternate position (optional).",
+    "heb": "עמדה חלופית (אופציונלי)."
+  },
+  "shirtNumber": {
+    "ara": "رقم القميص",
+    "eng": "Shirt Number",
+    "heb": "מספר חולצה"
+  },
+  "shirtNumberPlaceholder": {
+    "ara": "0 – 99",
+    "eng": "0 – 99",
+    "heb": "0 – 99"
+  },
+  "shirtNumberTip": {
+    "ara": "أدخل رقم القميص بين 0 و 99.",
+    "eng": "Enter jersey number between 0 and 99.",
+    "heb": "הזן/י מספר חולצה בין 0 ל־99."
+  },
+  "preferredFoot": {
+    "ara": "القدم المفضلة",
+    "eng": "Preferred Foot",
+    "heb": "רגל מועדפת"
+  },
+  "preferredFootTip": {
+    "ara": "اختر اليمنى/اليسرى/كلاهما.",
+    "eng": "Choose right/left/both.",
+    "heb": "בחר/י ימין/שמאל/שתיהן."
+  },
+  "personalInfo": {
+    "ara": "معلومات شخصية",
+    "eng": "Personal Info",
+    "heb": "מידע אישי"
+  },
+  "dateOfBirth": {
+    "ara": "تاريخ الميلاد",
+    "eng": "Date of Birth",
+    "heb": "תאריך לידה"
+  },
+  "dateOfBirthPlaceholder": {
+    "ara": "yyyy-mm-ddThh:mm:ssZ",
+    "eng": "yyyy-mm-ddThh:mm:ssZ",
+    "heb": "yyyy-mm-ddThh:mm:ssZ"
+  },
+  "dateOfBirthTip": {
+    "ara": "تاريخ ميلاد اللاعب (اختياري).",
+    "eng": "Player's date of birth (optional).",
+    "heb": "תאריך הלידה של השחקן (אופציונלי)."
+  },
+  "heightCm": {
+    "ara": "الطول (سم)",
+    "eng": "Height (cm)",
+    "heb": "גובה (ס\"מ)"
+  },
+  "heightCmPlaceholder": {
+    "ara": "مثل: 179",
+    "eng": "e.g., 179",
+    "heb": "לדוגמה: 179"
+  },
+  "heightCmTip": {
+    "ara": "أدخل الطول بالسنتيمتر.",
+    "eng": "Enter height in centimeters.",
+    "heb": "הזן/י גובה בס\"מ."
+  },
+  "weightKg": {
+    "ara": "الوزن (كغ)",
+    "eng": "Weight (kg)",
+    "heb": "משקל (ק\"ג)"
+  },
+  "weightKgPlaceholder": {
+    "ara": "مثل: 74",
+    "eng": "e.g., 74",
+    "heb": "לדוגמה: 74"
+  },
+  "weightKgTip": {
+    "ara": "أدخل الوزن بالكيلوغرام.",
+    "eng": "Enter weight in kilograms.",
+    "heb": "הזן/י משקל בק\"ג."
+  },
+  "nationalityCountry": {
+    "ara": "الجنسية",
+    "eng": "Nationality",
+    "heb": "לאום"
+  },
+  "nationalityCountryTip": {
+    "ara": "اختر بلد جنسية اللاعب (اختياري).",
+    "eng": "Select player's nationality (optional).",
+    "heb": "בחר/י את לאום השחקן (אופציונלי)."
+  },
+  "membershipTimeline": {
+    "ara": "فترة الانضمام والمغادرة",
+    "eng": "Membership Timeline",
+    "heb": "ציר זמן חברות"
+  },
+  "joinedAt": {
+    "ara": "تاريخ الانضمام",
+    "eng": "Joined At",
+    "heb": "תאריך הצטרפות"
+  },
+  "joinedAtPlaceholder": {
+    "ara": "yyyy-mm-ddThh:mm:ssZ",
+    "eng": "yyyy-mm-ddThh:mm:ssZ",
+    "heb": "yyyy-mm-ddThh:mm:ssZ"
+  },
+  "joinedAtTip": {
+    "ara": "تاريخ انضمام اللاعب للنادي.",
+    "eng": "Date the player joined the club.",
+    "heb": "תאריך הצטרפות המועדון."
+  },
+  "leftAt": {
+    "ara": "تاريخ المغادرة",
+    "eng": "Left At",
+    "heb": "תאריך עזיבה"
+  },
+  "leftAtPlaceholder": {
+    "ara": "yyyy-mm-ddThh:mm:ssZ",
+    "eng": "yyyy-mm-ddThh:mm:ssZ",
+    "heb": "yyyy-mm-ddThh:mm:ssZ"
+  },
+  "leftAtTip": {
+    "ara": "تاريخ مغادرة اللاعب (إن وجد).",
+    "eng": "Date the player left (if applicable).",
+    "heb": "תאריך עזיבת השחקן (אם קיים)."
+  },
+  "publishingAndOrdering": {
+    "ara": "النشر والترتيب",
+    "eng": "Publishing & Ordering",
+    "heb": "פרסום וסידור"
+  },
+  "matchHighlightManagement": {
+    "ara": "إدارة لقطات المباريات",
+    "eng": "Match Highlight Management",
+    "heb": "ניהול תקצירי משחק"
+  },
+  "matchHighlightManagementDescription": {
+    "ara": "إنشاء وتعديل وإدارة لقطات المباريات والفيديوهات.",
+    "eng": "Create, edit, and manage match highlights and videos.",
+    "heb": "יצירה, עריכה וניהול של תקצירי משחק וסרטונים."
+  },
+  "manageMatchHighlight": {
+    "ara": "إدارة لقطة مباراة",
+    "eng": "Manage Match Highlight",
+    "heb": "ניהול תקציר משחק"
+  },
+  "addNewMatchHighlight": {
+    "ara": "إضافة لقطة مباراة",
+    "eng": "Add New Match Highlight",
+    "heb": "הוספת תקציר משחק"
+  },
+  "modifyMatchHighlight": {
+    "ara": "تعديل لقطة مباراة",
+    "eng": "Modify Match Highlight",
+    "heb": "עריכת תקציר משחק"
+  },
+  "matchHighlightTitlePlaceholder": {
+    "ara": "أدخل عنوان لقطة المباراة",
+    "eng": "Enter match highlight title",
+    "heb": "הכנס/י כותרת לתקציר המשחק"
+  },
+  "highlightTip": {
+    "ara": "جملة قصيرة تلخّص أبرز ما في اللقطة.",
+    "eng": "A short line summarizing the highlight.",
+    "heb": "שורה קצרה המסכמת את עיקר התקציר."
+  },
+  "matchHighlightTaglinePlaceholder": {
+    "ara": "أدخل السطر التعريفي (اختياري)",
+    "eng": "Enter a tagline (optional)",
+    "heb": "הכנס/י תיאור קצר (אופציונלי)"
+  },
+  "slugKey": {
+    "ara": "المعرّف العام (Slug Key)",
+    "eng": "Slug Key",
+    "heb": "מפתח קישור כללי (Slug Key)"
+  },
+  "matchHighlightSlugPlaceholder": {
+    "ara": "أدخل رابطًا دائمًا لكل لغة (اختياري)",
+    "eng": "Enter per-locale slug (optional)",
+    "heb": "הכנס/י קישור קבוע לכל שפה (אופציונלי)"
+  },
+  "coverMedia": {
+    "ara": "صورة الغلاف",
+    "eng": "Cover Image",
+    "heb": "תמונת שער"
+  },
+  "coverMediaTip": {
+    "ara": "ارفع أو اختر صورة غلاف بجودة مناسبة.",
+    "eng": "Upload or choose a suitable cover image.",
+    "heb": "העלה/י או בחר/י תמונת שער מתאימה."
+  },
+  "videoSource": {
+    "ara": "مصدر الفيديو",
+    "eng": "Video Source",
+    "heb": "מקור וידאו"
+  },
+  "videoSourceTip": {
+    "ara": "اختر يوتيوب أو ملف مرفوع.",
+    "eng": "Choose YouTube or Uploaded file.",
+    "heb": "בחר/י YouTube או קובץ שהועלה."
+  },
+  "youtubeUrl": {
+    "ara": "رابط يوتيوب",
+    "eng": "YouTube URL",
+    "heb": "קישור YouTube"
+  },
+  "youtubeUrlPlaceholder": {
+    "ara": "https://www.youtube.com/watch?v=...",
+    "eng": "https://www.youtube.com/watch?v=...",
+    "heb": "https://www.youtube.com/watch?v=..."
+  },
+  "youtubeUrlTip": {
+    "ara": "الصق رابط الفيديو من يوتيوب.",
+    "eng": "Paste the YouTube video link.",
+    "heb": "הדבק/י את קישור הווידאו מיוטיוב."
+  },
+  "videoMedia": {
+    "ara": "ملف الفيديو",
+    "eng": "Video File",
+    "heb": "קובץ וידאו"
+  },
+  "videoMediaTip": {
+    "ara": "ارفَع ملف الفيديو عند اختيار (ملف مرفوع).",
+    "eng": "Upload the video file when source is \"Uploaded\".",
+    "heb": "העלה/י את קובץ הווידאו כאשר המקור הוא \"קובץ שהועלה\"."
+  },
+  "eventDate": {
+    "ara": "تاريخ المباراة",
+    "eng": "Match Date",
+    "heb": "תאריך המשחק"
+  },
+  "eventDatePlaceholder": {
+    "ara": "yyyy-mm-ddThh:mm:ssZ",
+    "eng": "yyyy-mm-ddThh:mm:ssZ",
+    "heb": "yyyy-mm-ddThh:mm:ssZ"
+  },
+  "eventDateTip": {
+    "ara": "تاريخ ووقت إقامة المباراة (اختياري).",
+    "eng": "The date/time the match took place (optional).",
+    "heb": "תאריך/שעת קיום המשחק (אופציונלי)."
+  },
+  "durationSeconds": {
+    "ara": "المدة بالثواني",
+    "eng": "Duration (seconds)",
+    "heb": "משך בשניות"
+  },
+  "durationSecondsPlaceholder": {
+    "ara": "مثال: 95",
+    "eng": "e.g., 95",
+    "heb": "לדוגמה: 95"
+  },
+  "durationSecondsTip": {
+    "ara": "أدخل مدة الفيديو بالثواني (اختياري).",
+    "eng": "Enter video duration in seconds (optional).",
+    "heb": "הכנס/י משך הווידאו בשניות (אופציונלי)."
+  },
+  "postIdPlaceholder": {
+    "ara": "UUID للمقال (اختياري)",
+    "eng": "UUID of post (optional)",
+    "heb": "UUID של פוסט (אופציונלי)"
+  },
+  "optionalPostLinkTip": {
+    "ara": "رابط اختياري إلى مقال لعرض تفاصيل إضافية.",
+    "eng": "Optional link to a post page for additional details.",
+    "heb": "קישור אופציונלי לפוסט להצגת פרטים נוספים."
+  },
+  "addNew": {
+    "ara": "إضافة جديد",
+    "eng": "Add new",
+    "heb": "הוסף חדש"
+  },
+  "pleaseFixTheFollowing": {
+    "ara": "من فضلك راجع الحقول وانتبه للملاحظات التالية:",
+    "eng": "Please fix the following:",
+    "heb": "אנא תקן את השדות הבאים:"
+  },
+  "error": {
+    "ara": "خطأ",
+    "eng": "Error",
+    "heb": "שגיאה"
+  },
+  "unauthorizedMessage": {
+    "ara": "لا تمتلك صلاحية لتنفيذ هذا الأمر.",
+    "eng": "You are not authorized to perform this action.",
+    "heb": "אין לך הרשאה לבצע פעולה זו."
+  },
+  "comboSelectedOne": {
+    "ara": "تم اختيار {{count}} عنصر",
+    "eng": "Selected {{count}} item",
+    "heb": "נבחר פריט אחד"
+  },
+  "selectAll": {
+    "ara": "تحديد الكل",
+    "eng": "Select All",
+    "heb": "בחר הכל"
+  },
+  "deselectAll": {
+    "ara": "إلغاء تحديد الكل",
+    "eng": "Deselect All",
+    "heb": "בטל בחירת הכל"
+  },
+  "comboSelectedMany": {
+    "ara": "تم اختيار {{count}} عنصر",
+    "eng": "Selected {{count}} items",
+    "heb": "נבחרו {{count}} פריטים"
+  },
+  "personalDetails": {
+    "ara": "البيانات الشخصية",
+    "eng": "Personal details",
+    "heb": "פרטים אישיים"
+  },
+  "dob": {
+    "ara": "تاريخ الميلاد",
+    "eng": "Date of birth",
+    "heb": "תאריך לידה"
+  },
+  "nationality": {
+    "ara": "الجنسية",
+    "eng": "Nationality",
+    "heb": "לאום"
+  },
+  "communications": {
+    "ara": "التواصل",
+    "eng": "Communications",
+    "heb": "תקשורת"
+  },
+  "height": {
+    "ara": "الطول",
+    "eng": "Height",
+    "heb": "גובה"
+  },
+  "weight": {
+    "ara": "الوزن",
+    "eng": "Weight",
+    "heb": "משקל"
+  },
+  "age": {
+    "ara": "العمر",
+    "eng": "Age",
+    "heb": "גיל"
+  },
+  "generalStats": {
+    "ara": "الإحصائيات العامة",
+    "eng": "General stats",
+    "heb": "סטטיסטיקות כלליות"
+  },
+  "redCards": {
+    "ara": "البطاقات الحمراء",
+    "eng": "Red cards",
+    "heb": "כרטיסים אדומים"
+  },
+  "yellowCards": {
+    "ara": "البطاقات الصفراء",
+    "eng": "Yellow cards",
+    "heb": "כרטיסים צהובים"
+  },
+  "assists": {
+    "ara": "التمريرات الحاسمة",
+    "eng": "Assists",
+    "heb": "בישולים"
+  },
+  "goals": {
+    "ara": "الأهداف",
+    "eng": "Goals",
+    "heb": "שערים"
+  },
+  "appearances": {
+    "ara": "المشاركات",
+    "eng": "Appearances",
+    "heb": "הופעות"
+  },
+  "contactSubmissions": {
+    "ara": "رسائل اتصل بنا",
+    "eng": "Contact Submissions",
+    "heb": "פניות צור קשר"
+  },
+  "viewContactSubmissions": {
+    "ara": "عرض رسائل اتصل بنا",
+    "eng": "View contact form messages",
+    "heb": "צפייה בהודעות טופס יצירת קשר"
+  },
+  "newsletterSubscriptions": {
+    "ara": "اشتراكات النشرة البريدية",
+    "eng": "Newsletter Subscriptions",
+    "heb": "מנויי ניוזלטר"
+  },
+  "viewNewsletterSubscriptions": {
+    "ara": "عرض اشتراكات النشرة البريدية",
+    "eng": "View newsletter subscriptions",
+    "heb": "צפייה במנויי הניוזלטר"
+  },
+  "replyViaEmail": {
+    "ara": "الرد عبر البريد الإلكتروني",
+    "eng": "Reply via Email",
+    "heb": "השב בדוא״ל"
+  },
+  "copySubjectAndBody": {
+    "ara": "نسخ العنوان والمحتوى",
+    "eng": "Copy Subject & Body",
+    "heb": "העתק נושא וגוף ההודעה"
+  },
+  "copyBody": {
+    "ara": "نسخ المحتوى",
+    "eng": "Copy Body",
+    "heb": "העתק תוכן"
+  },
+  "attachment": {
+    "ara": "المرفق",
+    "eng": "Attachment",
+    "heb": "קובץ מצורף"
+  },
+  "locale": {
+    "ara": "اللغة",
+    "eng": "Locale",
+    "heb": "שפה"
+  },
+  "competition": {
+    "ara": "المسابقة",
+    "eng": "Competition",
+    "heb": "תחרות"
+  },
+  "league": {
+    "ara": "الدوري",
+    "eng": "League",
+    "heb": "ליגה"
+  },
+  "newsletterThanksMessage": {
+    "ara": "شكرًا لاشتراكك في قائمتنا البريدية!",
+    "eng": "Thank you for subscribing to our newsletter!",
+    "heb": "תודה שנרשמת לניוזלטר שלנו!"
+  },
+  "submittedSuccessfully": {
+    "ara": "تم الإرسال بنجاح",
+    "eng": "Submitted successfully",
+    "heb": "נשלח בהצלחה"
+  },
+  "contactThanksMessage": {
+    "ara": "شكرًا لتواصلك معنا. سنراجع رسالتك ونعود إليك قريبًا.",
+    "eng": "Thanks for reaching out. We’ll review your message and get back to you soon.",
+    "heb": "תודה שפנית אלינו. נבחן את ההודעה ונחזור אליך בקרוב."
+  },
+  "cup": {
+    "ara": "الكأس",
+    "eng": "Cup",
+    "heb": "גביע"
+  },
+  "total": {
+    "ara": "الإجمالي",
+    "eng": "Total",
+    "heb": "סה״כ"
+  },
+  "backToPlayers": {
+    "ara": "العودة إلى اللاعبين",
+    "eng": "Back to players",
+    "heb": "חזרה לשחקנים"
+  },
+  "pagination": {
+    "ara": "تنقّل بين الصفحات",
+    "eng": "Pagination",
+    "heb": "ניווט עמודים"
+  },
+  "morePlayers": {
+    "ara": "المزيد من اللاعبين",
+    "eng": "More players",
+    "heb": "עוד שחקנים"
+  },
+  "contactTitle": {
+    "ara": "اتصل بنا",
+    "eng": "Contact Us",
+    "heb": "צור קשר"
+  },
+  "contactIntro": {
+    "ara": "يسعدنا تواصلك. املأ النموذج التالي وسنعاود الرد قريبًا.",
+    "eng": "We’d love to hear from you. Fill out the form and we’ll get back to you soon.",
+    "heb": "נשמח לשמוע ממך. מלא/י את הטופס ונחזור אליך בהקדם."
+  },
+  "contactNote": {
+    "ara": "للاستفسارات العاجلة يُفضّل إدراج رقم هاتف فعّال.",
+    "eng": "For urgent inquiries, please include an active phone number.",
+    "heb": "לפניות דחופות מומלץ להשאיר מספר טלפון פעיל."
+  },
+  "fullNameDescription": {
+    "ara": "اكتب اسمك كما سيظهر في المراسلات.",
+    "eng": "Enter your name as it should appear in correspondence.",
+    "heb": "הזן/י את שמך כפי שיופיע בהתכתבות."
+  },
+  "yourFullName": {
+    "ara": "اكتب اسمك الكامل",
+    "eng": "Your full name",
+    "heb": "השם המלא שלך"
+  },
+  "mobileOptionalTip": {
+    "ara": "اختياري – يساعدنا على التواصل السريع عند الحاجة.",
+    "eng": "Optional – helps us reach you faster if needed.",
+    "heb": "רשות – מסייע לנו לחזור אליך מהר במידת הצורך."
+  },
+  "message": {
+    "ara": "الرسالة",
+    "eng": "Message",
+    "heb": "הודעה"
+  },
+  "yourMessage": {
+    "ara": "اكتب رسالتك هنا",
+    "eng": "Write your message",
+    "heb": "כתוב/כתבי את הודעתך"
+  },
+  "messageTip": {
+    "ara": "يُفضّل كتابة رسالة واضحة ومختصرة تتضمن التفاصيل المهمة.",
+    "eng": "Write a clear, concise message with the key details.",
+    "heb": "מומלץ לכתוב הודעה ברורה ותמציתית עם הפרטים החשובים."
+  },
+  "imageDescription": {
+    "ara": "اختياري – أرفق صورة توضّح طلبك (JPG/PNG/WebP).",
+    "eng": "Optional – attach an image that helps illustrate your request (JPG/PNG/WebP).",
+    "heb": "רשות – ניתן לצרף תמונה שממחישה את הבקשה (JPG/PNG/WebP)."
+  },
+  "privacyHint": {
+    "ara": "نستخدم بياناتك فقط للرد على استفسارك ولن نشاركها مع أي طرف ثالث.",
+    "eng": "We use your data only to respond to your inquiry and won’t share it with third parties.",
+    "heb": "הנתונים ישמשו רק למענה לפנייתך ולא יימסרו לצדדים שלישיים."
+  },
+  "page": {
+    "ara": "الصفحة",
+    "eng": "Page",
+    "heb": "עמוד"
+  },
+  "of": {
+    "ara": "من",
+    "eng": "of",
+    "heb": "מתוך"
+  },
+  "previous": {
+    "ara": "السابق",
+    "eng": "Previous",
+    "heb": "הקודם"
+  },
+  "next": {
+    "ara": "التالي",
+    "eng": "Next",
+    "heb": "הבא"
+  },
+  "addImage": {
+    "ara": "إضافة صورة",
+    "eng": "Add image",
+    "heb": "הוסף תמונה"
+  },
+  "source": {
+    "ara": "المصدر",
+    "eng": "Source",
+    "heb": "מקור"
+  },
+  "fromDevice": {
+    "ara": "من الجهاز",
+    "eng": "From device",
+    "heb": "מהמכשיר"
+  },
+  "altText": {
+    "ara": "نص بديل",
+    "eng": "Alt text",
+    "heb": "טקסט חלופי"
+  },
+  "caption": {
+    "ara": "كابشن",
+    "eng": "Caption",
+    "heb": "כיתוב"
+  },
+  "captionPosition": {
+    "ara": "موضع الكابشن",
+    "eng": "Caption position",
+    "heb": "מיקום הכיתוב"
+  },
+  "imageMediaId": {
+    "ara": "صورة",
+    "eng": "Image",
+    "heb": "תמונה"
+  },
+  "belowImage": {
+    "ara": "أسفل الصورة",
+    "eng": "Below image",
+    "heb": "מתחת לתמונה"
+  },
+  "liveMatch": {
+    "ara": "مباراة جارية",
+    "eng": "Live match",
+    "heb": "משחק בשידור חי"
+  },
+  "imageLink": {
+    "ara": "رابط الصورة",
+    "eng": "Image link",
+    "heb": "קישור תמונה"
+  },
+  "noGoalsYet": {
+    "ara": "لا توجد أهداف حتى الآن",
+    "eng": "No goals yet",
+    "heb": "אין שערים עדיין"
+  },
+  "alignment": {
+    "ara": "محاذاة",
+    "eng": "Alignment",
+    "heb": "יישור"
+  },
+  "liveNow": {
+    "ara": "مباشر الآن",
+    "eng": "Live now",
+    "heb": "בשידור חי"
+  },
+  "unknown": {
+    "ara": "غير معروف",
+    "eng": "Unknown",
+    "heb": "לא ידוע"
+  },
+  "fullTime": {
+    "ara": "نهاية المباراة",
+    "eng": "Full time",
+    "heb": "סיום המשחק"
+  },
+  "kickoffAt": {
+    "ara": "صافرة البداية",
+    "eng": "Kickoff",
+    "heb": "פתיחת המשחק"
+  },
+  "contactReplySubjectPrefix": {
+    "ara": "رد: تواصل",
+    "eng": "Re: Contact",
+    "heb": "תגובה: יצירת קשר"
+  },
+  "contactReplyGreeting": {
+    "ara": "مرحبًا {{name}}،",
+    "eng": "Hello {{name}},",
+    "heb": "שלום {{name}},"
+  },
+  "contactReplyThanks": {
+    "ara": "شكرًا لتواصلك معنا. استلمنا رسالتك وسنعود إليك قريبًا.",
+    "eng": "Thanks for contacting us. We received your message and will get back to you soon.",
+    "heb": "תודה שפנית אלינו. קיבלנו את הודעתך ונשוב אליך בקרוב."
+  },
+  "contactReplyOriginalMessage": {
+    "ara": "— الرسالة الأصلية —",
+    "eng": "— Original message —",
+    "heb": "— ההודעה המקורית —"
+  },
+  "contactReplyRegards": {
+    "ara": "مع أطيب التحيات،",
+    "eng": "Best regards,",
+    "heb": "בברכה,"
+  },
+  "contactReplySignature": {
+    "ara": "فريق الدعم",
+    "eng": "Support Team",
+    "heb": "צוות התמיכה"
+  },
+  "none": {
+    "ara": "بدون",
+    "eng": "None",
+    "heb": "ללא"
+  },
+  "right": {
+    "ara": "يمين",
+    "eng": "Right",
+    "heb": "ימין"
+  },
+  "center": {
+    "ara": "وسط",
+    "eng": "Center",
+    "heb": "מרכז"
+  },
+  "left": {
+    "ara": "يسار",
+    "eng": "Left",
+    "heb": "שמאל"
+  },
+  "width": {
+    "ara": "العرض (بالبكسل)",
+    "eng": "Width (px)",
+    "heb": "רוחב (פיקסלים)"
+  },
+  "sizeToken": {
+    "ara": "حجم العنصر",
+    "eng": "Size token",
+    "heb": "גודל האלמנט"
+  },
+  "objectFit": {
+    "ara": "تعبئة الصورة",
+    "eng": "Object fit",
+    "heb": "התאמת תמונה"
+  },
+  "aspectRatio": {
+    "ara": "نسبة الأبعاد",
+    "eng": "Aspect ratio",
+    "heb": "יחס רוחב-גובה"
+  },
+  "sizeXs": {
+    "ara": "XS",
+    "eng": "XS",
+    "heb": "XS"
+  },
+  "sizeSm": {
+    "ara": "SM",
+    "eng": "SM",
+    "heb": "SM"
+  },
+  "sizeMd": {
+    "ara": "MD",
+    "eng": "MD",
+    "heb": "MD"
+  },
+  "sizeLg": {
+    "ara": "LG",
+    "eng": "LG",
+    "heb": "LG"
+  },
+  "sizeXl": {
+    "ara": "XL",
+    "eng": "XL",
+    "heb": "XL"
+  },
+  "sizeFull": {
+    "ara": "عرض كامل",
+    "eng": "Full width",
+    "heb": "רוחב מלא"
+  },
+  "objectFitTipText": {
+    "ara": "يحدد كيفية ملاءمة الصورة داخل الإطار: 'احتواء' لتظهر بالكامل، 'تغطية' لملء الإطار مع اقتصاص الحواف، 'ملء' لتمديد الصورة، و'بدون' لعرضها بحجمها الأصلي.",
+    "eng": "Defines how the image fits inside its frame: 'Contain' shows the full image, 'Cover' fills the frame (may crop edges), 'Fill' stretches the image, and 'None' keeps its original size.",
+    "heb": "מגדיר כיצד התמונה תותאם למסגרת: 'התאמה' מציגה את כולה, 'כיסוי' ממלאת את המסגרת (עשוי לחתוך קצוות), 'מילוי' מותחת את התמונה ו'ללא' שומרת על הגודל המקורי."
+  },
+  "fitContain": {
+    "ara": "احتواء – تُظهر الصورة بالكامل داخل الإطار",
+    "eng": "Contain – show the entire image within the frame",
+    "heb": "התאמה – מציגה את כל התמונה בתוך המסגרת"
+  },
+  "fitCover": {
+    "ara": "تغطية – تملأ الإطار وقد تُقص الحواف",
+    "eng": "Cover – fill the frame (edges may be cropped)",
+    "heb": "כיסוי – ממלאת את המסגרת (עשוי לחתוך קצוות)"
+  },
+  "fitFill": {
+    "ara": "ملء – تمد الصورة لتغطية الإطار بالكامل",
+    "eng": "Fill – stretch the image to fill the entire frame",
+    "heb": "מילוי – מותחת את התמונה כדי למלא את כל המסגרת"
+  },
+  "fitNone": {
+    "ara": "بدون – تُعرض الصورة بحجمها الأصلي",
+    "eng": "None – display the image in its original size",
+    "heb": "ללא – מציגה את התמונה בגודל המקורי שלה"
+  },
+  "sourcesDevice": {
+    "ara": "من الجهاز",
+    "eng": "From device",
+    "heb": "מהמכשיר"
+  },
+  "sourcesHttpUrl": {
+    "ara": "من رابط (URL)",
+    "eng": "From URL",
+    "heb": "מכתובת URL"
+  },
+  "httpUrl": {
+    "ara": "رابط الصورة (URL)",
+    "eng": "Image URL",
+    "heb": "כתובת תמונה (URL)"
+  },
+  "httpUrlPlaceholder": {
+    "ara": "ألصق الرابط هنا...",
+    "eng": "Paste the URL here...",
+    "heb": "הדבק את הקישור כאן..."
+  },
+  "httpUrlTipText": {
+    "ara": "أدخل رابط مباشر لصورة بصيغة PNG أو JPG.",
+    "eng": "Enter a direct link to a PNG or JPG image.",
+    "heb": "הזן קישור ישיר לתמונה (מומלץ PNG או JPG)."
+  },
+  "captionPositionsTop": {
+    "ara": "أعلى الصورة",
+    "eng": "Above image",
+    "heb": "מעל התמונה"
+  },
+  "captionPositionsBottom": {
+    "ara": "أسفل الصورة",
+    "eng": "Below image",
+    "heb": "מתחת לתמונה"
+  },
+  "alignmentNone": {
+    "ara": "بدون",
+    "eng": "None",
+    "heb": "ללא"
+  },
+  "alignmentStart": {
+    "ara": "بداية أفقية (يمين في RTL)",
+    "eng": "Horizontal start (Right in RTL)",
+    "heb": "תחילה אופקית (ימין ב־RTL)"
+  },
+  "alignmentCenter": {
+    "ara": "منتصف أفقي",
+    "eng": "Horizontal center",
+    "heb": "מרכז אופקי"
+  },
+  "alignmentEnd": {
+    "ara": "نهاية أفقية (يسار في RTL)",
+    "eng": "Horizontal end (Left in RTL)",
+    "heb": "סוף אופקי (שמאל ב־RTL)"
+  },
+  "alignmentLeft": {
+    "ara": "يسار دائمًا",
+    "eng": "Always left",
+    "heb": "שמאל תמיד"
+  },
+  "alignmentRight": {
+    "ara": "يمين دائمًا",
+    "eng": "Always right",
+    "heb": "ימין תמיד"
+  },
+  "altTextPlaceholder": {
+    "ara": "وصف مختصر للصورة",
+    "eng": "Brief description of the image",
+    "heb": "תיאור קצר של התמונה"
+  },
+  "imageAltTipText": {
+    "ara": "يُستخدم لقارئات الشاشة وعند تعذّر تحميل الصورة. اجعله موجزًا ودقيقًا.",
+    "eng": "Used by screen readers and when the image fails to load. Keep it brief and specific.",
+    "heb": "מוצג לקוראי מסך וכאשר התמונה לא נטענת. שמרו על ניסוח קצר ומדויק."
+  },
+  "widthPxPlaceholder": {
+    "ara": "مثل: 640",
+    "eng": "e.g. 640",
+    "heb": "לדוגמה: 640"
+  },
+  "imageLinkPlaceholder": {
+    "ara": "مثل: https://example.com",
+    "eng": "e.g. https://example.com",
+    "heb": "לדוגמה: https://example.com"
+  },
+  "captionPlaceholder": {
+    "ara": "نص اختياري يظهر مع الصورة",
+    "eng": "Optional text displayed with the image",
+    "heb": "טקסט אופציונלי שמוצג עם התמונה"
+  },
+  "imageCaptionTipText": {
+    "ara": "عنوان توضيحي اختياري يظهر مع الصورة؛ يمكن عرضه فوق/تحت/فوق الصورة (Overlay) وفق موضع العنوان، ويدعم تعدد اللغات.",
+    "eng": "Optional caption shown with the image; can appear above/below/overlay depending on caption position, and supports multiple languages.",
+    "heb": "כתובית אופציונלית המוצגת עם התמונה; יכולה להופיע מעל/מתחת/חופפת לפי מיקום הכתובית, ותומכת בריבוי שפות."
+  },
+  "imageLinkTipText": {
+    "ara": "يُفتح الرابط عند النقر على الصورة في تبويب جديد. اتركه فارغًا لتعطيل الربط.",
+    "eng": "Opens in a new tab when the image is clicked. Leave empty to disable linking.",
+    "heb": "נפתח בלשונית חדשה בלחיצה על התמונה. השאירו ריק כדי לבטל קישור."
+  },
+  "imageSize": {
+    "ara": "الحجم",
+    "eng": "Size",
+    "heb": "גודל"
+  },
+  "widthPx": {
+    "ara": "العرض (بكسل)",
+    "eng": "Width (px)",
+    "heb": "רוחב (פיקסלים)"
+  },
+  "widthPxTipText": {
+    "ara": "تجاوز اختياري بالبكسل (أرقام فقط دون px). اتركه فارغًا لاستخدام الإعدادات الافتراضية. عند ضبط العرض والارتفاع معًا قد يتم تجاهل النسبة.",
+    "eng": "Optional override in pixels (numbers only, no 'px'). Leave empty to use defaults. If both width and height are set, the ratio may be ignored.",
+    "heb": "עקיפה אופציונלית בפיקסלים (מספרים בלבד, בלי 'px'). השאירו ריק לברירות המחדל. אם גם רוחב וגם גובה מוגדרים, ייתכן שהיחס יתעלם."
+  },
+  "heightPx": {
+    "ara": "الارتفاع (بكسل)",
+    "eng": "Height (px)",
+    "heb": "גובה (פיקסלים)"
+  },
+  "heightPxTipText": {
+    "ara": "تجاوز اختياري بالبكسل (أرقام فقط دون px). اتركه فارغًا لاستخدام الإعدادات الافتراضية.",
+    "eng": "Optional override in pixels (numbers only, no 'px'). Leave empty to use defaults.",
+    "heb": "עקיפה אופציונלית בפיקסלים (מספרים בלבד, בלי 'px'). השאירו ריק לברירות המחדל."
+  },
+  "heightPxPlaceholder": {
+    "ara": "مثل: 360",
+    "eng": "e.g. 360",
+    "heb": "לדוגמה: 360"
+  },
+  "imageRatioPlaceholder": {
+    "ara": "مثل: \"16:9\"",
+    "eng": "e.g. \"16:9\"",
+    "heb": "לדוגמה: \"16:9\""
+  },
+  "imageRatio": {
+    "ara": "نسبة العرض إلى الارتفاع",
+    "eng": "Aspect ratio",
+    "heb": "יחס רוחב–גובה"
+  },
+  "imageRatioTipText": {
+    "ara": "صيغة مثل 16:9 أو 4:3 أو 1:1. اتركه فارغًا ليُستنتج تلقائيًا من قيم العرض/الارتفاع. عند تحديد العرض والارتفاع معًا قد يتم تجاهل النسبة.",
+    "eng": "Format like 16:9, 4:3, or 1:1. Leave empty to infer automatically from width/height. If both width and height are set, the ratio may be ignored.",
+    "heb": "פורמט כמו 16:9, 4:3 או 1:1. השאירו ריק כדי להסיק אוטומטית מרוחב/גובה. אם גם רוחב וגם גובה מוגדרים, ייתכן שהגדרת היחס תתעלם."
+  },
+  "validationNotNull": {
+    "ara": "حقل ({{fieldName}}) مطلوب.",
+    "eng": "The field ({{fieldName}}) is required.",
+    "heb": "השדה ({{fieldName}}) הינו חובה."
+  },
+  "validationRequestBodyFormat": {
+    "ara": "البيانات المرسلة يجب أن تكون بصيغة ({{expectedFormat}}).",
+    "eng": "Request body data must be in the format ({{expectedFormat}}).",
+    "heb": "הנתונים שנשלחו חייבים להיות בפורמט ({{expectedFormat}})."
+  },
+  "validationEqualOrMoreZero": {
+    "ara": "حقل ({{fieldName}}) يجب أن يكون أكبر أو يساوي صفر.",
+    "eng": "The field ({{fieldName}}) must be greater than or equal to zero.",
+    "heb": "השדה ({{fieldName}}) חייב להיות גדול או שווה לאפס."
+  },
+  "validationValidUuid": {
+    "ara": "حقل ({{fieldName}}) يجب أن يكون صيغة رقم فريد صحيحة.",
+    "eng": "The field ({{fieldName}}) must be a valid unique identifier.",
+    "heb": "השדה ({{fieldName}}) חייב להיות מזהה ייחודי תקין."
+  },
+  "validationValidId": {
+    "ara": "حقل ({{fieldName}}) يجب أن يكون قيمة معرّفة لدينا مسبقاً.",
+    "eng": "The field ({{fieldName}}) must be a valid identifier.",
+    "heb": "השדה ({{fieldName}}) חייב להיות מזהה תקין."
+  },
+  "validationIsRequired": {
+    "ara": "هذا الحقل مطلوب.",
+    "eng": "This field is required.",
+    "heb": "שדה זה הינו חובה."
+  },
+  "validationIsNumber": {
+    "ara": "حقل ({{fieldName}}) يجب أن يحتوي قيمة رقمية صحيحة.",
+    "eng": "The field ({{fieldName}}) must be a valid number.",
+    "heb": "השדה ({{fieldName}}) חייב להיות מספר תקין."
+  },
+  "validationIsDocumentTypeAcceptedFor": {
+    "ara": "حقل نوع المستند غير المقبول لهذه العملية.",
+    "eng": "This field Document Type is not accepted for this operation.",
+    "heb": "סוג מסמך זה אינו מקובל לפעולה זו."
+  },
+  "validationIncorrectDateFormat": {
+    "ara": "حقل ({{fieldName}}) يجب أن يحتوي تاريخ بصيغة صحيحة.",
+    "eng": "The field ({{fieldName}}) must be a valid date.",
+    "heb": "השדה ({{fieldName}}) חייב להכיל תאריך תקין."
+  },
+  "validationIncorrectDateTimeFormat": {
+    "ara": "حقل ({{fieldName}}) يجب أن يحتوي تاريخ ووقت بصيغة صحيحة.",
+    "eng": "The field ({{fieldName}}) must be a valid date with time.",
+    "heb": "השדה ({{fieldName}}) חייב להכיל תאריך ושעה תקינים."
+  },
+  "validationEmailAddress": {
+    "ara": "حقل ({{fieldName}}) يجب أن يكون عنوان بريد إلكتروني صحيح.",
+    "eng": "The field ({{fieldName}}) must be a valid email.",
+    "heb": "השדה ({{fieldName}}) חייב להיות כתובת אימייל תקינה."
+  },
+  "validationValidMobileNumber": {
+    "ara": "حقل ({{fieldName}}) يجب أن يكون رقم هاتف محمول صحيح.",
+    "eng": "The field ({{fieldName}}) must be a valid mobile number.",
+    "heb": "השדה ({{fieldName}}) חייב להיות מספר נייד תקין."
+  },
+  "validationValidMobileNumberType": {
+    "ara": "حقل ({{fieldName}}) يجب أن يكون رقم هاتف محمول يستقبل رسائل قصيرة وليس رقم ({{type}}).",
+    "eng": "The field ({{fieldName}}) must be a valid mobile number receiving short messages and not ({{type}}).",
+    "heb": "השדה ({{fieldName}}) חייב להיות מספר נייד שמקבל הודעות ולא ({{type}})."
+  },
+  "validationValidUsername": {
+    "ara": "حقل ({{fieldName}}) يجب أن يكون إما بريد إلكتروني أو رقم هاتف محمول صحيح.",
+    "eng": "The field ({{fieldName}}) must be a valid mobile number or a valid Email address.",
+    "heb": "השדה ({{fieldName}}) חייב להיות כתובת אימייל תקינה או מספר נייד תקין."
+  },
+  "validationUsernameMustExists": {
+    "ara": "اسم المستخدم ({{username}}) غير مسجل لدينا مسبقاً.",
+    "eng": "The username ({{username}}) is not registered in our database.",
+    "heb": "שם המשתמש ({{username}}) אינו רשום אצלנו."
+  },
+  "validationMobileNumberInUse": {
+    "ara": "رقم الهاتف المحمول ({{mobileNumber}}) مسجل لدينا مسبقاً.",
+    "eng": "The mobile number ({{mobileNumber}}) is already in use.",
+    "heb": "מספר הנייד ({{mobileNumber}}) כבר בשימוש."
+  },
+  "validationEmailInUse": {
+    "ara": "البريد الإلكتروني ({{emailAddress}}) مسجل لدينا مسبقاً.",
+    "eng": "The email ({{emailAddress}}) is already in use.",
+    "heb": "האימייל ({{emailAddress}}) כבר נמצא בשימוש."
+  },
+  "validationAgeNotBetween": {
+    "ara": "الحد الأدنى للعمر المسموح هو ({{minAge}}) والأكثر ({{maxAge}}) عام.",
+    "eng": "The minimum age is ({{minAge}}) and the maximum age is ({{maxAge}}).",
+    "heb": "הגיל המינימלי הוא ({{minAge}}) והמקסימלי ({{maxAge}})."
+  },
+  "validationMinLength": {
+    "ara": "الحد الأدنى لعدد أحرف حقل ({{fieldName}}) هو ({{length}}) حرف.",
+    "eng": "The field ({{fieldName}}) must be more than ({{length}}) characters.",
+    "heb": "השדה ({{fieldName}}) חייב להכיל יותר מ-({{length}}) תווים."
+  },
+  "validationArrayMinLength": {
+    "ara": "حقل ({{fieldName}}) يجب أن يحتوي على الأقل ({{length}}) عنصر.",
+    "eng": "The field ({{fieldName}}) must be more than ({{length}}) items.",
+    "heb": "השדה ({{fieldName}}) חייב להכיל יותר מ-({{length}}) פריטים."
+  },
+  "validationArrayMaxLength": {
+    "ara": "حقل ({{fieldName}}) يجب أن يحتوي على الأكثر ({{length}}) عنصر.",
+    "eng": "The field ({{fieldName}}) must be less than ({{length}}) items.",
+    "heb": "השדה ({{fieldName}}) חייב להכיל פחות מ-({{length}}) פריטים."
+  },
+  "validationMaxLength": {
+    "ara": "الحد الأقصى لعدد أحرف حقل ({{fieldName}}) هو ({{length}}) حرف.",
+    "eng": "The field ({{fieldName}}) must be less than ({{length}}) characters.",
+    "heb": "השדה ({{fieldName}}) חייב להכיל פחות מ-({{length}}) תווים."
+  },
+  "validationTooManySpaces": {
+    "ara": "تجاوز نص حقل ({{fieldName}}) عدد المسافات المسموح بها وهي: ({{maxSpaces}}) مسافة. تم العثور على: ({{actualSpaces}}) مسافة.",
+    "eng": "The input ({{fieldName}}) has too many spaces. Allowed: ({{maxSpaces}}). Found: ({{actualSpaces}}).",
+    "heb": "השדה ({{fieldName}}) מכיל יותר מדי רווחים. מותר: ({{maxSpaces}}). נמצא: ({{actualSpaces}})."
+  },
+  "validationPasswordNotStrong": {
+    "ara": "يجب أن تكون كلمة السر قوية، بحث تحتوي على أحرف وأرقام ورموز.",
+    "eng": "The password must be strong, containing letters, numbers and symbols.",
+    "heb": "הסיסמה חייבת להיות חזקה, עם אותיות, מספרים וסמלים."
+  },
+  "validationArabicOrEnglish": {
+    "ara": "يجب أن يكون حقل ({{fieldName}}) باللغة العربية أو الإنجليزية.",
+    "eng": "The field ({{fieldName}}) must be in Arabic or English.",
+    "heb": "השדה ({{fieldName}}) חייב להיות בערבית או באנגלית."
+  },
+  "validationArabicText": {
+    "ara": "يجب أن يكون حقل ({{fieldName}}) بأحرف اللغة العربية فقط.",
+    "eng": "The field ({{fieldName}}) must be in Arabic characters only.",
+    "heb": "השדה ({{fieldName}}) חייב להיות באותיות בערבית בלבד."
+  },
+  "validationEnglishText": {
+    "ara": "يجب أن يكون حقل ({{fieldName}}) بأحرف اللغة الإنجليزية فقط.",
+    "eng": "The field ({{fieldName}}) must be in English characters only.",
+    "heb": "השדה ({{fieldName}}) חייב להיות באותיות באנגלית בלבד."
+  },
+  "validationMustChecked": {
+    "ara": "يجب وضع إشارة ✓ أمام حقل ({{fieldName}}).",
+    "eng": "The field ({{fieldName}}) must be checked.",
+    "heb": "השדה ({{fieldName}}) חייב להיות מסומן."
+  },
+  "validationMustCompleteProfileBeforeAccept": {
+    "ara": "يجب أن يقوم المستخدم بإكمال بياناته الشخصية بنسبة 95% قبل قبوله.",
+    "eng": "user must complete 95% of their personal information before being accepted.",
+    "heb": "המשתמש חייב להשלים 95% מהפרטים האישיים שלו לפני קבלה."
+  },
+  "validationEndDateNotGreaterThanStartDate": {
+    "ara": "يجب أن يكون تاريخ حقل ({{fieldName}}) أكبر من تاريخ البدء.",
+    "eng": "The date of ({{fieldName}}) must be greater than the start date.",
+    "heb": "התאריך של ({{fieldName}}) חייב להיות מאוחר יותר מתאריך ההתחלה."
+  },
+  "validationGreaterThanValue": {
+    "ara": "يجب أن تكون قيمة ({{fieldName}}) أكبر من القيمة الأولى.",
+    "eng": "The value ({{fieldName}}) must be greater than the first value.",
+    "heb": "הערך של ({{fieldName}}) חייב להיות גדול מהערך הראשון."
+  },
+  "validationMustInteger": {
+    "ara": "يجب أن يكون حقل ({{fieldName}}) عدد صحيح بدون كسور.",
+    "eng": "The field ({{fieldName}}) must be integer.",
+    "heb": "השדה ({{fieldName}}) חייב להיות מספר שלם."
+  },
+  "validationMinValue": {
+    "ara": "يجب أن يكون قيمة حقل ({{fieldName}}) أكبر من أو يساوي ({{minValue}}).",
+    "eng": "The field ({{fieldName}}) must be greater than or equal ({{minValue}}).",
+    "heb": "הערך של ({{fieldName}}) חייב להיות גדול או שווה ל-({{minValue}})."
+  },
+  "validationMoreThan": {
+    "ara": "يجب أن يكون قيمة حقل ({{fieldName}}) أكبر من ({{moreThanValue}}).",
+    "eng": "The field ({{fieldName}}) must be greater than ({{moreThanValue}}).",
+    "heb": "הערך של ({{fieldName}}) חייב להיות גדול מ-({{moreThanValue}})."
+  },
+  "validationMaxValue": {
+    "ara": "يجب أن يكون قيمة حقل ({{fieldName}}) أصغر من أو يساوي ({{minValue}}).",
+    "eng": "The field ({{fieldName}}) must be less than or equal ({{minValue}}).",
+    "heb": "הערך של ({{fieldName}}) חייב להיות קטן או שווה ל-({{minValue}})."
+  },
+  "validationQuotientFraction": {
+    "ara": "نتيجة قسمة حقل ({{dividendFieldName}}) على حقل ({{divisorFieldName}}) يجب أن يكون بدون كسور.",
+    "eng": "The quotient of ({{dividendFieldName}}) on ({{divisorFieldName}}) must be without fractions.",
+    "heb": "תוצאת החלוקה של ({{dividendFieldName}}) ב-({{divisorFieldName}}) חייבת להיות ללא שברים."
+  },
+  "validationMustVerifiedUser": {
+    "ara": "يجب أن يكون المستخدم فعّال.",
+    "eng": "The user must be verified.",
+    "heb": "המשתמש חייב להיות מאומת."
+  },
+  "validationActualSufficientBalance": {
+    "ara": "رصيدك الحالي ({{currentBalance}}) ليس كافي لإجراء العملية.",
+    "eng": "Your current balance ({{currentBalance}}) is insufficient.",
+    "heb": "היתרה הנוכחית שלך ({{currentBalance}}) אינה מספיקה לביצוע הפעולה."
+  },
+  "sponsorsManagement": {
+    "ara": "إدارة الرعاة",
+    "heb": "ניהול נותני חסות",
+    "eng": "Sponsor management"
+  }
+}

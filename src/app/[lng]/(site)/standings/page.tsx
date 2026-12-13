@@ -1,0 +1,4 @@
+import LeagueTableServer from '@/custom_components/website/home/League/LeagueTableServer';
+import {getCurrentSeasonString} from '@/config/apiConfigs';
+import './standings.css';
+export default async function Standings({params}:{params:Promise<{lng:string}>}){const {lng}=await params;const c=lng==='heb'?{title:'טבלת הליגה',sub:'דירוג הקבוצות בליגת העל',season:'עונה'}:lng==='eng'?{title:'League standings',sub:'Premier League team standings',season:'Season'}:{title:'لائحة ترتيب الدوري',sub:'ترتيب أندية دوري الدرجة العليا',season:'الموسم'};return <div className="st-page" dir={lng==='eng'?'ltr':'rtl'}><header className="st-header"><div className="club-wrap"><span>{c.season} <bdi>{getCurrentSeasonString()}</bdi></span><h1>{c.title}</h1><p>{c.sub}</p></div></header><div className="club-wrap st-table"><LeagueTableServer params={{lng}} fullPage/></div></div>}

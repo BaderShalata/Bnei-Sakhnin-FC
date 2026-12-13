@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Subtle football silhouette for dark backgrounds -->
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+  <!-- outer circle -->
+  <circle cx="256" cy="256" r="247" />
+
+  <!-- meridian + parallel -->
+  <path d="M256 9 V503" />
+  <path d="M9 256 H503" />
+
+  <!-- 45‑degree arcs (rough ball patch suggestion) -->
+  <path d="M60 60 Q256 150 452 60" />
+  <path d="M60 452 Q256 362 452 452" />
+  <path d="M60 60 Q150 256 60 452" />
+  <path d="M452 60 Q362 256 452 452" />
+</svg>

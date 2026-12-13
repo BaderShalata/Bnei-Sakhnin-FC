@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المباريات | اتحاد أبناء سخنين</title>
+  <link rel="icon" href="assets/images/logos/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=20260608-svg-icons" />
+  <link rel="stylesheet" href="assets/css/internal-matches.css?v=20260608-polish" />
+</head>
+<body class="internal-page matches-page">
+  <a href="#matches-content" class="skip-link">تخطي إلى المحتوى</a>
+  <div class="matches-shell">
+    <div data-site-header></div>
+
+    <main id="matches-content">
+      <section class="matches-hero">
+        <div class="matches-hero-bg"></div>
+        <div class="matches-container matches-hero-content">
+          <nav class="matches-breadcrumbs" aria-label="مسار الصفحة">
+            <a href="/site-static/" data-matches-copy="home">الرئيسية</a>
+            <span>/</span>
+            <strong data-matches-copy="pageTitle">المباريات</strong>
+          </nav>
+          <div class="matches-title-row">
+            <div>
+              <span class="matches-kicker" data-matches-copy="kicker">الدوري الإسرائيلي الممتاز</span>
+              <h1 data-matches-copy="pageTitle">المباريات</h1>
+            </div>
+            <div class="matches-season-chip">
+              <span data-matches-copy="season">الموسم</span>
+              <strong id="matches-season">25/26</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="matches-container matches-card" aria-labelledby="matches-heading">
+        <form class="matches-filters" id="matches-filters" aria-label="اختيارات المباريات">
+          <label>
+            <span data-matches-copy="seasonSelect">اختيار العام</span>
+            <select id="matches-season-select" class="native-match-select"></select>
+            <div class="match-filter-combo" data-combo="season"></div>
+          </label>
+          <label>
+            <span data-matches-copy="leagueSelect">اختيار البطولة</span>
+            <select id="matches-league-select" class="native-match-select"></select>
+            <div class="match-filter-combo" data-combo="league"></div>
+          </label>
+          <label>
+            <span data-matches-copy="roundSearch">بحث عن الجولة</span>
+            <select id="matches-round-filter" class="native-match-select"></select>
+            <div class="match-filter-combo" data-combo="round"></div>
+          </label>
+        </form>
+
+        <div class="matches-card-head">
+          <div>
+            <span class="matches-eyebrow" data-matches-copy="kicker">الدوري الإسرائيلي الممتاز</span>
+            <h2 id="matches-heading" data-matches-copy="pageTitle">المباريات</h2>
+          </div>
+          <div class="matches-tabs" role="tablist" aria-label="تبويب المباريات">
+            <button class="is-active" type="button" data-tab="upcoming" data-matches-copy="upcoming">المباريات القادمة</button>
+            <button type="button" data-tab="previous" data-matches-copy="previous">المباريات السابقة</button>
+          </div>
+        </div>
+
+        <div class="matches-list" id="matches-list" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <div data-site-footer></div>
+  </div>
+
+  <script src="assets/js/site-shell.js?v=20260608-svg-icons"></script>
+  <script src="assets/js/matches-page.js?v=20260608-polish4"></script>
+</body>
+</html>

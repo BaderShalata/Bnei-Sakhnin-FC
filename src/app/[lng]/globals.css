@@ -1,0 +1,91 @@
+@import "tailwindcss";
+@import "@nextjs-shared/shared/tailwind.css";
+
+/* Tailwind v4: enable dark variant via [data-theme="dark"] */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* ------------------------------------------------------------------ */
+/* Theme tokens                                                        */
+/* ------------------------------------------------------------------ */
+/* Light (default) */
+:root {
+    --background: #ffffff;
+    --foreground: #171717;
+}
+
+/* Dark */
+[data-theme="dark"] {
+    --background: #000000;
+    --foreground: #f3f4f6; /* gray-100 */
+}
+
+/* Map tokens to Tailwind color names */
+@theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+}
+
+/* Apply base colors and smooth transitions */
+body {
+    @apply bg-background text-foreground transition-colors duration-500;
+}
+
+/* ------------------------------------------------------------------ */
+/* Slider effects (image)                                              */
+/* ------------------------------------------------------------------ */
+@keyframes continuous-zoom-in {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.05); }
+}
+
+.continuous-zoom-in {
+    animation: continuous-zoom-in 10s ease-in-out forwards;
+    will-change: transform;
+}
+
+/* ------------------------------------------------------------------ */
+/* Slider effects (texts)                                              */
+/* ------------------------------------------------------------------ */
+@keyframes fade-slide-down {
+    0%   { opacity: 0; transform: translateY(-20px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+.fade-slide-down {
+    animation: fade-slide-down 1s ease-out forwards;
+    animation-delay: 0.5s;
+    opacity: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* General                                                             */
+/* ------------------------------------------------------------------ */
+.no-scrollbar {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge legacy */
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none; /* Chrome, Safari */
+}
+
+/* Tailwind upgrade note: keep cursor: pointer for buttons */
+@layer base {
+    button:not(:disabled),
+    [role="button"]:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
+/* Loader custom animations */
+@layer utilities {
+    .animate-spin-slow { animation: spin 6s linear infinite; }
+    .animate-spin-fast { animation: spin 2s linear infinite reverse; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Font families                                                       */
+/* ------------------------------------------------------------------ */
+.font-arabic  { font-family: var(--font-arabic),  system-ui, sans-serif; }
+.font-hebrew  { font-family: var(--font-hebrew),  system-ui, sans-serif; }
+.font-english { font-family: var(--font-english), system-ui, sans-serif; }
