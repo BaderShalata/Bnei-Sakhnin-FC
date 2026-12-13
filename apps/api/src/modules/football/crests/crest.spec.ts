@@ -54,6 +54,27 @@ describe('isCrestSource', () => {
     expect(isCrestSource('HTTPS://MEDIA.API-SPORTS.IO/football/teams/4481.png')).toBe(true);
   });
 
+  it("allows the club website's logo hosts: the IFA's static host and the website's media server", () => {
+    expect(
+      isCrestSource(
+        'https://static.football.co.il/wp-content/themes/kingclub-theme/images/teams/4545.png',
+      ),
+    ).toBe(true);
+    expect(isCrestSource('https://media-1.sakhninfc.com/media/image/2026/10/10/a.png')).toBe(
+      true,
+    );
+    for (const url of [
+      // The www host answers with a redirect, which the download refuses; the mapping
+      // rewrites it to the static host instead.
+      'https://www.football.co.il/wp-content/themes/kingclub-theme/images/teams/4545.png',
+      'http://static.football.co.il/x.png',
+      'https://static.football.co.il.evil.test/x.png',
+      'https://sakhninfc.com/logo.png',
+    ]) {
+      expect(isCrestSource(url), url).toBe(false);
+    }
+  });
+
   it('refuses everything a tampered payload could point the backend at', () => {
     for (const url of [
       'http://media.api-sports.io/football/teams/4481.png',

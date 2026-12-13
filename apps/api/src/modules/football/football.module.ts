@@ -17,6 +17,10 @@ import { TeamCrestService } from './crests/team-crest.service';
 import { PlayerPhotoService } from './player-photos/player-photo.service';
 import { PlayerProfileService } from './player-profiles/player-profile.service';
 import { ClubSitePhotoService } from './club-site/club-site-photo.service';
+import { ClubSiteDatabase } from './club-site-feed/club-site-database';
+import { ClubSiteSource } from './club-site-feed/club-site.source';
+import { ClubSiteImportService } from './club-site-feed/club-site-import.service';
+import { ClubSiteFeedScheduler } from './club-site-feed/club-site-feed.scheduler';
 
 @Module({
   controllers: [
@@ -33,6 +37,13 @@ import { ClubSitePhotoService } from './club-site/club-site-photo.service';
     MatchOperatorService,
     AdminSquadService,
     FollowsService,
+    // Match data from the club website's database: fixtures, results, live scores, lineups,
+    // statistics, the table and highlights. See ClubSiteFeedScheduler. When it is configured,
+    // the API-Football feed below stays off.
+    ClubSiteDatabase,
+    ClubSiteSource,
+    ClubSiteImportService,
+    ClubSiteFeedScheduler,
     // The live data feed: the only code that calls API-Football. See FootballFeedScheduler.
     ApiFootballClient,
     FeedImportService,

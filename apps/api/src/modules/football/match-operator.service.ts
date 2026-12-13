@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import type { MatchEventType, MatchStatus, Prisma } from '@prisma/client';
 
 import { PrismaService } from '@/shared/database/prisma.service';
@@ -7,6 +7,8 @@ import { uuidv7 } from '@/shared/database/uuid';
 import { AppError } from '@/shared/errors/error-codes';
 import { ApiFootballClient } from './feed/api-football.client';
 import { FEED_REF_PREFIX } from './feed/feed.mapping';
+import { ClubSiteDatabase } from './club-site-feed/club-site-database';
+import { CLUB_SITE_REF_PREFIX } from './club-site-feed/club-site.mapping';
 
 /** Event types that change the score, and by which side they count for. */
 const SCORING: Record<string, 'scoring-team' | 'other-team'> = {
@@ -25,10 +27,12 @@ export class MatchOperatorService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly feed: ApiFootballClient,
+    @Optional() private readonly clubSite?: ClubSiteDatabase,
   ) {}
 
   /**
-   * Take a match over from the live data feed, if the feed has it.
+   * Take a match over from the live data feed, if the feed has it: the club website's
+   * (club-site-feed/) or API-Football's.
    *
    * Called first in every write's transaction, before anything else touches the match. The
    * update takes the match row's lock, which is the same lock the feed takes before it
@@ -37,6 +41,12 @@ export class MatchOperatorService {
    *
    * One way only. Handing a match back would mean deciding which of the operator's events
    * the feed already has, and guessing wrong is a goal counted twice.
+   *
+   * A match the club website feeds may have a score and no timeline: the website records the
+   * score, not when the goals came. Every entry here recomputes the score from the timeline,
+   * so taking such a match over would quietly turn 2–1 into 0–0. That takeover is refused, and
+   * the whole entry with it; the match is corrected in the website's admin, which the app
+   * follows within a minute.
    */
   private async takeOverFromFeed(
     tx: Prisma.TransactionClient,
@@ -44,10 +54,32 @@ export class MatchOperatorService {
     actorUserId: string,
   ): Promise<void> {
     const taken = await tx.match.updateMany({
-      where: { id: matchId, externalRef: { startsWith: FEED_REF_PREFIX }, feedPausedAt: null },
+      where: {
+        id: matchId,
+        feedPausedAt: null,
+        OR: [
+          { externalRef: { startsWith: FEED_REF_PREFIX } },
+          { externalRef: { startsWith: CLUB_SITE_REF_PREFIX } },
+        ],
+      },
       data: { feedPausedAt: new Date() },
     });
     if (taken.count === 0) return;
+
+    const match = await tx.match.findUniqueOrThrow({
+      where: { id: matchId },
+      select: { externalRef: true, homeScore: true, awayScore: true },
+    });
+    if (match.externalRef?.startsWith(CLUB_SITE_REF_PREFIX)) {
+      const counted = await this.countScore(tx, matchId);
+      if ((match.homeScore ?? 0) !== counted.home || (match.awayScore ?? 0) !== counted.away) {
+        throw AppError.conflict(
+          `This match follows the club website, which has it at ${match.homeScore ?? 0}–${match.awayScore ?? 0} ` +
+            'without the goals’ minutes. Recording here would recompute the score from a timeline ' +
+            'that has none of them. Correct the match in the website’s admin instead.',
+        );
+      }
+    }
 
     await this.audit.record(
       {
@@ -74,6 +106,21 @@ export class MatchOperatorService {
    * out of step.
    */
   private async recomputeScore(
+    tx: Prisma.TransactionClient,
+    matchId: string,
+  ): Promise<{ home: number; away: number }> {
+    const { home, away } = await this.countScore(tx, matchId);
+
+    await tx.match.update({
+      where: { id: matchId },
+      data: { homeScore: home, awayScore: away, version: { increment: 1 } },
+    });
+
+    return { home, away };
+  }
+
+  /** The score the surviving goal events add up to. */
+  private async countScore(
     tx: Prisma.TransactionClient,
     matchId: string,
   ): Promise<{ home: number; away: number }> {
@@ -107,11 +154,6 @@ export class MatchOperatorService {
       if (creditedTo === match.homeTeamId) home += 1;
       else away += 1;
     }
-
-    await tx.match.update({
-      where: { id: matchId },
-      data: { homeScore: home, awayScore: away, version: { increment: 1 } },
-    });
 
     return { home, away };
   }
@@ -320,17 +362,24 @@ export class MatchOperatorService {
       t.translations[0]?.shortName ??
       '—';
 
-    const fedByFeed = match.externalRef?.startsWith(FEED_REF_PREFIX) ?? false;
+    // Which feed has the match, and whether that feed is running. The club website's replaces
+    // API-Football's when both are configured (FootballFeedScheduler stays off then).
+    const siteRunning = this.clubSite?.enabled ?? false;
+    const fedByFeed =
+      (match.externalRef?.startsWith(CLUB_SITE_REF_PREFIX) === true && siteRunning) ||
+      (match.externalRef?.startsWith(FEED_REF_PREFIX) === true &&
+        this.feed.enabled &&
+        !siteRunning);
 
     return {
       id: match.id,
       status: match.status,
       // Whether the console is about to take the match over from the feed. 'active' only
-      // when the feed is actually running: a match it knows about while the key is unset
-      // is a manual match like any other.
+      // when the feed is actually running: a match it knows about while it is off is a
+      // manual match like any other.
       liveFeed: match.feedPausedAt
         ? ('paused' as const)
-        : fedByFeed && this.feed.enabled
+        : fedByFeed
           ? ('active' as const)
           : null,
       minute: match.minute,

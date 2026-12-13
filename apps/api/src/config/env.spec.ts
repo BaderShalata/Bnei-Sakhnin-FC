@@ -156,6 +156,52 @@ describe('loadEnv', () => {
     );
   });
 
+  describe('the club website feed', () => {
+    const FP = `SHA256:${'A'.repeat(43)}`;
+    const site = {
+      CLUB_SITE_DATABASE_URL:
+        'postgresql://reader:secret@127.0.0.1:5432/sakhninfc?schema=public',
+      CLUB_SITE_SSH_HOST: 'site.example',
+      CLUB_SITE_SSH_PORT: '2020',
+      CLUB_SITE_SSH_USER: 'reader',
+      CLUB_SITE_SSH_PASSWORD: 'secret',
+    };
+
+    it('is off until a database is set, empty values included', () => {
+      const env = loadEnv({ ...base, CLUB_SITE_DATABASE_URL: '', CLUB_SITE_SSH_HOST: ' ' });
+      expect(env.CLUB_SITE_DATABASE_URL).toBeUndefined();
+      expect(env.CLUB_SITE_SSH_HOST).toBeUndefined();
+      expect(env.CLUB_SITE_SSH_PORT).toBe(22);
+      expect(env.CLUB_SITE_TEAM_ID).toBe(15960);
+      expect(env.CLUB_SITE_LEAGUE_ID).toBe(902);
+    });
+
+    it('reads a tunnelled database', () => {
+      expect(loadEnv({ ...base, ...site })).toMatchObject({ CLUB_SITE_SSH_PORT: 2020 });
+    });
+
+    it('needs the account to open a tunnel with', () => {
+      expect(() => loadEnv({ ...base, ...site, CLUB_SITE_SSH_PASSWORD: '' })).toThrow(
+        /CLUB_SITE_SSH_PASSWORD is required/,
+      );
+      expect(() => loadEnv({ ...base, ...site, CLUB_SITE_SSH_USER: undefined })).toThrow(
+        /CLUB_SITE_SSH_USER is required/,
+      );
+    });
+
+    it('refuses a database URL that is not PostgreSQL, and malformed host key fingerprints', () => {
+      expect(() =>
+        loadEnv({ ...base, CLUB_SITE_DATABASE_URL: 'https://sakhninfc.com' }),
+      ).toThrow(/CLUB_SITE_DATABASE_URL/);
+      expect(() =>
+        loadEnv({ ...base, ...site, CLUB_SITE_SSH_HOST_FINGERPRINTS: 'ssh-ed25519 AAAA' }),
+      ).toThrow(/CLUB_SITE_SSH_HOST_FINGERPRINTS/);
+      expect(
+        loadEnv({ ...base, ...site, CLUB_SITE_SSH_HOST_FINGERPRINTS: `${FP}, ${FP}` }),
+      ).toMatchObject({ CLUB_SITE_SSH_HOST_FINGERPRINTS: `${FP}, ${FP}` });
+    });
+  });
+
   it('parses CORS_ORIGINS into a trimmed list', () => {
     const env = loadEnv({
       ...base,
@@ -224,6 +270,25 @@ describe('loadEnv', () => {
 
     it('accepts a well-formed production environment', () => {
       expect(() => loadEnv(prod as NodeJS.ProcessEnv)).not.toThrow();
+    });
+
+    it("will not open a tunnel to the club website without the server's key pinned", () => {
+      const tunnel = {
+        ...prod,
+        CLUB_SITE_DATABASE_URL: 'postgresql://reader:secret@127.0.0.1:5432/sakhninfc',
+        CLUB_SITE_SSH_HOST: 'site.example',
+        CLUB_SITE_SSH_USER: 'reader',
+        CLUB_SITE_SSH_PASSWORD: 'secret',
+      };
+      expect(() => loadEnv(tunnel as NodeJS.ProcessEnv)).toThrow(
+        /CLUB_SITE_SSH_HOST_FINGERPRINTS is required in production/,
+      );
+      expect(() =>
+        loadEnv({
+          ...tunnel,
+          CLUB_SITE_SSH_HOST_FINGERPRINTS: `SHA256:${'A'.repeat(43)}`,
+        }),
+      ).not.toThrow();
     });
 
     it('rejects wildcard CORS', () => {

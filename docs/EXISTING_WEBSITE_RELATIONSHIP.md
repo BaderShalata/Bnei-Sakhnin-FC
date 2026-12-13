@@ -3,7 +3,40 @@
 **Version:** 0.1 (Phase 0 deliverable)
 **Website:** https://sakhninfc.com
 **Investigated:** 2026-07-26
-**Status:** Informational. No integration exists or is planned for production.
+**Revised:** 2026-12-13 — match data now comes from the website's database (ADR-017)
+**Status:** Informational, apart from that one integration, described below.
+
+---
+
+## Revision 2026-12-13: match data comes from the website's database
+
+In December 2026 this project was given SFTP access to the website's server and an account on
+its PostgreSQL database, and the decision was taken to unite the two around one source of
+football data. This supersedes the parts of this document that say no integration exists.
+
+**What changed.** The API reads fixtures, results, live scores, the league table, lineups, team
+statistics and published YouTube highlights from the website's database, and imports them into
+this platform's own database (`apps/api/src/modules/football/club-site-feed/`). API-Football is
+switched off whenever `CLUB_SITE_DATABASE_URL` is set, and its key is no longer in the
+development environment.
+
+**How.** Through an SSH tunnel opened inside the API process, with the server's host key pinned
+by fingerprint, and only in read-only transactions: the database account could write, the
+importer never does. Rows it owns carry `club-site:` external references. Names, crests and
+thumbnails set by the club's admins are never overwritten, and the match console will not take
+over a website-fed match whose score is not backed by events — corrections go to the website's
+admin instead.
+
+**What did not change.** The mobile app and the admin dashboard still talk only to our API. Our
+PostgreSQL database remains the system of record, and if the website is unreachable the app
+keeps serving the last import while the feed retries. Everything else in this document still
+stands: content is authored in the admin CMS, nothing was copied from the website's code or
+design, and the importer constraints in §6 apply to the content importer as before.
+
+**Still open.** The website's football data originates with the Israeli Football Association
+(`football.co.il`), delivered through the website's data provider. As §6 notes, that material is
+not the club's to relicense: the club should confirm that its arrangement covers showing the
+data and the team crests in the app.
 
 ---
 
@@ -289,7 +322,7 @@ rewrite. It does **not** exist to make the website a data source today.
 | Question                                | Answer                                                                               |
 | --------------------------------------- | ------------------------------------------------------------------------------------ |
 | Does the website expose a usable API?   | **No** — verified, not assumed                                                       |
-| Does the app depend on the website?     | **No**, in any environment                                                           |
+| Does the app depend on the website?     | **For match data only**, since 2026-12-13 (ADR-017). For everything else, no         |
 | Was website code or design copied?      | **No**                                                                               |
 | What was taken from the website?        | The typography stack, and general content-hierarchy inspiration                      |
 | Where do brand colours come from?       | The club crest asset in this repository, sampled per-pixel                           |

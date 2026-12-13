@@ -1,0 +1,214 @@
+import { createHash } from 'node:crypto';
+import { createServer, type AddressInfo, type Server } from 'node:net';
+import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import { Prisma, PrismaClient } from '@prisma/client';
+import { Client as SshClient } from 'ssh2';
+
+import { loadEnv } from '@/config/env';
+
+/**
+ * A read-only connection to the club website's database.
+ *
+ * The website's PostgreSQL listens only on its own server's loopback, so it is reached through
+ * an SSH tunnel to that server (the account is SFTP-only, but may forward a port). The tunnel
+ * is opened here, in process, on a free local port: there is no `ssh -L` for anyone to keep
+ * running, and a dropped connection is reopened by the next query. The server's key is checked
+ * against CLUB_SITE_SSH_HOST_FINGERPRINTS, so an impostor gets neither the password nor a
+ * query.
+ *
+ * **Read only, always.** The account can change every table of the live website, and nothing
+ * in this API ever should: each query runs inside a READ ONLY transaction, which PostgreSQL
+ * itself enforces.
+ *
+ * The connection uses this API's generated Prisma client for raw SQL only; the website's
+ * tables are not in this API's schema, and nothing here needs them to be.
+ */
+@Injectable()
+export class ClubSiteDatabase implements OnModuleDestroy {
+  private readonly logger = new Logger('ClubSiteDatabase');
+  private readonly env = loadEnv();
+
+  private client: PrismaClient | undefined;
+  private tunnel: { ssh: SshClient; server: Server } | undefined;
+  private opening: Promise<PrismaClient> | undefined;
+
+  /** Whether the website's database is configured at all. */
+  get enabled(): boolean {
+    return this.env.CLUB_SITE_DATABASE_URL !== undefined;
+  }
+
+  /**
+   * Run queries against the website's database in one read-only transaction.
+   *
+   * A broken tunnel or connection is dropped, so the next call opens a fresh one.
+   */
+  async read<T>(work: (db: Prisma.TransactionClient) => Promise<T>): Promise<T> {
+    const client = await this.connect();
+    try {
+      return await client.$transaction(
+        async (tx) => {
+          await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');
+          return work(tx);
+        },
+        { maxWait: 15_000, timeout: 60_000 },
+      );
+    } catch (error) {
+      if (isConnectionFailure(error) || !this.tunnelAlive()) await this.reset();
+      throw error;
+    }
+  }
+
+  async onModuleDestroy(): Promise<void> {
+    await this.reset();
+  }
+
+  private connect(): Promise<PrismaClient> {
+    if (this.client && this.tunnelAlive()) return Promise.resolve(this.client);
+    this.opening ??= this.open().finally(() => {
+      this.opening = undefined;
+    });
+    return this.opening;
+  }
+
+  private tunnelAlive(): boolean {
+    return !this.env.CLUB_SITE_SSH_HOST || this.tunnel !== undefined;
+  }
+
+  private async open(): Promise<PrismaClient> {
+    await this.reset();
+    const configured = this.env.CLUB_SITE_DATABASE_URL;
+    if (!configured) throw new Error('CLUB_SITE_DATABASE_URL is not set');
+
+    const url = new URL(configured);
+    if (this.env.CLUB_SITE_SSH_HOST) {
+      // The URL names the database as the website's server sees it; the tunnel takes its place.
+      const port = await this.openTunnel(url.hostname, Number(url.port || 5432));
+      url.hostname = '127.0.0.1';
+      url.port = String(port);
+    }
+    const client = new PrismaClient({ datasourceUrl: url.toString() });
+    try {
+      await client.$connect();
+    } catch (error) {
+      await client.$disconnect().catch(() => undefined);
+      await this.reset();
+      throw error;
+    }
+    this.client = client;
+    return client;
+  }
+
+  private openTunnel(remoteHost: string, remotePort: number): Promise<number> {
+    const env = this.env;
+    const host = env.CLUB_SITE_SSH_HOST;
+    const username = env.CLUB_SITE_SSH_USER;
+    const password = env.CLUB_SITE_SSH_PASSWORD;
+    // env.ts refuses a host without the other two; this only narrows the types.
+    if (!host || !username || !password) {
+      return Promise.reject(
+        new Error(
+          'CLUB_SITE_SSH_HOST, CLUB_SITE_SSH_USER and CLUB_SITE_SSH_PASSWORD must all be set',
+        ),
+      );
+    }
+    const pinned = (env.CLUB_SITE_SSH_HOST_FINGERPRINTS ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    return new Promise((resolve, reject) => {
+      const ssh = new SshClient();
+      let settled = false;
+      const server = createServer((socket) => {
+        ssh.forwardOut(
+          '127.0.0.1',
+          socket.remotePort ?? 0,
+          remoteHost,
+          remotePort,
+          (err, stream) => {
+            if (err) {
+              socket.destroy(err);
+              return;
+            }
+            socket.pipe(stream).pipe(socket);
+            stream.on('error', () => socket.destroy());
+            socket.on('error', () => stream.destroy());
+          },
+        );
+      });
+
+      ssh.on('ready', () => {
+        server.listen(0, '127.0.0.1', () => {
+          this.tunnel = { ssh, server };
+          settled = true;
+          const { port } = server.address() as AddressInfo;
+          this.logger.log(`Tunnel to the club website's database open on 127.0.0.1:${port}`);
+          resolve(port);
+        });
+      });
+      ssh.on('error', (error) => {
+        server.close();
+        if (!settled) {
+          settled = true;
+          reject(error);
+        } else {
+          this.logger.warn(
+            { err: error },
+            'Tunnel to the club website lost; reopening on demand',
+          );
+          void this.reset();
+        }
+      });
+      ssh.on('close', () => {
+        if (this.tunnel?.ssh === ssh) void this.reset();
+      });
+
+      ssh.connect({
+        host,
+        port: env.CLUB_SITE_SSH_PORT,
+        username,
+        password,
+        readyTimeout: 20_000,
+        keepaliveInterval: 15_000,
+        keepaliveCountMax: 3,
+        hostVerifier: (key: Buffer) => {
+          const seen = `SHA256:${createHash('sha256').update(key).digest('base64').replace(/=+$/, '')}`;
+          if (pinned.length === 0) {
+            this.logger.warn(
+              `CLUB_SITE_SSH_HOST_FINGERPRINTS is not set; accepting the website server's key ${seen}. Pin it.`,
+            );
+            return true;
+          }
+          if (pinned.includes(seen)) return true;
+          this.logger.error(
+            `The website server presented an unknown key ${seen}; refusing it`,
+          );
+          return false;
+        },
+      });
+    });
+  }
+
+  private async reset(): Promise<void> {
+    const client = this.client;
+    const tunnel = this.tunnel;
+    this.client = undefined;
+    this.tunnel = undefined;
+    await client?.$disconnect().catch(() => undefined);
+    if (tunnel) {
+      tunnel.server.close();
+      tunnel.ssh.end();
+    }
+  }
+}
+
+/** Errors that mean the connection, not the query, is broken. */
+function isConnectionFailure(error: unknown): boolean {
+  if (error instanceof Prisma.PrismaClientInitializationError) return true;
+  if (error instanceof Prisma.PrismaClientRustPanicError) return true;
+  if (error instanceof Prisma.PrismaClientKnownRequestError)
+    return error.code.startsWith('P1');
+  if (error instanceof Prisma.PrismaClientUnknownRequestError) return true;
+  const code = (error as { code?: unknown })?.code;
+  return typeof code === 'string' && ['ECONNRESET', 'ECONNREFUSED', 'EPIPE'].includes(code);
+}

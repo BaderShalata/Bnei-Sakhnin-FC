@@ -107,6 +107,10 @@ const envBoolean = (defaultValue: boolean) =>
       return z.NEVER;
     });
 
+/** An empty or blank value counts as unset, which is how `.env.example` ships optional ones. */
+const blankAsUnset = (v: unknown) =>
+  typeof v === 'string' && v.trim() === '' ? undefined : v;
+
 export const envSchema = z
   .object({
     NODE_ENV: NodeEnv.default('development'),
@@ -228,6 +232,51 @@ export const envSchema = z
      */
     FOOTBALL_LIVE_POLL_SECONDS: z.coerce.number().int().min(15).max(600).default(90),
 
+    /**
+     * The club website's database: where the app's fixtures, results, live scores, lineups,
+     * team statistics, league table and highlights come from (modules/football/club-site-feed).
+     *
+     * The website keeps that data in step with the Israel Football Association's data service,
+     * and its staff correct it there, so the app shows what sakhninfc.com shows. Read only:
+     * every query runs in a READ ONLY transaction, which PostgreSQL enforces. When set, it
+     * takes over from the API-Football feed above, which then stays off.
+     *
+     * The database listens only on the website server's loopback, so the URL names it as that
+     * server sees it (127.0.0.1:5432) and CLUB_SITE_SSH_* open a tunnel to it. Without
+     * CLUB_SITE_SSH_HOST the URL is used as it is. Unset or empty, the feed is off.
+     */
+    CLUB_SITE_DATABASE_URL: z.preprocess(
+      blankAsUnset,
+      z.url({ protocol: /^postgres(ql)?$/ }).optional(),
+    ),
+    CLUB_SITE_SSH_HOST: z.preprocess(blankAsUnset, z.string().trim().min(1).optional()),
+    CLUB_SITE_SSH_PORT: z.preprocess(
+      blankAsUnset,
+      z.coerce.number().int().min(1).max(65535).default(22),
+    ),
+    CLUB_SITE_SSH_USER: z.preprocess(blankAsUnset, z.string().trim().min(1).optional()),
+    CLUB_SITE_SSH_PASSWORD: z.preprocess(blankAsUnset, z.string().min(1).optional()),
+    /**
+     * The website server's SSH host keys, as `SHA256:…` fingerprints separated by commas
+     * (`ssh-keygen -lf` prints them). The tunnel refuses any other key, so a machine posing as
+     * the server gets neither the password nor a query. Required in production.
+     */
+    CLUB_SITE_SSH_HOST_FINGERPRINTS: z.preprocess(
+      blankAsUnset,
+      z
+        .string()
+        .trim()
+        .regex(/^SHA256:[A-Za-z0-9+/]{43}(\s*,\s*SHA256:[A-Za-z0-9+/]{43})*$/, {
+          message:
+            'CLUB_SITE_SSH_HOST_FINGERPRINTS must be SHA256:… fingerprints separated by commas',
+        })
+        .optional(),
+    ),
+    /** Bnei Sakhnin in the website's (the IFA data service's) numbering. */
+    CLUB_SITE_TEAM_ID: z.coerce.number().int().positive().default(15960),
+    /** Ligat Ha'Al in the website's numbering: the league whose table the app shows. */
+    CLUB_SITE_LEAGUE_ID: z.coerce.number().int().positive().default(902),
+
     /** Object storage (Silo locally, any S3-compatible provider in deployed environments). */
     S3_ENDPOINT: z.url().default('http://localhost:9000'),
     S3_REGION: z.string().default('us-east-1'),
@@ -278,11 +327,33 @@ export const envSchema = z
     CONTENT_IMPORTER_ENABLED: envBoolean(false),
   })
   .superRefine((env, ctx) => {
+    // In every environment: a tunnel needs an account to open it.
+    if (env.CLUB_SITE_SSH_HOST) {
+      for (const [path, value] of [
+        ['CLUB_SITE_SSH_USER', env.CLUB_SITE_SSH_USER],
+        ['CLUB_SITE_SSH_PASSWORD', env.CLUB_SITE_SSH_PASSWORD],
+      ] as const) {
+        if (!value) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [path],
+            message: `${path} is required when CLUB_SITE_SSH_HOST is set`,
+          });
+        }
+      }
+    }
+
     if (env.NODE_ENV !== 'production') return;
 
     const requireProd = (cond: boolean, path: string, message: string) => {
       if (!cond) ctx.addIssue({ code: 'custom', path: [path], message });
     };
+
+    requireProd(
+      !env.CLUB_SITE_SSH_HOST || env.CLUB_SITE_SSH_HOST_FINGERPRINTS !== undefined,
+      'CLUB_SITE_SSH_HOST_FINGERPRINTS',
+      "CLUB_SITE_SSH_HOST_FINGERPRINTS is required in production: without it the tunnel would send the website's password to whichever machine answers",
+    );
 
     requireProd(
       !env.CORS_ORIGINS.includes('*'),

@@ -111,6 +111,15 @@ export class FootballFeedScheduler implements OnModuleInit, OnModuleDestroy {
     // the suite hangs it, and runOnce() is what the tests call.
     if (this.env.NODE_ENV === 'test') return;
 
+    // The club website's data replaces this feed. Both writing the same matches would fight
+    // over them, so with the website configured this one stays off whatever the key says.
+    if (this.env.CLUB_SITE_DATABASE_URL) {
+      this.logger.log(
+        'API-Football feed is off: match data comes from the club website (CLUB_SITE_DATABASE_URL).',
+      );
+      return;
+    }
+
     if (!this.client.enabled) {
       this.logger.log(
         'Live data feed is off (FOOTBALL_API_KEY is not set). Match data comes from the admin match console.',

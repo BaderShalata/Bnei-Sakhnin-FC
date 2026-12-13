@@ -647,6 +647,10 @@ model Video {
 
   isFeatured Boolean @default(false) @map("is_featured")
 
+  /// `club-site:highlight:<id>` for a highlight read from the club website; null for a video
+  /// the club's editors added here. See modules/football/club-site-feed.
+  externalRef String? @unique @map("external_ref") @db.VarChar(80)
+
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 

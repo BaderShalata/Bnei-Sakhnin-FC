@@ -440,6 +440,14 @@ An `ExternalContentProvider` interface exists in `modules/integration/` with thr
 The importer never runs in the Flutter app, is off by default in every environment, records
 source URL and import timestamp, deduplicates, logs failures, and touches only public data.
 
+**Revised 2026-12-13 (ADR-017): one exception, match data.** The API takes fixtures, results,
+live scores, the league table, lineups, team statistics and YouTube highlights from the club
+website's own database, which already carries the Israeli Football Association's data for the
+website. It reads through an SSH tunnel to the website's server, in read-only transactions, and
+imports into this platform's database; the apps still talk only to our API, and keep serving the
+last import if the website is unreachable. API-Football is off whenever `CLUB_SITE_DATABASE_URL`
+is set. Details in the 2026-12-13 revision of `EXISTING_WEBSITE_RELATIONSHIP.md`.
+
 ---
 
 ## 10. Environments
@@ -495,6 +503,7 @@ Detailed STRIDE analysis in `docs/SECURITY_THREAT_MODEL.md`. Architectural commi
 | ADR-014 | Postgres full-text search first, behind `SearchProvider`              | Accepted                | Sufficient at this scale; avoids running OpenSearch prematurely                                                |
 | ADR-015 | Drop Facebook Login                                                   | **Accepted 2026-07-26** | High privacy/review cost, low expected usage. Audit §12 Q9. Providers are guest, email/password, Google, Apple |
 | ADR-016 | Bundle ID `com.sakhninfc.app`                                         | **Accepted 2026-07-26** | Current `com.BneiSakhninApp` is non-standard; irreversible after first submission                              |
+| ADR-017 | Match data from the club website's database; API-Football retired     | **Accepted 2026-12-13** | One football source for website and app; read-only tunnel; IFA data licence still to confirm. §9               |
 
 ---
 

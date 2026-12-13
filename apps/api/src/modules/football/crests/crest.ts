@@ -17,8 +17,16 @@
  * A provider URL is never stored, and never leaves the API in a response.
  */
 
-/** The only host a crest is ever downloaded from: the provider's image host. */
-export const CREST_SOURCE_HOSTS: readonly string[] = ['media.api-sports.io'];
+/**
+ * The only hosts a crest is ever downloaded from: API-Football's image host, and the two the
+ * club website's data points at — the Israel Football Association's (the logos the website
+ * shows) and the website's own media server (a logo its staff uploaded).
+ */
+export const CREST_SOURCE_HOSTS: readonly string[] = [
+  'media.api-sports.io',
+  'static.football.co.il',
+  'media-1.sakhninfc.com',
+];
 
 /** A club crest is a few kilobytes; anything near this is not one. */
 export const CREST_MAX_BYTES = 512 * 1024;
