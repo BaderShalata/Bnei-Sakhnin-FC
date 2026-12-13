@@ -17,6 +17,33 @@ The paths here are the paths on the server.
 lockfile) is outside the SFTP folders, so it isn't here. You can't build this repository on
 its own until those files are added.
 
+## Deploying
+
+GitHub is the source of truth. Every push to `main` that touches `src/`, `public/` or
+`prisma/` is uploaded to the live server by the **Deploy** workflow
+([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)):
+
+- The `live` tag marks the commit the server holds. A deploy uploads only the files changed
+  since then, deletes the files removed, and moves the tag.
+- It never touches `storage/`, the photos uploaded through the website.
+- **It refuses, and uploads nothing, if any of those files was edited on the server** since
+  the last deploy, so a change made there is never overwritten unseen.
+- Run it by hand from the Actions tab with *dry run* to see what it would do.
+
+**When visitors see a change:** files in `public/` are served as soon as they are uploaded.
+Changes to `src/` and `prisma/` appear when the server rebuilds the site (`next build` and
+a restart). The SFTP account cannot run commands, so that step belongs to whoever runs the
+server until it is automated there.
+
+**Don't edit files on the server directly.** Once a day, the **Check the server** workflow
+compares the server with the `live` tag. If anything was changed there, it commits the
+server's version to the `server-changes` branch and the run fails (GitHub emails the repo
+owner). Merge or discard that branch, then deploy again.
+
+Both workflows need four repository secrets: `SFTP_HOST`, `SFTP_PORT`, `SFTP_USER` and
+`SFTP_PASSWORD`. The server's SSH host key is pinned in
+[`deploy/known_hosts`](deploy/known_hosts), so the upload refuses an impostor server.
+
 ## Connecting
 
 Ask the club for the host, port, user and password. Never commit them.

@@ -1,0 +1,69 @@
+name: Deploy to the website server
+
+# Every push to main that touches src/, public/ or prisma/ is uploaded to the live server.
+# The `live` tag marks the commit the server holds; the deploy uploads only what changed
+# since then, and refuses if any of those files was edited on the server meanwhile.
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'public/**', 'prisma/**']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only check and list what would change
+        type: boolean
+        default: false
+
+concurrency:
+  group: website-server
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SFTP_HOST: ${{ secrets.SFTP_HOST }}
+      SFTP_PORT: ${{ secrets.SFTP_PORT }}
+      SFTP_USER: ${{ secrets.SFTP_USER }}
+      SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+    steps:
+      - name: Check that deploy credentials are set
+        id: creds
+        run: |
+          if [ -z "$SFTP_PASSWORD" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::The SFTP_* repository secrets are not set, so nothing was deployed."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.creds.outputs.configured == 'true'
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        if: steps.creds.outputs.configured == 'true'
+        with:
+          python-version: '3.12'
+
+      - name: Install paramiko
+        if: steps.creds.outputs.configured == 'true'
+        run: pip install --disable-pip-version-check paramiko==3.5.1
+
+      - name: Upload changes since the live tag
+        if: steps.creds.outputs.configured == 'true'
+        run: |
+          git fetch --force --tags origin
+          python deploy/sftp_sync.py deploy --base live --target "$GITHUB_SHA" ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      - name: Move the live tag to this commit
+        if: steps.creds.outputs.configured == 'true' && !inputs.dry_run
+        run: |
+          git tag -f live "$GITHUB_SHA"
+          git push --force origin refs/tags/live
