@@ -28,3 +28,12 @@
 f0e2e3836a8a3bf8f8d2fd55a178e26136a570e9:apps/api/src/config/env.spec.ts:generic-api-key:148
 f0e2e3836a8a3bf8f8d2fd55a178e26136a570e9:apps/api/src/config/env.spec.ts:generic-api-key:149
 f0e2e3836a8a3bf8f8d2fd55a178e26136a570e9:apps/api/src/modules/football/feed/api-football.client.spec.ts:generic-api-key:13
+
+# The club website's own source, in the commit that first brought it into this repository.
+# Not secrets: random hex IDs that name the website's pop-up modals (flagged because their
+# names contain PASSWORD), and the name of the browser-storage key in which the cookie
+# banner keeps a visitor's choice.
+bf5260ee1fac6cb2cb9c9ac499da9ccb9f9cae9a:src/custom_components/Modal/modalIDs.ts:generic-api-key:4
+bf5260ee1fac6cb2cb9c9ac499da9ccb9f9cae9a:src/custom_components/Modal/modalIDs.ts:generic-api-key:5
+bf5260ee1fac6cb2cb9c9ac499da9ccb9f9cae9a:src/custom_components/Modal/modalIDs.ts:generic-api-key:6
+bf5260ee1fac6cb2cb9c9ac499da9ccb9f9cae9a:src/custom_components/website/redesign/CookieConsent.tsx:generic-api-key:6

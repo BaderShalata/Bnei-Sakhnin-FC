@@ -14,6 +14,9 @@ on:
   schedule:
     # Weekly full-history sweep, in case something lands via a path that skips PR checks.
     - cron: '0 6 * * 1'
+  # The same full-history sweep, on demand. Also how to check a change whose commit range
+  # starts at an imported root commit, which gitleaks-action cannot scope.
+  workflow_dispatch:
 
 permissions:
   contents: read
