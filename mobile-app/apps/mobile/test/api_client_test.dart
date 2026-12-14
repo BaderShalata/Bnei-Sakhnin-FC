@@ -3,9 +3,11 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sakhnin_mobile/core/api/api_client.dart';
 import 'package:sakhnin_mobile/core/api/api_exception.dart';
+import 'package:sakhnin_mobile/core/api/server_events.dart';
 import 'package:sakhnin_mobile/core/storage/token_storage.dart';
 
 /// The session refresh path.
@@ -26,6 +28,9 @@ class _FakeAdapter implements HttpClientAdapter {
   final Future<ResponseBody> Function(RequestOptions options) handler;
   final List<String> requests = [];
 
+  /// Completes when the last request is cancelled.
+  Future<void>? cancelled;
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
@@ -33,6 +38,7 @@ class _FakeAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) {
     requests.add(options.path);
+    cancelled = cancelFuture;
     return handler(options);
   }
 
@@ -267,6 +273,265 @@ void main() {
 
       await expectLater(
         h.client.get<Map<String, dynamic>>('/me'),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.code,
+            'code',
+            ApiErrorCode.offline,
+          ),
+        ),
+      );
+    });
+  });
+
+  group('ApiClient revalidation', () {
+    // A match page is asked for whenever its live connection says it changed, and every
+    // two minutes besides. Most of those answers are "no change", which should cost a few
+    // hundred bytes rather than the page.
+    ResponseBody page(String etag, Map<String, dynamic> body) =>
+        ResponseBody.fromString(
+          jsonEncode(body),
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+            'etag': [etag],
+          },
+        );
+
+    String? asked(RequestOptions options) =>
+        options.headers['If-None-Match'] as String?;
+
+    test(
+      'asks again with the ETag, and a 304 returns the answer held',
+      () async {
+        final tags = <String?>[];
+        final h = _build((options, storage) async {
+          tags.add(asked(options));
+          return asked(options) == 'W/"a"'
+              ? ResponseBody.fromString('', 304)
+              : page('W/"a"', {'homeScore': 1});
+        });
+        Future<Map<String, dynamic>> fetch() =>
+            h.client.get<Map<String, dynamic>>(
+              '/football/matches/m1',
+              authenticated: false,
+            );
+
+        expect(await fetch(), {'homeScore': 1});
+        expect(await fetch(), {'homeScore': 1});
+        expect(tags, [null, 'W/"a"']);
+      },
+    );
+
+    test('a changed answer replaces the one held', () async {
+      var score = 1;
+      final h = _build((options, storage) async {
+        final current = 'W/"$score"';
+        return asked(options) == current
+            ? ResponseBody.fromString('', 304)
+            : page(current, {'homeScore': score});
+      });
+      Future<Map<String, dynamic>> fetch() =>
+          h.client.get<Map<String, dynamic>>(
+            '/football/matches/m1',
+            authenticated: false,
+          );
+
+      expect(await fetch(), {'homeScore': 1});
+      score = 2;
+      expect(await fetch(), {'homeScore': 2});
+      expect(await fetch(), {'homeScore': 2});
+    });
+
+    test('an answer without an ETag is not held', () async {
+      final tags = <String?>[];
+      final h = _build((options, storage) async {
+        tags.add(asked(options));
+        return _json(200, {'ok': true});
+      });
+
+      await h.client.get<Map<String, dynamic>>('/x', authenticated: false);
+      await h.client.get<Map<String, dynamic>>('/x', authenticated: false);
+      expect(tags, [null, null]);
+    });
+
+    test('only a GET is asked again, and each path on its own', () async {
+      final tags = <String, List<String?>>{};
+      final h = _build((options, storage) async {
+        (tags['${options.method} ${options.path}'] ??= []).add(asked(options));
+        return page('W/"${options.path}"', {'ok': true});
+      });
+
+      await h.client.get<Map<String, dynamic>>('/a', authenticated: false);
+      await h.client.post<Map<String, dynamic>>('/a', authenticated: false);
+      await h.client.get<Map<String, dynamic>>('/b', authenticated: false);
+      await h.client.get<Map<String, dynamic>>('/a', authenticated: false);
+      expect(tags, {
+        'GET /a': [null, 'W/"/a"'],
+        'POST /a': [null],
+        'GET /b': [null],
+      });
+    });
+  });
+
+  group('ApiClient events', () {
+    Uint8List bytes(String text) => Uint8List.fromList(utf8.encode(text));
+
+    ResponseBody eventStream(Stream<Uint8List> body) => ResponseBody(
+      body,
+      200,
+      headers: {
+        Headers.contentTypeHeader: ['text/event-stream'],
+      },
+    );
+
+    test('says when it is open, then gives each event as it arrives', () async {
+      final h = _build((options, storage) async {
+        expect(options.headers['Accept'], 'text/event-stream');
+        return eventStream(
+          Stream.fromIterable([
+            bytes('event: changed\ndata: {"matchId":"m1"}\n\n'),
+            bytes('event: ping\ndata: \n\n'),
+          ]),
+        );
+      });
+
+      expect(
+        await h.client.events('/football/matches/m1/live').toList(),
+        const [
+          ServerEvent(ServerEvent.open, ''),
+          ServerEvent('changed', '{"matchId":"m1"}'),
+          ServerEvent('ping', ''),
+        ],
+      );
+      expect(h.adapter.requests, ['/football/matches/m1/live']);
+    });
+
+    test(
+      'an event cut across chunks, mid-line and mid-letter, is read whole',
+      () async {
+        final wire = utf8.encode('event: changed\r\ndata: سخنين\r\n\r\n');
+        // Inside the second Arabic letter, between its two bytes.
+        final cut = utf8.encode('event: changed\r\ndata: س').length + 1;
+        final h = _build(
+          (options, storage) async => eventStream(
+            Stream.fromIterable([
+              Uint8List.fromList(wire.sublist(0, 5)),
+              Uint8List.fromList(wire.sublist(5, cut)),
+              Uint8List.fromList(wire.sublist(cut)),
+            ]),
+          ),
+        );
+
+        expect(await h.client.events('/x').toList(), const [
+          ServerEvent(ServerEvent.open, ''),
+          ServerEvent('changed', 'سخنين'),
+        ]);
+      },
+    );
+
+    test('a quiet spell longer than an ordinary request may wait is not a '
+        'failure', () {
+      // The API's heartbeat comes every 25 seconds; requests give up after 20.
+      fakeAsync((async) {
+        final body = StreamController<Uint8List>();
+        final h = _build((options, storage) async => eventStream(body.stream));
+        final events = <ServerEvent>[];
+        Object? failure;
+        h.client
+            .events('/x')
+            .listen(events.add, onError: (Object e) => failure = e);
+
+        async.elapse(const Duration(seconds: 25));
+        body.add(bytes('event: ping\n\n'));
+        async.elapse(const Duration(seconds: 25));
+        body.add(bytes('event: ping\n\n'));
+        async.flushMicrotasks();
+
+        expect(failure, isNull);
+        expect(events.map((e) => e.type), [ServerEvent.open, 'ping', 'ping']);
+      });
+    });
+
+    test('a connection silent for the idle timeout fails as offline', () {
+      fakeAsync((async) {
+        final body = StreamController<Uint8List>();
+        final h = _build((options, storage) async => eventStream(body.stream));
+        final events = <ServerEvent>[];
+        Object? failure;
+        var done = false;
+        h.client
+            .events('/x')
+            .listen(
+              events.add,
+              onError: (Object e) => failure = e,
+              onDone: () => done = true,
+            );
+
+        async.elapse(
+          ApiClient.eventStreamIdleTimeout - const Duration(seconds: 1),
+        );
+        expect(failure, isNull);
+        async.elapse(const Duration(seconds: 2));
+
+        expect(events, const [ServerEvent(ServerEvent.open, '')]);
+        expect(
+          failure,
+          isA<ApiException>().having(
+            (e) => e.code,
+            'code',
+            ApiErrorCode.offline,
+          ),
+        );
+        expect(done, isTrue);
+        expect(body.hasListener, isFalse);
+      });
+    });
+
+    test('cancelling closes the connection', () async {
+      final body = StreamController<Uint8List>();
+      final h = _build((options, storage) async => eventStream(body.stream));
+      final events = <ServerEvent>[];
+      final subscription = h.client.events('/x').listen(events.add);
+      await pumpEventQueue();
+      expect(events, const [ServerEvent(ServerEvent.open, '')]);
+      expect(body.hasListener, isTrue);
+
+      await subscription.cancel();
+      await expectLater(h.adapter.cancelled, completes);
+      await pumpEventQueue();
+      expect(body.hasListener, isFalse);
+    });
+
+    test('a refused connection is a failure the screen understands', () async {
+      final h = _build(
+        (options, storage) async => _json(404, {
+          'error': {'code': 'NOT_FOUND', 'message': 'Match not found'},
+        }),
+      );
+
+      await expectLater(
+        h.client.events('/football/matches/nope/live').toList(),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.code,
+            'code',
+            ApiErrorCode.notFound,
+          ),
+        ),
+      );
+    });
+
+    test('no connection is offline', () async {
+      final h = _build(
+        (options, storage) async => throw DioException(
+          requestOptions: options,
+          type: DioExceptionType.connectionError,
+        ),
+      );
+
+      await expectLater(
+        h.client.events('/x').toList(),
         throwsA(
           isA<ApiException>().having(
             (e) => e.code,

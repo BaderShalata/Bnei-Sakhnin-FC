@@ -12,6 +12,7 @@ import {SaveTeamRequestModel, TeamListInTableModel} from "@/custom_models/admin/
 import TeamQueries, {TeamWithRelations} from "@/db/queries/TeamQueries";
 import {fullValidationSchema} from "@/custom_validations/admin/teamManagement/saveTeamValidation.server";
 import {teamToListInTableRow} from "@/custom_services/admin/teamManagement/formatTableData";
+import {signalAppBackend} from "@/custom_services/appSignal";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -84,6 +85,7 @@ const requestHandlerFun = withErrorHandling(async (_request: NextRequest, s: Par
         mongoObjectId: strOrNull(s.mongoObjectId),
         optaId: strOrNull(s.optaId),
     });
+    if (saved) await signalAppBackend("admin-team");
 
     const row: TeamListInTableModel | null = saved ? await teamToListInTableRow({entity: saved, iso3Locale}) : null;
 

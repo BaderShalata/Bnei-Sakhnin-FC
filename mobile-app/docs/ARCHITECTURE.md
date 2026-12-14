@@ -256,7 +256,8 @@ Full schema in `DATABASE_ERD.md`. Cross-cutting conventions:
 
 ### 6.2 Redis
 
-Four distinct roles, on logically separate databases:
+Five distinct roles, on logically separate databases (pub/sub channels belong to the whole
+server):
 
 1. **Cache** — standings, home layout, feature flags, article lists. Explicit TTLs and
    event-driven invalidation.
@@ -276,13 +277,20 @@ Four distinct roles, on logically separate databases:
    is only per-IP if `TRUST_PROXY_HOPS` matches the number of proxies actually in front (see
    `apps/api/src/config/env.ts`). The earlier in-process storage remains only under
    `NODE_ENV=test`, where the suite must not require Redis.
+5. **Pub/sub** _(built)_ — `football:match-changed` carries the ids of matches that changed, so
+   the instance that imported a change tells the live connections held by every instance
+   (§8.7). Without Redis, and under `NODE_ENV=test`, delivery stays within the one instance.
 
 ### 6.3 Object storage and CDN
 
 S3-compatible (Silo locally, any provider in production). Originals private; derivatives served
 via CDN. Uploads via pre-signed URLs direct from client to storage — the API never proxies
 media bytes. MIME sniffing, size limits, and malware scanning happen in a worker before an asset
-is marked available. Signed, short-lived URLs for anything non-public.
+is marked available. Signed, short-lived URLs for anything non-public. A URL is signed as of
+the start of a 15-minute window (`SIGNING_WINDOW_SECONDS` in `storage.service.ts`), so the same
+object gets the same URL for those 15 minutes: an unchanged response stays byte-identical, which
+its ETag depends on (§8.7), and the phone's image cache hits. Each URL stays valid for at least
+as long as asked, and at most 15 minutes longer.
 
 ---
 
@@ -421,6 +429,43 @@ targeting, percentage rollout, and an emergency kill switch. Community, chat, fa
 sales, store, membership, dynamic QR, and rewards all ship behind flags — so a match-day problem
 is a config change, not a release.
 
+### 8.7 Live updates: told, not polled
+
+A goal travels from the website's database to the phone in a second or two. Polling remains,
+slower, as the safety net for every link in the chain (ADR-018).
+
+1. **Website → API.** After each successful sync task, and after an admin saves a match, a team
+   or a highlight, the website runs `pg_notify('club_site_sync', <task name>)` on its own
+   database (`src/custom_services/appSignal.ts` at the repository root; best effort, it never
+   fails the save). The API listens through the same SSH tunnel, on a connection of its own that
+   is read-only for the whole session (`club-site-signals.ts`). A signal marks matches or
+   highlights as changed in Redis and the scheduler reads them a second later, at most once
+   every ten seconds per topic however many signals arrive. Each (re)connection of the listener
+   counts as a signal, since anything may have changed while it was away. While signals arrive
+   the scheduler still reads every 2 minutes near a match, 15 minutes otherwise, and 30 minutes
+   for highlights; when none has been heard for 3 minutes near a match (25 otherwise) it goes
+   back to the old 30 seconds, 5 minutes and 15 minutes. That covers a website not yet rebuilt
+   with the signal, and a listener that cannot connect.
+2. **API → phone.** Whatever changes a match (the club-site import, the API-Football import, the
+   match console) reports it to `MatchChangesService`, which publishes the ids on Redis (§6.2).
+   `GET /api/v1/football/matches/:id/live` is a server-sent event stream: `changed` when the
+   match changed, `ping` every 25 seconds, and `end` at once for a match that is over (finished,
+   postponed or cancelled). It closes after two hours or when the API shuts down. Events carry no
+   match data: the app fetches the match page, which stays the one source of what it shows
+   (ADR-013).
+3. **The phone.** While a live match is on screen the app holds the stream and fetches the match
+   when told (`LiveMatchRefresh`). As the safety net it fetches every 2 minutes while the stream
+   is up and every 30 seconds while it is not, and opens a dropped stream again after 2, 5 and
+   15 seconds, then every 30, fetching the match once it is back. A stream silent for 70 seconds
+   is taken for dead. In the background the stream is closed, and the match is fetched the moment
+   the app is in front again.
+4. **Cheap fetches.** The match page is held for 30 seconds in each API instance
+   (`MatchPageCache`; requests that arrive together share one build, and the page is dropped
+   when the match changes), so a goal sent to thousands of phones builds the page once per
+   instance. Every JSON answer carries a weak ETag, Express's default, and the app asks again
+   with If-None-Match (`RevalidationStore`): a page that did not change costs a 304 of a few
+   hundred bytes rather than the page. Signed media URLs are stable for that reason (§6.3).
+
 ---
 
 ## 9. Website independence
@@ -446,7 +491,9 @@ website's own database, which already carries the Israeli Football Association's
 website. It reads through an SSH tunnel to the website's server, in read-only transactions, and
 imports into this platform's database; the apps still talk only to our API, and keep serving the
 last import if the website is unreachable. API-Football is off whenever `CLUB_SITE_DATABASE_URL`
-is set. Details in the 2026-12-13 revision of `EXISTING_WEBSITE_RELATIONSHIP.md`.
+is set. The website also tells the API when its data changed (ADR-018, §8.7); it writes nothing
+for the API and depends on it for nothing. Details in the 2026-12-13 revision of
+`EXISTING_WEBSITE_RELATIONSHIP.md`.
 
 ---
 
@@ -504,6 +551,7 @@ Detailed STRIDE analysis in `docs/SECURITY_THREAT_MODEL.md`. Architectural commi
 | ADR-015 | Drop Facebook Login                                                   | **Accepted 2026-07-26** | High privacy/review cost, low expected usage. Audit §12 Q9. Providers are guest, email/password, Google, Apple |
 | ADR-016 | Bundle ID `com.sakhninfc.app`                                         | **Accepted 2026-07-26** | Current `com.BneiSakhninApp` is non-standard; irreversible after first submission                              |
 | ADR-017 | Match data from the club website's database; API-Football retired     | **Accepted 2026-12-13** | One football source for website and app; read-only tunnel; IFA data licence still to confirm. §9               |
+| ADR-018 | Push live updates: website NOTIFY to API, SSE to app; poll as backup  | **Accepted 2026-12-13** | A goal reaches the phone in seconds, not a minute; fewer reads of the website, fewer requests. §8.7            |
 
 ---
 

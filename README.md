@@ -9,9 +9,10 @@ This repository holds both of the club's software projects:
 
 `mobile-app/` came from TarekZSh/Bnei-Sakhnin-App on 2026-12-13 with its full history. Its
 API takes match data from the website's database, read-only (ADR-017 in
-`mobile-app/docs/ARCHITECTURE.md`). Its checks run in the **Mobile app CI** and **Mobile app
-security** workflows, only when something under `mobile-app/` changes; the website deploy
-below never uploads anything from it.
+`mobile-app/docs/ARCHITECTURE.md`), and the website tells it when that data changed
+(`src/custom_services/appSignal.ts`, ADR-018). Its checks run in the **Mobile app CI** and
+**Mobile app security** workflows, only when something under `mobile-app/` changes; the
+website deploy below never uploads anything from it.
 
 ## The website
 
@@ -82,4 +83,9 @@ changes on a copy first.
 `JWT_REFRESH_TOKEN_EXPIRATION_TIME_DAYS`, `NEXT_PUBLIC_BASE_URL`, `NEXT_PUBLIC_SITE_URL`,
 `NEXT_PUBLIC_BASE_BACKEND_API`, `NEXT_PUBLIC_SOCKET_IO_URL`, `BAMBOO_API_IID`,
 `BAMBOO_STAGE`, `BAMBOO_TOURNAMENT_ID`, `FAV_TEAM_ID`, `SEASON_START_MONTH`,
-`MATCH_PHOTOS_DIR`, `LOG_LEVEL`.
+`MATCH_PHOTOS_DIR`, `LOG_LEVEL`, `CRON_SECRET`.
+
+`CRON_SECRET` guards the sync URLs `/api/cron/bamboo/{rounds,standings,stats}` and
+`/api/manual/bamboo/stats`: a caller must send `Authorization: Bearer <CRON_SECRET>`, and
+without the variable they answer 503. The site keeps itself up to date without them: the
+timer-based sync in `src/custom_services/bambooAutoSync.ts` does not use these URLs.

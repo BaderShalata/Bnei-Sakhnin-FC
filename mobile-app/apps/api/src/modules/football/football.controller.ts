@@ -1,4 +1,13 @@
-import { Controller, Get, Headers, Param, Query, Res } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Headers,
+  type MessageEvent,
+  Param,
+  Query,
+  Res,
+  Sse,
+} from '@nestjs/common';
 import {
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -8,6 +17,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type { Response } from 'express';
+import type { Observable } from 'rxjs';
 
 import { Public } from '@/shared/authz/authz.decorators';
 import { AppError } from '@/shared/errors/error-codes';
@@ -28,6 +38,8 @@ import { FootballService } from './football.service';
 import { SquadService } from './squad.service';
 import { StandingsService } from './standings.service';
 import { MatchDetailService } from './match-detail.service';
+import { MatchLiveService } from './live/match-live.service';
+import { MatchPageCache } from './live/match-page-cache';
 
 @ApiTags('football')
 @Controller({ path: 'football', version: '1' })
@@ -40,6 +52,8 @@ export class FootballController {
     private readonly crests: TeamCrestService,
     private readonly playerPhotos: PlayerPhotoService,
     private readonly clubPhotos: ClubSitePhotoService,
+    private readonly pages: MatchPageCache,
+    private readonly live: MatchLiveService,
   ) {}
 
   private locale(explicit: string | undefined, accept: string | undefined): string {
@@ -161,7 +175,28 @@ export class FootballController {
     @Query('locale') locale?: string,
     @Headers('accept-language') accept?: string,
   ): Promise<MatchDetailDto> {
-    return this.matchDetail.detail(id, this.locale(locale, accept));
+    const lang = this.locale(locale, accept);
+    // Shared for a few seconds, and dropped the moment the match changes: see MatchPageCache.
+    return this.pages.get(id, lang, () => this.matchDetail.detail(id, lang));
+  }
+
+  @Sse('matches/:id/live')
+  @Public()
+  @ApiOperation({
+    summary: 'Tells the app when a match changes, while it is on screen',
+    description:
+      'Server-sent events, carrying no match data. `changed`: the match page ' +
+      '(GET /football/matches/:id) has something new, so fetch it again. `ping`, every 25 ' +
+      'seconds: the connection is alive (proxies keep it open, and an app that stops hearing ' +
+      'it knows the connection died). `end`: the match is over and the stream closes. The ' +
+      'server also closes it after two hours or when it restarts; connect again if the match ' +
+      'is still on.',
+  })
+  @ApiProduces('text/event-stream')
+  @ApiOkResponse({ description: 'An event stream' })
+  @ApiNotFoundResponse({ description: 'No such match' })
+  matchLive(@Param('id') id: string): Promise<Observable<MessageEvent>> {
+    return this.live.events(id);
   }
 
   @Get('teams/:id/crest')

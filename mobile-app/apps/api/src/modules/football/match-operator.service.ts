@@ -9,6 +9,7 @@ import { ApiFootballClient } from './feed/api-football.client';
 import { FEED_REF_PREFIX } from './feed/feed.mapping';
 import { ClubSiteDatabase } from './club-site-feed/club-site-database';
 import { CLUB_SITE_REF_PREFIX } from './club-site-feed/club-site.mapping';
+import { MatchChangesService } from './live/match-changes.service';
 
 /** Event types that change the score, and by which side they count for. */
 const SCORING: Record<string, 'scoring-team' | 'other-team'> = {
@@ -28,7 +29,13 @@ export class MatchOperatorService {
     private readonly audit: AuditService,
     private readonly feed: ApiFootballClient,
     @Optional() private readonly clubSite?: ClubSiteDatabase,
+    @Optional() private readonly changes?: MatchChangesService,
   ) {}
+
+  /** Once an entry has committed: the apps watching the match hear of it at once. */
+  private async announce(matchId: string): Promise<void> {
+    await this.changes?.changed([matchId]);
+  }
 
   /**
    * Take a match over from the live data feed, if the feed has it: the club website's
@@ -166,7 +173,7 @@ export class MatchOperatorService {
     const match = await this.prisma.match.findUnique({ where: { id: matchId } });
     if (!match) throw AppError.notFound('Match');
 
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       await this.takeOverFromFeed(tx, matchId, actorUserId);
       await tx.match.update({
         where: { id: matchId },
@@ -198,6 +205,8 @@ export class MatchOperatorService {
 
       return { status, homeScore: scores.home, awayScore: scores.away };
     });
+    await this.announce(matchId);
+    return result;
   }
 
   async setMinute(matchId: string, minute: number | null, actorUserId: string): Promise<void> {
@@ -208,6 +217,7 @@ export class MatchOperatorService {
         data: { minute, version: { increment: 1 } },
       });
     });
+    await this.announce(matchId);
     this.logger.debug({ matchId, minute, actorUserId }, 'Match minute updated');
   }
 
@@ -244,7 +254,7 @@ export class MatchOperatorService {
 
     const eventId = uuidv7();
 
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       await this.takeOverFromFeed(tx, matchId, actorUserId);
       await tx.matchEvent.create({
         data: {
@@ -284,6 +294,8 @@ export class MatchOperatorService {
 
       return { eventId, homeScore: scores.home, awayScore: scores.away };
     });
+    await this.announce(matchId);
+    return result;
   }
 
   /**
@@ -307,7 +319,7 @@ export class MatchOperatorService {
     if (event.deletedAt) throw AppError.conflict('That event has already been retracted');
     if (!reason.trim()) throw AppError.validation('A reason is required to retract an event');
 
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       await this.takeOverFromFeed(tx, matchId, actorUserId);
       await tx.matchEvent.update({
         where: { id: eventId },
@@ -331,6 +343,8 @@ export class MatchOperatorService {
 
       return { homeScore: scores.home, awayScore: scores.away };
     });
+    await this.announce(matchId);
+    return result;
   }
 
   /** Operator view: includes retracted events, which the public timeline hides. */

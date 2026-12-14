@@ -1,5 +1,7 @@
 import {NextResponse} from "next/server";
 import prisma from "@/custom_utils/prisma";
+import {refuseUnlessCronCaller} from "@/custom_utils/cronAuth";
+import {signalAppBackend} from "@/custom_services/appSignal";
 import {seedMatchStatsFromBambooSmart} from "../../../../../../prisma/seeder/project/apiSeeds/statsSeeder.smart";
 import {
     BAMBOO_TOURNAMENT_ID,
@@ -13,6 +15,9 @@ const DEFAULT_SEASON_NAME: string = CURRENT_SEASON;
 const DEFAULT_STAGE: string = BAMBOO_STAGE || "RegularSeason";
 
 export async function GET(req: Request) {
+    const refused = refuseUnlessCronCaller(req);
+    if (refused) return refused;
+
     const {searchParams} = new URL(req.url);
 
     const tournamentId: number = Number(
@@ -35,6 +40,7 @@ export async function GET(req: Request) {
                 "all",
                 {gameId}
             );
+            await signalAppBackend("stats");
             return NextResponse.json({
                 ok: true,
                 mode: "single",
@@ -51,6 +57,7 @@ export async function GET(req: Request) {
             stage,
             "all"
         );
+        await signalAppBackend("stats");
         return NextResponse.json({
             ok: true,
             mode: "bulk",

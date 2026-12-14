@@ -1431,6 +1431,34 @@
         ]
       }
     },
+    "/football/matches/{id}/live": {
+      "get": {
+        "description": "Server-sent events, carrying no match data. `changed`: the match page (GET /football/matches/:id) has something new, so fetch it again. `ping`, every 25 seconds: the connection is alive (proxies keep it open, and an app that stops hearing it knows the connection died). `end`: the match is over and the stream closes. The server also closes it after two hours or when it restarts; connect again if the match is still on.",
+        "operationId": "FootballController_matchLive",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An event stream"
+          },
+          "404": {
+            "description": "No such match"
+          }
+        },
+        "summary": "Tells the app when a match changes, while it is on screen",
+        "tags": [
+          "football"
+        ]
+      }
+    },
     "/football/teams/{id}/crest": {
       "get": {
         "description": "The image behind a crestUrl of the form /api/v1/football/teams/{id}/crest?v=…. The backend downloads each provider logo once and keeps the club's copy, so no app ever loads a crest from the provider. With the current `v` the response may be cached for a year: `v` changes whenever the image does.",

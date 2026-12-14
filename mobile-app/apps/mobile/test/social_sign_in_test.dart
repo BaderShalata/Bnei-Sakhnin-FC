@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sakhnin_mobile/core/api/api_client.dart';
 import 'package:sakhnin_mobile/core/api/api_exception.dart';
+import 'package:sakhnin_mobile/core/api/server_events.dart';
 import 'package:sakhnin_mobile/core/storage/token_storage.dart';
 import 'package:sakhnin_mobile/features/auth/data/auth_controller.dart';
 import 'package:sakhnin_mobile/features/auth/data/auth_repository.dart';
@@ -104,6 +105,13 @@ class _FakeApi implements ApiClient {
     bool authenticated = true,
     Map<String, String>? headers,
   }) => _request<T>('DELETE', path, null, authenticated);
+
+  /// No live connection in these tests.
+  @override
+  Stream<ServerEvent> events(
+    String path, {
+    Duration idleTimeout = ApiClient.eventStreamIdleTimeout,
+  }) => const Stream.empty();
 }
 
 /// The API on a good day.

@@ -33,6 +33,16 @@ keeps serving the last import while the feed retries. Everything else in this do
 stands: content is authored in the admin CMS, nothing was copied from the website's code or
 design, and the importer constraints in §6 apply to the content importer as before.
 
+**Told when it changes.** The website's own code now sends a PostgreSQL notification on channel
+`club_site_sync` after each successful Bamboo sync task, and after an admin saves a match, a
+team or a highlight (`src/custom_services/appSignal.ts` and five call sites, at the repository
+root). The payload is the task's name, never data. The API listens on a read-only session
+through the same tunnel and reads the website's tables a second later, instead of waiting for
+its next poll; polling carries on, slower, as the safety net (ARCHITECTURE.md §8.7, ADR-018).
+The notification is best effort: if it fails, the website logs a warning and the save or sync
+succeeds as before. It takes effect once the website's server has been rebuilt with it (`next
+build` and a restart). Until then the API simply keeps polling at the old pace.
+
 **Still open.** The website's football data originates with the Israeli Football Association
 (`football.co.il`), delivered through the website's data provider. As §6 notes, that material is
 not the club's to relicense: the club should confirm that its arrangement covers showing the

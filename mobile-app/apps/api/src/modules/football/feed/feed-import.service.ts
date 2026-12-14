@@ -5,6 +5,7 @@ import { PrismaService } from '@/shared/database/prisma.service';
 import { uuidv7 } from '@/shared/database/uuid';
 import { isCrestSource, wantsHostedCrest } from '../crests/crest';
 import { TeamCrestService } from '../crests/team-crest.service';
+import { MatchChangesService } from '../live/match-changes.service';
 import { PlayerPhotoService } from '../player-photos/player-photo.service';
 import type { ApiFixture, ApiStandingsLeague, ApiTeamRef } from './api-football.types';
 import {
@@ -148,6 +149,8 @@ export class FeedImportService {
     @Optional() private readonly crests?: TeamCrestService,
     // Likewise: without it, lineups are stored with no photos.
     @Optional() private readonly playerPhotos?: PlayerPhotoService,
+    // And without it, apps see a change at their next poll.
+    @Optional() private readonly changes?: MatchChangesService,
   ) {}
 
   // -------------------------------------------------------------------------
@@ -165,6 +168,7 @@ export class FeedImportService {
     }
     const run = new ImportRun(this.prisma, options.clubTeamId, [...providerTeams.values()]);
     const summary: FixturesSummary = { created: 0, updated: 0, unchanged: 0, skipped: 0 };
+    const changed: string[] = [];
     let leagueSeasonId: string | null = null;
 
     for (const f of fixtures) {
@@ -174,8 +178,9 @@ export class FeedImportService {
         const seasonId = await run.season(competitionId, f.league.season);
         if (isLeague && f.league.season === options.season) leagueSeasonId = seasonId;
 
-        const outcome = await this.upsertFixture(run, f, seasonId);
+        const { outcome, matchId } = await this.upsertFixture(run, f, seasonId);
         summary[outcome] += 1;
+        if (matchId) changed.push(matchId);
       } catch (error) {
         // One malformed fixture must not cost the club the rest of its season.
         summary.skipped += 1;
@@ -187,6 +192,7 @@ export class FeedImportService {
     // it. Before the new fixture list is out, last season stays current and its table stays
     // on screen, which is what StandingsService expects during the summer.
     if (leagueSeasonId) await this.markCurrent(leagueSeasonId);
+    await this.changes?.changed(changed);
     await this.hostCrests(run);
 
     return summary;
@@ -196,10 +202,10 @@ export class FeedImportService {
     run: ImportRun,
     f: ApiFixture,
     seasonId: string,
-  ): Promise<'created' | 'updated' | 'unchanged' | 'skipped'> {
+  ): Promise<{ outcome: 'created' | 'updated' | 'unchanged' | 'skipped'; matchId?: string }> {
     const ref = feedRef(f.fixture.id);
     const kickoffAt = new Date(f.fixture.timestamp * 1000);
-    if (Number.isNaN(kickoffAt.getTime())) return 'skipped';
+    if (Number.isNaN(kickoffAt.getTime())) return { outcome: 'skipped' };
 
     let existing: FixtureRow | null = await this.prisma.match.findUnique({
       where: { externalRef: ref },
@@ -214,7 +220,7 @@ export class FeedImportService {
 
     const homeTeamId = await run.team(f.teams.home, existing?.homeTeamId);
     const awayTeamId = await run.team(f.teams.away, existing?.awayTeamId);
-    if (homeTeamId === awayTeamId) return 'skipped';
+    if (homeTeamId === awayTeamId) return { outcome: 'skipped' };
 
     const state = matchState(f);
     const venueName =
@@ -235,9 +241,10 @@ export class FeedImportService {
     };
 
     if (!existing) {
-      if (!state) return 'skipped';
-      await this.prisma.match.create({ data: { id: uuidv7(), ...data } });
-      return 'created';
+      if (!state) return { outcome: 'skipped' };
+      const id = uuidv7();
+      await this.prisma.match.create({ data: { id, ...data } });
+      return { outcome: 'created', matchId: id };
     }
 
     const changed = (Object.keys(data) as (keyof typeof data)[]).some((field) => {
@@ -247,13 +254,13 @@ export class FeedImportService {
         ? before.getTime() !== after.getTime()
         : before !== after;
     });
-    if (!changed) return 'unchanged';
+    if (!changed) return { outcome: 'unchanged' };
 
     await this.prisma.match.update({
       where: { id: existing.id },
       data: { ...data, version: { increment: 1 } },
     });
-    return 'updated';
+    return { outcome: 'updated', matchId: existing.id };
   }
 
   /**
@@ -557,6 +564,10 @@ export class FeedImportService {
       },
       { timeout: 15_000 },
     );
+
+    // Announced on every import that was not skipped: what the writes above changed is not
+    // tracked one by one, and an unchanged page costs the apps a 304.
+    if (!summary.skipped) await this.changes?.changed([matchId]);
 
     // The players' photos, once the lineup is stored and outside its transaction: a slow
     // image host costs a missing photo for a few minutes, never a late score.

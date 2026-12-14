@@ -10,6 +10,8 @@ import type { SquadService } from '../squad.service';
 import type { StandingsService } from '../standings.service';
 import type { PlayerPhotoService } from './player-photo.service';
 import { ClubSitePhotoService } from '../club-site/club-site-photo.service';
+import type { MatchLiveService } from '../live/match-live.service';
+import type { MatchPageCache } from '../live/match-page-cache';
 
 /**
  * The photo endpoint answers like the crest endpoint: with headers that let every phone keep
@@ -37,6 +39,8 @@ function controller(read: PlayerPhotoService['read']) {
     {} as TeamCrestService,
     { read } as PlayerPhotoService,
     {} as ClubSitePhotoService,
+    {} as MatchPageCache,
+    {} as MatchLiveService,
   );
 }
 

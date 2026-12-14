@@ -6,6 +6,7 @@ import prisma from "@/custom_utils/prisma";
 import {getTranslations} from "@/app/i18n/server_translation";
 import {adminMatchWords} from "@/custom_utils/adminMatches";
 import {listAdminMatches, saveAdminMatch, MatchEditError} from "@/custom_services/admin/matchManagement";
+import {signalAppBackend} from "@/custom_services/appSignal";
 import {revalidatePath} from "next/cache";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +27,7 @@ export const POST = withAll(async (request: NextRequest): Promise<ServerResponse
             revalidatePath(`/${lng}/home`); revalidatePath(`/${lng}/matches`);
             revalidatePath(`/${lng}/matches/${result.externalId}`); revalidatePath(`/${lng}/matches/${result.id}`);
         }
+        await signalAppBackend("admin-match");
         return new ServerResponse(successResponse({data: result}), 200);
     } catch (error) {
         if (!(error instanceof MatchEditError)) throw error;

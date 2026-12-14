@@ -10,6 +10,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sakhnin_mobile/core/api/api_client.dart';
 import 'package:sakhnin_mobile/core/api/api_exception.dart';
+import 'package:sakhnin_mobile/core/api/server_events.dart';
 import 'package:sakhnin_mobile/core/storage/token_storage.dart';
 import 'package:sakhnin_mobile/design_system/app_theme.dart';
 import 'package:sakhnin_mobile/design_system/brand.dart';
@@ -163,6 +164,13 @@ class _FakeApi implements ApiClient {
     bool authenticated = true,
     Map<String, String>? headers,
   }) => _answer<T>(path);
+
+  /// No live connection in these tests.
+  @override
+  Stream<ServerEvent> events(
+    String path, {
+    Duration idleTimeout = ApiClient.eventStreamIdleTimeout,
+  }) => const Stream.empty();
 }
 
 /// Stands in for Firebase. Optionally held open, to look at the busy state.

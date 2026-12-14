@@ -151,7 +151,7 @@ class _NewsFeedScreenState extends ConsumerState<NewsFeedScreen>
     }
   }
 
-  /// The next-match card alone, every half minute while its match is on, so the score on
+  /// The next-match card alone, while its match is on (LiveMatchRefresh), so the score on
   /// the home screen moves without the supporter pulling the whole feed. A failure keeps
   /// the card as it was.
   Future<void> _refreshNext() async {
