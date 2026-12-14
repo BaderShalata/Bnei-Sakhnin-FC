@@ -9,6 +9,7 @@ import { StorageService } from '../../media/storage.service';
 import { isCrestSource, sniffCrestType, wantsHostedCrest } from '../crests/crest';
 import { TeamCrestService } from '../crests/team-crest.service';
 import { FEED_REF_PREFIX, sharesSurname } from '../feed/feed.mapping';
+import { MatchChangesService } from '../live/match-changes.service';
 import { ClubSiteDatabase } from './club-site-database';
 import {
   CLUB_SITE_IMAGE_HOSTS,
@@ -181,6 +182,8 @@ export class ClubSiteImportService {
     // no thumbnails.
     @Optional() private readonly crests?: TeamCrestService,
     @Optional() private readonly storage?: StorageService,
+    // Optional for the same reason: without it, apps see a change at their next poll.
+    @Optional() private readonly changes?: MatchChangesService,
   ) {}
 
   // -------------------------------------------------------------------------
@@ -239,6 +242,8 @@ export class ClubSiteImportService {
       stats: 0,
     };
     const paired = new Map<number, Paired>();
+    /** Our matches this pass wrote to, for the apps watching them. */
+    const changed = new Set<string>();
     let leagueSeasonId: string | null = null;
 
     for (const m of site.matches) {
@@ -249,6 +254,7 @@ export class ClubSiteImportService {
         const { outcome, match } = await this.upsertMatch(run, m, competitionId, seasonId);
         summary[outcome] += 1;
         if (match) paired.set(m.ext, match);
+        if (match && (outcome === 'created' || outcome === 'updated')) changed.add(match.id);
       } catch (error) {
         // One malformed match must not cost the club the rest of its season.
         summary.skipped += 1;
@@ -281,7 +287,10 @@ export class ClubSiteImportService {
     );
     summary.lineups = details.lineups;
     summary.stats = details.stats;
+    for (const id of details.changed) changed.add(id);
 
+    // Before the crests, which may take a while to download: a goal is news now.
+    await this.changes?.changed(changed);
     await this.hostCrests(run);
     return summary;
   }
@@ -458,11 +467,11 @@ export class ClubSiteImportService {
     detail: readonly number[],
     lineupRows: readonly SiteLineupRows[],
     statRows: readonly SiteTeamStats[],
-  ): Promise<{ lineups: number; stats: number }> {
+  ): Promise<{ lineups: number; stats: number; changed: string[] }> {
     const lineupsBy = groupBy(lineupRows, (r) => r.matchExt);
     const statsBy = groupBy(statRows, (r) => r.matchExt);
     const clubTeamId = await run.clubTeamId();
-    const done = { lineups: 0, stats: 0 };
+    const done = { lineups: 0, stats: 0, changed: [] as string[] };
 
     for (const ext of detail) {
       const match = paired.get(ext);
@@ -500,6 +509,7 @@ export class ClubSiteImportService {
         );
         if (result.lineup) done.lineups += 1;
         done.stats += result.stats;
+        if (result.lineup || result.stats > 0) done.changed.push(match.id);
       } catch (error) {
         this.logger.warn({ err: error, matchId: match.id }, 'Club website lineups not stored');
       }

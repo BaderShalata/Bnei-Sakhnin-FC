@@ -1,4 +1,5 @@
 import prisma from "@/custom_utils/prisma";
+import {signalAppBackend} from "@/custom_services/appSignal";
 import {
     MatchStageType,
     MatchStatusType,
@@ -59,6 +60,8 @@ async function runWithLock(name: TaskName, fn: () => Promise<void>) {
     try {
         await fn();
         logger.rateLimit("info", `ok-${name}`, 5 * 60_000, `[auto-sync] ${name}: ok`);
+        // The mobile app's backend reads the same tables; this tells it to read them now.
+        await signalAppBackend(name);
     } catch (err) {
         logger.error(`[auto-sync] ${name} failed: ${(err as Error).message}`);
     } finally {

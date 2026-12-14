@@ -9,6 +9,8 @@ import { StandingsService } from '../standings.service';
 import type { MatchDetailService } from '../match-detail.service';
 import type { PlayerPhotoService } from '../player-photos/player-photo.service';
 import { ClubSitePhotoService } from '../club-site/club-site-photo.service';
+import type { MatchLiveService } from '../live/match-live.service';
+import type { MatchPageCache } from '../live/match-page-cache';
 import type { SquadService } from '../squad.service';
 import { hostedCrestPath } from './crest';
 import type { TeamCrestService } from './team-crest.service';
@@ -41,6 +43,8 @@ function controller(read: TeamCrestService['read']) {
     { read } as TeamCrestService,
     {} as PlayerPhotoService,
     {} as ClubSitePhotoService,
+    {} as MatchPageCache,
+    {} as MatchLiveService,
   );
 }
 

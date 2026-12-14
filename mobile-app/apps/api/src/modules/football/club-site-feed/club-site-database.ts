@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { createServer, type AddressInfo, type Server } from 'node:net';
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { Prisma, PrismaClient } from '@prisma/client';
+import { type ClientConfig, Client as PgClient } from 'pg';
 import { Client as SshClient } from 'ssh2';
 
 import { loadEnv } from '@/config/env';
@@ -21,7 +22,9 @@ import { loadEnv } from '@/config/env';
  * itself enforces.
  *
  * The connection uses this API's generated Prisma client for raw SQL only; the website's
- * tables are not in this API's schema, and nothing here needs them to be.
+ * tables are not in this API's schema, and nothing here needs them to be. One more connection,
+ * through the same tunnel, waits for the website's notifications (`listen`), which Prisma
+ * cannot do.
  */
 @Injectable()
 export class ClubSiteDatabase implements OnModuleDestroy {
@@ -29,6 +32,8 @@ export class ClubSiteDatabase implements OnModuleDestroy {
   private readonly env = loadEnv();
 
   private client: PrismaClient | undefined;
+  /** The database as the client reaches it: through the tunnel's local port when there is one. */
+  private reachedAt: URL | undefined;
   private tunnel: { ssh: SshClient; server: Server } | undefined;
   private opening: Promise<PrismaClient> | undefined;
 
@@ -56,6 +61,23 @@ export class ClubSiteDatabase implements OnModuleDestroy {
       if (isConnectionFailure(error) || !this.tunnelAlive()) await this.reset();
       throw error;
     }
+  }
+
+  /**
+   * Wait for the website's notifications on `channel`, through the same tunnel as the queries.
+   *
+   * `onLost` is called once, when the connection or the tunnel under it goes; the caller
+   * decides when to listen again. See openListener.
+   */
+  async listen(
+    channel: string,
+    onNotify: (payload: string) => void,
+    onLost: (error: Error) => void,
+  ): Promise<ClubSiteListener> {
+    await this.connect();
+    const url = this.reachedAt;
+    if (!url) throw new Error('Not connected to the club website');
+    return openListener(url, channel, onNotify, onLost);
   }
 
   async onModuleDestroy(): Promise<void> {
@@ -95,6 +117,7 @@ export class ClubSiteDatabase implements OnModuleDestroy {
       throw error;
     }
     this.client = client;
+    this.reachedAt = url;
     return client;
   }
 
@@ -193,6 +216,7 @@ export class ClubSiteDatabase implements OnModuleDestroy {
     const client = this.client;
     const tunnel = this.tunnel;
     this.client = undefined;
+    this.reachedAt = undefined;
     this.tunnel = undefined;
     await client?.$disconnect().catch(() => undefined);
     if (tunnel) {
@@ -200,6 +224,99 @@ export class ClubSiteDatabase implements OnModuleDestroy {
       tunnel.ssh.end();
     }
   }
+}
+
+/**
+ * How the listening connection connects: to the database in `url` (its other parameters are
+ * Prisma's, not PostgreSQL's), with a read-only session.
+ */
+export function listenerConfig(url: URL): ClientConfig {
+  return {
+    host: url.hostname,
+    port: Number(url.port || 5432),
+    user: decodeURIComponent(url.username),
+    password: decodeURIComponent(url.password),
+    database: decodeURIComponent(url.pathname.replace(/^\//, '')),
+    application_name: 'sakhnin-app-listener',
+    options: '-c default_transaction_read_only=on',
+    connectionTimeoutMillis: 20_000,
+    keepAlive: true,
+  };
+}
+
+/** An open LISTEN connection; see openListener. */
+export interface ClubSiteListener {
+  close(): Promise<void>;
+}
+
+/** How often a listening connection is checked, and how long the check may take. */
+const LISTENER_CHECK_MS = 60_000;
+const LISTENER_CHECK_TIMEOUT_MS = 10_000;
+
+/**
+ * A connection to `url` that LISTENs on `channel` and does nothing else.
+ *
+ * Read-only like every query this API sends the website: the session starts with
+ * default_transaction_read_only on, and LISTEN needs no more. It is checked every minute,
+ * since a connection through a tunnel can die without a word; `onLost` is called once, when it
+ * closes, fails or stops answering, and never after `close()`. Exported for the tests, which
+ * listen on their own database.
+ */
+export async function openListener(
+  url: URL,
+  channel: string,
+  onNotify: (payload: string) => void,
+  onLost: (error: Error) => void,
+): Promise<ClubSiteListener> {
+  const client = new PgClient(listenerConfig(url));
+  let ready = false;
+  let closed = false;
+  const timers: { check?: NodeJS.Timeout } = {};
+
+  const stop = async (): Promise<void> => {
+    closed = true;
+    clearInterval(timers.check);
+    client.removeAllListeners('notification');
+    await client.end().catch(() => undefined);
+  };
+  const lost = (error: Error): void => {
+    // Before LISTEN succeeds, failures reach the caller as the rejected promise instead.
+    if (!ready || closed) return;
+    void stop();
+    onLost(error);
+  };
+
+  client.on('error', lost);
+  client.on('end', () => lost(new Error('The listening connection closed')));
+  client.on('notification', (message) => {
+    if (!closed && message.channel === channel) onNotify(message.payload ?? '');
+  });
+
+  try {
+    await client.connect();
+    await client.query(`LISTEN ${client.escapeIdentifier(channel)}`);
+  } catch (error) {
+    await stop();
+    throw error;
+  }
+  ready = true;
+
+  timers.check = setInterval(() => {
+    const timeout = setTimeout(
+      () => lost(new Error('The listening connection stopped answering')),
+      LISTENER_CHECK_TIMEOUT_MS,
+    );
+    client.query('SELECT 1').then(
+      () => clearTimeout(timeout),
+      (error: unknown) => {
+        clearTimeout(timeout);
+        lost(error instanceof Error ? error : new Error(String(error)));
+      },
+    );
+  }, LISTENER_CHECK_MS);
+  timers.check.unref();
+
+  return { close: stop };
 }
 
 /** Errors that mean the connection, not the query, is broken. */

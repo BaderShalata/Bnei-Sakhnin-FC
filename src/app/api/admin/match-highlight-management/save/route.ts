@@ -16,6 +16,7 @@ import {
     fullValidationSchema
 } from "@/custom_validations/admin/matchHighlightManagement/saveMatchHighlightValidation.server";
 import {highlightToListInTableRow} from "@/custom_services/admin/matchHighlightManagement/formatTableData";
+import {signalAppBackend} from "@/custom_services/appSignal";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -93,6 +94,7 @@ const requestHandlerFun = withErrorHandling(
 
             postId: sanitizedData.postId ?? null,
         });
+        if (saved) await signalAppBackend("highlights");
 
         const row: MatchHighlightListInTableModel | null = saved ? await highlightToListInTableRow({
             entity: saved,

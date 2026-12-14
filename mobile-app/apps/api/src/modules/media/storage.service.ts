@@ -57,6 +57,9 @@ export function isGenuinelyAbsent(error: unknown): boolean {
   );
 }
 
+/** Download links are signed per window this long; see StorageService.signedDownloadUrl. */
+export const SIGNING_WINDOW_SECONDS = 15 * 60;
+
 @Injectable()
 export class StorageService implements OnModuleInit {
   private readonly logger = new Logger(StorageService.name);
@@ -109,12 +112,28 @@ export class StorageService implements OnModuleInit {
     );
   }
 
-  /** Presigned GET, for serving media without making the bucket public. */
-  async signedDownloadUrl(key: string, expiresInSeconds = 3600): Promise<string> {
+  /**
+   * Presigned GET, for serving media without making the bucket public.
+   *
+   * The same object gets the same link for a quarter of an hour: the link is signed as of the
+   * start of the current SIGNING_WINDOW_SECONDS and lasts that much longer, so it is still good
+   * for at least `expiresInSeconds` after it is handed out. A page whose content did not change
+   * is then the same bytes, which its ETag answers with 304 Not Modified, and an app's image
+   * cache, keyed by the link, finds the picture it already has instead of downloading it again.
+   */
+  async signedDownloadUrl(
+    key: string,
+    expiresInSeconds = 3600,
+    now: number = Date.now(),
+  ): Promise<string> {
+    const windowMs = SIGNING_WINDOW_SECONDS * 1000;
     return getSignedUrl(
       this.client,
       new GetObjectCommand({ Bucket: this.env.S3_BUCKET, Key: key }),
-      { expiresIn: expiresInSeconds },
+      {
+        expiresIn: expiresInSeconds + SIGNING_WINDOW_SECONDS,
+        signingDate: new Date(Math.floor(now / windowMs) * windowMs),
+      },
     );
   }
 

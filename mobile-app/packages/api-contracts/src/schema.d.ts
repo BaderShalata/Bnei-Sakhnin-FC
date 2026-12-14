@@ -617,6 +617,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/football/matches/{id}/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tells the app when a match changes, while it is on screen
+         * @description Server-sent events, carrying no match data. `changed`: the match page (GET /football/matches/:id) has something new, so fetch it again. `ping`, every 25 seconds: the connection is alive (proxies keep it open, and an app that stops hearing it knows the connection died). `end`: the match is over and the stream closes. The server also closes it after two hours or when it restarts; connect again if the match is still on.
+         */
+        get: operations["FootballController_matchLive"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/football/teams/{id}/crest": {
         parameters: {
             query?: never;
@@ -4885,6 +4905,33 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MatchDetailDto"];
                 };
+            };
+        };
+    };
+    FootballController_matchLive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description An event stream */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such match */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

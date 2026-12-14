@@ -3,6 +3,7 @@ import {withAll} from "@/custom_utils/apiUtils";
 import {ServerResponse,successResponse,errorResponse} from "@nextjs-shared/shared";
 import Permissions from "@/config/permissions";
 import {fetchSakhninVideos,existingVideoIds,importVideos,PLAYLIST_URL} from "@/custom_services/admin/matchHighlightManagement/youtubeImport";
+import {signalAppBackend} from "@/custom_services/appSignal";
 export const dynamic="force-dynamic";
 export const runtime="nodejs";
 const config={apiUrl:"/api/admin/match-highlight-management/youtube-import",requiresAuth:true,requiredPermission:[Permissions.CREATE_MATCH_HIGHLIGHT.key]};
@@ -15,5 +16,6 @@ export const POST=withAll(async(request:NextRequest)=>{
  let result;try{result=await fetchSakhninVideos();}catch{return new ServerResponse(errorResponse({message:"تعذّر التحقق من قائمة يوتيوب. حاول مجددًا."}),502);}
  const ids=new Set<string>(body.videoIds),videos=result.videos.filter(v=>ids.has(v.videoId));
  if(videos.length!==ids.size)return new ServerResponse(errorResponse({message:"تغيّرت القائمة؛ أعد الجلب قبل الإضافة."}),400);
- return new ServerResponse(successResponse({data:await importVideos(videos)}),200);
+ const imported=await importVideos(videos);await signalAppBackend("highlights");
+ return new ServerResponse(successResponse({data:imported}),200);
 },config);

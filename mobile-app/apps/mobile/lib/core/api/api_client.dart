@@ -1,11 +1,15 @@
 // ignore_for_file: prefer_initializing_formals
 
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
 
 import '../storage/token_storage.dart';
 import 'api_exception.dart';
+import 'revalidation_store.dart';
+import 'server_events.dart';
 
 /// Did this transport failure mean the supporter has no usable connection?
 ///
@@ -55,6 +59,10 @@ bool isTransportOffline(DioException e) {
 /// 2. **Offline is a first-class outcome**, not an unhandled exception. A connection
 ///    failure becomes ApiErrorCode.offline so the UI can show the offline state rather
 ///    than an error dialog that blames the user.
+///
+/// 3. **An unchanged answer costs no body.** A GET the API answered with an ETag is asked
+///    for again with If-None-Match, and a 304 Not Modified returns the answer already held
+///    (RevalidationStore).
 class ApiClient {
   ApiClient({required String baseUrl, required TokenStorage storage, Dio? dio})
     : _storage = storage,
@@ -70,6 +78,11 @@ class ApiClient {
 
   final Dio _dio;
   final TokenStorage _storage;
+  final RevalidationStore _revalidation = RevalidationStore();
+
+  /// How long a live connection may stay silent before it is taken for dead. The API sends
+  /// a heartbeat every 25 seconds.
+  static const eventStreamIdleTimeout = Duration(seconds: 70);
 
   /// Guards concurrent refreshes. See the note above on family revocation.
   Future<bool>? _refreshInFlight;
@@ -141,6 +154,69 @@ class ApiClient {
     headers: headers,
   );
 
+  /// The server-sent events at [path], as they arrive.
+  ///
+  /// First a [ServerEvent.open] once the stream is open, then each event the server sends.
+  /// The stream ends when the server closes it, and fails as any request does, with an
+  /// [ApiException]: offline, too, after [idleTimeout] without a byte, which is how a dead
+  /// connection looks from the phone. Cancelling the subscription closes the connection.
+  Stream<ServerEvent> events(
+    String path, {
+    Duration idleTimeout = eventStreamIdleTimeout,
+  }) async* {
+    final cancel = CancelToken();
+    try {
+      final Response<ResponseBody> response;
+      try {
+        response = await _dio.get<ResponseBody>(
+          path,
+          options: Options(
+            responseType: ResponseType.stream,
+            headers: {'Accept': 'text/event-stream'},
+            // Dio applies this to the wait for the headers and then to every gap between
+            // two chunks, which on an event stream is the silence between heartbeats: the
+            // usual twenty seconds would drop a healthy connection in every quiet spell.
+            receiveTimeout: idleTimeout,
+          ),
+          cancelToken: cancel,
+        );
+      } on DioException catch (e) {
+        throw _transportFailure(e);
+      }
+
+      final status = response.statusCode ?? 500;
+      final stream = response.data?.stream;
+      if (status >= 400 || stream == null) {
+        throw ApiException(
+          status == 404 ? ApiErrorCode.notFound : ApiErrorCode.internal,
+          'The live connection was refused.',
+        );
+      }
+
+      yield const ServerEvent(ServerEvent.open, '');
+      yield* stream
+          .cast<List<int>>()
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())
+          .transform(const ServerEventParser())
+          .handleError(
+            (Object e) => throw _transportFailure(e as DioException),
+            test: (e) => e is DioException,
+          );
+    } finally {
+      cancel.cancel();
+    }
+  }
+
+  /// A request that never got an answer, as the app's own failure: offline when the
+  /// connection was the problem (see [isTransportOffline]).
+  static ApiException _transportFailure(DioException e) => isTransportOffline(e)
+      ? const ApiException(
+          ApiErrorCode.offline,
+          'No connection. Check your network and try again.',
+        )
+      : const ApiException(ApiErrorCode.internal, 'Something went wrong.');
+
   Future<T> _send<T>(
     String method,
     String path, {
@@ -150,6 +226,8 @@ class ApiClient {
     Map<String, String>? headers,
   }) async {
     Response<dynamic> response;
+    // A GET answered before with an ETag asks whether it changed.
+    final known = method == 'GET' ? _revalidation.lookup(path) : null;
 
     try {
       response = await _dio.request<dynamic>(
@@ -157,20 +235,21 @@ class ApiClient {
         data: body,
         options: Options(
           method: method,
-          headers: {if (authenticated) ...await _authHeader(), ...?headers},
+          headers: {
+            if (authenticated) ...await _authHeader(),
+            if (known != null) 'If-None-Match': known.etag,
+            ...?headers,
+          },
         ),
       );
     } on DioException catch (e) {
-      if (isTransportOffline(e)) {
-        throw const ApiException(
-          ApiErrorCode.offline,
-          'No connection. Check your network and try again.',
-        );
-      }
-      throw const ApiException(ApiErrorCode.internal, 'Something went wrong.');
+      throw _transportFailure(e);
     }
 
     final status = response.statusCode ?? 500;
+
+    // Not modified: the answer already held is still the answer.
+    if (status == 304 && known != null) return known.data as T;
 
     if (status == 401 && authenticated && !isRetry) {
       final refreshed = await _refreshOnce();
@@ -205,6 +284,13 @@ class ApiClient {
       );
     }
 
+    if (method == 'GET') {
+      _revalidation.remember(
+        path,
+        response.headers.value('etag'),
+        response.data,
+      );
+    }
     return response.data as T;
   }
 

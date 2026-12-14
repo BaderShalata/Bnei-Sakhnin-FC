@@ -21,6 +21,10 @@ import { ClubSiteDatabase } from './club-site-feed/club-site-database';
 import { ClubSiteSource } from './club-site-feed/club-site.source';
 import { ClubSiteImportService } from './club-site-feed/club-site-import.service';
 import { ClubSiteFeedScheduler } from './club-site-feed/club-site-feed.scheduler';
+import { ClubSiteSignals } from './club-site-feed/club-site-signals';
+import { MatchChangesService } from './live/match-changes.service';
+import { MatchLiveService } from './live/match-live.service';
+import { MatchPageCache } from './live/match-page-cache';
 
 @Module({
   controllers: [
@@ -37,6 +41,11 @@ import { ClubSiteFeedScheduler } from './club-site-feed/club-site-feed.scheduler
     MatchOperatorService,
     AdminSquadService,
     FollowsService,
+    // Live matches: every writer announces a change, which reaches the apps watching on their
+    // live connection and drops the cached match page. See MatchChangesService.
+    MatchPageCache,
+    MatchChangesService,
+    MatchLiveService,
     // Match data from the club website's database: fixtures, results, live scores, lineups,
     // statistics, the table and highlights. See ClubSiteFeedScheduler. When it is configured,
     // the API-Football feed below stays off.
@@ -44,6 +53,7 @@ import { ClubSiteFeedScheduler } from './club-site-feed/club-site-feed.scheduler
     ClubSiteSource,
     ClubSiteImportService,
     ClubSiteFeedScheduler,
+    ClubSiteSignals,
     // The live data feed: the only code that calls API-Football. See FootballFeedScheduler.
     ApiFootballClient,
     FeedImportService,

@@ -70,7 +70,7 @@ class _MatchDetailScreenState extends ConsumerState<MatchDetailScreen>
   /// match stays on screen under the indicator while it is fetched again — which, during a
   /// live match, is exactly why a supporter pulls.
   ///
-  /// [quiet] is the refresh nobody asked for, every half minute while the match is on. If
+  /// [quiet] is the refresh nobody asked for, while the match is on (LiveMatchRefresh). If
   /// it fails the match stays on screen as it was: a dropped connection for one request in
   /// the stands must not replace the score with an error page.
   Future<void> _load({bool refreshing = false, bool quiet = false}) async {
