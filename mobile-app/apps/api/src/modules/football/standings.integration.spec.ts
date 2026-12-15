@@ -50,14 +50,18 @@ describe('league table against the results (integration)', () => {
 
   it('the form guide agrees with the matches that exist', async () => {
     // The check that matters. Form is stored newest-first; finished matches are ordered
-    // the same way. Only as far as both go: the table summarises a season, and this
-    // database holds a handful of matches from it, so the older entries have nothing to
-    // be compared against. Where a result *does* exist, the letter must match it.
+    // the same way, and the two are compared entry by entry, as far as both go. That holds
+    // only for a team whose latest matches are all here. The database holds the club's
+    // matches and no others (both importers fetch the club's fixtures alone), so another
+    // team's newest stored match is its last meeting with the club, not its last match.
+    // Compared, then: the club's rows, and any other team's whose whole season is stored.
+    // Other teams' form is the unit tests' to check (recentFormFor, club-site.mapping.spec).
     const rows = await prisma.standingRow.findMany({
-      include: { team: { select: { id: true, slug: true } } },
+      include: { team: { select: { id: true, slug: true, isClub: true } } },
     });
 
     const disagreements: string[] = [];
+    let compared = 0;
 
     for (const row of rows) {
       const matches = await prisma.match.findMany({
@@ -80,6 +84,8 @@ describe('league table against the results (integration)', () => {
         },
       });
 
+      if (!row.team.isClub && matches.length < row.played) continue;
+
       const actual = matches.map((m) => {
         const home = m.homeTeamId === row.team.id;
         const ours = (home ? m.homeScore : m.awayScore) ?? 0;
@@ -88,6 +94,7 @@ describe('league table against the results (integration)', () => {
       });
 
       const comparable = Math.min(actual.length, row.recentForm.length);
+      if (comparable > 0) compared += 1;
       for (let i = 0; i < comparable; i += 1) {
         if (actual[i] !== row.recentForm[i]) {
           disagreements.push(
@@ -98,6 +105,8 @@ describe('league table against the results (integration)', () => {
       }
     }
 
+    // A check that skipped every row would pass against any table.
+    expect(compared).toBeGreaterThan(0);
     expect(disagreements).toEqual([]);
   });
 

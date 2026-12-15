@@ -1,4 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, type ApiPropertyOptions } from '@nestjs/swagger';
+import { PlayerDetailedPosition } from '@prisma/client';
 
 /**
  * Response models for the public football endpoints the admin consumes (fixtures and
@@ -48,6 +49,14 @@ export class MatchViewDto {
   @ApiProperty({ nullable: true, type: String })
   competition!: string | null;
 
+  @ApiProperty({
+    description:
+      "The competition's stable key (israeli-premier-league, state-cup, toto-cup), the same " +
+      'in every language, so a client can show the badge the club website shows for it.',
+    example: 'israeli-premier-league',
+  })
+  competitionSlug!: string;
+
   @ApiProperty({ type: MatchTeamDto })
   homeTeam!: MatchTeamDto;
 
@@ -62,6 +71,25 @@ export class PhotoDto {
   altText!: string | null;
 }
 
+/** Shared by the squad's players and the players a supporter follows. */
+export const DETAILED_POSITION_PROPERTY: ApiPropertyOptions = {
+  nullable: true,
+  type: String,
+  enum: Object.values(PlayerDetailedPosition),
+  example: 'CB',
+  description:
+    "The club website's detailed position for the player, which its Players page writes on " +
+    "the player's card: one of the website's sixteen codes (GK, RB, RWB, CB, LB, LWB, DM, CM, " +
+    'AM, RM, LM, RW, LW, SS, ST, CF). Null when the website has none, or for a player entered ' +
+    'in our admin: show the group (`position`) then, as the website does.',
+};
+
+/** Shared by the squad's players and the players a supporter follows. */
+export const KIT_PHOTO_DESCRIPTION =
+  "True when photo is the club's studio photo in the club's kit, from the club website: " +
+  'half-body on a transparent ground, to be drawn zoomed on the head and chest, as a ' +
+  "lineup entry's kitPhoto. False for any other photo, and when there is none.";
+
 export class PlayerViewDto {
   @ApiProperty() id!: string;
   @ApiProperty() slug!: string;
@@ -70,14 +98,33 @@ export class PlayerViewDto {
   squadNumber!: number | null;
 
   @ApiProperty() position!: string;
+
+  @ApiProperty(DETAILED_POSITION_PROPERTY)
+  detailedPosition!: string | null;
+
   @ApiProperty() fullName!: string;
   @ApiProperty() shortName!: string;
 
   @ApiProperty({ nullable: true, type: PhotoDto })
   photo!: PhotoDto | null;
 
+  @ApiProperty({ description: KIT_PHOTO_DESCRIPTION })
+  kitPhoto!: boolean;
+
   @ApiProperty({ nullable: true, type: String })
   nationality!: string | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    example: 'رومانيا',
+    description:
+      'The country of `nationality` by name, as the club website writes it: in the language ' +
+      'asked for, else in English, else in Arabic, else in Hebrew, as the website falls back ' +
+      '(it has no Hebrew name for most countries, and shows the English one). Null when the ' +
+      'club website has no name for the country, as for a code entered in our admin.',
+  })
+  nationalityName!: string | null;
 
   @ApiProperty({ nullable: true, type: String })
   dateOfBirth!: string | null;
@@ -149,6 +196,15 @@ export class StandingRowDto {
 export class StandingsTableDto {
   @ApiProperty({ nullable: true, type: String })
   competition!: string | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    description:
+      "The competition's stable key, as on a match (MatchViewDto.competitionSlug). Null with " +
+      'no season to show.',
+  })
+  competitionSlug!: string | null;
 
   @ApiProperty({ nullable: true, type: String })
   season!: string | null;

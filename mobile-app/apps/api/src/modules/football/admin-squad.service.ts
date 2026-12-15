@@ -139,7 +139,9 @@ export class AdminSquadService {
    *
    * Two number 9s on a team sheet is not a cosmetic problem: the shirt number is how
    * supporters identify a player, and a duplicate makes the squad list and every match
-   * lineup ambiguous.
+   * lineup ambiguous. Checked when a number is given, not when an active player keeps theirs:
+   * the club website's squad can share one (club-site-import.service.ts), and the website is
+   * where that is corrected.
    */
   private async assertNumberFree(
     squadNumber: number | undefined,
@@ -239,7 +241,13 @@ export class AdminSquadService {
       );
     }
 
-    await this.assertNumberFree(input.squadNumber, id);
+    // Only a number being given, or a player coming back into the squad with theirs: the squad
+    // read from the club website keeps a shirt two of its players share there (16), and an
+    // editor must still be able to save either of them.
+    const returning = (input.isActive ?? true) && !current.isActive;
+    if ((input.squadNumber ?? null) !== current.squadNumber || returning) {
+      await this.assertNumberFree(input.squadNumber, id);
+    }
     const photoAssetId = await this.resolvePhoto(input.photoAssetId);
 
     await this.prisma.$transaction(async (tx) => {

@@ -26,6 +26,7 @@ async function createVideo(data: {
   status: 'draft' | 'published';
   publishedAt: Date | null;
   sourceUrl?: string;
+  durationSeconds?: number | null;
 }): Promise<string> {
   const id = randomUUID();
   created.push(id);
@@ -35,7 +36,7 @@ async function createVideo(data: {
       status: data.status,
       publishedAt: data.publishedAt,
       sourceUrl: data.sourceUrl ?? `https://integration.example.test/${id}.mp4`,
-      durationSeconds: 30,
+      durationSeconds: data.durationSeconds === undefined ? 30 : data.durationSeconds,
       translations: { create: [{ locale: 'ar', title: 'فيديو اختبار التكامل' }] },
     },
   });
@@ -55,7 +56,8 @@ describe('videos (integration)', () => {
     for (const video of page.items) {
       expect(video.title).not.toBe('');
       expect(video.sourceUrl.startsWith('https://')).toBe(true);
-      expect(video.durationSeconds).toBeGreaterThan(0);
+      // A website highlight may have no length; one that is given is positive.
+      if (video.durationSeconds !== null) expect(video.durationSeconds).toBeGreaterThan(0);
     }
     const dates = page.items.map((v) => Date.parse(v.publishedAt));
     expect(dates).toEqual([...dates].sort((a, b) => b - a));
@@ -126,6 +128,20 @@ describe('videos (integration)', () => {
     await expect(createVideo({ status: 'published', publishedAt: null })).rejects.toThrow(
       /ck_videos_published_at/,
     );
+  });
+
+  it('keeps a video without a length, and still refuses a length of zero', async () => {
+    // A website highlight often has no length (20261214120000_videos_optional_duration).
+    const id = await createVideo({
+      status: 'published',
+      publishedAt: new Date(Date.now() - 60_000),
+      durationSeconds: null,
+    });
+    expect(await videos.byId(id, 'ar')).toMatchObject({ id, durationSeconds: null });
+
+    await expect(
+      createVideo({ status: 'published', publishedAt: new Date(), durationSeconds: 0 }),
+    ).rejects.toThrow(/ck_videos_duration/);
   });
 
   it('a malformed id fails as P2023, which the error filter answers with a 400', async () => {

@@ -572,6 +572,10 @@ model Article {
   /// overwrite each other — the second save fails and the editor is told why.
   version Int @default(1)
 
+  /// `club-site:post:<id>` for a story read from the club website; null for one the club's
+  /// editors wrote here. See modules/football/club-site-feed.
+  externalRef String? @unique @map("external_ref") @db.VarChar(80)
+
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
@@ -634,8 +638,10 @@ model Video {
   /// A published video with a future date stays hidden until then, as an article does.
   publishedAt DateTime?   @map("published_at") @db.Timestamptz(3)
 
-  /// An MP4 file or an HLS playlist. HTTPS only, enforced by a CHECK: the app plays it
-  /// natively, and Android refuses cleartext media in a release build.
+  /// An MP4 file or an HLS playlist, which the app plays natively, or — for a highlight read
+  /// from the club website — a YouTube link, which the app plays in YouTube's embedded
+  /// player. HTTPS only, enforced by a CHECK: Android refuses cleartext media in a release
+  /// build.
   sourceUrl String @map("source_url") @db.VarChar(2048)
 
   /// References a media asset, like an article's cover, rather than storing a URL. Null
@@ -643,7 +649,9 @@ model Video {
   thumbnailImageId String? @map("thumbnail_image_id") @db.Uuid
 
   /// Shown on the card before anything has loaded, so it is stored rather than probed.
-  durationSeconds Int @map("duration_seconds")
+  /// Null for a website highlight whose length the website does not record; the card then
+  /// shows none. Positive when given, enforced by a CHECK.
+  durationSeconds Int? @map("duration_seconds")
 
   isFeatured Boolean @default(false) @map("is_featured")
 
@@ -841,6 +849,28 @@ enum PlayerPosition {
   forward
 }
 
+/// The club website's detailed positions (its own PlayerPosition), which its Players page
+/// labels a player's card with: Centre Back, Right Back, Striker and so on. Each falls in one
+/// of the four groups above, as club-site-feed/club-site.mapping.ts places them.
+enum PlayerDetailedPosition {
+  GK
+  RB
+  RWB
+  CB
+  LB
+  LWB
+  DM
+  CM
+  AM
+  RM
+  LM
+  RW
+  LW
+  SS
+  ST
+  CF
+}
+
 enum StaffRole {
   head_coach
   assistant_coach
@@ -856,16 +886,21 @@ model Player {
   slug   String @unique @db.VarChar(80)
   teamId String @map("team_id") @db.Uuid
 
-  squadNumber Int?           @map("squad_number")
-  position    PlayerPosition
-  photoUrl    String?        @map("photo_url")
+  squadNumber      Int?                    @map("squad_number")
+  position         PlayerPosition
+  /// The club website's detailed position, for a player the squad is read from the website
+  /// for: what its Players page writes on the player's card. Null where the website has none,
+  /// and for a player entered here.
+  detailedPosition PlayerDetailedPosition? @map("detailed_position")
+  photoUrl         String?                 @map("photo_url")
 
   dateOfBirth  DateTime? @map("date_of_birth") @db.Date
   /// Reuses the media pipeline, so a player photo is verified and alt-texted like any
   /// other image rather than being a URL somebody pasted.
   photoAssetId String?   @map("photo_asset_id") @db.Uuid
   /// ISO 3166-1 alpha-2. Stored as a code rather than a name so the display name can be
-  /// translated without a migration, and so flags can be resolved consistently.
+  /// translated without a migration, and so flags can be resolved consistently. The name in
+  /// each language is the club website's, in `countries` (Country).
   nationality  String?   @db.VarChar(2)
   heightCm     Int?      @map("height_cm")
 
@@ -884,8 +919,21 @@ model Player {
   /// the first time the player appears in a lineup with a matching shirt number and surname.
   externalRef String? @unique @map("external_ref") @db.VarChar(60)
 
+  /// The club website's id for the player, for a player on the website's Players page: the
+  /// squad is read from there (modules/football/club-site-feed), so the app lists the same
+  /// first team as the website. Set when the website's player is first stored, or when they
+  /// are matched by name to a player already here; never by shirt number alone, which the
+  /// website and older rows disagree on. A player the website does not list is made
+  /// inactive, never deleted: supporters follow them and polls name them. That includes a
+  /// player the club's staff entered here, whose id is null, while the squad is read from the
+  /// website. Kept apart from `externalRef`, which stays the live data feed's id: a player can
+  /// have both.
+  clubSiteId String? @unique @map("club_site_id") @db.Uuid
+
   /// Optimistic locking, same as articles: two staff editing the same player must not
-  /// silently overwrite each other.
+  /// silently overwrite each other. The website's squad import bumps it too when it changes
+  /// a player, so an editor who opened the player before is told rather than saving over it,
+  /// and writes only over the version it read, so a save made while it reads is not lost.
   version Int @default(1)
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -919,6 +967,21 @@ model PlayerTranslation {
   @@id([playerId, locale])
   @@index([searchVector], type: Gin)
   @@map("player_translations")
+}
+
+/// A country's name in each language, as the club website writes it (its Country rows), so a
+/// player's nationality can be shown by name while `players.nationality` keeps the ISO code.
+/// Copied by the website's squad import (club-site-feed) for each country its players play
+/// for; never written by staff. A language the website has no name in is null.
+model Country {
+  /// ISO 3166-1 alpha-2, as `players.nationality`.
+  code      String   @id @db.VarChar(2)
+  nameAr    String?  @map("name_ar") @db.VarChar(100)
+  nameHe    String?  @map("name_he") @db.VarChar(100)
+  nameEn    String?  @map("name_en") @db.VarChar(100)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("countries")
 }
 
 model StaffMember {

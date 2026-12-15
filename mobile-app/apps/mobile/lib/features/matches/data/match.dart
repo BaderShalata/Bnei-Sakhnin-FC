@@ -57,6 +57,7 @@ class MatchView {
     this.venueName,
     this.round,
     this.competition,
+    this.competitionSlug,
   });
 
   final String id;
@@ -72,6 +73,10 @@ class MatchView {
   final String? venueName;
   final String? round;
   final String? competition;
+
+  /// The competition's key, the same in every language (`israeli-premier-league`), which
+  /// picks the badge the club website shows for it. Null from an API older than the field.
+  final String? competitionSlug;
   final MatchTeam homeTeam;
   final MatchTeam awayTeam;
 
@@ -97,6 +102,7 @@ class MatchView {
     venueName: j['venueName'] as String?,
     round: j['round'] as String?,
     competition: j['competition'] as String?,
+    competitionSlug: j['competitionSlug'] as String?,
     homeTeam: MatchTeam.fromJson(j['homeTeam'] as Map<String, dynamic>),
     awayTeam: MatchTeam.fromJson(j['awayTeam'] as Map<String, dynamic>),
   );

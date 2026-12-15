@@ -31,6 +31,11 @@ abstract final class BrandAsset {
   static const fansStand = 'assets/brand/fans_stand.jpg';
   static const fansCrowd = 'assets/brand/fans_crowd.jpg';
   static const stadium = 'assets/brand/stadium.jpg';
+
+  /// The club website's About photograph — the stand under its flags and flares — byte for
+  /// byte the website's own `public/assets/images/about/hero.jpg`, so the About page in the
+  /// app opens on the same picture, with or without a connection.
+  static const aboutHero = 'assets/brand/about_hero.jpg';
 }
 
 /// A bundled club photograph filling its parent, under a scrim.

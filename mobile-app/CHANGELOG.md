@@ -9,6 +9,167 @@ This project will adopt [Semantic Versioning](https://semver.org/) from the firs
 
 ## [Unreleased]
 
+### The website's squad, exactly, and a safer connection to the website (2026-12-16)
+
+- **The squad is exactly the website's.** A player the website's Players page does not list
+  leaves the app's squad, a player entered in our admin included (never deleted: followers and
+  polls keep them). For a player it lists, the website is the source of truth: what it clears
+  is cleared in the app too, from the shirt number to the biography, and a photo it stops
+  showing goes, unless an editor uploaded it in our admin. The website has no nationality or
+  height for any of its players, so the app no longer shows those either; what it showed was
+  older data of the app's own. A read of the website never writes over an editor's save made
+  while it ran: the next read brings the player in line.
+- **Matching a player already in the app is stricter.** Names in Arabic or Hebrew letters must
+  agree wherever both have them, and names in Latin letters on the whole given name, not only
+  its initial (Majid Suleiman is not Mahmoud Suleiman). A former player is taken over only on
+  a name in Arabic or Hebrew letters. Each match is logged as a warning for the club's staff to
+  check.
+- **Shirt 16.** Our admin saves either of the two players the website gives 16, as long as the
+  number is left as it is; giving a player a number another active player wears, or bringing
+  one back in a worn shirt, is still refused. Each read of the website logs a warning naming
+  the players it gives one shirt, and the check of real data fails on any other shared shirt.
+- **What the app is told about each player.** The squad, a player's page and the players a
+  supporter follows carry `detailedPosition`, one of the website's sixteen codes (`CB`, `ST`),
+  and `kitPhoto`, whether the photo is the website's studio cut-out in the kit. The squad and a
+  player's page carry `nationalityName`, the country as the website names it, in the reader's
+  language or as the website falls back (English, then Arabic, then Hebrew). The players a
+  supporter follows now carry their photo, appearances and assists too. A player with no name
+  in the reader's language is named in English before the other right-to-left script, as on
+  the website. The app does not show these yet. Migration
+  `20261215090000_players_website_details`: a `countries` table, filled from the website's,
+  and `players.detailed_position`.
+- **Lineups.** The live data feed links a lineup player to a squad player only when exactly one
+  active player in that shirt has a name that agrees with the feed's, by the club website's
+  rules: the initials, and family names allowing for spelling differences. A shared first name,
+  or the shirt number alone, no longer links the wrong player for good, and when two players in
+  one shirt both agree, neither is linked. Players stored under the website's spelling are
+  linked under the feed's: Boshank (Bushnaq), Shabiro (Shviro), Abu Ria (Abu Riya), Hajaj
+  (Hagag), Taji (Tagi) and Zabidat (Zbedat). A former club player in an opponent's lineup
+  shows the feed's photo, not the club's studio photo of him in the club's kit. A club
+  player's photo from the website comes at its `/club-player-photos/<id>?v=<version>` address,
+  which can be kept for a year, rather than a storage link signed again every 15 minutes, so
+  the phone's lineup photos and the match page's ETag stop changing every quarter hour; an
+  editor's own upload still comes first.
+- **Told when a player changes.** The website's admin signals `players` after saving a player
+  and after hiding a player from the Players page or showing them again (`save/route.ts` and
+  `list-visibility/route.ts` under the website's `src/app/api/admin/player-management/`), and
+  the feed reads the squad again when the website's statistics sync signals `stats`, since the
+  season's figures are counted from them. The admin's signals take effect once the website's
+  server is rebuilt with those two files and `src/custom_services/appSignal.ts`; until then a
+  player saved there reaches the app within 30 minutes.
+- **A safer connection to the website's database.** A connection the website's server will not
+  forward (its PostgreSQL restarting, say) now fails that connection alone; before, it stopped
+  the whole API. The website server's key must be pinned whenever the tunnel is configured, in
+  every environment (`CLUB_SITE_SSH_HOST_FINGERPRINTS`), and a key not pinned is refused rather
+  than trusted. Each read is still READ ONLY first, and is now also bounded on the website's
+  server: 15 seconds a statement, 5 waiting for a lock, 30 idle in a transaction. The
+  connection that listens for the website's signals is bounded too.
+- **Story text as the website shows it.** HTML comments, what a script or a style holds, the
+  lines that give a reference link its address, and tags split over several lines stay out of
+  the app's text, as the website shows none of them. A reference link keeps its words, and an
+  address in angle brackets shows bare.
+- **Tests.** The news and squad integration tests hold the feed's pass while they run, so a
+  running API cannot read the real website into the database in the middle of one, and they
+  set aside the real stories and players a development database holds, putting them back
+  exactly. The standings form-guide test compares only rows whose whole season is stored, and
+  fails if it compared nothing.
+
+### Arabic first, BSTV, About, and the website's names and badges (2026-12-14)
+
+- **Arabic first.** A first launch opens the app in Arabic, whatever the phone's language,
+  until the supporter picks another in Settings. "Device language" stays a choice there, and
+  is now remembered as one; a language picked before this version stays picked. A "Device
+  language" choice made before this version was saved as no choice at all, so the app opens
+  in Arabic until it is picked again.
+- **BSTV.** The video section is called BSTV (Bnei Sakhnin TV) in every language: the tab,
+  the player screen's title and the admin.
+- **About the club.** The More sheet opens the club website's About page, word for word in
+  Arabic, Hebrew and English (copied from the website's source, where it changes first): the
+  opening, the story, six seasons, the values, the academy, the community, the club's
+  documents and a closing call. Its links go to the app's own screens where the app has the
+  thing itself (the squad, the fixtures), and to the website or the Football Association in
+  the in-app browser where it does not; a link that cannot be opened says so, and closing the
+  browser before a page loads is not treated as a failure. A screen reader reaches the whole
+  page a scroll at a time, and hears the ways out of the app as links and the ways to the
+  app's own screens as buttons.
+- **The first team, in the website's words.** The More sheet's squad row and page title are
+  the website's "First team" (الفريق الأول / הקבוצה), and its four group headings are the
+  website's (الدفاع، الوسط، الهجوم / הגנה, קישור, התקפה).
+- **Competition badges.** Match cards, the standings header and the match page show the
+  badge the website shows for the competition: Ligat Ha'Al's (Winner) and the State Cup's,
+  copied from the website's assets, in the website's 66 by 40 box on white. A competition
+  the website has no badge for (the Toto Cup) shows the website's grey trophy in the same
+  box, so the names beside it line up from card to card. The box grows with the text up to
+  twice its size. The match, match-detail and standings responses carry `competitionSlug`,
+  the competition's key in every language. Matches, standings and match pages saved on the
+  phone before this version are fetched again, so a badge shows at once rather than after
+  the saved copy expires.
+- **No word broken through the middle.** A card's top line no longer runs over on a narrow
+  phone at a large text size, as it could before the badge. How the match stands goes under
+  the name when the two do not fit side by side, and the name takes a second line rather
+  than an ellipsis, as the website wraps it. When the badge would leave the competition's
+  name less room than its longest word, on a card or over the standings, the badge takes a
+  line of its own and the name runs the full width under it. At the very largest text sizes,
+  where a word is wider than even that, the name is set only as much smaller as keeps the
+  word whole (never smaller than the app's own size).
+
+### The app's news and highlights are the website's (2026-12-14)
+
+The club wants the app to carry the news and the highlights the website publishes (ADR-019).
+
+- **News from the website.** The website feed now also reads the website's published, public
+  stories and keeps the app's articles in step: each language's title, summary and text (its
+  Markdown, or the HTML of a drafted match report, as plain paragraphs), the date, the featured
+  flag, the category and the cover. A story the website stops showing is unpublished; an
+  article deleted in our admin stays deleted; stories written in our admin show alongside.
+  Home and the news list show them unchanged. Migration `20261214110000_articles_external_ref`.
+- **Told when a story is saved.** The website's admin signals `posts` after saving a story, so
+  it reaches the app in seconds once the website's server is rebuilt; until then a story
+  reaches the app within 30 minutes (the feed reads the news every 10 minutes, or every 30
+  while the website's other signals arrive).
+- **Every highlight.** Highlights the website has no length for are no longer skipped; a video
+  without a length shows none (migration `20261214120000_videos_optional_duration`).
+  `durationSeconds` can be `null` in the public and admin video responses. Our admin, in the
+  app and the API, saves a YouTube video without a length, since nothing can read one from a
+  YouTube link, and an edit without one clears it; an MP4 file or an HLS stream still needs
+  its length, an address that only looks like YouTube's included.
+- **Highlights play in the app.** A YouTube video, as every website highlight is, plays on
+  the video screen in YouTube's own embedded player (the IFrame Player API, the only way
+  YouTube's terms allow), never in the YouTube app. Its controls and captions follow the
+  app's language; it starts by itself, picks up where it was after a retry, pauses as the
+  screen leaves and while the app is hidden, and keeps YouTube's smallest player
+  (200 by 200) on the narrowest phones. Its place, and an error, survive a long description
+  scrolled away and back; a drag across the player moves its timeline rather than the
+  page; in landscape on a notched phone the player and the words keep clear of the notch.
+  Every shape of YouTube link the website stores plays (`music.youtube.com`, `/watch/?v=`,
+  `/e/`), and a YouTube link with no video in it shows as not available. A video YouTube
+  will not show in other apps says so, without a retry that cannot help. Adds
+  `youtube_player` 4.0.3, which sends the app's identity YouTube now requires of every
+  embed (error 153); iOS builds it through Swift Package Manager.
+- **The squad is the website's.** The website feed now also reads the first team the website's
+  Players page lists (the season's verified roster, less the players the website leaves out
+  or hides) and keeps the app's squad and player pages in step: each language's name, with
+  the website's Arabic spelling where its data has only the Latin one, the shirt number,
+  position, date of birth, height, nationality, the photo (through the website's resizer, a
+  few dozen kilobytes, in place of one uploaded in our admin) and the season's appearances,
+  goals and assists, counted as the website's player page counts them. A player already in
+  the app is matched by name, never by shirt number alone, and keeps their page, followers
+  and poll history; one the website does not list leaves the squad without being deleted, a
+  player entered in our admin included. Each position is ordered as on the website: by
+  number, players without one last, then by name. The season and the players the website
+  leaves out are copied into the API (`SITE_FIRST_TEAM`) and must change with the
+  website's `firstTeamRoster.ts`. Read every 10 minutes (30 while the website's signals
+  arrive), and a second or two after the website signals `players` or `stats`. Migration
+  `20261214130000_players_club_site_id`.
+- **Two players in one shirt.** The website lists Loei Halaf and Subhi Abu Yunes both as 16,
+  and the app shows both; lineups tell them apart by name, and draw a squad photo copied from
+  the website as the studio photo in the kit it is. Our admin saves either of them, as long
+  as the number is left as it is.
+- **Still needed:** the club's written confirmation that the website's stories may be shown in
+  the app, and that its players' photos and personal details may be too
+  (`EXISTING_WEBSITE_RELATIONSHIP.md`, 2026-12-14 revisions), and the website feed's
+  connection settings on any machine that should show the website's data.
+
 ### The unblocked remainder, finished (2026-08-08)
 
 Every engineering item that did not depend on the club was taken to done. What is left on

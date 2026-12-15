@@ -15,7 +15,9 @@ export class AdminVideoRowDto {
   publishedAt!: string | null;
 
   @ApiProperty() isFeatured!: boolean;
-  @ApiProperty() durationSeconds!: number;
+  /** Null for a website highlight whose length the website does not record. */
+  @ApiProperty({ nullable: true, type: Number })
+  durationSeconds!: number | null;
 
   @ApiProperty({ nullable: true, type: String })
   thumbnailUrl!: string | null;
@@ -56,7 +58,9 @@ export class AdminVideoDetailDto {
   status!: 'draft' | 'published';
 
   @ApiProperty() sourceUrl!: string;
-  @ApiProperty() durationSeconds!: number;
+  /** Null for a website highlight whose length the website does not record. */
+  @ApiProperty({ nullable: true, type: Number })
+  durationSeconds!: number | null;
   @ApiProperty() isFeatured!: boolean;
 
   @ApiProperty({ nullable: true, type: String })

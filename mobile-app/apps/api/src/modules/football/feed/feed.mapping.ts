@@ -1,5 +1,6 @@
 import type { MatchEventType, MatchStatus } from '@prisma/client';
 
+import { namesAgree } from '../club-site/club-site';
 import type {
   ApiEvent,
   ApiFixture,
@@ -210,6 +211,22 @@ export function sharesSurname(feedName: string, ourName: string): boolean {
     words(s).filter((w) => w.length >= 3 && !COMMON_NAME_PARTS.has(w));
   const ours = new Set(meaningful(ourName));
   return meaningful(feedName).some((w) => ours.has(w));
+}
+
+/**
+ * Whether a name the feed gives a player ("J. Bushnaq", "Jubayer Bushnak") can be one of our
+ * full names for a squad player ("Jabier Boshank"), by the rules the club website's players
+ * are matched with (club-site/club-site.ts): the initials, where both names have one, and the
+ * family names folded over the usual differences in transliteration. The squad is stored
+ * under the website's spellings; the feed keeps its own.
+ *
+ * Stricter than sharesSurname on purpose, because two players can wear one shirt and the
+ * number cannot then tell them apart: a shared given name is not enough ("Mohammad Abu
+ * Yunes" is not "Mohammad Halaf"), and nor is a family name under another initial ("M.
+ * Ganame" is not "Ali Ganame").
+ */
+export function feedNameAgrees(feedName: string, ourFullName: string): boolean {
+  return namesAgree(feedName, ourFullName);
 }
 
 // ---------------------------------------------------------------------------

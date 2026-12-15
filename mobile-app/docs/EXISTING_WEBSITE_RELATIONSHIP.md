@@ -4,7 +4,89 @@
 **Website:** https://sakhninfc.com
 **Investigated:** 2026-07-26
 **Revised:** 2026-12-13 — match data now comes from the website's database (ADR-017)
+**Revised:** 2026-12-14 — and the news (ADR-019)
+**Revised:** 2026-12-14 — and the squad (ADR-019)
 **Status:** Informational, apart from that one integration, described below.
+
+---
+
+## Revision 2026-12-14: the squad comes from the website's database too
+
+The club asked for the app's squad to be the first team the website shows. The feed described
+below now also reads the players the website's Players page lists (its `Player` table), and the
+app's squad screen and player pages show them (ADR-019).
+
+**What is read.** The players `/players` shows, by the rules of the website's own code
+(`src/config/firstTeamRoster.ts` and `PlayerQueries.getAllPlayers`, at the repository root):
+the club's published, public players whose Bamboo record verifies them on the season's roster,
+less the three players that file leaves out and any the website's admin hides from the list.
+For each: the name in the three languages (with the website's own Arabic spelling where its
+data holds only the Latin name), the position, shirt number, date of birth, height,
+nationality, biography and photo; and, from the website's match statistics, the season's
+appearances, goals and assists, counted as its player page counts them (a match on the bench is
+an appearance). The photo is copied to our storage through the website's image resizer, at a
+phone's size. A player is stored once, by the website's id (`players.club_site_id`). The season
+and the three left-out players are copied into the API (`SITE_FIRST_TEAM` in
+`club-site.mapping.ts`): **when the website's file changes, change that constant with it.**
+
+**What the website wins, and what it does not.** The website's names, number, position, date of
+birth, height, nationality, biography, photo and figures replace ours on every read, its photo
+even one uploaded in our admin (which stays in storage). What it does not have is kept (a
+height, a nationality, a biography, a photo, a language). The first time the website lists a player who is already in our squad,
+the two are matched by name, never by shirt number alone (the website and the development seed
+disagree about who wears 44, 21 and 16), and our player keeps their slug, followers and poll
+history. A player the website stops listing is made inactive, never deleted, and comes back if
+the website lists them again. Players entered only in our admin are left alone, and if the
+website lists no players at all, nothing changes.
+
+**Told when it changes.** The website signals `players` after its Bamboo sync updates the
+players, and after its admin saves a player or hides one from the Players page or shows them
+again (`src/app/api/admin/player-management/save/route.ts` and `list-visibility/route.ts`); it
+signals `stats` after its sync updates the match statistics the season's figures are counted
+from. The feed reads the squad a second or two after either. It also reads the squad every 10
+minutes, or every 30 while any of the website's signals arrive. The admin's signals take effect
+once the website's server has been rebuilt with them; until then a player saved or hidden there
+reaches the app within 30 minutes.
+
+**Personal data.** This goes further than the news: the photos are of identifiable people, and
+dates of birth, heights and nationalities are personal data. §6 says player images and personal
+data carry their own consent requirements (Audit §12, Q28). The website already publishes all
+of it, but whatever consent the club holds was given for the website: **confirm with the club
+that its players' consent covers the app before this goes live**, as for the stories below.
+
+---
+
+## Revision 2026-12-14: the news comes from the website's database too
+
+The club asked for the app's news and highlights to be the website's. The feed described below
+now also reads the website's stories (its `Post` table), and the app's home page and news list
+show them (ADR-019).
+
+**What is read.** Every story the website's news page lists: published and public, of any type
+and category, newest first (`BlogIndexServer.tsx` at the repository root). Each becomes an
+article marked `club-site:post:<id>`, in each language whose title is written in that
+language's script, with the story's text as plain paragraphs — the website writes Markdown, and
+HTML for the match reports its admin drafts, while the app sets text as it is. Pictures inside
+a story are left out; the cover is copied to our storage like a highlight's thumbnail. The
+website's category is matched to ours by its key, and created with the website's names if we
+have none.
+
+**What the website wins, and what it does not.** The website's text, date, featured flag,
+category and cover replace ours on every read, and a story it stops showing is unpublished. A
+language only our admin has, a cover set in our admin, and the deletion of an article in our
+admin are kept. Stories written in our admin are untouched and show alongside the website's.
+
+**Told when it changes.** The website's admin signals `posts` after it saves a story
+(`src/app/api/admin/post-management/save/route.ts`), and the feed reads the news a second or two
+later. It also reads the news every 10 minutes, or every 30 while any of the website's signals
+arrive. The signal takes effect once the website's server has been rebuilt with it; until then a
+story reaches the app within 30 minutes.
+
+**This reverses part of §6 and of the 2026-12-13 revision below**, which say content is authored
+in the admin CMS. The website's stories are the club's own, so the club can authorise their use
+in the app, but §6 asks for that authorisation to be explicit and recorded: **get the club's
+written confirmation before this goes live.** Photographs from agencies may still carry terms
+that do not extend to the app.
 
 ---
 

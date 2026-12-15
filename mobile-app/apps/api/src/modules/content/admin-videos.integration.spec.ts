@@ -164,6 +164,66 @@ describe('admin videos (integration)', () => {
     ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
   });
 
+  it('saves a YouTube video with no length, and an edit without one clears it', async () => {
+    // Nothing can read a length from a YouTube link, as the club website's highlights show.
+    const youTube = 'https://www.youtube.com/watch?v=Rpm1pksvWzA';
+    const none = await make({ sourceUrl: youTube, durationSeconds: null });
+    expect(await admin.byId(none)).toMatchObject({ durationSeconds: null });
+
+    // Not through make(), which would fill the length back in.
+    const withoutLength = input({ sourceUrl: 'https://youtu.be/Rpm1pksvWzA' });
+    delete withoutLength.durationSeconds;
+    const { id: left } = await admin.create(withoutLength, actor);
+    created.push(left);
+    expect(await admin.byId(left)).toMatchObject({ durationSeconds: null });
+
+    // A length staff did type is kept, and taken away again by an edit without one, whether it
+    // sends the length as null or leaves it out: an edit replaces the details as a whole.
+    const typed = await make({ sourceUrl: 'https://music.youtube.com/watch?v=Rpm1pksvWzA' });
+    expect(await admin.byId(typed)).toMatchObject({ durationSeconds: 95 });
+    await admin.update(typed, input({ sourceUrl: youTube, durationSeconds: null }), actor);
+    expect(await admin.byId(typed)).toMatchObject({ durationSeconds: null });
+
+    await admin.update(typed, input({ sourceUrl: youTube, durationSeconds: 120 }), actor);
+    expect(await admin.byId(typed)).toMatchObject({ durationSeconds: 120 });
+    const leftOut = input({ sourceUrl: youTube });
+    delete leftOut.durationSeconds;
+    await admin.update(typed, leftOut, actor);
+    expect(await admin.byId(typed)).toMatchObject({ durationSeconds: null });
+  });
+
+  it('refuses a file or a stream with no length, a YouTube look-alike included', async () => {
+    for (const sourceUrl of [
+      'https://integration.example.test/a.mp4',
+      'https://integration.example.test/live/index.m3u8',
+      'https://youtube.com.example.test/watch?v=Rpm1pksvWzA',
+      'https://notyoutube.com/watch?v=Rpm1pksvWzA',
+    ]) {
+      await expect(
+        admin.create(input({ sourceUrl, durationSeconds: null }), actor),
+        sourceUrl,
+      ).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
+    }
+  });
+
+  it('lists and opens a website highlight that has no length, and shows none', async () => {
+    // Written by the club website feed, which has no length for most of its highlights.
+    const id = randomUUID();
+    created.push(id);
+    await prisma.video.create({
+      data: {
+        id,
+        sourceUrl: 'https://www.youtube.com/watch?v=Rpm1pksvWzA',
+        durationSeconds: null,
+        translations: { create: [{ locale: 'he', title: 'תקציר' }] },
+      },
+    });
+
+    const row = (await admin.list({ limit: 100 })).items.find((v) => v.id === id);
+    expect(row).toMatchObject({ durationSeconds: null });
+    expect(await admin.byId(id)).toMatchObject({ id, durationSeconds: null });
+  });
+
   it('deletes a video, translations and all, and answers a second delete with not-found', async () => {
     const id = await make();
 

@@ -21,6 +21,9 @@ final _overlayWash = SakhninTokens.ink900.withValues(alpha: 0.78);
 ///
 /// One node for a screen reader, saying the title, the length in words and "featured"
 /// where it applies, rather than the bare "10:35" a chip would read out.
+///
+/// A video with no recorded length, as many of the club website's highlights are, shows
+/// none rather than a made-up one.
 class VideoCard extends StatelessWidget {
   const VideoCard({super.key, required this.video, required this.onTap});
 
@@ -30,9 +33,10 @@ class VideoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final duration = video.duration;
     final label = [
       video.title,
-      spokenVideoDuration(l10n, video.duration),
+      if (duration != null) spokenVideoDuration(l10n, duration),
       if (video.isFeatured) l10n.featured,
     ].join('\n');
 
@@ -66,11 +70,12 @@ class VideoCard extends StatelessWidget {
                           start: SakhninTokens.space2,
                           child: _PlayBadge(),
                         ),
-                        PositionedDirectional(
-                          bottom: SakhninTokens.space2,
-                          end: SakhninTokens.space2,
-                          child: _DurationChip(video.duration),
-                        ),
+                        if (duration != null)
+                          PositionedDirectional(
+                            bottom: SakhninTokens.space2,
+                            end: SakhninTokens.space2,
+                            child: _DurationChip(duration),
+                          ),
                       ],
                     ),
                   ),

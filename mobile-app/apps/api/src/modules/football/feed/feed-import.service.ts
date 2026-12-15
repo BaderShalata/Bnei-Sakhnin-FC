@@ -15,6 +15,7 @@ import {
   TEAM_SLUG_BY_PROVIDER_ID,
   detectFormOrder,
   feedId,
+  feedNameAgrees,
   feedRef,
   flattenStandings,
   mapEvents,
@@ -27,7 +28,6 @@ import {
   roundLabel,
   scoreFromEvents,
   seasonLabel,
-  sharesSurname,
   slugify,
   type FeedEvent,
   type FeedLineupEntry,
@@ -497,7 +497,7 @@ export class FeedImportService {
         ? match.awayTeamId
         : null;
     // The provider names a player differently in different places: "A. Ebraheim" in the
-    // lineup is "Ahmed Ibrahim Salman" in the timeline. Every name helps the surname check.
+    // lineup is "Ahmed Ibrahim Salman" in the timeline. Every name helps the name check.
     const eventNames = new Map<number, string[]>();
     for (const p of events.flatMap((e) => [e.player, e.related])) {
       if (p?.id == null || !p.name) continue;
@@ -580,14 +580,17 @@ export class FeedImportService {
   /**
    * The provider's player ids mapped to our squad, linking players seen for the first time.
    *
-   * A player is linked when the club's lineup has them under a shirt number one of our
-   * active players wears and the surnames agree. Once linked, their goals and cards show
-   * under the name the club gave them, in the supporter's language.
+   * A player is linked when the club's lineup has them under a shirt number our active
+   * players wear, and the name of exactly one of those players agrees with a name the feed
+   * gives them (feedNameAgrees). Once linked, their goals and cards show under the name the
+   * club gave them, in the supporter's language. The link is permanent and nothing undoes
+   * it, so the number alone never makes one: when two players in the shirt both agree, or
+   * neither does, nobody is linked.
    *
    * The provider sometimes knows one of our players by two ids, one in a lineup and another
    * in the same match's timeline: #29 Ahmad Salman is 325266 in the 28 November lineup and
    * 521722 in its goal. A lineup row with an unknown id, the shirt of a player already linked
-   * by another id that is not in this lineup, and their surname, is that player — for this
+   * by another id that is not in this lineup, and their name, is that player — for this
    * match only. The id they were first linked by stays theirs.
    */
   private async squadLinks(
@@ -613,24 +616,32 @@ export class FeedImportService {
       if (entry.providerPlayerId === null || entry.number === null || !entry.name) continue;
       if (linked.has(entry.providerPlayerId)) continue;
 
-      const candidate = await this.prisma.player.findFirst({
+      // Every player in that shirt, not the first: the website's squad can list two players
+      // under one number (club-site-feed), and only the name tells them apart. Full names
+      // only: a short name is the family name alone, which two players can share ("Ganame"),
+      // without the initial that tells them apart.
+      const wearers = await this.prisma.player.findMany({
         where: { teamId: clubTeamId, squadNumber: entry.number, isActive: true },
-        // A player not yet linked first, as before; one linked by another id after.
-        orderBy: { externalRef: { sort: 'asc', nulls: 'first' } },
         select: {
           id: true,
           externalRef: true,
-          translations: { select: { fullName: true, shortName: true } },
+          translations: { select: { fullName: true } },
         },
       });
-      if (!candidate) continue;
       const theirs = [entry.name, ...(otherNames.get(entry.providerPlayerId) ?? [])];
-      const same = theirs.some((name) =>
-        candidate.translations.some(
-          (t) => sharesSurname(name, t.fullName) || sharesSurname(name, t.shortName),
+      const agree = wearers.filter((wearer) =>
+        theirs.some((name) =>
+          wearer.translations.some((t) => feedNameAgrees(name, t.fullName)),
         ),
       );
-      if (!same) continue;
+      if (agree.length > 1) {
+        this.logger.warn(
+          { feedPlayer: entry.name, number: entry.number, players: agree.map((w) => w.id) },
+          'Several squad players in one shirt agree with the feed name; linked none of them',
+        );
+      }
+      if (agree.length !== 1) continue;
+      const candidate = agree[0]!;
 
       if (candidate.externalRef !== null) {
         // Their own id in this lineup would make this row somebody else.
@@ -638,7 +649,7 @@ export class FeedImportService {
         linked.set(entry.providerPlayerId, candidate.id);
         this.logger.log(
           { playerId: candidate.id, feedPlayer: entry.name, number: entry.number },
-          'A squad player the live data feed knows by a second id, matched by shirt and surname',
+          'A squad player the live data feed knows by a second id, matched by shirt and name',
         );
         continue;
       }

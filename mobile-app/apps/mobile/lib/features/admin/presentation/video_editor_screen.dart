@@ -12,6 +12,7 @@ import 'package:video_player/video_player.dart';
 import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
+import '../../videos/data/video.dart' show youTubeVideoId;
 import '../data/admin_access.dart';
 import '../data/admin_models.dart';
 import '../data/admin_repository.dart';
@@ -39,9 +40,12 @@ final videoDurationProbeProvider = Provider<DurationProbe>(
 
 /// Add or edit a video: its link, its titles, a thumbnail, and whether it is featured.
 ///
-/// The app plays videos itself, natively, so the link must be an MP4 file or an HLS
-/// stream over https — not a YouTube page. The length is shown on the card before anything
-/// loads, so it is stored; left empty, it is read from the video itself on save.
+/// The link is an https address of an MP4 file or an HLS stream, which the app plays
+/// natively, or of a YouTube video, which it plays in YouTube's embedded player, as it
+/// does the club website's highlights. The length is shown on the card before anything
+/// loads, so it is stored. Left empty, it is read from a file or a stream on save; a
+/// YouTube video has no file to read it from, so it is saved without one, and its card
+/// shows none.
 class VideoEditorScreen extends ConsumerStatefulWidget {
   const VideoEditorScreen({super.key, this.videoId});
 
@@ -136,7 +140,11 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen> {
     _featured = v.isFeatured;
     _thumbnail = v.thumbnail;
     _url.text = v.sourceUrl;
-    _duration.text = durationText(v.duration);
+    // Empty for a YouTube video without a length, which saving keeps without one.
+    _duration.text = switch (v.duration) {
+      final length? => durationText(length),
+      null => '',
+    };
     for (final l in adminLocales) {
       final t = v.translation(l);
       _titles[l]!.text = t?.title ?? '';
@@ -146,8 +154,8 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen> {
     _dirty = false;
   }
 
-  /// The form as the API wants it, reading the length from the video when it was left
-  /// empty. Null, with the reason shown, when something is missing.
+  /// The form as the API wants it, reading the length from a file or a stream when it was
+  /// left empty. Null, with the reason shown, when something is missing.
   Future<VideoDraft?> _draft() async {
     final l10n = AppLocalizations.of(context)!;
     final url = _url.text.trim();
@@ -180,7 +188,13 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen> {
     }
 
     Duration? duration;
-    if (_duration.text.trim().isEmpty) {
+    if (_duration.text.trim().isNotEmpty) {
+      duration = parseDuration(_duration.text);
+      if (duration == null) {
+        setState(() => _error = l10n.adminInvalidDuration);
+        return null;
+      }
+    } else if (youTubeVideoId(url) == null) {
       setState(() {
         _probing = true;
         _error = null;
@@ -195,13 +209,10 @@ class _VideoEditorScreenState extends ConsumerState<VideoEditorScreen> {
       _filling = true;
       _duration.text = durationText(duration);
       _filling = false;
-    } else {
-      duration = parseDuration(_duration.text);
-      if (duration == null) {
-        setState(() => _error = l10n.adminInvalidDuration);
-        return null;
-      }
     }
+    // Otherwise a YouTube video, with no length typed. It is a web page, with no file in
+    // it for the platform's player to open, so reading its length could only fail and
+    // block the save. It is kept without one, as the website's highlights are.
 
     return VideoDraft(
       sourceUrl: url,

@@ -140,6 +140,9 @@ class _Repo implements AdminRepository {
   final videoRows = <AdminVideoRow>[];
   bool feedOpen = false;
 
+  /// What `video()` answers until the form saves a draft.
+  AdminVideo? savedVideo;
+
   @override
   Future<List<AdminCategory>> articleCategories() async => const [
     AdminCategory(slug: 'club', names: {'en': 'Club', 'ar': 'النادي'}),
@@ -273,14 +276,23 @@ class _Repo implements AdminRepository {
   }
 
   @override
-  Future<AdminVideo> video(String id) async => AdminVideo(
-    id: id,
-    status: 'draft',
-    sourceUrl: videoDraft!.sourceUrl,
-    duration: videoDraft!.duration,
-    isFeatured: videoDraft!.isFeatured,
-    translations: videoDraft!.translations,
-  );
+  Future<void> updateVideo(String id, VideoDraft draft) async {
+    calls.add('updateVideo:$id');
+    videoDraft = draft;
+  }
+
+  @override
+  Future<AdminVideo> video(String id) async => switch (videoDraft) {
+    null => savedVideo!,
+    final draft => AdminVideo(
+      id: id,
+      status: 'draft',
+      sourceUrl: draft.sourceUrl,
+      duration: draft.duration,
+      isFeatured: draft.isFeatured,
+      translations: draft.translations,
+    ),
+  };
 
   @override
   Future<List<AdminVideoRow>> videos() async => List.of(videoRows);
@@ -717,6 +729,47 @@ void main() {
   });
 
   group('videos', () {
+    test(
+      'a website highlight without a length reads as none, list and detail',
+      () {
+        final row = AdminVideoRow.fromJson({
+          'id': 'v1',
+          'title': 'תקציר',
+          'status': 'published',
+          'isFeatured': false,
+          'durationSeconds': null,
+          'updatedAt': '2026-12-08T20:05:25.000Z',
+          'publishedAt': '2026-12-08T20:05:25.000Z',
+          'thumbnailUrl': null,
+        });
+        expect(row.duration, isNull);
+
+        final video = AdminVideo.fromJson({
+          'id': 'v1',
+          'status': 'published',
+          'sourceUrl': 'https://www.youtube.com/watch?v=Rpm1pksvWzA',
+          'durationSeconds': null,
+          'isFeatured': false,
+          'publishedAt': '2026-12-08T20:05:25.000Z',
+          'thumbnail': null,
+          'translations': [
+            {'locale': 'he', 'title': 'תקציר', 'description': null},
+          ],
+        });
+        expect(video.duration, isNull);
+        expect(
+          AdminVideo.fromJson({
+            'id': 'v2',
+            'status': 'draft',
+            'sourceUrl': 'https://cdn.test/a.m3u8',
+            'durationSeconds': 95,
+            'translations': const [],
+          }).duration,
+          const Duration(seconds: 95),
+        );
+      },
+    );
+
     testWidgets('refuses an http link, and reads the length when it is empty', (
       tester,
     ) async {
@@ -783,6 +836,87 @@ void main() {
 
       expect(find.text(l10n.adminDurationUndetected), findsOneWidget);
       expect(repo.calls, isEmpty);
+    });
+
+    testWidgets(
+      'saves an edit to a YouTube highlight that has no length, without one',
+      (tester) async {
+        final probed = <String>[];
+        final repo = _Repo()
+          ..savedVideo = const AdminVideo(
+            id: 'h1',
+            status: 'published',
+            sourceUrl: 'https://www.youtube.com/watch?v=Rpm1pksvWzA',
+            duration: null,
+            isFeatured: false,
+            translations: [VideoTranslation(locale: 'ar', title: 'ملخص')],
+          );
+        final l10n = await _pump(
+          tester,
+          const VideoEditorScreen(videoId: 'h1'),
+          repo: repo,
+          extra: [
+            videoDurationProbeProvider.overrideWithValue((url) async {
+              probed.add(url);
+              return null;
+            }),
+          ],
+        );
+        final length = tester.widget<TextField>(
+          _field(l10n.adminFieldDuration),
+        );
+        expect(length.controller!.text, isEmpty);
+
+        await tester.enterText(_field(l10n.adminFieldTitle), 'ملخص المباراة');
+        // Save wakes up on the frame after the first edit, as it does under a finger.
+        await tester.pump();
+        await tester.tap(find.text(l10n.adminSave));
+        await tester.pumpAndSettle();
+
+        expect(
+          probed,
+          isEmpty,
+          reason: 'a YouTube page has no file to read a length from',
+        );
+        expect(find.text(l10n.adminDurationUndetected), findsNothing);
+        expect(repo.calls, ['updateVideo:h1']);
+        expect(repo.videoDraft!.duration, isNull);
+        expect(
+          repo.videoDraft!.toJson(),
+          containsPair('durationSeconds', null),
+        );
+        expect(repo.videoDraft!.translations.single.title, 'ملخص المباراة');
+        expect(find.text(l10n.adminSaved), findsOneWidget);
+      },
+    );
+
+    testWidgets('a YouTube video keeps a length typed for it', (tester) async {
+      final probed = <String>[];
+      final repo = _Repo();
+      final l10n = await _pump(
+        tester,
+        const VideoEditorScreen(),
+        repo: repo,
+        extra: [
+          videoDurationProbeProvider.overrideWithValue((url) async {
+            probed.add(url);
+            return null;
+          }),
+        ],
+      );
+
+      await tester.enterText(
+        _field(l10n.adminFieldVideoUrl),
+        'https://youtu.be/Rpm1pksvWzA',
+      );
+      await tester.enterText(_field(l10n.adminFieldDuration), '3:05');
+      await tester.enterText(_field(l10n.adminFieldTitle), 'Highlights');
+      await tester.tap(find.text(l10n.adminSave));
+      await tester.pumpAndSettle();
+
+      expect(probed, isEmpty);
+      expect(repo.calls, ['createVideo']);
+      expect(repo.videoDraft!.toJson(), containsPair('durationSeconds', 185));
     });
   });
 

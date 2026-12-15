@@ -133,11 +133,11 @@ now requires.
 
 ## Club admin (staff)
 
-Staff manage **news, the shop and videos** from the phone: Account → **Club admin**. The row
-appears only for an account whose `/auth/me` permissions include `article.read` (news,
-videos) or `product.manage` (shop), and the API checks the same permissions on every call,
-so hiding the row is a convenience rather than the control. Match day, tickets, polls and
-moderation stay in the web admin (`apps/admin`).
+Staff manage **news, the shop and BSTV** (the club's videos) from the phone: Account →
+**Club admin**. The row appears only for an account whose `/auth/me` permissions include
+`article.read` (news, videos) or `product.manage` (shop), and the API checks the same
+permissions on every call, so hiding the row is a convenience rather than the control. Match
+day, tickets, polls and moderation stay in the web admin (`apps/admin`).
 
 - **News** — write in Arabic, Hebrew and/or English, add a cover photo, pick a category,
   feature it, then **Publish** (saves first) or **Unpublish**; archive from the ⋮ menu.
@@ -145,9 +145,11 @@ moderation stay in the web admin (`apps/admin`).
   saved: add sizes (stock code, price, opening stock), edit a size's price or take it off
   sale, update stock (received / counted / returned — always a change, never a new total),
   then **Put on sale**.
-- **Videos** — an `https://` link to an MP4 file or HLS stream (not a YouTube page: the app
-  plays video natively), titles per language, a thumbnail. Leave the length empty and it is
-  read from the video on save. Publish, unpublish, delete.
+- **BSTV** (the club's videos) — an `https://` link to an MP4 file or HLS stream, which the
+  app plays natively, or to a YouTube video, which it plays in YouTube's embedded player, as
+  it does the club website's highlights; titles per language, a thumbnail. Leave the length
+  empty and it is read from a file or a stream on save; a YouTube video has no file to read
+  it from, so it is saved without one. Publish, unpublish, delete.
 
 Create the first administrator with the API's script (the seed creates no users):
 

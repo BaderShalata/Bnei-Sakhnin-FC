@@ -66,10 +66,21 @@
   "newsTab": "الأخبار",
   "homeTab": "الرئيسية",
   "fixturesTab": "المباريات",
-  "videosTab": "فيديو",
+  "videosTab": "BSTV",
+  "@videosTab": {
+    "description": "The name of the club's video section (Bnei Sakhnin TV): the bottom-bar tab and the title of the video screen. A name, written in Latin letters in every language."
+  },
   "videosEmpty": "لا توجد فيديوهات بعد",
   "@videosEmpty": {
-    "description": "The Videos section when the club has published no videos yet, shown under the club's horse."
+    "description": "The video section (BSTV) when the club has published no videos yet, shown under the club's horse."
+  },
+  "aboutClubTitle": "عن النادي",
+  "@aboutClubTitle": {
+    "description": "The About the club page: its row in the More sheet and the title of the page, as the club website titles its About page."
+  },
+  "aboutLinkFailed": "تعذّر فتح الرابط. حاول مرة أخرى.",
+  "@aboutLinkFailed": {
+    "description": "Shown briefly at the bottom of the About page when a document or a season record could not be opened in the in-app browser. Says what happened and what to do."
   },
   "videoPlay": "تشغيل",
   "@videoPlay": {
@@ -94,6 +105,10 @@
   "videoPlaybackError": "تعذّر تشغيل الفيديو الآن. تحقّق من اتصالك ثم أعد المحاولة.",
   "@videoPlaybackError": {
     "description": "Shown in place of a video that failed to load or stalled, above a Try again button. Says what happened and what to do."
+  },
+  "videoUnavailable": "هذا الفيديو غير متاح للمشاهدة.",
+  "@videoUnavailable": {
+    "description": "Shown in place of a YouTube video that cannot play at all: YouTube says it was removed or made private, or its owner does not allow it to play inside other apps. There is no Try again button, because trying again would not help."
   },
   "videoHours": "{count, plural, =1{ساعة واحدة} =2{ساعتان} few{{count} ساعات} many{{count} ساعة} other{{count} ساعة}}",
   "@videoHours": {
@@ -328,12 +343,18 @@
       }
     }
   },
-  "squadTab": "الفريق",
+  "squadTab": "الفريق الأول",
+  "@squadTab": {
+    "description": "The first-team players page: its row in the More sheet and its title. The club website's name for the same page (sakhninfc.com/players), so a supporter finds it under the name they know."
+  },
   "squadEmpty": "لا توجد بيانات الفريق",
   "positionGoalkeepers": "حراس المرمى",
-  "positionDefenders": "المدافعون",
-  "positionMidfielders": "لاعبو الوسط",
-  "positionForwards": "المهاجمون",
+  "@positionGoalkeepers": {
+    "description": "A heading over the goalkeepers on the first-team page. The four headings are the club website's own, so the two pages read alike."
+  },
+  "positionDefenders": "الدفاع",
+  "positionMidfielders": "الوسط",
+  "positionForwards": "الهجوم",
   "statAppearances": "مباريات",
   "statGoals": "أهداف",
   "statAssists": "تمريرات حاسمة",
@@ -1057,7 +1078,7 @@
   "adminNewsSubtitle": "اكتب المقالات وعدّلها وانشرها",
   "adminShop": "المتجر",
   "adminShopSubtitle": "المنتجات والصور والمقاسات والمخزون",
-  "adminVideos": "الفيديوهات",
+  "adminVideos": "BSTV",
   "adminVideosSubtitle": "أضف فيديوهات النادي وانشرها",
   "adminMoreOnWeb": "تُدار المباريات والتذاكر والاستطلاعات والإشراف من لوحة الإدارة على الويب.",
   "adminNewArticle": "مقال جديد",
@@ -1083,7 +1104,7 @@
   "adminNoCategory": "بدون تصنيف",
   "adminFieldFeatured": "مميّز",
   "adminFeaturedArticleHint": "يظهر بحجم أكبر في أعلى الأخبار",
-  "adminFeaturedVideoHint": "يظهر أولاً في الفيديوهات",
+  "adminFeaturedVideoHint": "يظهر أولاً في BSTV",
   "adminFieldPrice": "السعر (₪)",
   "adminFieldVideoUrl": "رابط الفيديو",
   "adminVideoUrlHint": "رابط https://‎ لملف MP4 أو لبث HLS ‏(.m3u8)",

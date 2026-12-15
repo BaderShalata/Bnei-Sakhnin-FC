@@ -147,10 +147,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fixturesTab => 'Fixtures';
 
   @override
-  String get videosTab => 'Videos';
+  String get videosTab => 'BSTV';
 
   @override
   String get videosEmpty => 'No videos yet';
+
+  @override
+  String get aboutClubTitle => 'About the club';
+
+  @override
+  String get aboutLinkFailed => 'Couldn\'t open the link. Try again.';
 
   @override
   String get videoPlay => 'Play';
@@ -170,6 +176,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get videoPlaybackError =>
       'This video won\'t play right now. Check your connection, then try again.';
+
+  @override
+  String get videoUnavailable => 'This video isn\'t available to watch.';
 
   @override
   String videoHours(int count) {
@@ -413,7 +422,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get squadTab => 'Squad';
+  String get squadTab => 'First team';
 
   @override
   String get squadEmpty => 'No squad data';
@@ -1437,7 +1446,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminShopSubtitle => 'Products, photos, sizes and stock';
 
   @override
-  String get adminVideos => 'Videos';
+  String get adminVideos => 'BSTV';
 
   @override
   String get adminVideosSubtitle => 'Add and publish club videos';
@@ -1516,7 +1525,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminFeaturedArticleHint => 'Shown larger, at the top of the news';
 
   @override
-  String get adminFeaturedVideoHint => 'Shown first in Videos';
+  String get adminFeaturedVideoHint => 'Shown first in BSTV';
 
   @override
   String get adminFieldPrice => 'Price (₪)';

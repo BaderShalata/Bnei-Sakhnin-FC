@@ -20,6 +20,10 @@ import 'package:sakhnin_mobile/features/videos/presentation/video_card.dart';
 import 'package:sakhnin_mobile/features/videos/presentation/video_player_screen.dart';
 import 'package:sakhnin_mobile/features/videos/presentation/videos_screen.dart';
 import 'package:sakhnin_mobile/l10n/app_localizations.dart';
+import 'package:youtube_player_platform_interface/youtube_player_platform_interface.dart'
+    show NavigationRequest, PlayerElement, ReadyEvent;
+
+import 'support/fake_youtube_platform.dart';
 
 /// The Videos section: two columns of cards, the horse wherever a picture is missing, and
 /// all four states, pull to refresh and the next page.
@@ -64,13 +68,14 @@ class _Videos implements VideosRepository {
 Video _video(
   String id, {
   String? title,
-  Duration duration = const Duration(minutes: 10, seconds: 35),
+  Duration? duration = const Duration(minutes: 10, seconds: 35),
   bool featured = false,
   RemoteImage? thumbnail,
+  String? sourceUrl,
 }) => Video(
   id: id,
   title: title ?? 'Video $id',
-  sourceUrl: 'https://cdn.test/$id.m3u8',
+  sourceUrl: sourceUrl ?? 'https://cdn.test/$id.m3u8',
   duration: duration,
   publishedAt: DateTime.utc(2026, 11, 28, 18),
   locale: 'en',
@@ -98,13 +103,24 @@ Future<void> _loadBundledFonts() async {
   }
 }
 
+/// Pages the in-app browser was asked to open, instead of opening them.
+final _browsed = <Uri>[];
+
+Future<bool> _browse(Uri uri) async {
+  _browsed.add(uri);
+  return true;
+}
+
 Widget _app(
   _Videos videos, {
   Locale locale = const Locale('en'),
   bool dark = false,
   double textScale = 1,
 }) => ProviderScope(
-  overrides: [videosRepositoryProvider.overrideWithValue(videos)],
+  overrides: [
+    videosRepositoryProvider.overrideWithValue(videos),
+    youTubeLinkOpenerProvider.overrideWithValue(_browse),
+  ],
   child: MaterialApp(
     locale: locale,
     theme: AppTheme.light(locale),
@@ -161,6 +177,7 @@ Finder _inCard(int index, Finder matching) =>
 
 void main() {
   setUpAll(_loadBundledFonts);
+  setUp(_browsed.clear);
 
   testWidgets(
     'shows the grid\'s silhouette while the first page loads, and says so',
@@ -516,6 +533,65 @@ void main() {
     expect(find.text('Video a'), findsOneWidget);
   });
 
+  testWidgets('a video without a length shows none and says none', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(
+      tester,
+      _Videos([
+        VideoPage(items: [_video('a', duration: null), _video('b')]),
+      ]),
+    );
+
+    expect(find.bySemanticsLabel('Video a'), findsOneWidget);
+    expect(_inCard(0, find.textContaining(':')), findsNothing);
+    expect(_inCard(1, find.text('10:35')), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('a YouTube highlight plays on its own screen too, in the app', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final youTube = FakeYouTubePlatform.install();
+    await _pump(
+      tester,
+      _Videos([
+        VideoPage(
+          items: [
+            _video(
+              'a',
+              duration: null,
+              sourceUrl: 'https://youtu.be/Rpm1pksvWzA?si=share',
+            ),
+          ],
+        ),
+      ]),
+    );
+
+    // A card like any other: nothing on it says the video is somewhere else.
+    expect(find.bySemanticsLabel('Video a'), findsOneWidget);
+    expect(find.text('YouTube'), findsNothing);
+
+    await tester.tap(find.byType(VideoCard).first);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(VideoPlayerScreen), findsOneWidget);
+    final host = youTube.hosts.single..emit(const ReadyEvent());
+    expect(host.params.videoId, 'Rpm1pksvWzA');
+
+    // The supporter taps the title on YouTube's picture.
+    final page = Uri.parse('https://www.youtube.com/watch?v=Rpm1pksvWzA');
+    host.tap(NavigationRequest(uri: page, element: PlayerElement.title));
+    await tester.pump();
+
+    expect(_browsed, [page], reason: 'over the app, in the in-app browser');
+    expect(youTube.opened, isEmpty, reason: 'nothing leaves the app');
+    semantics.dispose();
+  });
+
   group('every language, both themes', () {
     for (final locale in AppLocalizations.supportedLocales) {
       for (final dark in [false, true]) {
@@ -540,6 +616,12 @@ void main() {
                         seconds: 30,
                       ),
                     ),
+                    _video(
+                      'd',
+                      featured: true,
+                      duration: null,
+                      sourceUrl: 'https://www.youtube.com/watch?v=Rpm1pksvWzA',
+                    ),
                   ],
                 ),
               ]),
@@ -547,7 +629,7 @@ void main() {
               dark: dark,
             );
             expect(tester.takeException(), isNull);
-            expect(find.byType(VideoCard), findsNWidgets(3));
+            expect(find.byType(VideoCard), findsNWidgets(4));
             expect(find.text('1:05:30'), findsOneWidget);
           },
         );
@@ -569,6 +651,13 @@ void main() {
               title: 'عرض تجريبي للتطوير: بيغ باك باني — بث HLS متكيّف',
             ),
             _video('b'),
+            // Featured, from YouTube, with no length: the website's highlights.
+            _video(
+              'c',
+              featured: true,
+              duration: null,
+              sourceUrl: 'https://www.youtube.com/watch?v=Rpm1pksvWzA',
+            ),
           ],
         ),
       ]),
@@ -577,6 +666,7 @@ void main() {
       width: 320,
     );
     expect(tester.takeException(), isNull);
+    expect(_inCard(2, find.byType(FeaturedBadge)), findsOneWidget);
   });
 
   testWidgets('the error and empty states fit at double text size too', (

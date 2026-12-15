@@ -18,6 +18,7 @@ import 'package:sakhnin_mobile/design_system/app_theme.dart';
 import 'package:sakhnin_mobile/design_system/brand.dart';
 import 'package:sakhnin_mobile/design_system/floodlight.dart';
 import 'package:sakhnin_mobile/design_system/motion.dart';
+import 'package:sakhnin_mobile/features/about/presentation/about_club_screen.dart';
 import 'package:sakhnin_mobile/features/auth/data/auth_controller.dart';
 import 'package:sakhnin_mobile/features/auth/data/auth_repository.dart';
 import 'package:sakhnin_mobile/features/home/presentation/account_screen.dart';
@@ -799,6 +800,7 @@ void main() {
         l10n.membershipTitle,
         l10n.pointsTitle,
         l10n.sakhninJuniorTitle,
+        l10n.aboutClubTitle,
       ]) {
         expect(
           find.descendant(
@@ -872,6 +874,24 @@ void main() {
       // Every story here is a Junior story: the page's title says so once, and the
       // cards do not repeat it.
       expect(find.text('Sakhnin Junior'), findsOneWidget);
+    });
+
+    testWidgets("About the club opens for anyone, a guest's too", (
+      tester,
+    ) async {
+      _phone(tester);
+      var signIns = 0;
+      await _pumpShell(tester, user: null, onSignIn: () => signIns++);
+      // Read before the page covers the shell, which then no longer counts as on screen.
+      final l10n = _l10n(tester);
+      await tester.tap(find.byKey(HomeScreen.moreKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(MoreSheet.aboutKey));
+      await tester.pumpAndSettle();
+      expect(signIns, 0);
+      expect(find.byType(MoreSheet), findsNothing);
+      expect(find.byType(AboutClubScreen), findsOneWidget);
+      expect(find.widgetWithText(AppBar, l10n.aboutClubTitle), findsOneWidget);
     });
 
     testWidgets('a guest sees what needs an account locked, and is offered the '

@@ -9,6 +9,7 @@ import {
   detectFormOrder,
   displayName,
   feedId,
+  feedNameAgrees,
   feedRef,
   flattenStandings,
   lineupFormation,
@@ -433,6 +434,39 @@ describe('names', () => {
   it("links a squad player on a real surname, not on 'Abu'", () => {
     expect(sharesSurname('M. Abu Abaid', 'Mohammad Abu Abaid')).toBe(true);
     expect(sharesSurname('A. Abu Hamid', 'Mohammad Abu Abaid')).toBe(false);
+  });
+
+  // The squad as the club website spells it in December 2026, against the feed's lineups and
+  // timelines of the same weeks.
+  it.each([
+    ['J. Bushnaq', 'Jabier Boshank'],
+    ['Jubayer Bushnak', 'Jabier Boshank'],
+    ['I. Shviro', 'Itamar Shabiro'],
+    ['itamar shviro', 'Itamar Shabiro'],
+    ['M. Abu Riya', 'Muhammad Abu Ria'],
+    ['I. Hagag', 'Ilay Hajaj'],
+    ['S. Tagi', 'Sahar Taji'],
+    ['A. Zbedat', 'Akram Zabidat'],
+    ['A. Ebraheim', 'Ahmad Ebraheim'],
+    ['D. Paraschiv', 'Daniel George Paraschiv'],
+    ['M. Abu Abaid', 'Mohammad Abu Abaid'],
+  ])('knows the feed’s %s as the squad’s %s', (feedName, ourName) => {
+    expect(feedNameAgrees(feedName, ourName)).toBe(true);
+  });
+
+  it.each([
+    // A given name in common: two players in one shirt are often both Mohammad.
+    ['Mohammad Abu Yunes', 'Mohammad Halaf'],
+    ['M. Abu Yunes', 'Mohammad Halaf'],
+    // The family name, under another initial.
+    ['M. Ganame', 'Ali Ganame'],
+    ['A. Abu Hamid', 'Mohammad Abu Abaid'],
+    // Close, but another family name: Abu Raya is not Abu Ria.
+    ['M. Abu Raya', 'Muhammad Abu Ria'],
+    // The feed writes in Latin letters only, and a name in another script is not compared.
+    ['J. Bushnaq', 'جابر بشناق'],
+  ])('does not take the feed’s %s for the squad’s %s', (feedName, ourName) => {
+    expect(feedNameAgrees(feedName, ourName)).toBe(false);
   });
 
   it('capitalises a name the provider sent all in lower case, and leaves any other alone', () => {

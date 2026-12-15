@@ -58,9 +58,9 @@ class VideoTranslationDto {
   description?: string | null;
 }
 
-class UpsertVideoDto {
+export class UpsertVideoDto {
   @ApiProperty({
-    description: 'HTTPS address of an MP4 file or an HLS playlist',
+    description: 'HTTPS address of an MP4 file, an HLS playlist or a YouTube video',
     example: 'https://cdn.example.com/highlights/derby.mp4',
   })
   @IsString()
@@ -68,12 +68,20 @@ class UpsertVideoDto {
   @Matches(/^https:\/\//, { message: 'The video address must start with https://' })
   sourceUrl!: string;
 
-  @ApiProperty({ description: 'Whole seconds, shown on the card before anything loads' })
+  @ApiProperty({
+    required: false,
+    nullable: true,
+    type: Number,
+    description:
+      'Whole seconds, shown on the card before anything loads. Required for an MP4 file or an HLS playlist; null or absent for a YouTube video, whose length nothing can read from its link.',
+  })
+  // Whether one is needed depends on the link, which the service checks and explains.
+  @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
   @Max(24 * 60 * 60)
-  durationSeconds!: number;
+  durationSeconds?: number | null;
 
   @ApiProperty({ required: false })
   @IsOptional()

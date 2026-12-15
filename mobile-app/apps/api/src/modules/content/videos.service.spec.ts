@@ -17,7 +17,7 @@ interface Row {
   id: string;
   sourceUrl: string;
   thumbnailImageId: string | null;
-  durationSeconds: number;
+  durationSeconds: number | null;
   publishedAt: Date | null;
   isFeatured: boolean;
   translations: { locale: string; title: string; description: string | null }[];
@@ -158,6 +158,22 @@ describe('VideosService.list', () => {
       durationSeconds: 634,
       publishedAt: '2026-11-01T18:00:00.000Z',
       isFeatured: true,
+    });
+  });
+
+  it('serves a website highlight without a length, and a YouTube address, as stored', async () => {
+    const { videos } = service([
+      row('a', {
+        sourceUrl: 'https://www.youtube.com/watch?v=Rpm1pksvWzA',
+        durationSeconds: null,
+      }),
+    ]);
+
+    const [video] = (await videos.list({ locale: 'ar', limit: 20 })).items;
+
+    expect(video).toMatchObject({
+      sourceUrl: 'https://www.youtube.com/watch?v=Rpm1pksvWzA',
+      durationSeconds: null,
     });
   });
 

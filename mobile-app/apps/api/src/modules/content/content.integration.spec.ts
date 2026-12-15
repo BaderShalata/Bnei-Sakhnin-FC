@@ -55,15 +55,31 @@ describe('football (integration)', () => {
     expect(positions.length).toBeGreaterThan(1);
   });
 
-  it('no two active players share a squad number', async () => {
+  it('no two active players share a squad number, but where the club website gives them one', async () => {
     // The constraint the admin enforces; asserted against real data in case it is ever
-    // bypassed by a seed or an import.
+    // bypassed by a seed or an import. The squad read from the club website (club-site-feed)
+    // follows the website even where it gives two players one shirt, and its importer logs a
+    // warning naming them. The website does so with 16 alone, by mistake: Subhi Abu Yunes
+    // plays in 34. Any other shared shirt fails here, so an import gone wrong still shows, as
+    // does a shared shirt with a player who is not the website's (whose id is null).
+    const KNOWN_WEBSITE_DUPLICATES = new Set([16]);
     const rows = await prisma.player.findMany({
       where: { isActive: true, squadNumber: { not: null } },
-      select: { squadNumber: true },
+      select: { squadNumber: true, clubSiteId: true },
     });
-    const numbers = rows.map((r) => r.squadNumber);
-    expect(new Set(numbers).size).toBe(numbers.length);
+    const byNumber = new Map<number, (string | null)[]>();
+    for (const row of rows) {
+      byNumber.set(row.squadNumber!, [
+        ...(byNumber.get(row.squadNumber!) ?? []),
+        row.clubSiteId,
+      ]);
+    }
+    const clashes = [...byNumber].filter(
+      ([number, players]) =>
+        players.length > 1 &&
+        (players.includes(null) || !KNOWN_WEBSITE_DUPLICATES.has(number)),
+    );
+    expect(clashes).toEqual([]);
   });
 
   it('every finished match has both scores', async () => {

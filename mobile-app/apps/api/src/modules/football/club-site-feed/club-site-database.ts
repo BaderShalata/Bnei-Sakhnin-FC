@@ -8,18 +8,34 @@ import { Client as SshClient } from 'ssh2';
 import { loadEnv } from '@/config/env';
 
 /**
+ * Time limits the website's server enforces on each read, set as SET LOCAL sets them (for the
+ * read's transaction alone), in one round trip.
+ *
+ * Prisma's timeout gives up on this side only. These end, on the website's server, a statement
+ * still running and a transaction that a stalled tunnel left open between statements, so a read
+ * never holds the website's tables for long: a website migration waiting for one of them would
+ * hold up every page of the website that reads it. lock_timeout gives up a read that would wait
+ * behind such a migration. Every read here takes milliseconds.
+ */
+const READ_LIMITS =
+  "SELECT set_config('statement_timeout', '15s', true), " +
+  "set_config('lock_timeout', '5s', true), " +
+  "set_config('idle_in_transaction_session_timeout', '30s', true)";
+
+/**
  * A read-only connection to the club website's database.
  *
  * The website's PostgreSQL listens only on its own server's loopback, so it is reached through
  * an SSH tunnel to that server (the account is SFTP-only, but may forward a port). The tunnel
  * is opened here, in process, on a free local port: there is no `ssh -L` for anyone to keep
  * running, and a dropped connection is reopened by the next query. The server's key is checked
- * against CLUB_SITE_SSH_HOST_FINGERPRINTS, so an impostor gets neither the password nor a
- * query.
+ * against CLUB_SITE_SSH_HOST_FINGERPRINTS, and no key is accepted when none is pinned, so an
+ * impostor gets neither the password nor a query. A connection the tunnel cannot complete
+ * (the website's PostgreSQL restarting, say) fails that connection alone, never the API.
  *
  * **Read only, always.** The account can change every table of the live website, and nothing
  * in this API ever should: each query runs inside a READ ONLY transaction, which PostgreSQL
- * itself enforces.
+ * itself enforces, and under time limits the website's server enforces too (READ_LIMITS).
  *
  * The connection uses this API's generated Prisma client for raw SQL only; the website's
  * tables are not in this API's schema, and nothing here needs them to be. One more connection,
@@ -52,7 +68,9 @@ export class ClubSiteDatabase implements OnModuleDestroy {
     try {
       return await client.$transaction(
         async (tx) => {
+          // Read only first, before anything else the transaction runs; the limits after it.
           await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');
+          await tx.$executeRawUnsafe(READ_LIMITS);
           return work(tx);
         },
         { maxWait: 15_000, timeout: 60_000 },
@@ -143,20 +161,50 @@ export class ClubSiteDatabase implements OnModuleDestroy {
       const ssh = new SshClient();
       let settled = false;
       const server = createServer((socket) => {
-        ssh.forwardOut(
-          '127.0.0.1',
-          socket.remotePort ?? 0,
-          remoteHost,
-          remotePort,
-          (err, stream) => {
-            if (err) {
-              socket.destroy(err);
-              return;
-            }
-            socket.pipe(stream).pipe(socket);
-            stream.on('error', () => socket.destroy());
-            socket.on('error', () => stream.destroy());
-          },
+        // A failure here ends this one connection, which the database driver reports to its
+        // caller. Unheard, a socket's 'error' event would end the whole API.
+        socket.on('error', () => undefined);
+        const notForwarded = (error: unknown): void => {
+          this.logger.warn(
+            { err: error },
+            "The tunnel could not reach the club website's database; that connection is closed",
+          );
+          socket.destroy();
+        };
+        try {
+          ssh.forwardOut(
+            '127.0.0.1',
+            socket.remotePort ?? 0,
+            remoteHost,
+            remotePort,
+            (err, stream) => {
+              // The website's server refuses while its PostgreSQL is down or restarting, and
+              // every connection still opening fails when the SSH connection closes.
+              if (err) {
+                notForwarded(err);
+                return;
+              }
+              stream.on('error', () => socket.destroy());
+              socket.on('error', () => stream.destroy());
+              socket.pipe(stream).pipe(socket);
+            },
+          );
+        } catch (error) {
+          // Thrown at once when the SSH connection can no longer be written to.
+          notForwarded(error);
+        }
+      });
+      server.on('error', (error) => {
+        if (!settled) {
+          settled = true;
+          ssh.end();
+          reject(error);
+          return;
+        }
+        // A connection the server could not accept (out of file handles, say); the next may be.
+        this.logger.warn(
+          { err: error },
+          'The tunnel to the club website could not accept a connection',
         );
       });
 
@@ -196,15 +244,14 @@ export class ClubSiteDatabase implements OnModuleDestroy {
         keepaliveCountMax: 3,
         hostVerifier: (key: Buffer) => {
           const seen = `SHA256:${createHash('sha256').update(key).digest('base64').replace(/=+$/, '')}`;
-          if (pinned.length === 0) {
-            this.logger.warn(
-              `CLUB_SITE_SSH_HOST_FINGERPRINTS is not set; accepting the website server's key ${seen}. Pin it.`,
-            );
-            return true;
-          }
           if (pinned.includes(seen)) return true;
+          // Never trusted on first use, in any environment: the password goes to the
+          // website's server and to nobody else. env.ts refuses a tunnel without the pins, so
+          // none pinned here means a configuration that bypassed it.
           this.logger.error(
-            `The website server presented an unknown key ${seen}; refusing it`,
+            pinned.length === 0
+              ? `CLUB_SITE_SSH_HOST_FINGERPRINTS is not set; refusing the website server's key ${seen}`
+              : `The website server presented an unknown key ${seen}; refusing it`,
           );
           return false;
         },
@@ -228,7 +275,9 @@ export class ClubSiteDatabase implements OnModuleDestroy {
 
 /**
  * How the listening connection connects: to the database in `url` (its other parameters are
- * Prisma's, not PostgreSQL's), with a read-only session.
+ * Prisma's, not PostgreSQL's), with a read-only session that the website's server also bounds
+ * in time, as it does the reads (READ_LIMITS). It only ever sends LISTEN and the minute's
+ * check, and opens no transaction, so neither limit is near.
  */
 export function listenerConfig(url: URL): ClientConfig {
   return {
@@ -238,7 +287,9 @@ export function listenerConfig(url: URL): ClientConfig {
     password: decodeURIComponent(url.password),
     database: decodeURIComponent(url.pathname.replace(/^\//, '')),
     application_name: 'sakhnin-app-listener',
-    options: '-c default_transaction_read_only=on',
+    options:
+      '-c default_transaction_read_only=on -c statement_timeout=10s ' +
+      '-c idle_in_transaction_session_timeout=30s',
     connectionTimeoutMillis: 20_000,
     keepAlive: true,
   };

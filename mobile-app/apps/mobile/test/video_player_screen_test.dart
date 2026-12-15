@@ -4,10 +4,12 @@
 // ignore_for_file: deprecated_member_use
 import 'dart:async';
 
+import 'package:flutter/gestures.dart' show HorizontalDragGestureRecognizer;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sakhnin_mobile/design_system/app_theme.dart';
 import 'package:sakhnin_mobile/design_system/floodlight.dart';
@@ -16,6 +18,19 @@ import 'package:sakhnin_mobile/features/videos/presentation/video_player_screen.
 import 'package:sakhnin_mobile/l10n/app_localizations.dart';
 
 import 'package:video_player/video_player.dart';
+import 'package:youtube_player/youtube_player.dart'
+    show PlayerState, VideoData, YoutubeError, YoutubePlayer;
+import 'package:youtube_player_platform_interface/youtube_player_platform_interface.dart'
+    show
+        ErrorEvent,
+        NavigationRequest,
+        PlayerElement,
+        PlayerMethod,
+        ReadyEvent,
+        StateChangeEvent,
+        TickEvent;
+
+import 'support/fake_youtube_platform.dart';
 
 /// The player screen over a fake player: the states a real stream will not produce on
 /// demand — slow to start, stalled, failed, finished — and what the supporter can do in
@@ -105,6 +120,65 @@ Video _video({bool fallback = false, String? description = _description}) =>
       isFeatured: true,
     );
 
+/// A highlight from the club website: a YouTube video, with no recorded length.
+Video _highlight({
+  String sourceUrl = 'https://www.youtube.com/watch?v=Rpm1pksvWzA',
+  String? description,
+}) => Video(
+  id: 'h1',
+  title: 'Highlights: Bnei Sakhnin v Hapoel Be\'er Sheva',
+  description: description,
+  sourceUrl: sourceUrl,
+  duration: null,
+  publishedAt: DateTime.utc(2026, 12, 6, 20),
+  locale: 'en',
+  isFallbackLocale: false,
+);
+
+/// One of YouTube's related videos, as a thumbnail on its end screen links to it.
+const _relatedId = 'dQw4w9WgXcQ';
+final _relatedLink = Uri.parse(
+  'https://www.youtube.com/watch?v=$_relatedId&feature=emb_rel_end',
+);
+
+/// Pages the in-app browser was asked to open, instead of opening them.
+class _Browser {
+  final opened = <Uri>[];
+
+  Future<bool> open(Uri uri) async {
+    opened.add(uri);
+    return true;
+  }
+}
+
+/// Lets what YouTube's player said reach the screen. It arrives through a stream, a
+/// microtask after the test's pump has decided there is no frame to draw, so a second
+/// pump draws it.
+Future<void> _heard(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump();
+}
+
+/// The app going to the background, as the platform reports it, and coming back.
+void _hide(WidgetTester tester) => tester.binding
+  ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+  ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+  ..handleAppLifecycleStateChanged(AppLifecycleState.paused);
+
+void _show(WidgetTester tester) => tester.binding
+  ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+  ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+  ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+
+/// YouTube's player says where it is, a few times a second while it plays.
+TickEvent _tick(double seconds) => TickEvent(
+  currentTime: seconds,
+  loadedFraction: 0.5,
+  duration: 185,
+  volume: 100,
+  muted: false,
+);
+
 Future<void> _loadBundledFonts() async {
   const families = {
     'Tajawal': [400, 500, 700, 800],
@@ -122,6 +196,8 @@ Future<void> _loadBundledFonts() async {
 
 /// Opens the player over a page of its own, as a card in the grid does, so leaving it is
 /// a real pop.
+///
+/// [padding] is the view's safe area, as a notch or a home indicator makes it.
 Future<void> _open(
   WidgetTester tester,
   _Players players, {
@@ -130,32 +206,44 @@ Future<void> _open(
   bool dark = false,
   double textScale = 1,
   double width = 360,
+  double height = 800,
+  FakeViewPadding padding = FakeViewPadding.zero,
+  _Browser? browser,
 }) async {
-  tester.view.physicalSize = Size(width, 800);
+  tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
+  tester.view.padding = padding;
+  tester.view.viewPadding = padding;
   addTearDown(tester.view.reset);
   final navigator = GlobalKey<NavigatorState>();
   await tester.pumpWidget(
-    MaterialApp(
-      navigatorKey: navigator,
-      locale: locale,
-      theme: AppTheme.light(locale),
-      darkTheme: AppTheme.dark(locale),
-      themeMode: dark ? ThemeMode.dark : ThemeMode.light,
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
+    ProviderScope(
+      overrides: [
+        youTubeLinkOpenerProvider.overrideWithValue(
+          (browser ?? _Browser()).open,
+        ),
       ],
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
-        child: child!,
+      child: MaterialApp(
+        navigatorKey: navigator,
+        locale: locale,
+        theme: AppTheme.light(locale),
+        darkTheme: AppTheme.dark(locale),
+        themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
+        home: const Scaffold(body: Text('grid')),
       ),
-      home: const Scaffold(body: Text('grid')),
     ),
   );
   unawaited(
@@ -544,6 +632,749 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'in landscape on a notched phone, the picture, its controls and the words '
+    'keep clear of the notch',
+    (tester) async {
+      final players = _Players();
+      // An iPhone on its side: the camera housing is a 47-point inset at one end.
+      await _open(
+        tester,
+        players,
+        width: 844,
+        height: 390,
+        padding: const FakeViewPadding(left: 47, right: 47, bottom: 21),
+      );
+      players.current.ready();
+      await tester.pump();
+      const left = 47.0, right = 844.0 - 47;
+
+      final picture = tester.getRect(find.byKey(const Key('picture')));
+      expect(picture.left, left);
+      expect(picture.right, right);
+      expect(
+        tester.getRect(_button(_l10n(tester).videoPause)).left,
+        greaterThanOrEqualTo(left),
+      );
+      expect(
+        tester.getRect(find.text('10:35')).right,
+        lessThanOrEqualTo(right),
+      );
+      // Below the fold on a phone this short, but laid out.
+      final title = tester.getRect(
+        find.text(_video().title, skipOffstage: false),
+      );
+      expect(title.left, greaterThanOrEqualTo(left));
+      expect(title.right, lessThanOrEqualTo(right));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  group("a YouTube video, as the club website's highlights are", () {
+    late FakeYouTubePlatform youTube;
+    setUp(() => youTube = FakeYouTubePlatform.install());
+
+    testWidgets("plays on the screen in YouTube's player, not the platform's", (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final players = _Players();
+      await _open(tester, players, video: _highlight());
+      final l10n = _l10n(tester);
+
+      expect(players.made, isEmpty, reason: 'a YouTube page is not a stream');
+      final host = youTube.hosts.single;
+      expect(host.params.videoId, 'Rpm1pksvWzA');
+      expect(host.params.playerVars, isNot(contains('start')));
+      expect(find.byKey(const Key('youtube-view')), findsOneWidget);
+      expect(find.byType(TifoLoader), findsOneWidget);
+      expect(find.bySemanticsLabel(l10n.videoLoading), findsOneWidget);
+      expect(
+        find.byType(Slider),
+        findsNothing,
+        reason: "YouTube's own controls, not the app's",
+      );
+      expect(find.text(_highlight().title), findsOneWidget);
+
+      host.emit(const ReadyEvent());
+      await tester.pump();
+
+      expect(
+        host.count(PlayerMethod.playVideo),
+        1,
+        reason: 'opening a video is asking to watch it',
+      );
+      expect(find.byType(TifoLoader), findsNothing);
+      expect(youTube.opened, isEmpty, reason: 'nothing leaves the app');
+      semantics.dispose();
+    });
+
+    for (final locale in AppLocalizations.supportedLocales) {
+      testWidgets(
+        "YouTube's controls and captions are in ${locale.languageCode}",
+        (tester) async {
+          await _open(tester, _Players(), video: _highlight(), locale: locale);
+
+          final vars = youTube.current.params.playerVars;
+          expect(vars, containsPair('hl', locale.languageCode));
+          expect(vars, containsPair('cc_lang_pref', locale.languageCode));
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+
+    for (final error in [
+      YoutubeError.videoNotFound,
+      YoutubeError.notEmbeddable,
+    ]) {
+      testWidgets(
+        'a video YouTube will not show (${error.name}) says so, with no retry',
+        (tester) async {
+          await _open(tester, _Players(), video: _highlight());
+          final host = youTube.current..emit(const ReadyEvent());
+          await tester.pump();
+
+          host.emit(ErrorEvent(error));
+          await tester.pump();
+
+          final l10n = _l10n(tester);
+          expect(find.text(l10n.videoUnavailable), findsOneWidget);
+          expect(
+            find.text(l10n.actionRetry),
+            findsNothing,
+            reason: 'trying again cannot help',
+          );
+          expect(find.byType(TifoLoader), findsNothing);
+          expect(host.disposed, isTrue);
+          expect(find.byKey(const Key('youtube-view')), findsNothing);
+        },
+      );
+    }
+
+    testWidgets('a player that never loads ends in an error, not a spinner', (
+      tester,
+    ) async {
+      await _open(tester, _Players(), video: _highlight());
+      final first = youTube.current;
+
+      await tester.pump(VideoPlayerScreen.startTimeout);
+      await tester.pump();
+
+      final l10n = _l10n(tester);
+      expect(find.text(l10n.videoPlaybackError), findsOneWidget);
+      expect(find.byType(TifoLoader), findsNothing);
+      expect(first.disposed, isTrue);
+
+      await tester.tap(find.text(l10n.actionRetry));
+      await tester.pump();
+      expect(youTube.hosts, hasLength(2));
+      expect(youTube.current.params.playerVars, isNot(contains('start')));
+      expect(find.byType(TifoLoader), findsOneWidget);
+    });
+
+    testWidgets(
+      'a failure mid-play offers a retry that picks up where it was',
+      (tester) async {
+        await _open(tester, _Players(), video: _highlight());
+        final first = youTube.current
+          ..emit(const ReadyEvent())
+          ..emit(const StateChangeEvent(PlayerState.playing))
+          ..emit(_tick(42.6));
+        await tester.pump();
+        final title = find.text(_highlight().title);
+        final before = tester.getTopLeft(title).dy;
+
+        first.emit(const ErrorEvent(YoutubeError.html5Error));
+        await tester.pump();
+        final l10n = _l10n(tester);
+        expect(find.text(l10n.videoPlaybackError), findsOneWidget);
+        expect(first.disposed, isTrue);
+        expect(
+          tester.getTopLeft(title).dy,
+          before,
+          reason: 'the page below does not move',
+        );
+
+        await tester.tap(find.text(l10n.actionRetry));
+        await tester.pump();
+        final second = youTube.current;
+        expect(youTube.hosts, hasLength(2));
+        expect(second.params.playerVars, containsPair('start', 42));
+        expect(find.byType(TifoLoader), findsOneWidget);
+
+        second.emit(const ReadyEvent());
+        await tester.pump();
+        expect(second.count(PlayerMethod.playVideo), 1);
+        expect(find.byType(TifoLoader), findsNothing);
+        expect(find.text(l10n.videoPlaybackError), findsNothing);
+      },
+    );
+
+    testWidgets('leaving the screen stops the sound and lets the player go', (
+      tester,
+    ) async {
+      await _open(tester, _Players(), video: _highlight());
+      final host = youTube.current
+        ..emit(const ReadyEvent())
+        ..emit(const StateChangeEvent(PlayerState.playing));
+      await tester.pump();
+
+      await tester.pageBack();
+      await tester.pump();
+      expect(
+        host.count(PlayerMethod.pauseVideo),
+        1,
+        reason: 'paused as it starts to go',
+      );
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(VideoPlayerScreen), findsNothing);
+      expect(host.disposed, isTrue);
+    });
+
+    testWidgets(
+      'the sound stops while the app is hidden, and plays on when it is back',
+      (tester) async {
+        await _open(tester, _Players(), video: _highlight());
+        final host = youTube.current
+          ..emit(const ReadyEvent())
+          ..emit(const StateChangeEvent(PlayerState.playing));
+        await tester.pump();
+
+        tester.binding
+          ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+          ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        expect(host.count(PlayerMethod.pauseVideo), 1);
+        host.emit(const StateChangeEvent(PlayerState.paused));
+        await tester.pump();
+
+        tester.binding
+          ..handleAppLifecycleStateChanged(AppLifecycleState.paused)
+          ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+          ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+          ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        expect(
+          host.count(PlayerMethod.playVideo),
+          2,
+          reason: 'once to start, once on the way back',
+        );
+      },
+    );
+
+    testWidgets(
+      'a video the supporter paused stays paused when the app is back',
+      (tester) async {
+        await _open(tester, _Players(), video: _highlight());
+        final host = youTube.current
+          ..emit(const ReadyEvent())
+          ..emit(const StateChangeEvent(PlayerState.paused));
+        await tester.pump();
+
+        tester.binding
+          ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+          ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+          ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+          ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+
+        expect(host.count(PlayerMethod.pauseVideo), 0);
+        expect(host.count(PlayerMethod.playVideo), 1, reason: 'only the start');
+      },
+    );
+
+    testWidgets(
+      "keeps YouTube's smallest player on a 320-point phone, playing or failed",
+      (tester) async {
+        await _open(
+          tester,
+          _Players(),
+          video: _highlight(),
+          locale: const Locale('ar'),
+          textScale: 2,
+          width: 320,
+        );
+        final size = tester.getSize(find.byType(YoutubePlayer));
+        expect(size.width, 320);
+        expect(
+          size.height,
+          200,
+          reason: 'a 16:9 frame would be 180, under the 200 YouTube asks for',
+        );
+        final host = youTube.current..emit(const ReadyEvent());
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+
+        host.emit(const ErrorEvent(YoutubeError.html5Error));
+        await tester.pump();
+        expect(find.text(_l10n(tester).videoPlaybackError), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('a wide screen keeps the 16:9 frame', (tester) async {
+      await _open(tester, _Players(), video: _highlight(), width: 400);
+      final size = tester.getSize(find.byType(YoutubePlayer));
+      expect(size.width, 400);
+      expect(size.height, 225);
+    });
+
+    testWidgets(
+      'in landscape on a notched phone, the player and the words keep clear of '
+      'the notch',
+      (tester) async {
+        await _open(
+          tester,
+          _Players(),
+          video: _highlight(),
+          width: 844,
+          height: 390,
+          padding: const FakeViewPadding(left: 47, right: 47, bottom: 21),
+        );
+        const left = 47.0, right = 844.0 - 47;
+
+        final player = tester.getRect(find.byType(YoutubePlayer));
+        expect(player.left, left);
+        expect(player.right, right);
+        expect(player.height, greaterThanOrEqualTo(200), reason: "YouTube's");
+        final title = tester.getRect(
+          find.text(_highlight().title, skipOffstage: false),
+        );
+        expect(title.left, greaterThanOrEqualTo(left));
+        expect(title.right, lessThanOrEqualTo(right));
+
+        youTube.current.emit(const ErrorEvent(YoutubeError.html5Error));
+        await _heard(tester);
+        final failed = tester.getRect(
+          find.text(_l10n(tester).videoPlaybackError),
+        );
+        expect(failed.left, greaterThanOrEqualTo(left));
+        expect(failed.right, lessThanOrEqualTo(right));
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      "links in YouTube's player open over the app, in the in-app browser",
+      (tester) async {
+        final browser = _Browser();
+        await _open(tester, _Players(), video: _highlight(), browser: browser);
+        final host = youTube.current
+          ..emit(const ReadyEvent())
+          ..emit(const StateChangeEvent(PlayerState.playing));
+        await _heard(tester);
+
+        final links = [
+          (PlayerElement.title, 'https://www.youtube.com/watch?v=Rpm1pksvWzA'),
+          (PlayerElement.channel, 'https://www.youtube.com/@BneiSakhninFC'),
+          (
+            PlayerElement.youtubeLogo,
+            'https://www.youtube.com/watch?v=Rpm1pksvWzA&feature=emb_logo',
+          ),
+          (
+            PlayerElement.watchOnYoutube,
+            'https://www.youtube.com/watch?v=Rpm1pksvWzA&feature=emb_imp_woyt',
+          ),
+          // A pop-up the page opened, from nothing YouTube's player could name.
+          (PlayerElement.unknown, 'https://www.youtube.com/'),
+        ];
+        for (final (element, link) in links) {
+          host.tap(NavigationRequest(uri: Uri.parse(link), element: element));
+          await _heard(tester);
+        }
+
+        expect(browser.opened, [
+          for (final (_, link) in links) Uri.parse(link),
+        ]);
+        expect(youTube.opened, isEmpty, reason: 'never out of the app');
+        expect(
+          host.count(PlayerMethod.loadVideoById),
+          0,
+          reason: 'none of them is a related video',
+        );
+        expect(
+          host.count(PlayerMethod.pauseVideo),
+          links.length,
+          reason: 'the sound stops under the page',
+        );
+        expect(find.byType(VideoPlayerScreen), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      "YouTube's own buttons (share, watch later) work in the player",
+      (tester) async {
+        final browser = _Browser();
+        await _open(tester, _Players(), video: _highlight(), browser: browser);
+        final host = youTube.current..emit(const ReadyEvent());
+        await _heard(tester);
+        expect(host.params.interceptButtons, isTrue);
+
+        host.tap(
+          const NavigationRequest(
+            uri: null,
+            element: PlayerElement.shareButton,
+            clickId: 7,
+          ),
+        );
+        await _heard(tester);
+
+        expect(host.resolved, {7: true}, reason: 'its panel opens in place');
+        expect(browser.opened, isEmpty);
+        expect(youTube.opened, isEmpty);
+      },
+    );
+
+    testWidgets('a related video plays in place, and the details below become its own', (
+      tester,
+    ) async {
+      final browser = _Browser();
+      await _open(
+        tester,
+        _Players(),
+        video: _highlight(description: _description),
+        browser: browser,
+      );
+      final host = youTube.current
+        ..emit(const ReadyEvent())
+        ..emit(
+          const StateChangeEvent(
+            PlayerState.playing,
+            videoData: VideoData(videoId: 'Rpm1pksvWzA', title: 'On YouTube'),
+          ),
+        );
+      await _heard(tester);
+      expect(find.text(_highlight().title), findsOneWidget);
+      expect(find.text(_description), findsOneWidget);
+
+      // A thumbnail YouTube's player names as a related video, on a link with nothing
+      // else to say so: left to the package, it would open in the YouTube app.
+      host.tap(
+        NavigationRequest(
+          uri: Uri.parse('https://www.youtube.com/watch?v=$_relatedId'),
+          element: PlayerElement.relatedVideo,
+        ),
+      );
+      await _heard(tester);
+      expect(host.argumentsOf(PlayerMethod.loadVideoById), [
+        [
+          {'videoId': _relatedId},
+        ],
+      ]);
+      expect(browser.opened, isEmpty);
+      expect(youTube.opened, isEmpty);
+
+      // YouTube says the related video is the one playing, before it has its title.
+      host.emit(
+        const StateChangeEvent(
+          PlayerState.unStarted,
+          videoData: VideoData(videoId: _relatedId),
+        ),
+      );
+      await _heard(tester);
+      expect(
+        find.text(_highlight().title),
+        findsNothing,
+        reason: 'it is not the highlight',
+      );
+      expect(find.text(_description), findsNothing);
+      expect(find.textContaining('2026'), findsNothing, reason: 'its date');
+
+      host.emit(
+        const StateChangeEvent(
+          PlayerState.playing,
+          videoData: VideoData(videoId: _relatedId, title: 'Goal of the month'),
+        ),
+      );
+      await _heard(tester);
+      expect(find.text('Goal of the month'), findsOneWidget);
+
+      // Back to the highlight from YouTube's own related videos, marked by the link
+      // alone.
+      host.tap(
+        NavigationRequest(
+          uri: Uri.parse(
+            'https://www.youtube.com/watch?v=Rpm1pksvWzA&feature=emb_rel_pause',
+          ),
+        ),
+      );
+      await _heard(tester);
+      expect(host.argumentsOf(PlayerMethod.loadVideoById).last, [
+        {'videoId': 'Rpm1pksvWzA'},
+      ]);
+      host.emit(
+        const StateChangeEvent(
+          PlayerState.playing,
+          videoData: VideoData(videoId: 'Rpm1pksvWzA', title: 'On YouTube'),
+        ),
+      );
+      await _heard(tester);
+      expect(find.text(_highlight().title), findsOneWidget);
+      expect(find.text(_description), findsOneWidget);
+      expect(find.text('Goal of the month'), findsNothing);
+      expect(browser.opened, isEmpty);
+    });
+
+    testWidgets(
+      'a retry after a related video plays that video, from its own place',
+      (tester) async {
+        await _open(tester, _Players(), video: _highlight());
+        final first = youTube.current
+          ..emit(const ReadyEvent())
+          ..emit(const StateChangeEvent(PlayerState.playing))
+          ..emit(_tick(42.6))
+          ..tap(
+            NavigationRequest(
+              uri: _relatedLink,
+              element: PlayerElement.relatedVideo,
+            ),
+          );
+        await _heard(tester);
+        // Each message from the player arrives on its own, as the platform's do.
+        first.emit(
+          const StateChangeEvent(
+            PlayerState.playing,
+            videoData: VideoData(
+              videoId: _relatedId,
+              title: 'Goal of the month',
+            ),
+          ),
+        );
+        await _heard(tester);
+        first.emit(_tick(30.4));
+        await _heard(tester);
+
+        first.emit(const ErrorEvent(YoutubeError.html5Error));
+        await _heard(tester);
+        final l10n = _l10n(tester);
+        expect(find.text('Goal of the month'), findsOneWidget);
+        await tester.tap(find.text(l10n.actionRetry));
+        await _heard(tester);
+
+        final second = youTube.current;
+        expect(
+          second.params.videoId,
+          _relatedId,
+          reason: 'the video that failed, not the highlight',
+        );
+        expect(second.params.playerVars, containsPair('start', 30));
+        expect(find.text('Goal of the month'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      "a related video that fails before it starts is retried from its beginning, "
+      "not from the highlight's place",
+      (tester) async {
+        await _open(tester, _Players(), video: _highlight());
+        youTube.current
+          ..emit(const ReadyEvent())
+          ..emit(const StateChangeEvent(PlayerState.playing))
+          ..emit(_tick(42.6))
+          ..emit(const ErrorEvent(YoutubeError.html5Error));
+        await _heard(tester);
+        final l10n = _l10n(tester);
+        await tester.tap(find.text(l10n.actionRetry));
+        await _heard(tester);
+        final second = youTube.current;
+        expect(second.params.playerVars, containsPair('start', 42));
+
+        second
+          ..emit(const ReadyEvent())
+          ..emit(const StateChangeEvent(PlayerState.playing))
+          ..emit(_tick(50.2))
+          ..tap(
+            NavigationRequest(
+              uri: _relatedLink,
+              element: PlayerElement.relatedVideo,
+            ),
+          );
+        await _heard(tester);
+        // The related video fails before YouTube's clock has moved off the highlight's
+        // time, so no place in it is known.
+        second.emit(
+          const StateChangeEvent(
+            PlayerState.unStarted,
+            videoData: VideoData(videoId: _relatedId),
+          ),
+        );
+        await _heard(tester);
+        second.emit(const ErrorEvent(YoutubeError.html5Error));
+        await _heard(tester);
+        await tester.tap(find.text(l10n.actionRetry));
+        await _heard(tester);
+
+        expect(youTube.current.params.videoId, _relatedId);
+        expect(youTube.current.params.playerVars, isNot(contains('start')));
+      },
+    );
+
+    testWidgets(
+      'an error and the place to pick up from survive scrolling a long '
+      'description away and back',
+      (tester) async {
+        await _open(
+          tester,
+          _Players(),
+          video: _highlight(
+            description: List.filled(60, _description).join('\n\n'),
+          ),
+        );
+        youTube.current
+          ..emit(const ReadyEvent())
+          ..emit(const StateChangeEvent(PlayerState.playing))
+          ..emit(_tick(42.6))
+          ..emit(const ErrorEvent(YoutubeError.html5Error));
+        await _heard(tester);
+        final l10n = _l10n(tester);
+        expect(find.text(l10n.videoPlaybackError), findsOneWidget);
+
+        final page = tester
+            .state<ScrollableState>(find.byType(Scrollable))
+            .position;
+        page.jumpTo(page.maxScrollExtent);
+        await _heard(tester);
+        expect(page.pixels, greaterThan(2000), reason: 'far out of sight');
+        expect(
+          find.text(l10n.videoPlaybackError, skipOffstage: false),
+          findsOneWidget,
+          reason: 'kept while out of sight',
+        );
+        page.jumpTo(0);
+        await _heard(tester);
+
+        expect(
+          youTube.hosts,
+          hasLength(1),
+          reason: 'the video does not start again by itself',
+        );
+        expect(find.text(l10n.videoPlaybackError), findsOneWidget);
+        await tester.tap(find.text(l10n.actionRetry));
+        await _heard(tester);
+        expect(youTube.current.params.playerVars, containsPair('start', 42));
+      },
+    );
+
+    testWidgets(
+      "YouTube's player wins a drag across it, so its timeline follows the "
+      'finger in the scrolling page',
+      (tester) async {
+        await _open(tester, _Players(), video: _highlight());
+
+        expect(
+          youTube.current.gestureRecognizers.map((factory) => factory.type),
+          [HorizontalDragGestureRecognizer],
+          reason: 'a drag up or down is still the page',
+        );
+      },
+    );
+
+    testWidgets(
+      'hidden while it loads, it neither plays nor fails, and starts afresh '
+      'when the app is back',
+      (tester) async {
+        await _open(tester, _Players(), video: _highlight());
+        final first = youTube.current;
+
+        _hide(tester);
+        await _heard(tester);
+        expect(first.disposed, isTrue);
+        // YouTube's player would have finished loading in the background.
+        first.emit(const ReadyEvent());
+        await _heard(tester);
+        expect(
+          first.count(PlayerMethod.playVideo),
+          0,
+          reason: 'nobody hears it',
+        );
+
+        // Longer away than the deadline for the player to load.
+        await tester.pump(const Duration(seconds: 30));
+        _show(tester);
+        await _heard(tester);
+
+        final l10n = _l10n(tester);
+        expect(
+          find.text(l10n.videoPlaybackError),
+          findsNothing,
+          reason: 'being away is not a failed connection',
+        );
+        expect(youTube.hosts, hasLength(2), reason: 'a fresh start');
+        expect(find.byType(TifoLoader), findsOneWidget);
+
+        final second = youTube.current..emit(const ReadyEvent());
+        await _heard(tester);
+        expect(second.count(PlayerMethod.playVideo), 1);
+        expect(find.byType(TifoLoader), findsNothing);
+        await tester.pump(VideoPlayerScreen.startTimeout);
+        expect(find.text(l10n.videoPlaybackError), findsNothing);
+      },
+    );
+
+    testWidgets('a retry hidden while it loads keeps its place for later', (
+      tester,
+    ) async {
+      await _open(tester, _Players(), video: _highlight());
+      youTube.current
+        ..emit(const ReadyEvent())
+        ..emit(const StateChangeEvent(PlayerState.playing))
+        ..emit(_tick(42.6))
+        ..emit(const ErrorEvent(YoutubeError.html5Error));
+      await _heard(tester);
+      await tester.tap(find.text(_l10n(tester).actionRetry));
+      await _heard(tester);
+
+      _hide(tester);
+      await _heard(tester);
+      _show(tester);
+      await _heard(tester);
+
+      expect(youTube.hosts, hasLength(3));
+      expect(youTube.current.params.playerVars, containsPair('start', 42));
+    });
+
+    testWidgets(
+      'a link to YouTube with no video in it is not available, and never '
+      "reaches the platform's player",
+      (tester) async {
+        final players = _Players();
+        await _open(
+          tester,
+          players,
+          video: _highlight(
+            sourceUrl: 'https://www.youtube.com/@BneiSakhninFC',
+          ),
+        );
+        final l10n = _l10n(tester);
+
+        expect(players.made, isEmpty, reason: 'a YouTube page is not a stream');
+        expect(youTube.hosts, isEmpty);
+        expect(find.text(l10n.videoUnavailable), findsOneWidget);
+        expect(
+          find.text(l10n.actionRetry),
+          findsNothing,
+          reason: 'trying again cannot help',
+        );
+        await tester.pump(VideoPlayerScreen.startTimeout);
+        expect(find.text(l10n.videoPlaybackError), findsNothing);
+        expect(find.byType(TifoLoader), findsNothing);
+        expect(find.text(_highlight().title), findsOneWidget);
+      },
+    );
+
+    for (final link in [
+      'https://music.youtube.com/watch?v=Rpm1pksvWzA',
+      'https://www.youtube.com/watch/?v=Rpm1pksvWzA',
+      'https://www.youtube.com/e/Rpm1pksvWzA',
+    ]) {
+      testWidgets("plays $link in YouTube's player", (tester) async {
+        final players = _Players();
+        await _open(tester, players, video: _highlight(sourceUrl: link));
+
+        expect(players.made, isEmpty);
+        expect(youTube.hosts.single.params.videoId, 'Rpm1pksvWzA');
+      });
+    }
+  });
 }
 
 /// The clock as the player prints it, for a position the test computed.

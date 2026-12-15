@@ -105,10 +105,11 @@ describe('crestUrl in responses', () => {
         round: null,
         homeTeam: team('bnei-sakhnin', null, true),
         awayTeam: team('maccabi-tel-aviv', PROVIDER),
-        season: { competition: { translations: [] } },
+        season: { competition: { slug: 'israeli-premier-league', translations: [] } },
       },
       'en',
     );
+    expect(view.competitionSlug).toBe('israeli-premier-league');
     expect(view.homeTeam.crestUrl).toBeNull();
     expect(view.awayTeam.crestUrl).toBeNull();
 
@@ -124,7 +125,7 @@ describe('crestUrl in responses', () => {
         round: null,
         homeTeam: team('maccabi-netanya', 'https://cdn.sakhnin.test/netanya.png'),
         awayTeam: team('maccabi-tel-aviv', HOSTED),
-        season: { competition: { translations: [] } },
+        season: { competition: { slug: 'israeli-premier-league', translations: [] } },
       },
       'en',
     );
@@ -152,7 +153,10 @@ describe('crestUrl in responses', () => {
           id: 's1',
           label: '2026/27',
           competitionId: 'c1',
-          competition: { translations: [{ locale: 'en', name: 'Ligat Ha’Al' }] },
+          competition: {
+            slug: 'israeli-premier-league',
+            translations: [{ locale: 'en', name: 'Ligat Ha’Al' }],
+          },
         }),
       },
       standingRow: {
@@ -161,5 +165,6 @@ describe('crestUrl in responses', () => {
     };
     const table = await new StandingsService(prisma as unknown as PrismaService).table('en');
     expect(table.rows.map((r) => r.crestUrl)).toEqual([HOSTED, null, null]);
+    expect(table.competitionSlug).toBe('israeli-premier-league');
   });
 });

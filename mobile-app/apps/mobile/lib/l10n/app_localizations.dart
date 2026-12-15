@@ -365,17 +365,29 @@ abstract class AppLocalizations {
   /// **'المباريات'**
   String get fixturesTab;
 
-  /// No description provided for @videosTab.
+  /// The name of the club's video section (Bnei Sakhnin TV): the bottom-bar tab and the title of the video screen. A name, written in Latin letters in every language.
   ///
   /// In ar, this message translates to:
-  /// **'فيديو'**
+  /// **'BSTV'**
   String get videosTab;
 
-  /// The Videos section when the club has published no videos yet, shown under the club's horse.
+  /// The video section (BSTV) when the club has published no videos yet, shown under the club's horse.
   ///
   /// In ar, this message translates to:
   /// **'لا توجد فيديوهات بعد'**
   String get videosEmpty;
+
+  /// The About the club page: its row in the More sheet and the title of the page, as the club website titles its About page.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن النادي'**
+  String get aboutClubTitle;
+
+  /// Shown briefly at the bottom of the About page when a document or a season record could not be opened in the in-app browser. Says what happened and what to do.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح الرابط. حاول مرة أخرى.'**
+  String get aboutLinkFailed;
 
   /// The video player's play button, as a tooltip and a screen reader say it.
   ///
@@ -412,6 +424,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر تشغيل الفيديو الآن. تحقّق من اتصالك ثم أعد المحاولة.'**
   String get videoPlaybackError;
+
+  /// Shown in place of a YouTube video that cannot play at all: YouTube says it was removed or made private, or its owner does not allow it to play inside other apps. There is no Try again button, because trying again would not help.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الفيديو غير متاح للمشاهدة.'**
+  String get videoUnavailable;
 
   /// A number of hours in a video's length, as a screen reader says it; on screen the length shows as 1:05:30. Standalone, so the dual is ساعتان. Digits stay Western.
   ///
@@ -739,10 +757,10 @@ abstract class AppLocalizations {
     String difference,
   );
 
-  /// No description provided for @squadTab.
+  /// The first-team players page: its row in the More sheet and its title. The club website's name for the same page (sakhninfc.com/players), so a supporter finds it under the name they know.
   ///
   /// In ar, this message translates to:
-  /// **'الفريق'**
+  /// **'الفريق الأول'**
   String get squadTab;
 
   /// No description provided for @squadEmpty.
@@ -751,7 +769,7 @@ abstract class AppLocalizations {
   /// **'لا توجد بيانات الفريق'**
   String get squadEmpty;
 
-  /// No description provided for @positionGoalkeepers.
+  /// A heading over the goalkeepers on the first-team page. The four headings are the club website's own, so the two pages read alike.
   ///
   /// In ar, this message translates to:
   /// **'حراس المرمى'**
@@ -760,19 +778,19 @@ abstract class AppLocalizations {
   /// No description provided for @positionDefenders.
   ///
   /// In ar, this message translates to:
-  /// **'المدافعون'**
+  /// **'الدفاع'**
   String get positionDefenders;
 
   /// No description provided for @positionMidfielders.
   ///
   /// In ar, this message translates to:
-  /// **'لاعبو الوسط'**
+  /// **'الوسط'**
   String get positionMidfielders;
 
   /// No description provided for @positionForwards.
   ///
   /// In ar, this message translates to:
-  /// **'المهاجمون'**
+  /// **'الهجوم'**
   String get positionForwards;
 
   /// No description provided for @statAppearances.
@@ -2548,7 +2566,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminVideos.
   ///
   /// In ar, this message translates to:
-  /// **'الفيديوهات'**
+  /// **'BSTV'**
   String get adminVideos;
 
   /// No description provided for @adminVideosSubtitle.
@@ -2704,7 +2722,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminFeaturedVideoHint.
   ///
   /// In ar, this message translates to:
-  /// **'يظهر أولاً في الفيديوهات'**
+  /// **'يظهر أولاً في BSTV'**
   String get adminFeaturedVideoHint;
 
   /// No description provided for @adminFieldPrice.

@@ -8,17 +8,25 @@ import 'package:sakhnin_mobile/main.dart' as app;
 
 /// Captures the squad tab, scrolled to the coaching staff at the bottom.
 ///
-///   flutter drive --driver=test_driver/integration_test.dart \
+///   flutter drive --dart-define=LOCALE_OVERRIDE=ar \
+///     --driver=test_driver/integration_test.dart \
 ///     --target=integration_test/squad_shot_test.dart -d `simulator-id`
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  // Captured per locale, because the point of running this in Arabic is to see the staff
-  // rows and the featured badge mirror rather than to re-photograph the English build.
-  const locale = String.fromEnvironment('LOCALE_OVERRIDE', defaultValue: 'en');
+  // Captured per language, because the point of running this in Arabic is to see the staff
+  // rows and the featured badge mirror rather than to re-photograph another language.
+  const locale = String.fromEnvironment('LOCALE_OVERRIDE');
   const prefix = '30-$locale';
 
   testWidgets('squad and coaching staff', (tester) async {
+    // The files are named for the language, so it must be the one pinned: without the
+    // define the app opens in the language the simulator last kept, or in Arabic.
+    expect(
+      locale,
+      isIn(const ['ar', 'he', 'en']),
+      reason: 'run with --dart-define=LOCALE_OVERRIDE=ar (or he, or en)',
+    );
     await binding.convertFlutterSurfaceToImage();
 
     app.main();

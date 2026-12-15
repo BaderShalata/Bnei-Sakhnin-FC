@@ -9,6 +9,11 @@ import {
 
 import { CurrentUser, type AuthenticatedUser } from '@/shared/authz/authz.decorators';
 import { isLocale, parseAcceptLanguage } from '../content/locale';
+import {
+  DETAILED_POSITION_PROPERTY,
+  KIT_PHOTO_DESCRIPTION,
+  PhotoDto,
+} from './football.responses';
 import { FollowsService } from './follows.service';
 
 /**
@@ -25,7 +30,20 @@ export class FollowedPlayerDto {
   squadNumber!: number | null;
 
   @ApiProperty() position!: string;
+
+  @ApiProperty(DETAILED_POSITION_PROPERTY)
+  detailedPosition!: string | null;
+
+  @ApiProperty({ nullable: true, type: PhotoDto })
+  photo!: PhotoDto | null;
+
+  @ApiProperty({ description: KIT_PHOTO_DESCRIPTION })
+  kitPhoto!: boolean;
+
+  @ApiProperty() appearances!: number;
   @ApiProperty() goals!: number;
+  @ApiProperty() assists!: number;
+
   @ApiProperty() locale!: string;
   @ApiProperty() isFallbackLocale!: boolean;
 }

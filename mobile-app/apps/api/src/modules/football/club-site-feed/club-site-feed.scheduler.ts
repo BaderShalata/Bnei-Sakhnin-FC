@@ -12,6 +12,17 @@ const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 
 /**
+ * The Redis key that makes a pass exclusive, and how long a pass may hold it: longer than any
+ * pass takes, so it only runs out when an instance dies holding the pass.
+ *
+ * Exported for the integration tests, which hold the pass while they run the importer against
+ * a development database: an API reading the real website into the same database waits for
+ * them rather than reading in the middle of a test.
+ */
+export const CLUB_SITE_PASS_KEY = 'club-site-feed:pass';
+export const CLUB_SITE_PASS_LOCK_MS = 3 * MINUTE;
+
+/**
  * Decides when the backend reads the club website's database, and makes sure only one API
  * instance does.
  *
@@ -23,8 +34,9 @@ const HOUR = 60 * MINUTE;
  * key only one instance can set (`SET NX PX`), and the key's expiry is the schedule; with Redis
  * unreachable the feed waits rather than letting every instance read on its own.
  *
- * **Told, not just polling.** The website signals every change it commits — its own sync with
- * the Israel Football Association's data, and its admin's edits — and the feed reads it within a
+ * **Told, not just polling.** The website signals the changes it commits to what the feed reads
+ * — each task of its own sync with the Israel Football Association's data, and its admin's
+ * saves of a match, a team, a highlight, a story or a player — and the feed reads them within a
  * second or two (ClubSiteSignals). A signal is noted in Redis, so whichever instance holds the
  * next pass reads it, and signalled reads of one topic are at least SIGNAL_GAP_MS apart.
  *
@@ -34,11 +46,14 @@ const HOUR = 60 * MINUTE;
  *     until it is over, every 5 minutes otherwise;
  *   - lineups and statistics: with the above for the match in play or played today, and for
  *     the whole season every 30 minutes, which also fills in a season when the feed starts;
- *   - highlights: every 15 minutes.
+ *   - highlights: every 15 minutes;
+ *   - news, and the squad with each player's season figures: every 10 minutes.
  *
  * While the website's signals are arriving, polling is only the safety net: every 2 minutes
- * near a match, 15 otherwise, and 30 for highlights. If they stop — the connection is down, or
- * the website runs a build without them — the schedule above is back within minutes.
+ * near a match, 15 otherwise, and 30 for highlights, news and the squad. Any signal counts, so
+ * a change the website does not signal (a story or a player saved on a website built before it
+ * signalled them) waits up to that long. If they stop — the connection is down, or the website
+ * runs a build without them — the schedule above is back within minutes.
  */
 @Injectable()
 export class ClubSiteFeedScheduler implements OnModuleInit, OnModuleDestroy {
@@ -46,16 +61,18 @@ export class ClubSiteFeedScheduler implements OnModuleInit, OnModuleDestroy {
   private readonly env = loadEnv();
 
   private static readonly TICK_MS = 5_000;
-  /** Longer than any pass takes; only matters if an instance dies holding the pass. */
-  private static readonly PASS_LOCK_MS = 3 * MINUTE;
   private static readonly LIVE_MS = 30_000;
   private static readonly QUIET_MS = 5 * MINUTE;
   private static readonly DETAILS_MS = 30 * MINUTE;
   private static readonly HIGHLIGHTS_MS = 15 * MINUTE;
+  private static readonly NEWS_MS = 10 * MINUTE;
+  private static readonly PLAYERS_MS = 10 * MINUTE;
   /** The safety-net polling while the website's signals arrive. */
   private static readonly SIGNALLED_LIVE_MS = 2 * MINUTE;
   private static readonly SIGNALLED_QUIET_MS = 15 * MINUTE;
   private static readonly SIGNALLED_HIGHLIGHTS_MS = 30 * MINUTE;
+  private static readonly SIGNALLED_NEWS_MS = 30 * MINUTE;
+  private static readonly SIGNALLED_PLAYERS_MS = 30 * MINUTE;
   /**
    * Signals count as arriving if one came within this long. The website's sync reports in at
    * least every minute near a match and every ten minutes otherwise.
@@ -160,23 +177,25 @@ export class ClubSiteFeedScheduler implements OnModuleInit, OnModuleDestroy {
     if (!redis) return;
     const token = `${process.pid}:${now.getTime()}:${Math.random()}`;
     const held = await redis.set(
-      this.key('pass'),
+      CLUB_SITE_PASS_KEY,
       token,
       'PX',
-      ClubSiteFeedScheduler.PASS_LOCK_MS,
+      CLUB_SITE_PASS_LOCK_MS,
       'NX',
     );
     if (held !== 'OK') return;
     try {
       await this.syncMatches(now, redis);
       await this.syncHighlights(now, redis);
+      await this.syncNews(now, redis);
+      await this.syncPlayers(now, redis);
     } finally {
       // Released only if still ours: a pass that overran its lock must not release the next
       // holder's.
       await redis.eval(
         "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) end return 0",
         1,
-        this.key('pass'),
+        CLUB_SITE_PASS_KEY,
         token,
       );
     }
@@ -241,6 +260,46 @@ export class ClubSiteFeedScheduler implements OnModuleInit, OnModuleDestroy {
       this.logger.warn(
         { err: error },
         'Reading highlights from the club website failed; will retry',
+      );
+    }
+  }
+
+  private async syncNews(now: Date, redis: Redis): Promise<void> {
+    const told = this.signals.heardWithin(ClubSiteFeedScheduler.HEARD_QUIET_MS, now.getTime());
+    const interval = told
+      ? ClubSiteFeedScheduler.SIGNALLED_NEWS_MS
+      : ClubSiteFeedScheduler.NEWS_MS;
+    if (!(await this.due(redis, 'news', interval, now))) return;
+    try {
+      const summary = await this.importer.syncNews();
+      if (summary.created || summary.updated || summary.unpublished || summary.covers) {
+        this.logger.log(summary, 'News synced from the club website');
+      }
+    } catch (error) {
+      await redis.pexpire(this.key('news'), ClubSiteFeedScheduler.RETRY_MS);
+      this.logger.warn(
+        { err: error },
+        'Reading news from the club website failed; will retry',
+      );
+    }
+  }
+
+  private async syncPlayers(now: Date, redis: Redis): Promise<void> {
+    const told = this.signals.heardWithin(ClubSiteFeedScheduler.HEARD_QUIET_MS, now.getTime());
+    const interval = told
+      ? ClubSiteFeedScheduler.SIGNALLED_PLAYERS_MS
+      : ClubSiteFeedScheduler.PLAYERS_MS;
+    if (!(await this.due(redis, 'players', interval, now))) return;
+    try {
+      const summary = await this.importer.syncPlayers();
+      if (summary.created || summary.updated || summary.deactivated || summary.photos) {
+        this.logger.log(summary, 'Squad synced from the club website');
+      }
+    } catch (error) {
+      await redis.pexpire(this.key('players'), ClubSiteFeedScheduler.RETRY_MS);
+      this.logger.warn(
+        { err: error },
+        'Reading the squad from the club website failed; will retry',
       );
     }
   }

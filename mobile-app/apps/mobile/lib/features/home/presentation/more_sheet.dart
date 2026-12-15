@@ -9,6 +9,7 @@ import '../../../design_system/app_theme.dart';
 import '../../../design_system/floodlight.dart';
 import '../../../design_system/motion.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../about/presentation/about_club_screen.dart';
 import '../../community/presentation/community_screen.dart';
 import '../../engagement/presentation/points_screen.dart';
 import '../../membership/presentation/membership_screen.dart';
@@ -60,6 +61,7 @@ class MoreSheet extends StatelessWidget {
   static const membershipKey = ValueKey<String>('more.membership');
   static const pointsKey = ValueKey<String>('more.points');
   static const juniorKey = ValueKey<String>('more.junior');
+  static const aboutKey = ValueKey<String>('more.about');
   static const closeKey = ValueKey<String>('more.close');
 
   @override
@@ -122,6 +124,13 @@ class MoreSheet extends StatelessWidget {
         icon: Icons.star_rounded,
         label: l10n.sakhninJuniorTitle,
         screen: (_) => const SakhninJuniorScreen(),
+      ),
+      // The club's own story, the website's About page — anyone's to read.
+      _MoreItem(
+        key: aboutKey,
+        icon: Icons.info_rounded,
+        label: l10n.aboutClubTitle,
+        screen: (_) => const AboutClubScreen(),
       ),
     ];
 
