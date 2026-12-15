@@ -7,9 +7,12 @@ import {
   type FinishedResult,
   type SiteHighlightRow,
   type SiteLineupRow,
+  type SitePlayerRow,
+  type SiteSeasonStats,
   type SiteStandingRow,
   type SiteTeamStatsRow,
 } from './club-site.mapping';
+import type { SitePostRow } from './club-site-news';
 
 /** A team as the website's rows describe it. */
 export interface SiteTeam {
@@ -57,9 +60,10 @@ type Db = Prisma.TransactionClient;
  * The queries the app makes of the club website's database.
  *
  * Each one reads what the website's own pages read (MatchQueries.ts, LeagueTableServer.tsx,
- * MatchDetailsServer.tsx, HighlightsIndexServer.tsx), so the two show the same matches, the
- * same table and the same highlights. Table and column names are the website's: quoted
- * PascalCase, as its Prisma schema creates them.
+ * MatchDetailsServer.tsx, HighlightsIndexServer.tsx, BlogIndexServer.tsx, PlayersIndexServer.tsx,
+ * PlayerDetailsServer.tsx), so the two show the same matches, the same table, the same
+ * highlights, the same news and the same squad. Table and column names are the website's:
+ * quoted PascalCase, as its Prisma schema creates them.
  *
  * The website stores `dateUtc` as a timestamp without a time zone, holding UTC. Prisma reads
  * such a value as UTC, and the season bounds are passed as UTC timestamps without a zone, so
@@ -296,6 +300,167 @@ export class ClubSiteSource {
       createdAt: r.createdAt as Date,
       coverUrl: siteMediaUrl(str(r.coverHost), str(r.coverPath), str(r.coverFile)),
     }));
+  }
+
+  /**
+   * The published, public stories, newest first, as the website's news page lists them
+   * (BlogIndexServer.tsx): every type, every category. All of them: one missing from this
+   * list is taken off the app's.
+   */
+  async posts(db: Db): Promise<SitePostRow[]> {
+    const rows = await db.$queryRawUnsafe<Record<string, unknown>[]>(
+      `
+      SELECT p.id::text AS id, p."slugKey" AS "slugKey", p.title, p.summary, p.content,
+             p."isFeatured" AS "isFeatured", p."publishedAt" AS "publishedAt",
+             p."createdAt" AS "createdAt", p."heroImageUrl" AS "heroImageUrl",
+             md.url AS "coverPath", md.filename AS "coverFile", sv.endpoint AS "coverHost",
+             c.key AS "categoryKey", c.name AS "categoryName"
+      FROM "Post" p
+      LEFT JOIN "Media" md ON md.id = p."heroImageMediaId"
+      LEFT JOIN "Server" sv ON sv.id = md."serverId"
+      LEFT JOIN "PostCategory" c ON c.id = p."categoryId"
+      WHERE p.status::text = 'PUBLISHED' AND p.visibility::text = 'PUBLIC'
+      ORDER BY COALESCE(p."publishedAt", p."createdAt") DESC
+      `,
+    );
+    return rows.map((r) => ({
+      id: String(r.id),
+      slugKey: str(r.slugKey),
+      title: r.title,
+      summary: r.summary,
+      content: r.content,
+      isFeatured: r.isFeatured === true,
+      publishedAt: (r.publishedAt as Date | null) ?? null,
+      createdAt: r.createdAt as Date,
+      heroImageUrl: str(typeof r.heroImageUrl === 'string' ? r.heroImageUrl.trim() : null),
+      heroMediaUrl: siteMediaUrl(str(r.coverHost), str(r.coverPath), str(r.coverFile)),
+      categoryKey: str(r.categoryKey),
+      categoryName: r.categoryName,
+    }));
+  }
+
+  /**
+   * The first team as the website's Players page lists it (PlayersIndexServer.tsx, with
+   * src/config/firstTeamRoster.ts and PlayerQueries.getAllPlayers): the club's published,
+   * public players whose record from the data feed (Bamboo) verifies them on the season's
+   * roster, less the players the website's administration excluded in that file
+   * (`excludedIds`) or hid from the list in its admin (a `player-list-hidden:<id>` setting).
+   * All of them: a player missing from this list is taken off the app's squad.
+   *
+   * The photo is read as the Players page picks it: the file uploaded to the website's media
+   * server first, then the address its editors typed. The country comes with its name in each
+   * language, as the player page shows it (PlayerDetailsServer.tsx).
+   */
+  async players(
+    db: Db,
+    params: { clubExt: number; season: string; excludedIds: readonly string[] },
+  ): Promise<SitePlayerRow[]> {
+    const rows = await db.$queryRawUnsafe<Record<string, unknown>[]>(
+      `
+      SELECT p.id::text AS id, p.name, p.biography, p.role::text AS role,
+             p."positionPrimary"::text AS "positionPrimary", p."shirtNumber" AS "shirtNumber",
+             p."dateOfBirth"::date AS "dateOfBirth", p."heightCm" AS "heightCm",
+             c."alpha2Code" AS nationality, c.name AS "nationalityName",
+             p."profileImageUrl" AS "photoUrl",
+             md.url AS "photoPath", md.filename AS "photoFile", sv.endpoint AS "photoHost"
+      FROM "Player" p
+      JOIN "Team" t ON t.id = p."currentTeamId"
+      LEFT JOIN "Country" c ON c.id = p."nationalityCountryId"
+      LEFT JOIN "Media" md ON md.id = p."profileImageMediaId"
+      LEFT JOIN "Server" sv ON sv.id = md."serverId"
+      WHERE p.status::text = 'PUBLISHED' AND p.visibility::text = 'PUBLIC'
+        AND t."externalNumericId" = $1
+        AND p.id <> ALL($2::uuid[])
+        AND EXISTS (
+          SELECT 1 FROM "PlayerSyncMeta" m
+          WHERE m."playerId" = p.id AND m.provider::text = 'BAMBOO'
+            AND (m."lastExternal" #> '{verifiedRosterSeasons}') @> $3::jsonb
+        )
+        AND NOT EXISTS (
+          SELECT 1 FROM "SystemSetting" s
+          WHERE s.key LIKE 'player-list-hidden:%'
+            AND lower(substr(s.key, length('player-list-hidden:') + 1)) = p.id::text
+        )
+      ORDER BY p."shirtNumber" NULLS LAST, p.id
+      `,
+      params.clubExt,
+      [...params.excludedIds],
+      JSON.stringify([params.season]),
+    );
+    return rows.map((r) => ({
+      id: String(r.id),
+      name: r.name,
+      biography: r.biography,
+      role: str(r.role),
+      positionPrimary: str(r.positionPrimary),
+      shirtNumber: num(r.shirtNumber),
+      dateOfBirth: r.dateOfBirth instanceof Date ? r.dateOfBirth : null,
+      heightCm: num(r.heightCm),
+      nationality: str(r.nationality),
+      nationalityName: r.nationalityName,
+      photoMediaUrl: siteMediaUrl(str(r.photoHost), str(r.photoPath), str(r.photoFile)),
+      photoUrl: str(typeof r.photoUrl === 'string' ? r.photoUrl.trim() : null),
+    }));
+  }
+
+  /**
+   * Each player's appearances, goals and assists for the season, counted as the website's player
+   * page counts them (PlayerQueries.getAdvancedStatsAndRecentMatches, for the season
+   * PlayerDetailsServer.tsx names): their rows in the club's matches of that season, found by
+   * the website's id for the player or by the data feed's (the player's first Bamboo record),
+   * one per match, the one with the most minutes, then the most recently updated. An
+   * appearance is any such row, a match on the bench included, as the website counts it.
+   * A player with no rows is left out.
+   */
+  async playerSeasonStats(
+    db: Db,
+    params: { playerIds: readonly string[]; season: string; clubExt: number },
+  ): Promise<Map<string, SiteSeasonStats>> {
+    if (params.playerIds.length === 0) return new Map();
+    const rows = await db.$queryRawUnsafe<Record<string, unknown>[]>(
+      `
+      WITH roster AS (
+        SELECT r.id, (
+          SELECT CASE WHEN m."externalId" ~ '^\\s*-?\\d{1,18}\\s*$'
+                      THEN btrim(m."externalId")::bigint END
+          FROM "PlayerSyncMeta" m
+          WHERE m."playerId" = r.id AND m.provider::text = 'BAMBOO'
+          ORDER BY m."createdAt", m.id
+          LIMIT 1
+        ) AS ext
+        FROM unnest($1::uuid[]) AS r(id)
+      ),
+      played AS (
+        SELECT DISTINCT ON (r.id, s."matchId") r.id AS player, s.goals, s.assists
+        FROM roster r
+        JOIN "MatchPlayerStats" s
+          ON s."playerId" = r.id OR (r.ext IS NOT NULL AND s."sourcePlayerNumericId" = r.ext)
+        JOIN "Match" ma ON ma.id = s."matchId"
+        JOIN "Season" se ON se.id = ma."seasonId"
+        JOIN "Team" t ON t.id = s."teamId"
+        WHERE se.code = $2 AND t."externalNumericId" = $3
+        ORDER BY r.id, s."matchId", COALESCE(s."minutesPlayed", 0) DESC,
+                 COALESCE(s."sourceUpdatedAt", 'epoch') DESC, s.id
+      )
+      SELECT player::text AS id, count(*)::int AS appearances,
+             COALESCE(sum(goals), 0)::int AS goals, COALESCE(sum(assists), 0)::int AS assists
+      FROM played
+      GROUP BY player
+      `,
+      [...params.playerIds],
+      params.season,
+      params.clubExt,
+    );
+    return new Map(
+      rows.map((r) => [
+        String(r.id),
+        {
+          appearances: num(r.appearances) ?? 0,
+          goals: num(r.goals) ?? 0,
+          assists: num(r.assists) ?? 0,
+        },
+      ]),
+    );
   }
 }
 

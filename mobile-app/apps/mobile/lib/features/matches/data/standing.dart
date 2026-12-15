@@ -70,14 +70,23 @@ class StandingRow {
 }
 
 class StandingsTable {
-  const StandingsTable({required this.rows, this.competition, this.season});
+  const StandingsTable({
+    required this.rows,
+    this.competition,
+    this.competitionSlug,
+    this.season,
+  });
 
   final List<StandingRow> rows;
   final String? competition;
+
+  /// As on a match ([MatchView.competitionSlug]): picks the competition's badge.
+  final String? competitionSlug;
   final String? season;
 
   static StandingsTable fromJson(Map<String, dynamic> j) => StandingsTable(
     competition: j['competition'] as String?,
+    competitionSlug: j['competitionSlug'] as String?,
     season: j['season'] as String?,
     rows: (j['rows'] as List<dynamic>)
         .map((e) => StandingRow.fromJson(e as Map<String, dynamic>))

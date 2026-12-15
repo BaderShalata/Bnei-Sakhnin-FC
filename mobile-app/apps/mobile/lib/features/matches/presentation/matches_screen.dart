@@ -17,6 +17,7 @@ import '../../../design_system/floodlight.dart';
 import '../../../design_system/motion.dart';
 import '../../../design_system/segmented_tabs.dart';
 import '../../../design_system/state_views.dart';
+import '../../../design_system/whole_words.dart';
 import '../../engagement/data/poll.dart';
 import '../../engagement/data/polls_repository.dart';
 import '../../engagement/presentation/poll_card.dart';
@@ -25,6 +26,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_controller.dart';
 import '../data/match.dart';
 import '../data/matches_repository.dart';
+import 'competition_badge.dart';
 import 'match_detail_screen.dart';
 import 'next_match.dart';
 import 'standings_screen.dart';
@@ -701,8 +703,13 @@ class _MatchCard extends StatelessWidget {
               children: [
                 _CardHeader(
                   competition: competition,
+                  competitionSlug: match.competitionSlug,
                   round: round,
-                  trailing: _HeaderStatus(match: match, outcome: outcome),
+                  // A match still to come has no status there: the time is the
+                  // card's middle.
+                  trailing: match.status == MatchStatus.scheduled
+                      ? null
+                      : _HeaderStatus(match: match, outcome: outcome),
                 ),
                 rule,
                 Padding(
@@ -766,12 +773,27 @@ class _MatchCard extends StatelessWidget {
 /// The card's top line: the competition's mark in its box, the competition's name over
 /// the round, and how the match stands at the far end.
 ///
-/// The website boxes the competition's own badge there. The API carries no competition
-/// badges, so the box holds a trophy in the club's red rather than a borrowed mark.
+/// The mark is the box the website draws there, with the league's or the cup's own badge
+/// in it, or a trophy for a competition the website has none for ([CompetitionMark]).
+///
+/// The mark grows with the text, as the words beside it do, and the name takes a second
+/// line rather than an ellipsis, as the website wraps it. When how the match stands does
+/// not fit beside the name, it goes under the round. When the mark would leave the name
+/// less than its longest word, or about eight letters, the mark takes a line of its own,
+/// how the match stands at its end, and the name and the round run the card's width
+/// under them ([roomBesideMark]). At a text size where even the card's width is narrower
+/// than a word of the name, the name is set only as much smaller as keeps the word whole
+/// ([wholeWordScaler]).
 class _CardHeader extends StatelessWidget {
-  const _CardHeader({this.competition, this.round, this.trailing});
+  const _CardHeader({
+    this.competition,
+    this.competitionSlug,
+    this.round,
+    this.trailing,
+  });
 
   final String? competition;
+  final String? competitionSlug;
   final String? round;
   final Widget? trailing;
 
@@ -779,8 +801,56 @@ class _CardHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colours = SakhninColours.of(context);
-    final box = MediaQuery.textScalerOf(context).scale(SakhninTokens.space10);
     final name = competition;
+    final status = trailing;
+    final nameStyle = theme.textTheme.labelLarge?.copyWith(
+      fontWeight: FontWeight.w700,
+    );
+
+    Widget words({TextScaler? nameScaler}) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (name != null && name.isNotEmpty)
+          Text(
+            name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: nameStyle,
+            textScaler: nameScaler,
+          ),
+        if (round != null)
+          Text(
+            round!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colours.onSurfaceMuted,
+            ),
+          ),
+      ],
+    );
+
+    // How the match stands at the far end of [first]'s line when the two fit there, and
+    // under it, at the start, when they do not. At a text size no line on the phone holds,
+    // it is drawn smaller rather than cut, as the match page draws its own.
+    Widget withStatus(Widget first, {required double under}) => status == null
+        ? first
+        : OverflowBar(
+            alignment: MainAxisAlignment.spaceBetween,
+            overflowAlignment: OverflowBarAlignment.start,
+            spacing: SakhninTokens.space2,
+            overflowSpacing: under,
+            children: [
+              first,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: status,
+              ),
+            ],
+          );
+
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(
         SakhninTokens.space3,
@@ -788,55 +858,43 @@ class _CardHeader extends StatelessWidget {
         SakhninTokens.space4,
         SakhninTokens.space3,
       ),
-      child: Row(
-        children: [
-          Container(
-            width: box,
-            height: box,
-            decoration: BoxDecoration(
-              borderRadius: const BorderRadius.all(
-                Radius.circular(SakhninTokens.radiusSm),
-              ),
-              border: Border.all(color: colours.border),
-            ),
-            child: Icon(
-              Icons.emoji_events_outlined,
-              size: SakhninTokens.iconSm,
-              color: colours.brandPrimary,
-            ),
-          ),
-          const SizedBox(width: SakhninTokens.space3),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final mark = CompetitionMark(slug: competitionSlug);
+          // The name's longest word, so it never breaks through one, and never less than
+          // about eight letters, so it is never squeezed to a sliver beside the mark.
+          final needs = math.max(
+            widestWord(context, name, nameStyle),
+            (SakhninTokens.space20 + SakhninTokens.space8) *
+                _textScale(context),
+          );
+          if (roomBesideMark(context, constraints.maxWidth, needs)) {
+            return Row(
               children: [
-                if (name != null && name.isNotEmpty)
-                  Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                if (round != null)
-                  Text(
-                    round!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colours.onSurfaceMuted,
-                    ),
-                  ),
+                mark,
+                const SizedBox(width: SakhninTokens.space3),
+                Expanded(
+                  child: withStatus(words(), under: SakhninTokens.space1),
+                ),
               ],
-            ),
-          ),
-          if (trailing != null) ...[
-            const SizedBox(width: SakhninTokens.space2),
-            trailing!,
-          ],
-        ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              withStatus(mark, under: SakhninTokens.space2),
+              const SizedBox(height: SakhninTokens.space2),
+              words(
+                nameScaler: wholeWordScaler(
+                  context,
+                  name,
+                  nameStyle,
+                  constraints.maxWidth,
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

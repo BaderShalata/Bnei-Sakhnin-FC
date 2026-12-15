@@ -434,18 +434,23 @@ is a config change, not a release.
 A goal travels from the website's database to the phone in a second or two. Polling remains,
 slower, as the safety net for every link in the chain (ADR-018).
 
-1. **Website → API.** After each successful sync task, and after an admin saves a match, a team
-   or a highlight, the website runs `pg_notify('club_site_sync', <task name>)` on its own
-   database (`src/custom_services/appSignal.ts` at the repository root; best effort, it never
-   fails the save). The API listens through the same SSH tunnel, on a connection of its own that
-   is read-only for the whole session (`club-site-signals.ts`). A signal marks matches or
-   highlights as changed in Redis and the scheduler reads them a second later, at most once
-   every ten seconds per topic however many signals arrive. Each (re)connection of the listener
-   counts as a signal, since anything may have changed while it was away. While signals arrive
-   the scheduler still reads every 2 minutes near a match, 15 minutes otherwise, and 30 minutes
-   for highlights; when none has been heard for 3 minutes near a match (25 otherwise) it goes
-   back to the old 30 seconds, 5 minutes and 15 minutes. That covers a website not yet rebuilt
-   with the signal, and a listener that cannot connect.
+1. **Website → API.** After each successful sync task, and after an admin saves a match, a team,
+   a highlight, a story or a player, or hides a player from the Players page or shows them
+   again, the website runs `pg_notify('club_site_sync', <task name>)` on its own database
+   (`src/custom_services/appSignal.ts` at the repository root; best effort, it never fails the
+   save). The API listens through the same SSH tunnel, on a connection of its own that is
+   read-only for the whole session (`club-site-signals.ts`). A signal marks what it names as
+   changed in Redis (the matches, the highlights, the news or the squad; `stats` marks both the
+   matches and the squad, whose season figures are counted from the same statistics) and the
+   scheduler reads it a second later, at most once every ten seconds per topic however many
+   signals arrive. Each (re)connection of the listener counts as a signal for everything, since
+   anything may have changed while it was away. While signals arrive the scheduler still reads
+   every 2 minutes near a match, 15 minutes otherwise, and 30 minutes for highlights, the news
+   and the squad; when none has been heard for 3 minutes near a match (25 otherwise) it goes
+   back to the old 30 seconds, 5 minutes, 15 minutes for highlights and 10 for the news and the
+   squad. That covers a website not yet rebuilt with the signal, and a listener that cannot
+   connect. Any signal counts, so a change the website does not signal (a story or a player
+   saved on a website not yet rebuilt with those signals) waits up to 30 minutes.
 2. **API → phone.** Whatever changes a match (the club-site import, the API-Football import, the
    match console) reports it to `MatchChangesService`, which publishes the ids on Redis (§6.2).
    `GET /api/v1/football/matches/:id/live` is a server-sent event stream: `changed` when the
@@ -495,6 +500,27 @@ is set. The website also tells the API when its data changed (ADR-018, §8.7); i
 for the API and depends on it for nothing. Details in the 2026-12-13 revision of
 `EXISTING_WEBSITE_RELATIONSHIP.md`.
 
+**Revised 2026-12-14 (ADR-019): the news too.** The same feed reads the website's published,
+public stories and keeps the app's articles in step with them: each language's title, summary
+and text (its Markdown or HTML as plain paragraphs), date, featured flag, category and cover.
+A story the website stops showing is unpublished in the app; an article an editor deletes in
+our admin stays deleted. Stories the club's editors write in our admin still show alongside.
+The website signals each saved story (`posts`), so once its server is rebuilt with that
+signal a new one reaches the app in seconds.
+Details in the 2026-12-14 revision of `EXISTING_WEBSITE_RELATIONSHIP.md`.
+
+**Revised 2026-12-14 (ADR-019): and the squad.** The same feed reads the first team the
+website's Players page lists (the season's verified roster, less the players the website leaves
+out or hides) and keeps the app's squad in step with it: names, shirt numbers, positions, dates
+of birth, heights, nationalities, photos, and each player's appearances, goals and assists for
+the season, counted as the website's player page counts them. A player is stored once, by the
+website's id (`players.club_site_id`), and one already in the squad is matched to the website's
+by name, never by shirt number alone. A player the website stops listing leaves the squad and
+is never deleted; players entered in our admin are left alone. The season and the left-out
+players are copied into the API (`SITE_FIRST_TEAM`) and must change with the website's
+`firstTeamRoster.ts`. Consent for the players' photos and personal data is still to be
+confirmed: the 2026-12-14 squad revision of `EXISTING_WEBSITE_RELATIONSHIP.md`.
+
 ---
 
 ## 10. Environments
@@ -532,26 +558,27 @@ Detailed STRIDE analysis in `docs/SECURITY_THREAT_MODEL.md`. Architectural commi
 
 ## 12. Architecture decision records
 
-| ID      | Decision                                                              | Status                  | Rationale                                                                                                      |
-| ------- | --------------------------------------------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------- |
-| ADR-001 | Greenfield Flutter rebuild; legacy SwiftUI app frozen as reference    | **Accepted 2026-07-26** | No shared surface with the target; Android absent; prototype has critical security defects. Audit §13.1        |
-| ADR-002 | Monorepo in the existing repository                                   | Accepted                | Preserves history and branch record; one CI, shared contracts and tokens                                       |
-| ADR-003 | Modular monolith, not microservices                                   | Accepted                | Cross-domain transactions; small team; modest traffic. §3                                                      |
-| ADR-004 | PostgreSQL as system of record; Firebase reduced to FCM + Crashlytics | Accepted                | Relational integrity is mandatory for ticketing and payments                                                   |
-| ADR-005 | Retain Firebase Auth as upstream social identity provider             | Accepted                | Existing users keep their sign-ins; avoids a risky identity migration                                          |
-| ADR-006 | Drift over Isar for mobile persistence                                | Accepted                | Relational cache, first-class migrations, healthier maintenance                                                |
-| ADR-007 | Seat correctness enforced by DB constraints, not application locks    | Accepted                | Only mechanism that cannot be defeated by an application bug. §7.1                                             |
-| ADR-008 | Signed opaque QR tokens; scanners hold public keys only               | Accepted                | Lost scanner cannot mint tickets. §7.3                                                                         |
-| ADR-009 | Payment truth from signed webhook only                                | Accepted                | Client redirect is attacker-controlled. §7.2                                                                   |
-| ADR-010 | Transactional outbox for all side effects                             | Accepted                | Eliminates a whole class of consistency bugs. §8.4                                                             |
-| ADR-011 | Money as integer agorot                                               | Accepted                | Float arithmetic on currency is a defect                                                                       |
-| ADR-012 | REST + OpenAPI, not GraphQL                                           | Accepted                | Simpler caching and rate limiting; generated clients; team familiarity                                         |
-| ADR-013 | SSE for live match, WebSocket only if bidirectional chat ships        | Accepted                | SSE survives proxies and reconnects more simply; chat is flagged and later                                     |
-| ADR-014 | Postgres full-text search first, behind `SearchProvider`              | Accepted                | Sufficient at this scale; avoids running OpenSearch prematurely                                                |
-| ADR-015 | Drop Facebook Login                                                   | **Accepted 2026-07-26** | High privacy/review cost, low expected usage. Audit §12 Q9. Providers are guest, email/password, Google, Apple |
-| ADR-016 | Bundle ID `com.sakhninfc.app`                                         | **Accepted 2026-07-26** | Current `com.BneiSakhninApp` is non-standard; irreversible after first submission                              |
-| ADR-017 | Match data from the club website's database; API-Football retired     | **Accepted 2026-12-13** | One football source for website and app; read-only tunnel; IFA data licence still to confirm. §9               |
-| ADR-018 | Push live updates: website NOTIFY to API, SSE to app; poll as backup  | **Accepted 2026-12-13** | A goal reaches the phone in seconds, not a minute; fewer reads of the website, fewer requests. §8.7            |
+| ID      | Decision                                                              | Status                  | Rationale                                                                                                        |
+| ------- | --------------------------------------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| ADR-001 | Greenfield Flutter rebuild; legacy SwiftUI app frozen as reference    | **Accepted 2026-07-26** | No shared surface with the target; Android absent; prototype has critical security defects. Audit §13.1          |
+| ADR-002 | Monorepo in the existing repository                                   | Accepted                | Preserves history and branch record; one CI, shared contracts and tokens                                         |
+| ADR-003 | Modular monolith, not microservices                                   | Accepted                | Cross-domain transactions; small team; modest traffic. §3                                                        |
+| ADR-004 | PostgreSQL as system of record; Firebase reduced to FCM + Crashlytics | Accepted                | Relational integrity is mandatory for ticketing and payments                                                     |
+| ADR-005 | Retain Firebase Auth as upstream social identity provider             | Accepted                | Existing users keep their sign-ins; avoids a risky identity migration                                            |
+| ADR-006 | Drift over Isar for mobile persistence                                | Accepted                | Relational cache, first-class migrations, healthier maintenance                                                  |
+| ADR-007 | Seat correctness enforced by DB constraints, not application locks    | Accepted                | Only mechanism that cannot be defeated by an application bug. §7.1                                               |
+| ADR-008 | Signed opaque QR tokens; scanners hold public keys only               | Accepted                | Lost scanner cannot mint tickets. §7.3                                                                           |
+| ADR-009 | Payment truth from signed webhook only                                | Accepted                | Client redirect is attacker-controlled. §7.2                                                                     |
+| ADR-010 | Transactional outbox for all side effects                             | Accepted                | Eliminates a whole class of consistency bugs. §8.4                                                               |
+| ADR-011 | Money as integer agorot                                               | Accepted                | Float arithmetic on currency is a defect                                                                         |
+| ADR-012 | REST + OpenAPI, not GraphQL                                           | Accepted                | Simpler caching and rate limiting; generated clients; team familiarity                                           |
+| ADR-013 | SSE for live match, WebSocket only if bidirectional chat ships        | Accepted                | SSE survives proxies and reconnects more simply; chat is flagged and later                                       |
+| ADR-014 | Postgres full-text search first, behind `SearchProvider`              | Accepted                | Sufficient at this scale; avoids running OpenSearch prematurely                                                  |
+| ADR-015 | Drop Facebook Login                                                   | **Accepted 2026-07-26** | High privacy/review cost, low expected usage. Audit §12 Q9. Providers are guest, email/password, Google, Apple   |
+| ADR-016 | Bundle ID `com.sakhninfc.app`                                         | **Accepted 2026-07-26** | Current `com.BneiSakhninApp` is non-standard; irreversible after first submission                                |
+| ADR-017 | Match data from the club website's database; API-Football retired     | **Accepted 2026-12-13** | One football source for website and app; read-only tunnel; IFA data licence still to confirm. §9                 |
+| ADR-018 | Push live updates: website NOTIFY to API, SSE to app; poll as backup  | **Accepted 2026-12-13** | A goal reaches the phone in seconds, not a minute; fewer reads of the website, fewer requests. §8.7              |
+| ADR-019 | News and squad from the club website's database, as it publishes them | **Accepted 2026-12-14** | The app's news, highlights and squad are the website's; one place to publish them. Club's written OK pending. §9 |
 
 ---
 

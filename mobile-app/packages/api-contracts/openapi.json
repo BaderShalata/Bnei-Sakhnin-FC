@@ -6514,7 +6514,7 @@
           },
           "sourceUrl": {
             "type": "string",
-            "description": "HTTPS address of an MP4 file or an HLS playlist"
+            "description": "HTTPS address of an MP4 file or an HLS playlist, or of a YouTube video for a highlight read from the club website"
           },
           "thumbnail": {
             "nullable": true,
@@ -6526,7 +6526,8 @@
             ]
           },
           "durationSeconds": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "publishedAt": {
             "type": "string"
@@ -6597,7 +6598,8 @@
             "type": "boolean"
           },
           "durationSeconds": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "thumbnailUrl": {
             "type": "string",
@@ -6699,7 +6701,8 @@
             "type": "string"
           },
           "durationSeconds": {
-            "type": "number"
+            "type": "number",
+            "nullable": true
           },
           "isFeatured": {
             "type": "boolean"
@@ -6765,12 +6768,13 @@
         "properties": {
           "sourceUrl": {
             "type": "string",
-            "description": "HTTPS address of an MP4 file or an HLS playlist",
+            "description": "HTTPS address of an MP4 file, an HLS playlist or a YouTube video",
             "example": "https://cdn.example.com/highlights/derby.mp4"
           },
           "durationSeconds": {
             "type": "number",
-            "description": "Whole seconds, shown on the card before anything loads"
+            "nullable": true,
+            "description": "Whole seconds, shown on the card before anything loads. Required for an MP4 file or an HLS playlist; null or absent for a YouTube video, whose length nothing can read from its link."
           },
           "isFeatured": {
             "type": "boolean"
@@ -6789,7 +6793,6 @@
         },
         "required": [
           "sourceUrl",
-          "durationSeconds",
           "translations"
         ]
       },
@@ -6908,6 +6911,11 @@
             "type": "string",
             "nullable": true
           },
+          "competitionSlug": {
+            "type": "string",
+            "description": "The competition's stable key (israeli-premier-league, state-cup, toto-cup), the same in every language, so a client can show the badge the club website shows for it.",
+            "example": "israeli-premier-league"
+          },
           "homeTeam": {
             "$ref": "#/components/schemas/MatchTeamDto"
           },
@@ -6925,6 +6933,7 @@
           "venueName",
           "round",
           "competition",
+          "competitionSlug",
           "homeTeam",
           "awayTeam"
         ]
@@ -6961,6 +6970,30 @@
           "position": {
             "type": "string"
           },
+          "detailedPosition": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "GK",
+              "RB",
+              "RWB",
+              "CB",
+              "LB",
+              "LWB",
+              "DM",
+              "CM",
+              "AM",
+              "RM",
+              "LM",
+              "RW",
+              "LW",
+              "SS",
+              "ST",
+              "CF"
+            ],
+            "example": "CB",
+            "description": "The club website's detailed position for the player, which its Players page writes on the player's card: one of the website's sixteen codes (GK, RB, RWB, CB, LB, LWB, DM, CM, AM, RM, LM, RW, LW, SS, ST, CF). Null when the website has none, or for a player entered in our admin: show the group (`position`) then, as the website does."
+          },
           "fullName": {
             "type": "string"
           },
@@ -6976,9 +7009,19 @@
               }
             ]
           },
+          "kitPhoto": {
+            "type": "boolean",
+            "description": "True when photo is the club's studio photo in the club's kit, from the club website: half-body on a transparent ground, to be drawn zoomed on the head and chest, as a lineup entry's kitPhoto. False for any other photo, and when there is none."
+          },
           "nationality": {
             "type": "string",
             "nullable": true
+          },
+          "nationalityName": {
+            "type": "string",
+            "nullable": true,
+            "example": "رومانيا",
+            "description": "The country of `nationality` by name, as the club website writes it: in the language asked for, else in English, else in Arabic, else in Hebrew, as the website falls back (it has no Hebrew name for most countries, and shows the English one). Null when the club website has no name for the country, as for a code entered in our admin."
           },
           "dateOfBirth": {
             "type": "string",
@@ -7006,10 +7049,13 @@
           "slug",
           "squadNumber",
           "position",
+          "detailedPosition",
           "fullName",
           "shortName",
           "photo",
+          "kitPhoto",
           "nationality",
+          "nationalityName",
           "dateOfBirth",
           "heightCm",
           "appearances",
@@ -7066,6 +7112,30 @@
           "position": {
             "type": "string"
           },
+          "detailedPosition": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "GK",
+              "RB",
+              "RWB",
+              "CB",
+              "LB",
+              "LWB",
+              "DM",
+              "CM",
+              "AM",
+              "RM",
+              "LM",
+              "RW",
+              "LW",
+              "SS",
+              "ST",
+              "CF"
+            ],
+            "example": "CB",
+            "description": "The club website's detailed position for the player, which its Players page writes on the player's card: one of the website's sixteen codes (GK, RB, RWB, CB, LB, LWB, DM, CM, AM, RM, LM, RW, LW, SS, ST, CF). Null when the website has none, or for a player entered in our admin: show the group (`position`) then, as the website does."
+          },
           "fullName": {
             "type": "string"
           },
@@ -7081,9 +7151,19 @@
               }
             ]
           },
+          "kitPhoto": {
+            "type": "boolean",
+            "description": "True when photo is the club's studio photo in the club's kit, from the club website: half-body on a transparent ground, to be drawn zoomed on the head and chest, as a lineup entry's kitPhoto. False for any other photo, and when there is none."
+          },
           "nationality": {
             "type": "string",
             "nullable": true
+          },
+          "nationalityName": {
+            "type": "string",
+            "nullable": true,
+            "example": "رومانيا",
+            "description": "The country of `nationality` by name, as the club website writes it: in the language asked for, else in English, else in Arabic, else in Hebrew, as the website falls back (it has no Hebrew name for most countries, and shows the English one). Null when the club website has no name for the country, as for a code entered in our admin."
           },
           "dateOfBirth": {
             "type": "string",
@@ -7119,10 +7199,13 @@
           "slug",
           "squadNumber",
           "position",
+          "detailedPosition",
           "fullName",
           "shortName",
           "photo",
+          "kitPhoto",
           "nationality",
+          "nationalityName",
           "dateOfBirth",
           "heightCm",
           "appearances",
@@ -7253,6 +7336,11 @@
             "type": "string",
             "nullable": true
           },
+          "competitionSlug": {
+            "type": "string",
+            "nullable": true,
+            "description": "The competition's stable key, as on a match (MatchViewDto.competitionSlug). Null with no season to show."
+          },
           "season": {
             "type": "string",
             "nullable": true
@@ -7266,6 +7354,7 @@
         },
         "required": [
           "competition",
+          "competitionSlug",
           "season",
           "rows"
         ]
@@ -7537,6 +7626,11 @@
             "type": "string",
             "nullable": true
           },
+          "competitionSlug": {
+            "type": "string",
+            "description": "The competition's stable key (israeli-premier-league, state-cup, toto-cup), the same in every language, so a client can show the badge the club website shows for it.",
+            "example": "israeli-premier-league"
+          },
           "homeTeam": {
             "$ref": "#/components/schemas/MatchTeamDto"
           },
@@ -7572,6 +7666,7 @@
           "venueName",
           "round",
           "competition",
+          "competitionSlug",
           "homeTeam",
           "awayTeam",
           "events",
@@ -8048,7 +8143,50 @@
           "position": {
             "type": "string"
           },
+          "detailedPosition": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "GK",
+              "RB",
+              "RWB",
+              "CB",
+              "LB",
+              "LWB",
+              "DM",
+              "CM",
+              "AM",
+              "RM",
+              "LM",
+              "RW",
+              "LW",
+              "SS",
+              "ST",
+              "CF"
+            ],
+            "example": "CB",
+            "description": "The club website's detailed position for the player, which its Players page writes on the player's card: one of the website's sixteen codes (GK, RB, RWB, CB, LB, LWB, DM, CM, AM, RM, LM, RW, LW, SS, ST, CF). Null when the website has none, or for a player entered in our admin: show the group (`position`) then, as the website does."
+          },
+          "photo": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PhotoDto"
+              }
+            ]
+          },
+          "kitPhoto": {
+            "type": "boolean",
+            "description": "True when photo is the club's studio photo in the club's kit, from the club website: half-body on a transparent ground, to be drawn zoomed on the head and chest, as a lineup entry's kitPhoto. False for any other photo, and when there is none."
+          },
+          "appearances": {
+            "type": "number"
+          },
           "goals": {
+            "type": "number"
+          },
+          "assists": {
             "type": "number"
           },
           "locale": {
@@ -8064,7 +8202,12 @@
           "shortName",
           "squadNumber",
           "position",
+          "detailedPosition",
+          "photo",
+          "kitPhoto",
+          "appearances",
           "goals",
+          "assists",
           "locale",
           "isFallbackLocale"
         ]

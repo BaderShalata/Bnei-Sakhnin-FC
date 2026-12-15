@@ -16,6 +16,7 @@ import '../../../design_system/state_views.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/match.dart';
 import '../data/match_detail.dart';
+import 'competition_badge.dart';
 import 'countdown.dart';
 import 'lineup_pitch.dart';
 import 'live_refresh.dart';
@@ -471,6 +472,13 @@ class _HeroBody extends StatelessWidget {
               Expanded(child: _Scorers(goals: awayGoals, atEnd: true)),
             ],
           ),
+        ],
+        // The competition's badge, as the website's match page shows it. A competition
+        // with none shows only its name in the line below: the trophy the cards box
+        // would be red on the red of the hero.
+        if (competitionBadgeAsset(match.competitionSlug) != null) ...[
+          const SizedBox(height: SakhninTokens.space4),
+          Center(child: CompetitionMark(slug: match.competitionSlug)),
         ],
         if (meta.isNotEmpty) ...[
           const SizedBox(height: SakhninTokens.space4),

@@ -14,9 +14,10 @@ import { FeedImportService } from './feed-import.service';
  * duplicated, that a second identical poll writes nothing, and that a match staff have taken
  * over is left alone.
  *
- * Everything here uses its own rows — a competition, an opponent and a match dated years
- * away from any seeded fixture — and puts back the one shared row it touches, the club's
- * external reference, so it can run against a developer's database as well as CI's.
+ * Everything here uses its own rows — a competition, an opponent, a match dated years away
+ * from any seeded fixture, and squad players in shirts nobody wears — and puts back the
+ * shared rows it touches, the club's external reference and one squad player's, so it can
+ * run against a developer's database as well as CI's.
  */
 
 const CLUB_FEED_ID = 4481;
@@ -34,10 +35,13 @@ let matchId: string;
 let squadPlayer: {
   id: string;
   number: number;
-  surname: string;
+  /** Their name as the feed's lineups write it: "I. Shabiro". */
+  feedName: string;
   refBefore: string | null;
 } | null = null;
 const competitionIds: string[] = [];
+/** Squad players this file adds, two to a shirt; removed again at the end. */
+const addedPlayerIds: string[] = [];
 
 function providerFixture(overrides: Partial<ApiFixture> = {}): ApiFixture {
   return {
@@ -72,17 +76,18 @@ beforeAll(async () => {
     where: { teamId: clubId, isActive: true, squadNumber: { not: null } },
     include: { translations: { where: { locale: 'en' } } },
   });
-  // One whose surname is distinctive enough to link on (see sharesSurname).
-  const player = players.find((p) => {
-    const last = p.translations[0]?.fullName.split(' ').at(-1) ?? '';
-    return /^[A-Za-z]{4,}$/.test(last);
-  });
+  // One with a plain given name and family name, which the feed writes as an initial and the
+  // family name (see feedNameAgrees).
+  const player = players.find((p) =>
+    /^[A-Za-z]+ [A-Za-z]{4,}$/.test(p.translations[0]?.fullName ?? ''),
+  );
   const fullName = player?.translations[0]?.fullName;
   if (player && fullName) {
+    const [given, family] = fullName.split(' ');
     squadPlayer = {
       id: player.id,
       number: player.squadNumber!,
-      surname: fullName.split(' ').at(-1)!,
+      feedName: `${given![0]}. ${family}`,
       refBefore: player.externalRef,
     };
     await prisma.player.update({ where: { id: player.id }, data: { externalRef: null } });
@@ -120,6 +125,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await prisma.match.deleteMany({ where: { id: matchId } });
+  await prisma.player.deleteMany({ where: { id: { in: addedPlayerIds } } });
   await prisma.team.deleteMany({ where: { id: opponentId } });
   await prisma.team.update({ where: { id: clubId }, data: { externalRef: clubRefBefore } });
   if (squadPlayer) {
@@ -195,7 +201,7 @@ describe('live data feed import (integration)', () => {
         {
           player: {
             id: clubId,
-            name: squadPlayer ? `X. ${squadPlayer.surname}` : 'X. Nobody',
+            name: squadPlayer?.feedName ?? 'X. Nobody',
             number: squadPlayer?.number ?? 99,
             pos: 'F',
             grid: clubGrid,
@@ -409,6 +415,114 @@ describe('live data feed import (integration)', () => {
     // The id they were first linked by stays theirs.
     const player = await prisma.player.findUniqueOrThrow({ where: { id: squadPlayer.id } });
     expect(player.externalRef).toBe('api-football:990000010');
+  });
+
+  it('tells two squad players in one shirt apart by name, and links neither when both agree', async () => {
+    // Shirts no active squad player wears, so that each holds only the players added here.
+    const worn = new Set(
+      (
+        await prisma.player.findMany({
+          where: { teamId: clubId, isActive: true },
+          select: { squadNumber: true },
+        })
+      ).map((p) => p.squadNumber),
+    );
+    const free = Array.from({ length: 40 }, (_, i) => 99 - i).filter((n) => !worn.has(n));
+    expect(free.length).toBeGreaterThanOrEqual(3);
+    const [shared, twins, single] = free as [number, number, number];
+
+    const stamp = Date.now();
+    const add = async (number: number, fullName: string, idStart = '') => {
+      const id = idStart + randomUUID().slice(idStart.length);
+      addedPlayerIds.push(id);
+      await prisma.player.create({
+        data: {
+          id,
+          slug: `feedtest-${stamp}-${addedPlayerIds.length}`,
+          teamId: clubId,
+          squadNumber: number,
+          position: 'midfielder',
+          translations: {
+            create: { locale: 'en', fullName, shortName: fullName.split(' ').at(-1)! },
+          },
+        },
+      });
+      return id;
+    };
+    // In each shared shirt the player who is not the feed's sorts first, so that taking the
+    // first player whose name has any word in common with the feed's would take him.
+    const halaf = await add(shared, 'Mohammad Halaf', '00000000');
+    const abuYunes = await add(shared, 'Mohammad Abu Yunes', 'ffffffff');
+    const ganames = [
+      await add(twins, 'Mohamad Ganame', '00000000'),
+      await add(twins, 'Muhammad Ganame', 'ffffffff'),
+    ];
+    // Stored as the club website spells him; the feed has spellings of its own.
+    const boshank = await add(single, 'Jabier Boshank');
+
+    const card = (id: number, name: string, minute: number) => ({
+      time: { elapsed: minute, extra: null },
+      team: { id: CLUB_FEED_ID },
+      player: { id, name },
+      assist: { id: null, name: null },
+      type: 'Card',
+      detail: 'Yellow Card',
+    });
+    const starter = (id: number, name: string, number: number, grid: string) => ({
+      player: { id, name, number, pos: 'M', grid },
+    });
+    const result = await importer.importMatchDetail(
+      matchId,
+      providerFixture({
+        goals: { home: 1, away: 1 },
+        events: [
+          ...goals().slice(0, 2),
+          card(990_000_031, 'Mohammad Abu Yunes', 50),
+          card(990_000_033, 'Jubayer Bushnak', 60),
+        ],
+        lineups: [
+          {
+            team: { id: CLUB_FEED_ID },
+            formation: '4-3-3',
+            startXI: [
+              starter(990_000_031, 'M. Abu Yunes', shared, '3:1'),
+              starter(990_000_032, 'M. Ganame', twins, '3:2'),
+              starter(990_000_033, 'J. Bushnaq', single, '4:1'),
+            ],
+            substitutes: [],
+          },
+          lineups()[1]!,
+        ],
+      }),
+      { clubTeamId: CLUB_FEED_ID },
+    );
+    expect(result.skipped).toBe(false);
+
+    const refOf = async (id: string) =>
+      (await prisma.player.findUniqueOrThrow({ where: { id } })).externalRef;
+    const rowOf = (ref: string) =>
+      prisma.matchLineupEntry.findFirstOrThrow({ where: { matchId, externalRef: ref } });
+
+    // The one whose name agrees, not the other Mohammad in his shirt; his card is his.
+    expect(await refOf(abuYunes)).toBe('api-football:990000031');
+    expect(await refOf(halaf)).toBeNull();
+    expect((await rowOf('api-football:990000031')).playerId).toBe(abuYunes);
+    const booked = await prisma.matchEvent.findFirstOrThrow({
+      where: { matchId, playerExternalRef: 'api-football:990000031', deletedAt: null },
+    });
+    expect(booked.playerId).toBe(abuYunes);
+
+    // Both names agree: a guess would be permanent, so nobody is linked and the row keeps
+    // the feed's name.
+    for (const id of ganames) expect(await refOf(id)).toBeNull();
+    expect(await rowOf('api-football:990000032')).toMatchObject({
+      playerId: null,
+      playerName: 'M. Ganame',
+    });
+
+    // "J. Bushnaq" and "Jubayer Bushnak" are the website's "Jabier Boshank".
+    expect(await refOf(boshank)).toBe('api-football:990000033');
+    expect((await rowOf('api-football:990000033')).playerId).toBe(boshank);
   });
 
   it('leaves a match alone once staff have taken it over', async () => {

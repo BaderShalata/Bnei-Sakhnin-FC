@@ -294,7 +294,11 @@ function scriptKey(value: string): string {
     .replace(/[\s.'’-]+/g, '');
 }
 
-function namesAgree(a: string, b: string): boolean {
+/**
+ * Whether two names can be one person's: two Latin names by initial and family name, two
+ * Arabic or Hebrew names whole, and a Latin name never with one in another script.
+ */
+export function namesAgree(a: string, b: string): boolean {
   const x = a.trim();
   const y = b.trim();
   if (!x || !y) return false;

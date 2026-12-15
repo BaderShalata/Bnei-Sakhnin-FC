@@ -101,12 +101,20 @@ class MatchesRepository {
   final DateTime Function() _now;
 
   static String _nextKey(String locale) => 'next.$locale';
-  static String _matchdayKey(String locale) => 'matchday.$locale';
-  static String _standingsKey(String locale) => 'standings.$locale';
+
+  /// Versioned with what the cards show: a copy saved before each match named its
+  /// competition's key would draw the trophy for the league's badge for as long as it is
+  /// kept.
+  static String _matchdayKey(String locale) => 'matchday.v2.$locale';
+
+  /// Versioned with what the table's header shows, as the cards' copy is.
+  static String _standingsKey(String locale) => 'standings.v2.$locale';
 
   /// Versioned with what a match page shows: a copy saved before the lineup had places,
-  /// photos, countries and each player's match would hide them for as long as it is kept.
-  static String _detailKey(String id, String locale) => 'match.v4.$id.$locale';
+  /// photos, countries and each player's match, or before the match named its
+  /// competition's key for the badge over the score, would hide them for as long as it is
+  /// kept.
+  static String _detailKey(String id, String locale) => 'match.v5.$id.$locale';
 
   /// The next match — from the phone while it is still the next match, from the API once
   /// it may have changed.

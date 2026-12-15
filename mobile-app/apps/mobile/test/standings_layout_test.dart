@@ -4,6 +4,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,16 +17,23 @@ import 'package:sakhnin_mobile/features/matches/presentation/matches_screen.dart
 import 'package:sakhnin_mobile/features/matches/presentation/standings_screen.dart';
 import 'package:sakhnin_mobile/l10n/app_localizations.dart';
 
+import 'support/real_type.dart';
+
 /// The league table on a phone: the full grid where it fits — position, team, played,
 /// goals, goal difference and points, the club's first app's columns — and where it does
 /// not — a 320-point phone, or large text — the figures move under the team's name instead
 /// of breaking digit by digit over two lines, which is what fixed-width columns did at
 /// double text size.
 class _Matches implements MatchesRepository {
+  _Matches({this.competition = 'League'});
+
+  final String competition;
+
   @override
   Future<StandingsTable> standings(String locale, {bool force = false}) async =>
       StandingsTable.fromJson({
-        'competition': 'League',
+        'competition': competition,
+        'competitionSlug': 'israeli-premier-league',
         'season': '2026/27',
         'rows': [
           for (final (i, name) in ['Haifa', 'Sakhnin', 'Netanya'].indexed)
@@ -66,13 +74,18 @@ Future<void> _pump(
   required double width,
   required double textScale,
   Locale locale = const Locale('en'),
+  String competition = 'League',
 }) async {
   tester.view.physicalSize = Size(width, 800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [matchesRepositoryProvider.overrideWithValue(_Matches())],
+      overrides: [
+        matchesRepositoryProvider.overrideWithValue(
+          _Matches(competition: competition),
+        ),
+      ],
       child: MaterialApp(
         locale: locale,
         theme: AppTheme.light(locale),
@@ -98,6 +111,24 @@ Future<void> _pump(
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  // The app's own typefaces: where the league's name breaks depends on how wide its words
+  // really are.
+  setUpAll(loadBundledFonts);
+
+  testWidgets(
+    "the table opens under the league's badge, as the website's does",
+    (tester) async {
+      await _pump(tester, width: 320, textScale: 2, locale: const Locale('ar'));
+      expect(
+        find.byKey(const ValueKey('competition-badge-israeli-premier-league')),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.emoji_events_outlined), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('a phone at the default text size gets the full grid', (
     tester,
   ) async {
@@ -118,11 +149,17 @@ void main() {
     }
     // The club's row is the marked one; the others sit plain on the table's card.
     expect(
-      find.ancestor(of: find.text('Sakhnin'), matching: find.byKey(clubStandingKey)),
+      find.ancestor(
+        of: find.text('Sakhnin'),
+        matching: find.byKey(clubStandingKey),
+      ),
       findsOneWidget,
     );
     expect(
-      find.ancestor(of: find.text('Haifa'), matching: find.byKey(clubStandingKey)),
+      find.ancestor(
+        of: find.text('Haifa'),
+        matching: find.byKey(clubStandingKey),
+      ),
       findsNothing,
     );
     expect(tester.takeException(), isNull);
@@ -169,5 +206,78 @@ void main() {
       findsOneWidget,
     );
     handle.dispose();
+  });
+
+  group("the league's name over the table on a 320-point phone", () {
+    const names = {
+      'ar': 'الدوري الإسرائيلي الممتاز',
+      'he': 'ליגת העל',
+      'en': 'Israeli Premier League',
+    };
+    const badge = ValueKey('competition-badge-israeli-premier-league');
+
+    for (final MapEntry(key: language, value: name) in names.entries) {
+      for (final scale in [1.0, 2.0, 3.1]) {
+        testWidgets('in $language at ${scale}x text no word breaks', (
+          tester,
+        ) async {
+          await _pump(
+            tester,
+            width: 320,
+            textScale: scale,
+            locale: Locale(language),
+            competition: name,
+          );
+          expect(tester.takeException(), isNull);
+
+          final mark = tester.getRect(find.byKey(badge));
+          final title = find.text(name);
+          final words = tester.getRect(title);
+          final paragraph = tester.renderObject<RenderParagraph>(title);
+          expectNoWordBroken(tester, title);
+          expectNoWordBroken(tester, find.text('2026/27'));
+
+          // The whole header still fits on the first screen, the table's top under it.
+          final header = find.ancestor(
+            of: title,
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is Semantics && widget.properties.header == true,
+            ),
+          );
+          expect(tester.getRect(header.first).bottom, lessThan(800));
+
+          if (scale == 1) {
+            // Beside the badge, on its line, as on the website.
+            expect(words.center.dy, inInclusiveRange(mark.top, mark.bottom));
+            if (language == 'en') {
+              expect(words.left, greaterThanOrEqualTo(mark.right));
+            } else {
+              expect(words.right, lessThanOrEqualTo(mark.left));
+            }
+          } else if (language != 'he') {
+            // Too long a word to sit beside the badge: the badge takes a line of its own
+            // and the name has the header's full width under it.
+            expect(words.top, greaterThanOrEqualTo(mark.bottom));
+            expect(
+              paragraph.constraints.maxWidth,
+              tester.getSize(header.first).width,
+            );
+          }
+
+          // Set smaller than the supporter asked only where a word would not fit a line
+          // at their size, and then only so much smaller as keeps it whole: the word
+          // fills the line.
+          final asked = MediaQuery.textScalerOf(tester.element(title));
+          if (paragraph.textScaler.scale(10) < asked.scale(10)) {
+            expect(scale, 3.1, reason: 'only at the largest size');
+            expect(
+              widestDrawnWord(tester, title),
+              greaterThan(paragraph.constraints.maxWidth - 2),
+            );
+          }
+        });
+      }
+    }
   });
 }

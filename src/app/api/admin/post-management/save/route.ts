@@ -17,6 +17,7 @@ import {fullValidationSchema} from "@/custom_validations/admin/postManagement/sa
 import {postToListInTableRow} from "@/custom_services/admin/postManagement/formatTableData";
 import {getUserFromRequest} from "@/custom_services/user/userServices";
 import type {UserModel} from "@nextjs-shared/shared";
+import {signalAppBackend} from "@/custom_services/appSignal";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
@@ -122,6 +123,7 @@ const requestHandlerFun = withErrorHandling(
             },
             createdByUserId,
         );
+        if (saved) await signalAppBackend("posts");
 
         const row: PostListInTableModel | null = saved ? await postToListInTableRow({
             post: saved,

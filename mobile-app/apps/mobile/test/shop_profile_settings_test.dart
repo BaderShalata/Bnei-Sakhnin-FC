@@ -792,18 +792,20 @@ void main() {
       final container = ProviderScope.containerOf(
         tester.element(find.byType(SettingsScreen)),
       );
-      expect(container.read(localeProvider), isNull);
+      // Nothing chosen yet: Arabic, whatever the device says.
+      expect(container.read(localeProvider), const Locale('ar'));
 
       await tester.tap(find.text('עברית', findRichText: true));
       await tester.pumpAndSettle();
       expect(container.read(localeProvider), const Locale('he'));
       expect(store.values[AppPreferencesStore.localeKey], 'he');
 
-      // Back to the device's: the choice is forgotten, not stored as "device".
+      // Back to the device's: kept as a choice of its own, so that a restart does not
+      // bring Arabic back.
       await tester.tap(find.text(_l10n(tester).settingsLanguageDevice));
       await tester.pumpAndSettle();
       expect(container.read(localeProvider), isNull);
-      expect(store.values.containsKey(AppPreferencesStore.localeKey), isFalse);
+      expect(store.values[AppPreferencesStore.localeKey], 'device');
     });
 
     testWidgets('choosing dark changes it, and keeps it', (tester) async {
@@ -930,12 +932,33 @@ void main() {
           AppPreferencesStore.themeModeKey: 'dark',
         }),
       );
-      expect(container.read(localeProvider), isNull);
+      expect(container.read(localeProvider), const Locale('ar'));
       expect(container.read(themeModeProvider), ThemeMode.system);
       await pumpEventQueue();
       expect(container.read(localeProvider), const Locale('en'));
       expect(container.read(themeModeProvider), ThemeMode.dark);
     });
+
+    test(
+      'a first launch is in Arabic, as is the first after a build that saved '
+      '"Device language" as no choice; a choice to follow the device comes back',
+      () async {
+        // Nothing stored: a first launch, or a build before this one, which saved "Device
+        // language" by forgetting the choice.
+        final fresh = containerWith(_Store());
+        fresh.read(localeProvider);
+        await pumpEventQueue();
+        expect(fresh.read(localeProvider), LocaleSetting.defaultLocale);
+        expect(LocaleSetting.defaultLocale, const Locale('ar'));
+
+        final following = containerWith(
+          _Store({AppPreferencesStore.localeKey: 'device'}),
+        );
+        following.read(localeProvider);
+        await pumpEventQueue();
+        expect(following.read(localeProvider), isNull);
+      },
+    );
 
     test('a choice made while storage is still answering wins', () async {
       final store = _Store({AppPreferencesStore.localeKey: 'en'})
@@ -955,7 +978,7 @@ void main() {
       );
       container.read(localeProvider);
       await pumpEventQueue();
-      expect(container.read(localeProvider), isNull);
+      expect(container.read(localeProvider), const Locale('ar'));
     });
 
     test('storage that cannot be read leaves the defaults', () async {
@@ -963,7 +986,7 @@ void main() {
       container.read(localeProvider);
       container.read(themeModeProvider);
       await pumpEventQueue();
-      expect(container.read(localeProvider), isNull);
+      expect(container.read(localeProvider), const Locale('ar'));
       expect(container.read(themeModeProvider), ThemeMode.system);
     });
   });

@@ -7,18 +7,40 @@ export const CLUB_SITE_CHANNEL = 'club_site_sync';
 
 /**
  * What a signal asks the feed to read: the matches pass (fixtures, scores, the table, lineups,
- * statistics), or the highlights.
+ * statistics), the highlights, the news, or the squad.
  */
-export type ClubSiteTopic = 'matches' | 'highlights';
+export type ClubSiteTopic = 'matches' | 'highlights' | 'news' | 'players';
+
+/** Every topic, for a signal that could mean anything: a connection made or made again. */
+export const CLUB_SITE_TOPICS: readonly ClubSiteTopic[] = [
+  'matches',
+  'highlights',
+  'news',
+  'players',
+];
 
 /**
- * The website's signal, as the feed acts on it. The payload names what changed: one of the
- * website's auto-sync tasks ("rounds", "standings", "stats", "teams", "players") or admin saves
- * ("admin-match", "admin-team", "highlights"). Only highlights have a pass of their own; anything
- * else, including a name this API does not know yet, is a reason to read the matches.
+ * The website's signal, as the feed acts on it: what to read. The payload names what changed:
+ * one of the website's auto-sync tasks ("rounds", "standings", "stats", "teams", "players") or
+ * admin saves ("admin-match", "admin-team", "highlights", "posts", and "players" for a player
+ * saved or hidden from its list). Highlights, posts and players have a pass of their own.
+ * "stats" is the players' match figures as well as the teams', and the squad's appearances,
+ * goals and assists are counted from them, so it reads the squad too. Anything else, including
+ * a name this API does not know yet, is a reason to read the matches.
  */
-export function topicOf(payload: string): ClubSiteTopic {
-  return payload.trim() === 'highlights' ? 'highlights' : 'matches';
+export function topicsOf(payload: string): readonly ClubSiteTopic[] {
+  switch (payload.trim()) {
+    case 'highlights':
+      return ['highlights'];
+    case 'posts':
+      return ['news'];
+    case 'players':
+      return ['players'];
+    case 'stats':
+      return ['matches', 'players'];
+    default:
+      return ['matches'];
+  }
 }
 
 /** Delays before listening again after the connection goes; the last one repeats. */
@@ -28,9 +50,11 @@ const RECONNECT_MS = [2_000, 5_000, 15_000, 30_000, 60_000] as const;
  * The website telling this API that its football data changed, so that the feed reads it now
  * rather than at its next poll.
  *
- * The website's auto-sync and its admin screens NOTIFY on CLUB_SITE_CHANNEL after every change
- * they commit. This keeps one connection LISTENing on it, through the feed's tunnel and as
- * read-only as the feed's queries (ClubSiteDatabase.listen). A dropped connection is opened
+ * The website NOTIFYs on CLUB_SITE_CHANNEL after each task of its auto-sync, and after its admin
+ * saves a match, a team, a highlight, a story or a player, or hides a player from its list or
+ * shows them again (topicsOf); anything else it changes is read at the next poll. This keeps one
+ * connection LISTENing on it, through the feed's tunnel and as read-only as the feed's queries
+ * (ClubSiteDatabase.listen). A dropped connection is opened
  * again after a growing delay, and every connection counts as a signal for everything: what
  * changed while nobody was listening was not heard.
  *
@@ -51,7 +75,7 @@ export class ClubSiteSignals {
 
   constructor(private readonly site: ClubSiteDatabase) {}
 
-  /** Start listening; `onSignal` is called for each signal, and for both topics on every (re)connection. */
+  /** Start listening; `onSignal` is called for each signal, and for every topic on every (re)connection. */
   start(onSignal: (topic: ClubSiteTopic) => void): void {
     if (this.running) return;
     this.running = true;
@@ -99,13 +123,12 @@ export class ClubSiteSignals {
     );
     this.failures = 0;
     // Whatever changed while nobody was listening was not heard: read everything.
-    this.onSignal?.('matches');
-    this.onSignal?.('highlights');
+    for (const topic of CLUB_SITE_TOPICS) this.onSignal?.(topic);
   }
 
   private heard(payload: string): void {
     this.lastHeardAt = Date.now();
-    this.onSignal?.(topicOf(payload));
+    for (const topic of topicsOf(payload)) this.onSignal?.(topic);
   }
 
   private lost(error: Error): void {

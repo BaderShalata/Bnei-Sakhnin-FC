@@ -20,7 +20,8 @@ export interface VideoTranslationInput {
 
 export interface VideoInput {
   sourceUrl: string;
-  durationSeconds: number;
+  /** Required for an MP4 file or an HLS playlist; null or absent for a YouTube video. */
+  durationSeconds?: number | null;
   isFeatured?: boolean;
   thumbnailImageId?: string | null;
   translations: VideoTranslationInput[];
@@ -31,12 +32,29 @@ const TITLE_ORDER = ['ar', 'en', 'he'] as const;
 
 const MAX_DURATION_SECONDS = 24 * 60 * 60;
 
+/** YouTube's hosts. Their subdomains count too: www., m. and music. are all YouTube. */
+const YOUTUBE_HOSTS = ['youtube.com', 'youtu.be', 'youtube-nocookie.com'] as const;
+
+/**
+ * Whether a link is to YouTube, told by its host rather than by the video id the club
+ * website import reads (`youtubeVideoId`). The app reads a few link shapes that rule does
+ * not (music.youtube.com, /watch/?v=, /e/), and a YouTube link the app saves without a
+ * length has to be taken.
+ */
+function isOnYouTube(url: URL): boolean {
+  return YOUTUBE_HOSTS.some(
+    (host) => url.hostname === host || url.hostname.endsWith(`.${host}`),
+  );
+}
+
 /**
  * The editorial side of the Videos tab.
  *
  * A video is a link to a stream the club already hosts — an MP4 file or an HLS playlist —
- * with words and a picture around it. Nothing here uploads or transcodes video: that is a
- * pipeline of its own, and the app plays whatever HTTPS stream it is pointed at.
+ * or to a YouTube video, with words and a picture around it. Nothing here uploads or
+ * transcodes video: that is a pipeline of its own. The app plays whatever HTTPS stream it is
+ * pointed at, and a YouTube video in YouTube's embedded player, as it does the club
+ * website's highlights.
  *
  * New videos are drafts, as articles are, so that a half-filled form is never something a
  * supporter can open.
@@ -305,14 +323,26 @@ export class AdminVideosService {
       // The app plays the stream natively, and Android refuses cleartext media in a release
       // build: an http:// address would publish a video that plays for nobody.
       throw AppError.validation(
-        'The video address must be a full https:// link to an MP4 file or an HLS playlist.',
+        'The video address must be a full https:// link to an MP4 file, an HLS playlist or a YouTube video.',
       );
     }
 
-    if (
-      !Number.isInteger(input.durationSeconds) ||
-      input.durationSeconds < 1 ||
-      input.durationSeconds > MAX_DURATION_SECONDS
+    // A file or a stream always has a length to read, and the card shows it before anything
+    // loads. A YouTube link is a web page with no file in it to read one from, so a YouTube
+    // video may go without, as the club website's highlights do; its card then shows none.
+    // Null rather than absent from here on: the details are replaced as a whole, so an edit
+    // without a length clears one.
+    const durationSeconds = input.durationSeconds ?? null;
+    if (durationSeconds === null) {
+      if (!isOnYouTube(parsed)) {
+        throw AppError.validation(
+          'An MP4 file or an HLS playlist needs its length, between one second and 24 hours.',
+        );
+      }
+    } else if (
+      !Number.isInteger(durationSeconds) ||
+      durationSeconds < 1 ||
+      durationSeconds > MAX_DURATION_SECONDS
     ) {
       throw AppError.validation('The length must be between one second and 24 hours.');
     }
@@ -340,7 +370,7 @@ export class AdminVideosService {
 
     return {
       sourceUrl,
-      durationSeconds: input.durationSeconds,
+      durationSeconds,
       isFeatured: input.isFeatured ?? false,
       thumbnailImageId,
       translations,

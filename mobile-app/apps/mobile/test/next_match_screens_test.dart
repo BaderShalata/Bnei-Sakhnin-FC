@@ -2,7 +2,7 @@ import 'dart:async';
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show SemanticsAction;
+import 'package:flutter/rendering.dart' show RenderParagraph, SemanticsAction;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +23,8 @@ import 'package:sakhnin_mobile/features/news/data/news_repository.dart';
 import 'package:sakhnin_mobile/features/news/presentation/article_hero.dart';
 import 'package:sakhnin_mobile/features/news/presentation/news_feed_screen.dart';
 import 'package:sakhnin_mobile/l10n/app_localizations.dart';
+
+import 'support/real_type.dart';
 
 /// The next match where supporters meet it: the countdown card at the top of Fixtures and
 /// at the top of Home, the news feed, which is the screen the app opens on.
@@ -73,14 +75,16 @@ class _FakeMatches implements MatchesRepository {
   }
 
   @override
-  Future<Matchday> matchday(String locale, {bool force = false}) async =>
-      Matchday(
-        next: await nextMatch(locale),
-        fixtures: upcoming,
-        results: played,
-        // Never stale within a test: the screen's refresh timer is not what these test.
-        validUntil: DateTime(2100),
-      );
+  Future<Matchday> matchday(
+    String locale, {
+    bool force = false,
+  }) async => Matchday(
+    next: await nextMatch(locale),
+    fixtures: upcoming,
+    results: played,
+    // Never stale within a test: the screen's refresh timer is not what these test.
+    validUntil: DateTime(2100),
+  );
 
   @override
   Future<StandingsTable> standings(String locale, {bool force = false}) =>
@@ -291,18 +295,23 @@ void main() {
 
     testWidgets('the results view lists finished matches newest first, each with '
         "the club's outcome", (tester) async {
-      MatchView result(String id, String away, int day, int home, int against) =>
-          MatchView(
-            id: id,
-            kickoffAt: DateTime(2026, 11, day, 20),
-            status: MatchStatus.finished,
-            homeTeam: _team('HOME', club: true),
-            awayTeam: _team(away),
-            homeScore: home,
-            awayScore: against,
-            round: 'Round 9',
-            competition: 'League',
-          );
+      MatchView result(
+        String id,
+        String away,
+        int day,
+        int home,
+        int against,
+      ) => MatchView(
+        id: id,
+        kickoffAt: DateTime(2026, 11, day, 20),
+        status: MatchStatus.finished,
+        homeTeam: _team('HOME', club: true),
+        awayTeam: _team(away),
+        homeScore: home,
+        awayScore: against,
+        round: 'Round 9',
+        competition: 'League',
+      );
       await tester.pumpWidget(
         _app(
           const MatchesScreen(),
@@ -332,6 +341,219 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets(
+      "a card boxes its competition's badge, as the website does, and a trophy for "
+      'a competition the website has none for',
+      (tester) async {
+        tester.view
+          ..physicalSize = const Size(400, 2400)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        MatchView result(String id, String slug, int day) => MatchView(
+          id: id,
+          kickoffAt: DateTime(2026, 11, day, 20),
+          status: MatchStatus.finished,
+          homeTeam: _team('HOME', club: true),
+          awayTeam: _team('AWAY $id'),
+          homeScore: 1,
+          awayScore: 0,
+          round: 'Round 9',
+          competition: slug,
+          competitionSlug: slug,
+        );
+        await tester.pumpWidget(
+          _app(
+            const MatchesScreen(),
+            matches: _FakeMatches(
+              played: [
+                result('r1', 'israeli-premier-league', 1),
+                result('r2', 'state-cup', 8),
+                result('r3', 'toto-cup', 15),
+              ],
+            ),
+          ),
+        );
+        await _settle(tester);
+        await tester.tap(find.byKey(MatchesView.results.segmentKey));
+        await _settle(tester);
+
+        for (final slug in ['israeli-premier-league', 'state-cup']) {
+          expect(
+            find.byKey(ValueKey('competition-badge-$slug')),
+            findsOneWidget,
+            reason: slug,
+          );
+        }
+        expect(find.byIcon(Icons.emoji_events_outlined), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    // Every state a card's top line can show, under the longest name the app gives the
+    // league, a badge of each shape, and a competition with none.
+    List<MatchView> everyState() {
+      const league = 'israeli-premier-league';
+      const name = 'الدوري الإسرائيلي الممتاز';
+      MatchView card(
+        String id,
+        MatchStatus status, {
+        int? home,
+        int? away,
+        int? minute,
+        bool club = true,
+        String slug = league,
+      }) => MatchView(
+        id: id,
+        kickoffAt: DateTime(2026, 11, 2, 20),
+        status: status,
+        homeTeam: _team('HOME', club: club),
+        awayTeam: _team('AWAY'),
+        homeScore: home,
+        awayScore: away,
+        minute: minute,
+        round: 'Round 9',
+        competition: name,
+        competitionSlug: slug,
+      );
+      return [
+        card('won', MatchStatus.finished, home: 2, away: 1),
+        card('drawn', MatchStatus.finished, home: 2, away: 2),
+        card('lost', MatchStatus.finished, home: 0, away: 1),
+        // Not the club's match: no result of its own, so the line says full time.
+        card('neutral', MatchStatus.finished, home: 1, away: 1, club: false),
+        card('live', MatchStatus.live, home: 1, away: 0, minute: 90),
+        card('half', MatchStatus.halfTime, home: 0, away: 0),
+        card('postponed', MatchStatus.postponed),
+        card('cancelled', MatchStatus.cancelled),
+        card('scheduled', MatchStatus.scheduled),
+        card('cup', MatchStatus.finished, home: 3, away: 0, slug: 'state-cup'),
+        card('toto', MatchStatus.finished, home: 1, away: 2, slug: 'toto-cup'),
+      ];
+    }
+
+    testWidgets(
+      "a card's top line holds on a 320-point phone at any text size, in any "
+      "language, whatever the match's state",
+      (tester) async {
+        // Tall enough that the list builds every card.
+        tester.view
+          ..physicalSize = const Size(320 * 3, 9000 * 3)
+          ..devicePixelRatio = 3;
+        addTearDown(tester.view.reset);
+        final matches = everyState();
+        for (final locale in const [Locale('ar'), Locale('he'), Locale('en')]) {
+          for (final scale in const [1.0, 1.3, 1.5, 2.0, 3.1]) {
+            await tester.pumpWidget(
+              _app(
+                const MatchesScreen(),
+                locale: locale,
+                textScale: scale,
+                matches: _FakeMatches(played: matches),
+              ),
+            );
+            await _settle(tester);
+            await tester.tap(find.byKey(MatchesView.results.segmentKey));
+            await _settle(tester);
+            final reason = '$locale at ${scale}x';
+            expect(tester.takeException(), isNull, reason: reason);
+            expect(
+              find.byKey(
+                const ValueKey('competition-badge-israeli-premier-league'),
+              ),
+              findsNWidgets(9),
+              reason: reason,
+            );
+            expect(
+              find.byKey(const ValueKey('competition-badge-state-cup')),
+              findsOneWidget,
+              reason: reason,
+            );
+          }
+        }
+      },
+    );
+
+    testWidgets(
+      'at double text size on a 320-point phone the badge takes a line of its own, '
+      "with the result at its end, and the name runs the card's width under them",
+      (tester) async {
+        _smallPhone(tester);
+        await tester.pumpWidget(
+          _app(
+            const MatchesScreen(),
+            locale: const Locale('ar'),
+            textScale: 2,
+            matches: _FakeMatches(played: [everyState()[1]]),
+          ),
+        );
+        await _settle(tester);
+        await tester.tap(find.byKey(MatchesView.results.segmentKey));
+        await _settle(tester);
+        expect(tester.takeException(), isNull);
+
+        final badge = tester.getRect(
+          find.byKey(
+            const ValueKey('competition-badge-israeli-premier-league'),
+          ),
+        );
+        final name = tester.getRect(find.text('الدوري الإسرائيلي الممتاز'));
+        final result = tester.getRect(find.text('تعادل'));
+        expect(name.top, greaterThanOrEqualTo(badge.bottom));
+        expect(result.bottom, lessThanOrEqualTo(name.top));
+        // The name has the width the badge would have taken beside it.
+        expect(name.width, greaterThan(320 - badge.width));
+      },
+    );
+
+    testWidgets(
+      "at the default text size the result sits at the far end of the badge's line, "
+      'as on the website',
+      (tester) async {
+        tester.view
+          ..physicalSize = const Size(402 * 3, 874 * 3)
+          ..devicePixelRatio = 3;
+        addTearDown(tester.view.reset);
+        // The league's Hebrew name, short enough beside the badge in the test's font,
+        // whose every letter is a full square.
+        final drawn = MatchView(
+          id: 'drawn',
+          kickoffAt: DateTime(2026, 11, 2, 20),
+          status: MatchStatus.finished,
+          homeTeam: _team('HOME', club: true),
+          awayTeam: _team('AWAY'),
+          homeScore: 2,
+          awayScore: 2,
+          round: 'Round 9',
+          competition: 'ליגת העל',
+          competitionSlug: 'israeli-premier-league',
+        );
+        await tester.pumpWidget(
+          _app(
+            const MatchesScreen(),
+            locale: const Locale('he'),
+            matches: _FakeMatches(played: [drawn]),
+          ),
+        );
+        await _settle(tester);
+        await tester.tap(find.byKey(MatchesView.results.segmentKey));
+        await _settle(tester);
+        expect(tester.takeException(), isNull);
+
+        final badge = tester.getRect(
+          find.byKey(
+            const ValueKey('competition-badge-israeli-premier-league'),
+          ),
+        );
+        final name = tester.getRect(find.text('ליגת העל'));
+        final result = tester.getRect(find.text('תיקו'));
+        // Right to left: the badge at the start, the name after it, the result at the end.
+        expect(name.right, lessThan(badge.left));
+        expect(result.right, lessThan(name.left));
+        expect(result.center.dy, inInclusiveRange(badge.top, badge.bottom));
+        expect(name.center.dy, inInclusiveRange(badge.top, badge.bottom));
+      },
+    );
+
     testWidgets('each view keeps its own place in its list', (tester) async {
       // Two long lists side by side in one stack. Scrolling one must not scroll, or set
       // the starting place of, the other.
@@ -350,8 +572,12 @@ void main() {
         _app(
           const MatchesScreen(),
           matches: _FakeMatches(
-            upcoming: [for (var i = 0; i < 12; i++) match('f$i', i, played: false)],
-            played: [for (var i = 0; i < 12; i++) match('r$i', i, played: true)],
+            upcoming: [
+              for (var i = 0; i < 12; i++) match('f$i', i, played: false),
+            ],
+            played: [
+              for (var i = 0; i < 12; i++) match('r$i', i, played: true),
+            ],
           ),
         ),
       );
@@ -670,5 +896,122 @@ void main() {
       expect(find.text('Try again'), findsNothing);
       expect(tester.takeException(), isNull);
     });
+  });
+
+  // Last in the file: once loaded, the app's own typefaces serve every test after them.
+  group("a card's competition line in the app's own typefaces", () {
+    setUpAll(loadBundledFonts);
+
+    const names = {
+      'ar': 'الدوري الإسرائيلي الممتاز',
+      'he': 'ליגת העל',
+      'en': 'Israeli Premier League',
+    };
+    const badge = ValueKey('competition-badge-israeli-premier-league');
+
+    for (final MapEntry(key: language, value: name) in names.entries) {
+      for (final scale in [1.0, 2.0, 3.1]) {
+        testWidgets(
+          'in $language at ${scale}x on a 320-point phone no word of the name breaks',
+          (tester) async {
+            _smallPhone(tester);
+            final drawn = MatchView(
+              id: 'drawn',
+              kickoffAt: DateTime(2026, 11, 2, 20),
+              status: MatchStatus.finished,
+              homeTeam: _team('HOME', club: true),
+              awayTeam: _team('AWAY'),
+              homeScore: 2,
+              awayScore: 2,
+              round: 'Round 9',
+              competition: name,
+              competitionSlug: 'israeli-premier-league',
+            );
+            await tester.pumpWidget(
+              _app(
+                const MatchesScreen(),
+                locale: Locale(language),
+                textScale: scale,
+                matches: _FakeMatches(played: [drawn]),
+              ),
+            );
+            await _settle(tester);
+            await tester.tap(find.byKey(MatchesView.results.segmentKey));
+            await _settle(tester);
+            expect(tester.takeException(), isNull);
+
+            final title = find.text(name);
+            expectNoWordBroken(tester, title);
+            final mark = tester.getRect(find.byKey(badge));
+            final words = tester.getRect(title);
+            if (scale == 1) {
+              // Beside the badge, on its line, as on the website: level with it, though
+              // the badge centres on the name and round when the result goes under them.
+              expect(words.top, lessThan(mark.bottom));
+              expect(words.bottom, greaterThan(mark.top));
+              if (language == 'en') {
+                expect(words.left, greaterThanOrEqualTo(mark.right));
+              } else {
+                expect(words.right, lessThanOrEqualTo(mark.left));
+              }
+            }
+
+            // Smaller than the supporter asked only so much as keeps a word whole.
+            final paragraph = tester.renderObject<RenderParagraph>(title);
+            final asked = MediaQuery.textScalerOf(tester.element(title));
+            if (paragraph.textScaler.scale(10) < asked.scale(10)) {
+              expect(
+                widestDrawnWord(tester, title),
+                greaterThan(paragraph.constraints.maxWidth - 2),
+              );
+            }
+          },
+        );
+      }
+    }
+
+    testWidgets(
+      'a word wider than the card at the largest text size is set only so much '
+      'smaller as keeps it whole',
+      (tester) async {
+        _smallPhone(tester);
+        // "Championship" at 3.1x is wider than a 320-point card.
+        const name = 'Championship Round';
+        final drawn = MatchView(
+          id: 'drawn',
+          kickoffAt: DateTime(2026, 11, 2, 20),
+          status: MatchStatus.finished,
+          homeTeam: _team('HOME', club: true),
+          awayTeam: _team('AWAY'),
+          homeScore: 2,
+          awayScore: 2,
+          round: 'Round 9',
+          competition: name,
+          competitionSlug: 'israeli-premier-league',
+        );
+        await tester.pumpWidget(
+          _app(
+            const MatchesScreen(),
+            textScale: 3.1,
+            matches: _FakeMatches(played: [drawn]),
+          ),
+        );
+        await _settle(tester);
+        await tester.tap(find.byKey(MatchesView.results.segmentKey));
+        await _settle(tester);
+        expect(tester.takeException(), isNull);
+
+        final title = find.text(name);
+        expectNoWordBroken(tester, title);
+        final paragraph = tester.renderObject<RenderParagraph>(title);
+        expect(paragraph.textScaler.scale(10), lessThan(31));
+        expect(
+          widestDrawnWord(tester, title),
+          greaterThan(paragraph.constraints.maxWidth - 2),
+        );
+        // Still far larger than the app's own size.
+        expect(paragraph.textScaler.scale(10), greaterThan(20));
+      },
+    );
   });
 }

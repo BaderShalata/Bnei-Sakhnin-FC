@@ -23,14 +23,19 @@ export class VideoDto {
   @ApiProperty({ nullable: true, type: String })
   description!: string | null;
 
-  @ApiProperty({ description: 'HTTPS address of an MP4 file or an HLS playlist' })
+  @ApiProperty({
+    description:
+      'HTTPS address of an MP4 file or an HLS playlist, or of a YouTube video for a highlight read from the club website',
+  })
   sourceUrl!: string;
 
   /** Null when the club supplied no picture; the app draws the horse instead. */
   @ApiProperty({ nullable: true, type: VideoThumbnailDto })
   thumbnail!: VideoThumbnailDto | null;
 
-  @ApiProperty() durationSeconds!: number;
+  /** Null for a website highlight whose length the website does not record; the card shows none. */
+  @ApiProperty({ nullable: true, type: Number })
+  durationSeconds!: number | null;
 
   /** Always set: only dated videos are public. */
   @ApiProperty() publishedAt!: string;

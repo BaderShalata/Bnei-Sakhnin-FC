@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '@/shared/database/prisma.service';
 import { AppError } from '@/shared/errors/error-codes';
-import { resolveTranslation } from '../content/locale';
+import { SquadService, type Photo } from './squad.service';
 
 export interface FollowedPlayer {
   slug: string;
@@ -10,14 +10,22 @@ export interface FollowedPlayer {
   shortName: string;
   squadNumber: number | null;
   position: string;
+  detailedPosition: string | null;
+  photo: Photo | null;
+  kitPhoto: boolean;
+  appearances: number;
   goals: number;
+  assists: number;
   locale: string;
   isFallbackLocale: boolean;
 }
 
 @Injectable()
 export class FollowsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly squad: SquadService,
+  ) {}
 
   /**
    * Follow a player.
@@ -62,6 +70,11 @@ export class FollowsService {
     return row !== null;
   }
 
+  /**
+   * The players a supporter follows, newest follow first, each as the squad shows them
+   * (SquadService.views): the same name, photo and season figures as the squad screen, so the
+   * two never disagree.
+   */
   async list(userId: string, locale: string): Promise<FollowedPlayer[]> {
     const rows = await this.prisma.playerFollow.findMany({
       where: { userId, player: { isActive: true } },
@@ -69,22 +82,31 @@ export class FollowsService {
       include: { player: { include: { translations: true } } },
     });
 
-    return rows.flatMap<FollowedPlayer>((row) => {
-      const resolved = resolveTranslation(row.player.translations, locale);
-      if (!resolved) return [];
-      return [
-        {
-          slug: row.player.slug,
-          fullName: resolved.translation.fullName,
-          shortName: resolved.translation.shortName,
-          squadNumber: row.player.squadNumber,
-          position: row.player.position,
-          goals: row.player.goals,
-          locale: resolved.servedLocale,
-          isFallbackLocale: resolved.isFallback,
-        },
-      ];
-    });
+    const views = await this.squad.views(
+      rows.map((row) => row.player),
+      locale,
+    );
+    return views.flatMap<FollowedPlayer>((view) =>
+      view
+        ? [
+            {
+              slug: view.slug,
+              fullName: view.fullName,
+              shortName: view.shortName,
+              squadNumber: view.squadNumber,
+              position: view.position,
+              detailedPosition: view.detailedPosition,
+              photo: view.photo,
+              kitPhoto: view.kitPhoto,
+              appearances: view.appearances,
+              goals: view.goals,
+              assists: view.assists,
+              locale: view.locale,
+              isFallbackLocale: view.isFallbackLocale,
+            },
+          ]
+        : [],
+    );
   }
 
   /**

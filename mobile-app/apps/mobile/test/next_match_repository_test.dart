@@ -64,6 +64,7 @@ const _match = {
   'kickoffAt': '2026-12-12T18:00:00.000Z',
   'status': 'scheduled',
   'competition': "Ligat ha'Al",
+  'competitionSlug': 'israeli-premier-league',
   'round': 'Round 14',
   'venueName': 'Doha Stadium',
   'homeTeam': {
@@ -127,6 +128,7 @@ void main() {
       expect(match!.homeTeam.shortName, 'Sakhnin');
       expect(match.awayTeam.shortName, 'Visitors');
       expect(match.venueName, 'Doha Stadium');
+      expect(match.competitionSlug, 'israeli-premier-league');
     });
   });
 

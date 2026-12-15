@@ -5,26 +5,38 @@ import {
   CLUB_SITE_CHANNEL,
   ClubSiteSignals,
   type ClubSiteTopic,
-  topicOf,
+  topicsOf,
 } from './club-site-signals';
 
-describe('topicOf', () => {
+describe('topicsOf', () => {
   it('reads highlights on their own', () => {
-    expect(topicOf('highlights')).toBe('highlights');
+    expect(topicsOf('highlights')).toEqual(['highlights']);
+  });
+
+  it("reads the news when the website's editors save a story", () => {
+    expect(topicsOf('posts')).toEqual(['news']);
+    expect(topicsOf(' posts\n')).toEqual(['news']);
+  });
+
+  it("reads the squad when the website's sync or its admin changes a player", () => {
+    expect(topicsOf('players')).toEqual(['players']);
+  });
+
+  it("reads the squad as well as the matches when the website's sync updates the statistics", () => {
+    // The players' appearances, goals and assists are counted from the same match figures.
+    expect(topicsOf('stats')).toEqual(['matches', 'players']);
   });
 
   it("reads the matches for every other change, including one this API doesn't know yet", () => {
     for (const payload of [
       'rounds',
       'standings',
-      'stats',
       'teams',
-      'players',
       'admin-match',
       '',
       'something-new',
     ]) {
-      expect(topicOf(payload)).toBe('matches');
+      expect(topicsOf(payload)).toEqual(['matches']);
     }
   });
 });
@@ -78,7 +90,7 @@ describe('ClubSiteSignals', () => {
       expect.any(Function),
       expect.any(Function),
     );
-    expect(heard).toEqual(['matches', 'highlights']);
+    expect(heard).toEqual(['matches', 'highlights', 'news', 'players']);
     await signals.stop();
   });
 
@@ -90,10 +102,13 @@ describe('ClubSiteSignals', () => {
     await settle();
     heard.length = 0;
 
-    fake.notify('stats');
+    fake.notify('rounds');
     fake.notify('highlights');
+    fake.notify('posts');
+    fake.notify('players');
+    fake.notify('stats');
 
-    expect(heard).toEqual(['matches', 'highlights']);
+    expect(heard).toEqual(['matches', 'highlights', 'news', 'players', 'matches', 'players']);
     await signals.stop();
   });
 
@@ -129,7 +144,7 @@ describe('ClubSiteSignals', () => {
     expect(fake.listen).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(1);
     expect(fake.listen).toHaveBeenCalledTimes(2);
-    expect(heard).toEqual(['matches', 'highlights']);
+    expect(heard).toEqual(['matches', 'highlights', 'news', 'players']);
     await signals.stop();
   });
 

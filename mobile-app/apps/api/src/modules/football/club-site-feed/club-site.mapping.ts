@@ -15,15 +15,26 @@
  * provides: the minute of a goal, card or substitution (the source keeps counts per player,
  * not times), each starter's place on the pitch and the formation, and the captain. Lineups are
  * drawn by position lines instead of a grid.
+ *
+ * The squad comes from the website too: the players its Players page lists, at the end of this
+ * file.
  */
-import type { MatchStatus } from '@prisma/client';
+import type { MatchStatus, PlayerDetailedPosition } from '@prisma/client';
 
+import {
+  isClubMediaUrl,
+  matchSitePlayer,
+  resizedPhotoSource,
+  skeleton,
+  type SitePlayerNames,
+} from '../club-site/club-site';
 import { KNOWN_COMPETITIONS } from '../feed/feed.mapping';
+import { cleanSlug, storyText } from './club-site-news';
 
 /** Every row this module writes is marked `club-site:<kind>:<the website's id>`. */
 export const CLUB_SITE_REF_PREFIX = 'club-site:';
 
-export type SiteRefKind = 'team' | 'league' | 'match' | 'player' | 'highlight';
+export type SiteRefKind = 'team' | 'league' | 'match' | 'player' | 'highlight' | 'post';
 
 export function siteRef(kind: SiteRefKind, id: number | string): string {
   return `${CLUB_SITE_REF_PREFIX}${kind}:${id}`;
@@ -535,6 +546,13 @@ export const CLUB_SITE_IMAGE_HOSTS: readonly string[] = [
   'i.ytimg.com',
 ];
 
+/**
+ * Where the club's copies of the website's pictures are stored (club-site-import.service.ts).
+ * Only a copy is ever replaced by the importer, and a lineup tells a player's photo copied from
+ * the website from one an editor uploaded by it.
+ */
+export const CLUB_SITE_COPY_PREFIX = 'media/club-site/';
+
 /** A file on the website's media server: `<Server.endpoint><Media.url>/<Media.filename>`. */
 export function siteMediaUrl(
   endpoint: string | null,
@@ -607,7 +625,8 @@ export interface Highlight {
   ref: string;
   sourceUrl: string;
   titles: Localized;
-  durationSeconds: number;
+  /** Null when the website records no length; the card then shows none. */
+  durationSeconds: number | null;
   isFeatured: boolean;
   publishedAt: Date;
   /** Where its picture can be fetched, best first: the cover staff chose, then YouTube's. */
@@ -631,14 +650,17 @@ export function inLocaleScript(locale: Locale, text: string): boolean {
 }
 
 /**
- * A public highlight as a video, or null when it has no YouTube video, no title or no length.
- * This API requires a positive length: the card shows it before anything loads.
+ * A public highlight as a video, or null when it has no YouTube video or no title.
+ *
+ * A highlight without a length is kept, as the website shows it: its editors often leave the
+ * length blank. It is stored without one, and the card shows none. A length of zero is taken
+ * for a blank, since this API stores only a positive one.
  */
 export function siteHighlight(row: SiteHighlightRow): Highlight | null {
   const id = youtubeVideoId(row.youtubeUrl);
   if (!id) return null;
-  const durationSeconds = count(row.durationSeconds);
-  if (!durationSeconds) return null;
+  const length = count(row.durationSeconds);
+  const durationSeconds = length !== null && length > 0 ? length : null;
   const titles: Localized = {};
   for (const [locale, title] of Object.entries(siteText(row.title)) as [Locale, string][]) {
     if (inLocaleScript(locale, title)) titles[locale] = title.slice(0, 200);
@@ -655,4 +677,511 @@ export function siteHighlight(row: SiteHighlightRow): Highlight | null {
       (u): u is string => typeof u === 'string' && u.startsWith('https://'),
     ),
   };
+}
+
+// ---------------------------------------------------------------------------
+// The squad
+// ---------------------------------------------------------------------------
+
+/**
+ * The website's first team as its Players page lists it, from src/config/firstTeamRoster.ts in
+ * the website's code: the season whose verified roster the page shows, and the players the
+ * club's administration took off that list while keeping their statistics.
+ *
+ * **This must follow that file.** When the website moves to a new season or leaves out another
+ * player, change both together, or the app's squad and the website's part ways. The season is
+ * also the one a player's statistics are counted for, as the website's player page counts them
+ * (its PlayerDetailsServer.tsx names the same season). The club itself is the website's
+ * FIRST_TEAM_EXTERNAL_ID, CLUB_SITE_TEAM_ID here.
+ */
+export const SITE_FIRST_TEAM: {
+  readonly season: string;
+  readonly excludedPlayerIds: readonly string[];
+} = {
+  season: '26/27',
+  excludedPlayerIds: [
+    'b9e9416b-50a3-46e2-b6bb-7b95b5accae5',
+    '099b067e-ad37-453d-a421-6615bf1e20d0',
+    'd96821f5-ed77-42cd-83e4-ab2ff5f67056',
+  ],
+};
+
+/** A player the website's Players page lists, as club-site.source.ts reads them. */
+export interface SitePlayerRow {
+  id: string;
+  /** jsonb keyed `ara`, `heb`, `eng`, as all the website's text. */
+  name: unknown;
+  /** HTML in each language, as the website's player page sets it. */
+  biography: unknown;
+  /** The broad role: GK, DF, MF or FW. */
+  role: string | null;
+  /** The detailed position: GK, CB, CM, ST and so on. */
+  positionPrimary: string | null;
+  shirtNumber: number | null;
+  /** The day of birth, at midnight UTC. */
+  dateOfBirth: Date | null;
+  heightCm: number | null;
+  /** The player's country on the website, as ISO 3166-1 alpha-2. */
+  nationality: string | null;
+  /** That country's name, jsonb keyed `ara`, `heb`, `eng`, as the website's player page shows it. */
+  nationalityName: unknown;
+  /** The photo uploaded to the website's media server, if any. */
+  photoMediaUrl: string | null;
+  /** The address the website's editors gave for the photo instead, if any. */
+  photoUrl: string | null;
+}
+
+/** A player's figures for the season, counted the way the website's player page counts them. */
+export interface SiteSeasonStats {
+  appearances: number;
+  goals: number;
+  assists: number;
+}
+
+export interface SquadName {
+  fullName: string;
+  shortName: string;
+}
+
+/** A website player as this API's squad stores them. */
+export interface SquadPlayer {
+  /** The website's id for the player: players.club_site_id. */
+  clubSiteId: string;
+  /** Each language the website names the player in, in that language's own script. */
+  names: Partial<Record<Locale, SquadName>>;
+  /** The full names alone: what a player already here is matched by, and the photo's alt text. */
+  fullNames: Localized;
+  /** The website's biography as plain paragraphs, in each language it has one in. */
+  biographies: Localized;
+  position: LineupPosition;
+  /** What the website's Players page writes on the player's card; see squadDetailedPosition. */
+  detailedPosition: PlayerDetailedPosition | null;
+  squadNumber: number | null;
+  dateOfBirth: Date | null;
+  heightCm: number | null;
+  nationality: string | null;
+  /** The name of `nationality` in each language the website has one in; empty without it. */
+  nationalityNames: Localized;
+  appearances: number;
+  goals: number;
+  assists: number;
+  /** Where the photo can be fetched, best first: see playerPhotoSources. */
+  photoSources: string[];
+  /** The slug a new player is given; a player keeps the slug they have. */
+  slug: string;
+}
+
+/** This API's limits: player_translations.full_name and .short_name. */
+const FULL_NAME_MAX = 120;
+const SHORT_NAME_MAX = 60;
+/** players.slug holds 80; a slug is kept to 60, so the suffix a taken one is given still fits. */
+const PLAYER_SLUG_MAX = 60;
+
+/** The website's broad roles, for a player whose detailed position is not one it groups. */
+const ROLE_LINES: Readonly<Record<string, PositionLine>> = {
+  GK: 'G',
+  DF: 'D',
+  MF: 'M',
+  FW: 'F',
+};
+
+/**
+ * The group the website's squad page shows a player in (SquadPage.tsx, `group()`), as this
+ * API's position: by the detailed position when it is one of the sixteen the website places,
+ * which fall into the same four lines as a lineup's, else by the broad role. Null for a player
+ * the website lists under "Other players", a group the app does not have.
+ */
+export function squadPosition(
+  role: string | null,
+  positionPrimary: string | null,
+): LineupPosition | null {
+  const line =
+    (positionPrimary && Object.hasOwn(LINES, positionPrimary)
+      ? LINES[positionPrimary]
+      : undefined) ?? (role && Object.hasOwn(ROLE_LINES, role) ? ROLE_LINES[role] : undefined);
+  return line ? LINE_NAMES[line] : null;
+}
+
+/**
+ * The detailed position the website's Players page writes on a player's card (SquadPage.tsx,
+ * its PLAYER_POSITION_LABELS): one of the sixteen its PlayerPosition enum has, which are the
+ * ones LINES places, compared exactly as the website does. Null for anything else; the card
+ * then shows the broad role or the group, as the app does from `position`.
+ */
+export function squadDetailedPosition(
+  positionPrimary: string | null,
+): PlayerDetailedPosition | null {
+  return positionPrimary && Object.hasOwn(LINES, positionPrimary)
+    ? (positionPrimary as PlayerDetailedPosition)
+    : null;
+}
+
+/**
+ * The Arabic spellings the website's pages show in place of an "Arabic" name written in Latin
+ * letters, by the English name (`arabicNames` in
+ * src/custom_components/website/redesign/localizedText.ts in the website's code). The website's
+ * data feed fills some players' Arabic with their English name, and its pages put these in
+ * place of the known ones. Must follow that file, as SITE_FIRST_TEAM follows its own.
+ */
+const SITE_ARABIC_NAMES: ReadonlyMap<string, string> = new Map([
+  ['Leroy Owusu', 'ليروي أووسو'],
+  ['Modestas Vorobjovas', 'موديستاس فوروبيوفاس'],
+  ['Saná Gomes', 'سانا غوميش'],
+  ['Raul Andrei Bălbărău', 'راؤول أندري بالباراو'],
+  ['Antonio Sefer', 'أنطونيو سيفر'],
+  ['Ilay Hajaj', 'إيلاي حجاج'],
+  ['Muhammad Abu Ria', 'محمد أبو ريا'],
+  ['Amit Kredi', 'عميت كردي'],
+  ['Srdan Mijailovič', 'سردان مييايلوفيتش'],
+  ['Fard Ibrahim', 'فارد إبراهيم'],
+  ['Amit Rife', 'عميت رايف'],
+  ['Luan de Campos Cristiano da Silva', 'لوان دي كامبوس كريستيانو دا سيلفا'],
+  ['David Asanka', 'دافيد أسانكا'],
+  ['João Paulo Marques Gonçalves', 'جواو باولو ماركيش غونسالفيس'],
+  ['Ido Oli', 'عيدو عولي'],
+  ['Moshe Semel', 'موشيه سميل'],
+  ['Idan Baranes', 'عيدان بارانيس'],
+  ['Daniel Tishler', 'دانييل تيشلر'],
+  ['Omer Yizhak', 'عومر يتسحاق'],
+  ['Márcio Gleyson Leite da Silva', 'مارسيو غليسون ليتي دا سيلفا'],
+  ['Marius Noubissi', 'ماريوس نوبيسي'],
+  ['Noam Schwartz', 'نوعام شفارتس'],
+  ['Christopher Boniface', 'كريستوفر بونيفاس'],
+  ['Roei Herman', 'روعي هيرمان'],
+  ['Daniel George Paraschiv', 'دانييل جورج باراشكيف'],
+  ['Subhi Abu Yunes', 'صبحي أبو يونس'],
+]);
+
+/** The website's test for an Arabic name (localizedText.ts): a letter of the Arabic block. */
+const ARABIC_BLOCK = /[\u0600-\u06ff]/;
+
+/**
+ * A player's full name in each language, as the website's pages show it (localizedText.ts):
+ * spaces tidied, and an Arabic name without an Arabic letter in it replaced by the spelling the
+ * website keeps for that player, looked up by the English name.
+ *
+ * A name is kept only in a language whose script it is written in. A Latin "Arabic" name the
+ * website has no spelling for is left out, as a story's wrong-script title is: an Arabic reader
+ * is then served the name in another language, marked by the API as a fallback.
+ */
+export function sitePlayerNames(value: unknown): Localized {
+  const names = siteText(value);
+  const raw = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+  const trimmed = (key: string): string => {
+    const text = raw[key];
+    return typeof text === 'string' ? text.trim() : '';
+  };
+  const arabic = trimmed('ara');
+  if (!ARABIC_BLOCK.test(arabic)) {
+    const spelled = SITE_ARABIC_NAMES.get(trimmed('eng') || arabic);
+    if (spelled) names.ar = spelled;
+  }
+  const out: Localized = {};
+  for (const [locale, name] of Object.entries(names) as [Locale, string][]) {
+    if (inLocaleScript(locale, name)) out[locale] = name.slice(0, FULL_NAME_MAX);
+  }
+  return out;
+}
+
+/** Words in front of a family name written in Latin letters that belong to it: "Abu Nil". */
+const NAME_PARTICLES: ReadonlySet<string> = new Set([
+  'abu',
+  'abo',
+  'al',
+  'el',
+  'bin',
+  'ben',
+  'ibn',
+  'da',
+  'de',
+  'di',
+  'do',
+  'dos',
+  'das',
+  'del',
+  'van',
+  'von',
+]);
+
+/**
+ * The short name the app shows in a lineup and over a player's page, made from the website's
+ * full name, the only one it has: the name without the first. In Arabic and Hebrew a family
+ * name can be several words ("أبو النيل", "אבו ריא"), so all the rest stays, as on the lineup
+ * photos (club-site/club-site.ts); in Latin letters the last word stays, with a particle in front
+ * of it ("Abu Nil") but not a middle name ("Paraschiv"). A one-word name is its own short name.
+ */
+export function squadShortName(fullName: string, locale: Locale): string {
+  const words = fullName.split(' ').filter((w) => w.length > 0);
+  if (words.length < 2) return fullName.slice(0, SHORT_NAME_MAX);
+  let from = locale === 'en' ? words.length - 1 : 1;
+  while (from > 1 && NAME_PARTICLES.has(words[from - 1]!.toLowerCase())) from -= 1;
+  return words.slice(from).join(' ').slice(0, SHORT_NAME_MAX);
+}
+
+/**
+ * Whether a short name a player already has still belongs to the website's full name, word for
+ * word. One the club chose ("Saná" for Saná Gomes) is then kept; one the website's spelling has
+ * moved away from ("Bushnak", once the website writes "Boshank") is made again.
+ */
+export function shortNameFits(fullName: string, shortName: string): boolean {
+  const words = (text: string) => ` ${text.replace(/\s+/g, ' ').trim().toLocaleLowerCase()} `;
+  return shortName.trim().length > 0 && words(fullName).includes(words(shortName));
+}
+
+/** The website's biographies, HTML, as plain paragraphs in each language written in its script. */
+function siteBiographies(value: unknown): Localized {
+  const out: Localized = {};
+  if (!value || typeof value !== 'object') return out;
+  for (const [key, locale] of SITE_LOCALES) {
+    const raw = (value as Record<string, unknown>)[key];
+    if (typeof raw !== 'string') continue;
+    const text = storyText(raw);
+    if (text && inLocaleScript(locale, text)) out[locale] = text;
+  }
+  return out;
+}
+
+/** A new player's slug: from the English name, else from the website's id. */
+export function squadSlug(clubSiteId: string, englishName: string | undefined): string {
+  return (
+    cleanSlug(englishName ?? '', PLAYER_SLUG_MAX) ||
+    `player-${clubSiteId
+      .replace(/[^a-z0-9]/gi, '')
+      .toLowerCase()
+      .slice(0, 12)}`
+  );
+}
+
+const shirtNumber = (n: number | null): number | null =>
+  typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 99 ? n : null;
+
+const height = (n: number | null): number | null =>
+  typeof n === 'number' && Number.isInteger(n) && n >= 140 && n <= 230 ? n : null;
+
+/** This API's limit: countries.name_ar, .name_he and .name_en. */
+const COUNTRY_NAME_MAX = 100;
+
+/**
+ * A country's names as the website's player page shows them (its localizedText): each language
+ * it has one in, as written, whatever the script; the API falls back for the others as the
+ * website does (squad.service.ts).
+ */
+function countryNames(value: unknown): Localized {
+  const out: Localized = {};
+  for (const [locale, name] of Object.entries(siteText(value)) as [Locale, string][]) {
+    out[locale] = name.slice(0, COUNTRY_NAME_MAX);
+  }
+  return out;
+}
+
+/**
+ * A player the website's Players page lists, as this API's squad stores them; null when the app
+ * cannot show them: no name in any language's own script, or a position the website files under
+ * "Other players".
+ *
+ * What the website does not have is null here, and the importer stores it as not had: a number,
+ * height or nationality outside what this API's admin accepts (a shirt from 1 to 99, a height
+ * from 140 to 230 cm, a two-letter country) counts as not had. `stats` are the player's figures
+ * for the season; a player with none has none, as on the website.
+ */
+export function sitePlayer(row: SitePlayerRow, stats?: SiteSeasonStats): SquadPlayer | null {
+  const position = squadPosition(row.role, row.positionPrimary);
+  const fullNames = sitePlayerNames(row.name);
+  if (!position || !firstText(fullNames)) return null;
+
+  const names: Partial<Record<Locale, SquadName>> = {};
+  for (const [locale, fullName] of Object.entries(fullNames) as [Locale, string][]) {
+    names[locale] = { fullName, shortName: squadShortName(fullName, locale) };
+  }
+  const code = row.nationality?.trim().toUpperCase() ?? '';
+  const nationality = /^[A-Z]{2}$/.test(code) ? code : null;
+  const born =
+    row.dateOfBirth instanceof Date && !Number.isNaN(row.dateOfBirth.getTime())
+      ? row.dateOfBirth
+      : null;
+
+  return {
+    clubSiteId: row.id,
+    names,
+    fullNames,
+    biographies: siteBiographies(row.biography),
+    position,
+    detailedPosition: squadDetailedPosition(row.positionPrimary),
+    squadNumber: shirtNumber(row.shirtNumber),
+    dateOfBirth: born,
+    heightCm: height(row.heightCm),
+    nationality,
+    nationalityNames: nationality ? countryNames(row.nationalityName) : {},
+    appearances: count(stats?.appearances) ?? 0,
+    goals: count(stats?.goals) ?? 0,
+    assists: count(stats?.assists) ?? 0,
+    photoSources: playerPhotoSources([row.photoMediaUrl, row.photoUrl]),
+    slug: squadSlug(row.id, fullNames.en),
+  };
+}
+
+/**
+ * Where a player's photo is fetched from, best first: each photo the website has for them, in
+ * the order its Players page picks them, through the website's resizer when it is on the
+ * club's media server and then as it is. The originals are 1,000-pixel PNGs of up to a
+ * megabyte; the resizer's copy at a phone's size is a few dozen kilobytes, and is what the
+ * lineups' photos are read from too (club-site/club-site.ts).
+ */
+function playerPhotoSources(photos: readonly (string | null)[]): string[] {
+  const sources = new Set<string>();
+  for (const photo of photos) {
+    if (typeof photo !== 'string' || !photo.startsWith('https://')) continue;
+    if (isClubMediaUrl(photo)) sources.add(resizedPhotoSource(photo));
+    sources.add(photo);
+  }
+  return [...sources];
+}
+
+/** A player already in this API's squad, as far as matching them to the website's needs. */
+export interface SquadCandidate {
+  id: string;
+  isActive: boolean;
+  squadNumber: number | null;
+  /** Their full name in each language they have one in. */
+  fullNames: readonly string[];
+}
+
+const onlyOne = <T>(list: readonly T[]): T | undefined =>
+  list.length === 1 ? list[0] : undefined;
+
+/**
+ * Whether one of `names` agrees with the website player's name in one language alone, by the
+ * rules matchSitePlayer compares names with. Without a shirt number to go on, it finds the
+ * player only by a name that agrees.
+ */
+function agreesIn(names: readonly string[], site: SitePlayerNames, locale: Locale): boolean {
+  const alone: SitePlayerNames = {
+    ...site,
+    nameAr: locale === 'ar' ? site.nameAr : '',
+    nameHe: locale === 'he' ? site.nameHe : '',
+    nameEn: locale === 'en' ? site.nameEn : '',
+  };
+  return matchSitePlayer({ squadNumber: null, names }, [alone]) !== null;
+}
+
+/** A Latin name's given name, folded as matchSitePlayer folds Latin names; null for one word. */
+function latinGivenName(name: string): string | null {
+  const words = name
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z\s.]/g, '')
+    .split(/[\s.]+/)
+    .filter((w) => w.length > 0);
+  return words.length > 1 ? words[0]! : null;
+}
+
+/**
+ * Whether two Latin names give the player the same given name, in full rather than by its
+ * initial as a lineup's abbreviated names are compared: spelled alike, y read as i ("Fady",
+ * "Fadi"), or with the same consonants as skeleton() reads them, two at least ("Mohamad",
+ * "Muhammad"; "Jubayer", "Jabier"). "Majid" and "Mahmoud" are two people. Two one-word names
+ * have none, and agree.
+ */
+function givenNamesAgree(a: string, b: string): boolean {
+  const x = latinGivenName(a);
+  const y = latinGivenName(b);
+  if (x === null || y === null) return x === y;
+  const spelled = (w: string) => w.replace(/y/g, 'i');
+  const consonants = (w: string) => skeleton(spelled(w));
+  return (
+    spelled(x) === spelled(y) || (consonants(x).length >= 2 && consonants(x) === consonants(y))
+  );
+}
+
+/**
+ * How one of ours agrees with the website player their names led matchSitePlayer to:
+ * 'script' when a name of theirs in Arabic or Hebrew letters agrees with the website's in the
+ * same letters, 'latin' when only a name in Latin letters does. Null when they cannot be the
+ * same person after all: both have names in Arabic or Hebrew letters and none of those agree
+ * ("مجد سليمان", "محمود سليمان"), or, with nothing but Latin letters to go on, their given names
+ * differ ("Majid Suleiman", "Mahmoud Suleiman").
+ */
+function nameAgreement(
+  candidate: SquadCandidate,
+  site: SitePlayerNames,
+): 'script' | 'latin' | null {
+  let compared = false;
+  for (const [locale, letters, theirs] of [
+    ['ar', ARABIC, site.nameAr],
+    ['he', HEBREW, site.nameHe],
+  ] as const) {
+    const ours = candidate.fullNames.filter((n) => letters.test(n));
+    if (!theirs || ours.length === 0) continue;
+    if (agreesIn(ours, site, locale)) return 'script';
+    compared = true;
+  }
+  if (compared) return null;
+  const latin = candidate.fullNames.filter((n) => agreesIn([n], site, 'en'));
+  return latin.some((n) => givenNamesAgree(n, site.nameEn)) ? 'latin' : null;
+}
+
+/**
+ * Which of the players already here the website's players are, by the website's id: how a
+ * player the club's staff or the development seed entered goes on as the website's, with the
+ * slug, followers and poll history they have, rather than being listed twice.
+ *
+ * Only by name, starting from the rules the lineup photos use (matchSitePlayer): one of ours is
+ * the website player a full name of theirs agrees with, in any language, over the usual
+ * differences in transliteration ("Bushnak" and "Boshank"); a shirt number only settles a tie
+ * between names that agree. Never by number alone: the website and older rows disagree about
+ * who wears 44, 21 and 16. Short names are not compared, since a family name alone ("Ganame")
+ * can be two players'.
+ *
+ * Stricter than a lineup's photo, since taking a row over hands one person's page, followers
+ * and poll history to another for good (`nameAgreement`): names in the same Arabic or Hebrew
+ * letters must agree where both have them, and Latin names must agree on the whole given name,
+ * not only its initial. A player who is no longer active is taken over only on a name in Arabic
+ * or Hebrew letters: a Latin spelling alone would too easily give a former player's page to a
+ * new signing with the same family name.
+ *
+ * One to one. A website player two of ours agree with takes the active one, else the one in
+ * their shirt, else neither, and is then stored as a new player, leaving both of ours as they
+ * are for the club's staff to sort out.
+ */
+export function squadAdoptions(
+  site: readonly SquadPlayer[],
+  ours: readonly SquadCandidate[],
+): Map<string, string> {
+  const named = site.map((p) => ({
+    id: p.clubSiteId,
+    nameAr: p.fullNames.ar ?? '',
+    nameEn: p.fullNames.en ?? '',
+    nameHe: p.fullNames.he ?? '',
+    shirtNumber: p.squadNumber,
+    // Not "still on the page": matchSitePlayer places such a player by number and initial
+    // when no name agrees, which is the guess this must not make.
+    listed: false,
+  }));
+  const claims = new Map<string, SquadCandidate[]>();
+  for (const candidate of ours) {
+    const hit = matchSitePlayer(
+      { squadNumber: candidate.squadNumber, names: candidate.fullNames },
+      named,
+    );
+    if (!hit) continue;
+    const agreement = nameAgreement(candidate, hit);
+    if (agreement === null || (agreement === 'latin' && !candidate.isActive)) continue;
+    claims.set(hit.id, [...(claims.get(hit.id) ?? []), candidate]);
+  }
+
+  const adopted = new Map<string, string>();
+  for (const player of site) {
+    const claimants = claims.get(player.clubSiteId) ?? [];
+    const pick =
+      onlyOne(claimants) ??
+      onlyOne(claimants.filter((c) => c.isActive)) ??
+      onlyOne(
+        claimants.filter(
+          (c) => player.squadNumber !== null && c.squadNumber === player.squadNumber,
+        ),
+      );
+    if (pick) adopted.set(player.clubSiteId, pick.id);
+  }
+  return adopted;
 }

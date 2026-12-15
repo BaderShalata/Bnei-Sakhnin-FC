@@ -24,8 +24,8 @@ class AppPreferencesStore {
 
   Future<String?> read(String key) => _storage.read(key: key);
 
-  /// Keeps [value], or forgets [key] when it is null: following the device is the absence
-  /// of a choice, not a choice called "device".
+  /// Keeps [value], or forgets [key] when it is null, which brings back the setting's
+  /// default at the next launch.
   Future<void> write(String key, String? value) => value == null
       ? _storage.delete(key: key)
       : _storage.write(key: key, value: value);
@@ -58,8 +58,10 @@ abstract class RememberedSetting<T> extends StateController<T> {
   /// Set by the first choice made in this session, so a slow read cannot undo it.
   bool _chosen = false;
 
-  /// The value [stored] names, or null when it names nothing this app knows.
-  T? decode(String stored);
+  /// The value [stored] names, or null when it names nothing this app knows. A record, so
+  /// that a setting whose value can itself be null (the language, when it follows the
+  /// device) can name that too.
+  (T,)? decode(String stored);
 
   /// What to keep for [value]; null forgets the key.
   String? encode(T value);
@@ -74,10 +76,9 @@ abstract class RememberedSetting<T> extends StateController<T> {
       return;
     }
     if (stored == null || _chosen || !mounted) return;
-    final value = decode(stored);
     // Straight to the controller's own setter: this is the stored choice coming back, not
     // a new one to store again.
-    if (value != null) super.state = value;
+    if (decode(stored) case (final value,)) super.state = value;
   }
 
   @override
@@ -97,15 +98,25 @@ abstract class RememberedSetting<T> extends StateController<T> {
 }
 
 /// The language the supporter chose, or null to follow the device.
+///
+/// Arabic until they choose ([defaultLocale]): the club's first language, whatever the
+/// phone is set to. Following the device is a choice of its own in Settings, kept as
+/// "device", so that it survives a restart rather than falling back to Arabic.
 class LocaleSetting extends RememberedSetting<Locale?> {
   /// [pinned] fixes the language for the life of the app and leaves storage alone.
   LocaleSetting(AppPreferencesStore store, {Locale? pinned})
     : super(
         store,
         AppPreferencesStore.localeKey,
-        pinned,
+        pinned ?? defaultLocale,
         remember: pinned == null,
       );
+
+  /// The language the app opens in until the supporter picks one.
+  static const defaultLocale = Locale('ar');
+
+  /// What is kept for "follow the device".
+  static const _device = 'device';
 
   /// The languages the app speaks, as `supportedLocales` in main.dart lists them. A stored
   /// code outside them (from some later build, say) is ignored rather than handed to the
@@ -113,11 +124,14 @@ class LocaleSetting extends RememberedSetting<Locale?> {
   static const _languages = {'ar', 'he', 'en'};
 
   @override
-  Locale? decode(String stored) =>
-      _languages.contains(stored) ? Locale(stored) : null;
+  (Locale?,)? decode(String stored) => stored == _device
+      ? (null,)
+      : _languages.contains(stored)
+      ? (Locale(stored),)
+      : null;
 
   @override
-  String? encode(Locale? value) => value?.languageCode;
+  String encode(Locale? value) => value?.languageCode ?? _device;
 }
 
 /// Light, dark, or whatever the device is set to.
@@ -126,7 +140,11 @@ class ThemeModeSetting extends RememberedSetting<ThemeMode> {
     : super(store, AppPreferencesStore.themeModeKey, ThemeMode.system);
 
   @override
-  ThemeMode? decode(String stored) => ThemeMode.values.asNameMap()[stored];
+  (ThemeMode,)? decode(String stored) =>
+      switch (ThemeMode.values.asNameMap()[stored]) {
+        final mode? => (mode,),
+        null => null,
+      };
 
   @override
   String? encode(ThemeMode value) =>
@@ -143,7 +161,8 @@ class ThemeModeSetting extends RememberedSetting<ThemeMode> {
 /// with it neither reads a stored language nor leaves one behind.
 const _localeOverride = String.fromEnvironment('LOCALE_OVERRIDE');
 
-/// The language override. Null means "follow the device".
+/// The language the app is in: Arabic until the supporter chooses, and null when they
+/// chose to follow the device.
 final localeProvider = StateNotifierProvider<LocaleSetting, Locale?>(
   (ref) => LocaleSetting(
     ref.watch(appPreferencesStoreProvider),

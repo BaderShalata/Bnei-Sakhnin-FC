@@ -405,7 +405,9 @@ class AdminVideoRow {
   final String title;
   final VideoStatus status;
   final bool isFeatured;
-  final Duration duration;
+
+  /// Null for a highlight read from the club website without a length.
+  final Duration? duration;
   final DateTime updatedAt;
   final DateTime? publishedAt;
   final String? thumbnailUrl;
@@ -415,7 +417,7 @@ class AdminVideoRow {
     title: json['title'] as String,
     status: json['status'] as String,
     isFeatured: json['isFeatured'] as bool? ?? false,
-    duration: Duration(seconds: json['durationSeconds'] as int),
+    duration: _videoLength(json['durationSeconds']),
     updatedAt: DateTime.parse(json['updatedAt'] as String),
     publishedAt: switch (json['publishedAt']) {
       final String at => DateTime.parse(at),
@@ -466,7 +468,10 @@ class AdminVideo {
   final String id;
   final VideoStatus status;
   final String sourceUrl;
-  final Duration duration;
+
+  /// Null for a YouTube video without a length, as the club website's highlights often
+  /// are; the form then starts empty, and saving keeps it without one.
+  final Duration? duration;
   final bool isFeatured;
   final DateTime? publishedAt;
   final AdminImage? thumbnail;
@@ -483,7 +488,7 @@ class AdminVideo {
     id: json['id'] as String,
     status: json['status'] as String,
     sourceUrl: json['sourceUrl'] as String,
-    duration: Duration(seconds: json['durationSeconds'] as int),
+    duration: _videoLength(json['durationSeconds']),
     isFeatured: json['isFeatured'] as bool? ?? false,
     publishedAt: switch (json['publishedAt']) {
       final String at => DateTime.parse(at),
@@ -496,6 +501,10 @@ class AdminVideo {
   );
 }
 
+/// A video's length as the API sends it: positive seconds, or null for none recorded.
+Duration? _videoLength(Object? seconds) =>
+    seconds is num && seconds > 0 ? Duration(seconds: seconds.toInt()) : null;
+
 class VideoDraft {
   const VideoDraft({
     required this.sourceUrl,
@@ -506,14 +515,19 @@ class VideoDraft {
   });
 
   final String sourceUrl;
-  final Duration duration;
+
+  /// Null only for a YouTube video: nothing can read the length from a YouTube link, and
+  /// the card then shows none. The API refuses a file or a stream without one.
+  final Duration? duration;
   final List<VideoTranslation> translations;
   final bool isFeatured;
   final String? thumbnailImageId;
 
   Map<String, dynamic> toJson() => {
     'sourceUrl': sourceUrl,
-    'durationSeconds': duration.inSeconds,
+    // Null rather than left out: the details are replaced as a whole, and "no length" is
+    // what this says.
+    'durationSeconds': duration?.inSeconds,
     'isFeatured': isFeatured,
     if (thumbnailImageId != null) 'thumbnailImageId': thumbnailImageId,
     'translations': translations.map((t) => t.toJson()).toList(),

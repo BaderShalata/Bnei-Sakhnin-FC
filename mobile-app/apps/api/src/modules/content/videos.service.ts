@@ -12,7 +12,8 @@ export interface VideoView {
   description: string | null;
   sourceUrl: string;
   thumbnail: { url: string; altText: string | null } | null;
-  durationSeconds: number;
+  /** Null for a website highlight whose length the website does not record. */
+  durationSeconds: number | null;
   publishedAt: string;
   isFeatured: boolean;
   /** The locale actually served, which may differ from the one requested. */
@@ -91,7 +92,7 @@ export class VideosService {
       id: string;
       sourceUrl: string;
       thumbnailImageId: string | null;
-      durationSeconds: number;
+      durationSeconds: number | null;
       publishedAt: Date | null;
       isFeatured: boolean;
       translations: { locale: string; title: string; description: string | null }[];

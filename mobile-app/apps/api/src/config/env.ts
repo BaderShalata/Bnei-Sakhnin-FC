@@ -259,7 +259,8 @@ export const envSchema = z
     /**
      * The website server's SSH host keys, as `SHA256:…` fingerprints separated by commas
      * (`ssh-keygen -lf` prints them). The tunnel refuses any other key, so a machine posing as
-     * the server gets neither the password nor a query. Required in production.
+     * the server gets neither the password nor a query. Required whenever CLUB_SITE_SSH_HOST is
+     * set, in every environment.
      */
     CLUB_SITE_SSH_HOST_FINGERPRINTS: z.preprocess(
       blankAsUnset,
@@ -327,7 +328,9 @@ export const envSchema = z
     CONTENT_IMPORTER_ENABLED: envBoolean(false),
   })
   .superRefine((env, ctx) => {
-    // In every environment: a tunnel needs an account to open it.
+    // In every environment: a tunnel needs an account to open it, and the server's key pinned.
+    // The password is the live website's wherever the API runs, and a developer's laptop on
+    // someone else's network is as easy to fool as a server.
     if (env.CLUB_SITE_SSH_HOST) {
       for (const [path, value] of [
         ['CLUB_SITE_SSH_USER', env.CLUB_SITE_SSH_USER],
@@ -341,6 +344,14 @@ export const envSchema = z
           });
         }
       }
+      if (env.CLUB_SITE_SSH_HOST_FINGERPRINTS === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['CLUB_SITE_SSH_HOST_FINGERPRINTS'],
+          message:
+            "CLUB_SITE_SSH_HOST_FINGERPRINTS is required when CLUB_SITE_SSH_HOST is set: without it the tunnel would send the website's password to whichever machine answers",
+        });
+      }
     }
 
     if (env.NODE_ENV !== 'production') return;
@@ -348,12 +359,6 @@ export const envSchema = z
     const requireProd = (cond: boolean, path: string, message: string) => {
       if (!cond) ctx.addIssue({ code: 'custom', path: [path], message });
     };
-
-    requireProd(
-      !env.CLUB_SITE_SSH_HOST || env.CLUB_SITE_SSH_HOST_FINGERPRINTS !== undefined,
-      'CLUB_SITE_SSH_HOST_FINGERPRINTS',
-      "CLUB_SITE_SSH_HOST_FINGERPRINTS is required in production: without it the tunnel would send the website's password to whichever machine answers",
-    );
 
     requireProd(
       !env.CORS_ORIGINS.includes('*'),

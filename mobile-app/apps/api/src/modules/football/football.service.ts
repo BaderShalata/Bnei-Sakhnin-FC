@@ -23,6 +23,8 @@ export interface MatchView {
   venueName: string | null;
   round: string | null;
   competition: string | null;
+  /** The competition's stable key, for the client to show its badge. See MatchViewDto. */
+  competitionSlug: string;
   homeTeam: MatchTeam;
   awayTeam: MatchTeam;
 }
@@ -122,7 +124,9 @@ export class FootballService {
         isClub: boolean;
         translations: { locale: string; name: string; shortName: string }[];
       };
-      season: { competition: { translations: { locale: string; name: string }[] } };
+      season: {
+        competition: { slug: string; translations: { locale: string; name: string }[] };
+      };
     },
     locale: string,
   ): MatchView {
@@ -153,6 +157,7 @@ export class FootballService {
       venueName: localizedVenueName(row.venueName, locale),
       round: row.round,
       competition: competition?.translation.name ?? null,
+      competitionSlug: row.season.competition.slug,
       homeTeam: team(row.homeTeam),
       awayTeam: team(row.awayTeam),
     };

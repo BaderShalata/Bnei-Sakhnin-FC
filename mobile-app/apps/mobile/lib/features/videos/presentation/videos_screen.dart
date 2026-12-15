@@ -184,9 +184,13 @@ class _VideosScreenState extends ConsumerState<VideosScreen> {
     });
   }
 
-  void _open(Video video) => Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => VideoPlayerScreen(video: video)),
-  );
+  /// Every video plays on its own screen, in the app: a stream in the platform's player, and
+  /// a YouTube video, as the club website's highlights are, in YouTube's embedded one.
+  Future<void> _open(Video video) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => VideoPlayerScreen(video: video)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

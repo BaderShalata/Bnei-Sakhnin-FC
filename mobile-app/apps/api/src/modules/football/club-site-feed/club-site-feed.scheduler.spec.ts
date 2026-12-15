@@ -3,9 +3,13 @@ import type Redis from 'ioredis';
 
 import type { PrismaService } from '@/shared/database/prisma.service';
 import type { ClubSiteDatabase } from './club-site-database';
-import { ClubSiteFeedScheduler } from './club-site-feed.scheduler';
+import {
+  CLUB_SITE_PASS_KEY,
+  CLUB_SITE_PASS_LOCK_MS,
+  ClubSiteFeedScheduler,
+} from './club-site-feed.scheduler';
 import type { ClubSiteImportService } from './club-site-import.service';
-import type { ClubSiteSignals } from './club-site-signals';
+import type { ClubSiteSignals, ClubSiteTopic } from './club-site-signals';
 
 /** Just enough of Redis for the scheduler: keys that expire on a clock the test sets. */
 class FakeRedis {
@@ -83,6 +87,20 @@ function setUp(options: { near?: boolean; told?: boolean } = {}) {
       thumbnails: 0,
       skipped: 0,
     }),
+    syncNews: vi.fn().mockResolvedValue({
+      created: 0,
+      updated: 0,
+      unpublished: 0,
+      covers: 0,
+      skipped: 0,
+    }),
+    syncPlayers: vi.fn().mockResolvedValue({
+      created: 0,
+      updated: 0,
+      deactivated: 0,
+      photos: 0,
+      skipped: 0,
+    }),
   };
   const scheduler = new ClubSiteFeedScheduler(
     {
@@ -98,7 +116,7 @@ function setUp(options: { near?: boolean; told?: boolean } = {}) {
     redis.now = T0 + ms;
     await scheduler.runOnce(new Date(T0 + ms), asRedis);
   };
-  const signal = (topic: 'matches' | 'highlights') => scheduler.signalled(topic, asRedis);
+  const signal = (topic: ClubSiteTopic) => scheduler.signalled(topic, asRedis);
   return { state, redis, importer, scheduler, passAt, signal };
 }
 
@@ -121,6 +139,25 @@ describe('ClubSiteFeedScheduler', () => {
   let feed: ReturnType<typeof setUp>;
   beforeEach(() => {
     feed = setUp();
+  });
+
+  it('leaves the pass to whoever holds it, another instance or a test run, until it runs out', async () => {
+    // The integration tests hold this key while they import into a development database.
+    feed.redis.now = T0;
+    await feed.redis.set(
+      CLUB_SITE_PASS_KEY,
+      'an integration test',
+      'PX',
+      CLUB_SITE_PASS_LOCK_MS,
+    );
+
+    await feed.passAt(0);
+    await feed.passAt(CLUB_SITE_PASS_LOCK_MS - 1);
+    expect(feed.importer.syncMatches).not.toHaveBeenCalled();
+    expect(await feed.redis.get(CLUB_SITE_PASS_KEY)).toBe('an integration test');
+
+    await feed.passAt(CLUB_SITE_PASS_LOCK_MS);
+    expect(feed.importer.syncMatches).toHaveBeenCalledTimes(1);
   });
 
   it('reads the matches when their interval is up, and not before', async () => {
@@ -174,6 +211,47 @@ describe('ClubSiteFeedScheduler', () => {
 
     expect(feed.importer.syncHighlights).toHaveBeenCalledTimes(2);
     expect(feed.importer.syncMatches).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads the news on its own signal, and every 10 minutes without one', async () => {
+    await feed.passAt(0);
+    expect(feed.importer.syncNews).toHaveBeenCalledTimes(1);
+
+    await feed.signal('news');
+    await feed.passAt(2 * SECOND);
+    expect(feed.importer.syncNews).toHaveBeenCalledTimes(2);
+    expect(feed.importer.syncHighlights).toHaveBeenCalledTimes(1);
+    expect(feed.importer.syncMatches).toHaveBeenCalledTimes(1);
+
+    await feed.passAt(2 * SECOND + 10 * MINUTE - 1);
+    expect(feed.importer.syncNews).toHaveBeenCalledTimes(2);
+    await feed.passAt(2 * SECOND + 10 * MINUTE);
+    expect(feed.importer.syncNews).toHaveBeenCalledTimes(3);
+  });
+
+  it('reads the squad on its own signal, and every 10 minutes without one', async () => {
+    await feed.passAt(0);
+    expect(feed.importer.syncPlayers).toHaveBeenCalledTimes(1);
+
+    await feed.signal('players');
+    await feed.passAt(2 * SECOND);
+    expect(feed.importer.syncPlayers).toHaveBeenCalledTimes(2);
+    expect(feed.importer.syncNews).toHaveBeenCalledTimes(1);
+    expect(feed.importer.syncMatches).toHaveBeenCalledTimes(1);
+
+    await feed.passAt(2 * SECOND + 10 * MINUTE - 1);
+    expect(feed.importer.syncPlayers).toHaveBeenCalledTimes(2);
+    await feed.passAt(2 * SECOND + 10 * MINUTE);
+    expect(feed.importer.syncPlayers).toHaveBeenCalledTimes(3);
+  });
+
+  it('tries the squad again a minute after a failed read', async () => {
+    feed.importer.syncPlayers.mockRejectedValueOnce(new Error('tunnel down'));
+    await feed.passAt(0);
+    await feed.passAt(MINUTE - 1);
+    expect(feed.importer.syncPlayers).toHaveBeenCalledTimes(1);
+    await feed.passAt(MINUTE);
+    expect(feed.importer.syncPlayers).toHaveBeenCalledTimes(2);
   });
 
   it("polls only as a safety net while the website's signals arrive", async () => {

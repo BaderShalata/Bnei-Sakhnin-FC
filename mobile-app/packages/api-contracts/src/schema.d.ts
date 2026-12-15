@@ -2752,10 +2752,10 @@ export interface components {
             id: string;
             title: string;
             description: string | null;
-            /** @description HTTPS address of an MP4 file or an HLS playlist */
+            /** @description HTTPS address of an MP4 file or an HLS playlist, or of a YouTube video for a highlight read from the club website */
             sourceUrl: string;
             thumbnail: components["schemas"]["VideoThumbnailDto"] | null;
-            durationSeconds: number;
+            durationSeconds: number | null;
             publishedAt: string;
             isFeatured: boolean;
             locale: string;
@@ -2772,7 +2772,7 @@ export interface components {
             title: string;
             publishedAt: string | null;
             isFeatured: boolean;
-            durationSeconds: number;
+            durationSeconds: number | null;
             thumbnailUrl: string | null;
             updatedAt: string;
         };
@@ -2796,7 +2796,7 @@ export interface components {
             /** @enum {string} */
             status: "draft" | "published";
             sourceUrl: string;
-            durationSeconds: number;
+            durationSeconds: number | null;
             isFeatured: boolean;
             publishedAt: string | null;
             thumbnail: components["schemas"]["AdminVideoThumbnailDto"] | null;
@@ -2811,12 +2811,12 @@ export interface components {
         };
         UpsertVideoDto: {
             /**
-             * @description HTTPS address of an MP4 file or an HLS playlist
+             * @description HTTPS address of an MP4 file, an HLS playlist or a YouTube video
              * @example https://cdn.example.com/highlights/derby.mp4
              */
             sourceUrl: string;
-            /** @description Whole seconds, shown on the card before anything loads */
-            durationSeconds: number;
+            /** @description Whole seconds, shown on the card before anything loads. Required for an MP4 file or an HLS playlist; null or absent for a YouTube video, whose length nothing can read from its link. */
+            durationSeconds?: number | null;
             isFeatured?: boolean;
             /** @description A confirmed media asset. Null, blank or absent means no thumbnail. */
             thumbnailImageId?: string | null;
@@ -2853,6 +2853,11 @@ export interface components {
             venueName: string | null;
             round: string | null;
             competition: string | null;
+            /**
+             * @description The competition's stable key (israeli-premier-league, state-cup, toto-cup), the same in every language, so a client can show the badge the club website shows for it.
+             * @example israeli-premier-league
+             */
+            competitionSlug: string;
             homeTeam: components["schemas"]["MatchTeamDto"];
             awayTeam: components["schemas"]["MatchTeamDto"];
         };
@@ -2865,10 +2870,23 @@ export interface components {
             slug: string;
             squadNumber: number | null;
             position: string;
+            /**
+             * @description The club website's detailed position for the player, which its Players page writes on the player's card: one of the website's sixteen codes (GK, RB, RWB, CB, LB, LWB, DM, CM, AM, RM, LM, RW, LW, SS, ST, CF). Null when the website has none, or for a player entered in our admin: show the group (`position`) then, as the website does.
+             * @example CB
+             * @enum {string|null}
+             */
+            detailedPosition: "GK" | "RB" | "RWB" | "CB" | "LB" | "LWB" | "DM" | "CM" | "AM" | "RM" | "LM" | "RW" | "LW" | "SS" | "ST" | "CF" | null;
             fullName: string;
             shortName: string;
             photo: components["schemas"]["PhotoDto"] | null;
+            /** @description True when photo is the club's studio photo in the club's kit, from the club website: half-body on a transparent ground, to be drawn zoomed on the head and chest, as a lineup entry's kitPhoto. False for any other photo, and when there is none. */
+            kitPhoto: boolean;
             nationality: string | null;
+            /**
+             * @description The country of `nationality` by name, as the club website writes it: in the language asked for, else in English, else in Arabic, else in Hebrew, as the website falls back (it has no Hebrew name for most countries, and shows the English one). Null when the club website has no name for the country, as for a code entered in our admin.
+             * @example رومانيا
+             */
+            nationalityName: string | null;
             dateOfBirth: string | null;
             heightCm: number | null;
             appearances: number;
@@ -2888,10 +2906,23 @@ export interface components {
             slug: string;
             squadNumber: number | null;
             position: string;
+            /**
+             * @description The club website's detailed position for the player, which its Players page writes on the player's card: one of the website's sixteen codes (GK, RB, RWB, CB, LB, LWB, DM, CM, AM, RM, LM, RW, LW, SS, ST, CF). Null when the website has none, or for a player entered in our admin: show the group (`position`) then, as the website does.
+             * @example CB
+             * @enum {string|null}
+             */
+            detailedPosition: "GK" | "RB" | "RWB" | "CB" | "LB" | "LWB" | "DM" | "CM" | "AM" | "RM" | "LM" | "RW" | "LW" | "SS" | "ST" | "CF" | null;
             fullName: string;
             shortName: string;
             photo: components["schemas"]["PhotoDto"] | null;
+            /** @description True when photo is the club's studio photo in the club's kit, from the club website: half-body on a transparent ground, to be drawn zoomed on the head and chest, as a lineup entry's kitPhoto. False for any other photo, and when there is none. */
+            kitPhoto: boolean;
             nationality: string | null;
+            /**
+             * @description The country of `nationality` by name, as the club website writes it: in the language asked for, else in English, else in Arabic, else in Hebrew, as the website falls back (it has no Hebrew name for most countries, and shows the English one). Null when the club website has no name for the country, as for a code entered in our admin.
+             * @example رومانيا
+             */
+            nationalityName: string | null;
             dateOfBirth: string | null;
             heightCm: number | null;
             appearances: number;
@@ -2930,6 +2961,8 @@ export interface components {
         };
         StandingsTableDto: {
             competition: string | null;
+            /** @description The competition's stable key, as on a match (MatchViewDto.competitionSlug). Null with no season to show. */
+            competitionSlug: string | null;
             season: string | null;
             rows: components["schemas"]["StandingRowDto"][];
         };
@@ -3022,6 +3055,11 @@ export interface components {
             venueName: string | null;
             round: string | null;
             competition: string | null;
+            /**
+             * @description The competition's stable key (israeli-premier-league, state-cup, toto-cup), the same in every language, so a client can show the badge the club website shows for it.
+             * @example israeli-premier-league
+             */
+            competitionSlug: string;
             homeTeam: components["schemas"]["MatchTeamDto"];
             awayTeam: components["schemas"]["MatchTeamDto"];
             events: components["schemas"]["MatchEventDto"][];
@@ -3143,7 +3181,18 @@ export interface components {
             shortName: string;
             squadNumber: number | null;
             position: string;
+            /**
+             * @description The club website's detailed position for the player, which its Players page writes on the player's card: one of the website's sixteen codes (GK, RB, RWB, CB, LB, LWB, DM, CM, AM, RM, LM, RW, LW, SS, ST, CF). Null when the website has none, or for a player entered in our admin: show the group (`position`) then, as the website does.
+             * @example CB
+             * @enum {string|null}
+             */
+            detailedPosition: "GK" | "RB" | "RWB" | "CB" | "LB" | "LWB" | "DM" | "CM" | "AM" | "RM" | "LM" | "RW" | "LW" | "SS" | "ST" | "CF" | null;
+            photo: components["schemas"]["PhotoDto"] | null;
+            /** @description True when photo is the club's studio photo in the club's kit, from the club website: half-body on a transparent ground, to be drawn zoomed on the head and chest, as a lineup entry's kitPhoto. False for any other photo, and when there is none. */
+            kitPhoto: boolean;
+            appearances: number;
             goals: number;
+            assists: number;
             locale: string;
             isFallbackLocale: boolean;
         };

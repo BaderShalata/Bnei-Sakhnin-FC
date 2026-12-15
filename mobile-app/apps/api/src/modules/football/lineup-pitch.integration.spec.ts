@@ -5,6 +5,7 @@ import { closeDatabase, prisma } from '@/test/integration-setup';
 import type { PrismaService } from '@/shared/database/prisma.service';
 import type { MediaService } from '../media/media.service';
 import { StorageService } from '../media/storage.service';
+import { hostedClubPhotoPath } from './club-site/club-site';
 import type { ApiFootballClient } from './feed/api-football.client';
 import type { ApiFixture, ApiPlayerProfile } from './feed/api-football.types';
 import { FeedImportService } from './feed/feed-import.service';
@@ -51,6 +52,8 @@ const D = 990_300_020;
 const E = 990_300_021;
 const F = 990_300_022;
 const PLAYERS = [A, B, C, G, D, E, F];
+// A former club player, in an opponent's lineup against the club.
+const FORMER = 990_300_030;
 
 const urlOf = (input: string | URL | Request): string =>
   typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
@@ -97,7 +100,13 @@ const profiles = new PlayerProfileService(
   client as unknown as ApiFootballClient,
 );
 profiles.pauseMs = 0;
-const media = { resolve: vi.fn().mockResolvedValue(null) };
+/** The club's storage, as the match page sees it: a freshly signed address per photo. */
+const signed = new Map<string, string>();
+const media = {
+  resolve: vi.fn((assetId: string) =>
+    Promise.resolve(signed.has(assetId) ? { url: signed.get(assetId)!, altText: null } : null),
+  ),
+};
 const details = new MatchDetailService(
   prisma as unknown as PrismaService,
   new FootballService(prisma as unknown as PrismaService),
@@ -106,10 +115,16 @@ const details = new MatchDetailService(
 
 const stamp = Date.now();
 let competitionId: string;
+let seasonId: string;
 let homeTeamId: string;
 let awayTeamId: string;
 let matchId: string;
 let squadPlayerId: string;
+// What the club's match adds, removed again at the end.
+let clubMatchId: string | undefined;
+const clubPlayerIds: string[] = [];
+const assetIds: string[] = [];
+const sitePlayerIds: string[] = [];
 
 function fixture(): ApiFixture {
   const kickoff = new Date('2031-04-01T17:00:00Z');
@@ -209,7 +224,7 @@ beforeAll(async () => {
   await prisma.competition.create({
     data: { id: competitionId, slug: `pitch-league-${stamp}`, externalRef: ref(LEAGUE) },
   });
-  const seasonId = randomUUID();
+  seasonId = randomUUID();
   await prisma.season.create({ data: { id: seasonId, competitionId, label: '2030/31' } });
   homeTeamId = randomUUID();
   awayTeamId = randomUUID();
@@ -271,6 +286,11 @@ afterAll(async () => {
   await prisma.feedPlayerProfile.deleteMany({ where: { externalRef: { in: refs } } });
   await prisma.match.deleteMany({ where: { id: matchId } });
   await prisma.player.deleteMany({ where: { id: squadPlayerId } });
+  if (clubMatchId) await prisma.match.deleteMany({ where: { id: clubMatchId } });
+  await prisma.player.deleteMany({ where: { id: { in: clubPlayerIds } } });
+  await prisma.mediaAsset.deleteMany({ where: { id: { in: assetIds } } });
+  await prisma.clubSitePlayer.deleteMany({ where: { id: { in: sitePlayerIds } } });
+  await prisma.feedPlayerPhoto.deleteMany({ where: { externalRef: ref(FORMER) } });
   await prisma.team.deleteMany({ where: { id: { in: [homeTeamId, awayTeamId] } } });
   await prisma.season.deleteMany({ where: { competitionId } });
   await prisma.competition.deleteMany({ where: { id: competitionId } });
@@ -410,5 +430,155 @@ describe('the starting eleven on a pitch (integration)', () => {
     expect(sub).toMatchObject({ playerName: 'B. Back', relatedPlayerName: 'C. Sub' });
 
     expect(JSON.stringify(view)).not.toContain('api-sports');
+  });
+
+  it("gives the club's players their photos in the club's kit, and a former player facing the club the feed's", async () => {
+    const club = await prisma.team.findFirst({ where: { isClub: true } });
+    if (!club) throw new Error('No club team seeded — run db:seed-football first');
+
+    // Shirts nobody on the club website's page wears, so that these players' kit photos are
+    // found by name alone.
+    const onPage = new Set(
+      (await prisma.clubSitePlayer.findMany({ select: { shirtNumber: true } })).map(
+        (s) => s.shirtNumber,
+      ),
+    );
+    const free = Array.from({ length: 40 }, (_, i) => 99 - i).filter((n) => !onPage.has(n));
+    expect(free.length).toBeGreaterThanOrEqual(3);
+    const [kitNumber, copyNumber, uploadNumber] = free as [number, number, number];
+
+    const stored = async (storageKey: string) => {
+      const id = randomUUID();
+      assetIds.push(id);
+      await prisma.mediaAsset.create({
+        data: { id, storageKey, status: 'ready', declaredMimeType: 'image/png' },
+      });
+      signed.set(id, `https://storage.test/${storageKey}?X-Amz-Expires=4500`);
+      return id;
+    };
+    const squadPlayer = async (
+      fullName: string,
+      squadNumber: number,
+      photoAssetId: string,
+      rest: { isActive?: boolean; externalRef?: string } = {},
+    ) => {
+      const id = randomUUID();
+      clubPlayerIds.push(id);
+      await prisma.player.create({
+        data: {
+          id,
+          slug: `pitch-club-${stamp}-${clubPlayerIds.length}`,
+          teamId: club.id,
+          squadNumber,
+          position: 'midfielder',
+          photoAssetId,
+          ...rest,
+          translations: {
+            create: { locale: 'en', fullName, shortName: fullName.split(' ').at(-1)! },
+          },
+        },
+      });
+      return id;
+    };
+    const sitePlayer = async (nameEn: string, shirtNumber: number, version: string) => {
+      const id = randomUUID();
+      sitePlayerIds.push(id);
+      await prisma.clubSitePlayer.create({
+        data: {
+          id,
+          nameAr: nameEn,
+          nameEn,
+          nameHe: nameEn,
+          shirtNumber,
+          version,
+          listed: true,
+          checkedAt: new Date(),
+        },
+      });
+      return id;
+    };
+
+    // The website's photo, copied with the squad, and the same photo copied from its page.
+    const kitPlayer = await squadPlayer(
+      'Karim Kitman',
+      kitNumber,
+      await stored(`media/club-site/pitch-${stamp}-kit`),
+    );
+    const kitSiteId = await sitePlayer('Karim Kitman', kitNumber, 'a1b2c3d4e5f6');
+    // The website's photo, copied with the squad, and no copy from its page to use instead.
+    const copyAsset = await stored(`media/club-site/pitch-${stamp}-copy`);
+    const copyPlayer = await squadPlayer('Wasim Webcopy', copyNumber, copyAsset);
+    // An editor's own upload, which comes first even when the page has a photo too.
+    const uploadAsset = await stored(`media/${randomUUID()}-0123456789abcdef.png`);
+    const uploadPlayer = await squadPlayer('Umar Uploaded', uploadNumber, uploadAsset);
+    await sitePlayer('Umar Uploaded', uploadNumber, 'b1b2c3d4e5f6');
+    // A player who has left, with the website's photo of him still on file, whom the feed
+    // still knows by the id he was linked by.
+    const formerPlayer = await squadPlayer(
+      'Fadi Former',
+      7,
+      await stored(`media/club-site/pitch-${stamp}-former`),
+      { isActive: false, externalRef: ref(FORMER) },
+    );
+    await prisma.feedPlayerPhoto.create({
+      data: { externalRef: ref(FORMER), version: 'c1c2c3d4e5f6', checkedAt: new Date() },
+    });
+
+    const clubMatch = randomUUID();
+    clubMatchId = clubMatch;
+    await prisma.match.create({
+      data: {
+        id: clubMatch,
+        seasonId,
+        homeTeamId: club.id,
+        awayTeamId,
+        kickoffAt: new Date('2031-04-08T17:00:00Z'),
+        status: 'finished',
+        homeScore: 0,
+        awayScore: 0,
+      },
+    });
+    const row = (teamId: string, playerId: string, squadNumber: number, feedRef?: string) => ({
+      id: randomUUID(),
+      matchId: clubMatch,
+      teamId,
+      playerId,
+      squadNumber,
+      externalRef: feedRef ?? null,
+    });
+    await prisma.matchLineupEntry.createMany({
+      data: [
+        row(club.id, kitPlayer, kitNumber),
+        row(club.id, copyPlayer, copyNumber),
+        row(club.id, uploadPlayer, uploadNumber),
+        row(awayTeamId, formerPlayer, 7, ref(FORMER)),
+      ],
+    });
+
+    const view = await details.detail(clubMatch, 'en');
+    const drawn = (side: 'home' | 'away', squadNumber: number) => {
+      const entry = view.lineup[side].find((e) => e.squadNumber === squadNumber);
+      return { photoUrl: entry?.photoUrl, kitPhoto: entry?.kitPhoto };
+    };
+    // The page's copy, under its versioned path, which apps can cache for a year, rather than
+    // the squad's copy of the same picture, whose address is signed afresh every 15 minutes.
+    expect(drawn('home', kitNumber)).toEqual({
+      photoUrl: hostedClubPhotoPath(kitSiteId, 'a1b2c3d4e5f6'),
+      kitPhoto: true,
+    });
+    expect(drawn('home', copyNumber)).toEqual({
+      photoUrl: signed.get(copyAsset),
+      kitPhoto: true,
+    });
+    expect(drawn('home', uploadNumber)).toEqual({
+      photoUrl: signed.get(uploadAsset),
+      kitPhoto: false,
+    });
+    // Not the club's studio photo of him in the club's kit: the feed's, as for anyone else
+    // in that lineup.
+    expect(drawn('away', 7)).toEqual({
+      photoUrl: `/api/v1/football/player-photos/${FORMER}?v=c1c2c3d4e5f6`,
+      kitPhoto: false,
+    });
   });
 });

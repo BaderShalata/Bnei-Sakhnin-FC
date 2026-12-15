@@ -12,11 +12,14 @@ import { FEED_REF_PREFIX, sharesSurname } from '../feed/feed.mapping';
 import { MatchChangesService } from '../live/match-changes.service';
 import { ClubSiteDatabase } from './club-site-database';
 import {
+  CLUB_SITE_COPY_PREFIX,
   CLUB_SITE_IMAGE_HOSTS,
   CLUB_SITE_REF_PREFIX,
   SITE_COMPETITIONS,
+  SITE_FIRST_TEAM,
   SITE_TEAM_SLUGS,
   appSeasonLabel,
+  firstText,
   foldTeamName,
   recentFormFor,
   seasonWindow,
@@ -24,6 +27,7 @@ import {
   siteKickoff,
   siteLineup,
   siteMatchState,
+  sitePlayer,
   siteRef,
   siteRoundLabel,
   siteSeasonCode,
@@ -32,12 +36,18 @@ import {
   siteTeamStats,
   siteText,
   siteVenueName,
+  shortNameFits,
   slugify,
+  squadAdoptions,
   type FinishedResult,
   type Highlight,
   type LineupEntry,
+  type Locale,
+  type SquadPlayer,
   type TeamStats,
+  type Localized,
 } from './club-site.mapping';
+import { sitePost, type Story, type StoryTranslation } from './club-site-news';
 import {
   ClubSiteSource,
   type SiteLineupRows,
@@ -73,7 +83,30 @@ export interface ClubSiteHighlightsSummary {
   /** Highlights the website no longer shows, taken off the app's list. */
   unpublished: number;
   thumbnails: number;
-  /** Highlights the app cannot show: no YouTube video, no title or no length. */
+  /** Highlights the app cannot show: no YouTube video, or no title. */
+  skipped: number;
+}
+
+export interface ClubSiteNewsSummary {
+  created: number;
+  updated: number;
+  /** Stories the website no longer shows, taken off the app's list. */
+  unpublished: number;
+  covers: number;
+  /** Stories the app cannot show: no title in a language written in its own script. */
+  skipped: number;
+}
+
+export interface ClubSiteSquadSummary {
+  created: number;
+  updated: number;
+  /** Players the website no longer lists, taken off the app's squad. */
+  deactivated: number;
+  photos: number;
+  /**
+   * Players the website lists that the app cannot show: no name in a language written in its
+   * own script, or a position the website files under "Other players".
+   */
   skipped: number;
 }
 
@@ -121,11 +154,15 @@ function inDetailWindow(m: SiteMatch, now: Date): boolean {
 }
 
 /** Thumbnails copied from the website are stored under this prefix, and only those are ever replaced. */
-const THUMB_PREFIX = 'media/club-site/';
+const THUMB_PREFIX = CLUB_SITE_COPY_PREFIX;
 const THUMB_MAX_BYTES = 5 * 1024 * 1024;
 const THUMB_TYPES: ReadonlySet<string> = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
-/** An image the backend may download for a highlight: https, on the website's or YouTube's image host. */
+/**
+ * An image the backend may download for a highlight, a story or a player: https, on the
+ * website's or YouTube's image host, or from the website's image resizer, which a player's
+ * photo is read through at a phone's size (club-site.mapping.ts, `sitePlayer`).
+ */
 function isSiteImage(url: string): boolean {
   let parsed: URL;
   try {
@@ -133,12 +170,14 @@ function isSiteImage(url: string): boolean {
   } catch {
     return false;
   }
+  const host = parsed.hostname.toLowerCase();
   return (
     parsed.protocol === 'https:' &&
     parsed.username === '' &&
     parsed.password === '' &&
     parsed.port === '' &&
-    CLUB_SITE_IMAGE_HOSTS.includes(parsed.hostname.toLowerCase())
+    (CLUB_SITE_IMAGE_HOSTS.includes(host) ||
+      (host === 'sakhninfc.com' && parsed.pathname === '/_next/image'))
   );
 }
 
@@ -173,6 +212,10 @@ export class ClubSiteImportService {
   /** How long one import may spend downloading crests before leaving the rest for the next. */
   private static readonly CREST_BUDGET_MS = 20_000;
   private static readonly THUMB_TIMEOUT_MS = 15_000;
+  /** How long one news import may spend copying covers before leaving the rest for the next. */
+  private static readonly COVER_BUDGET_MS = 60_000;
+  /** The same for the squad's photos, a few dozen kilobytes each through the website's resizer. */
+  private static readonly PHOTO_BUDGET_MS = 30_000;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -725,25 +768,676 @@ export class ClubSiteImportService {
     return summary;
   }
 
+  // -------------------------------------------------------------------------
+  // News
+  // -------------------------------------------------------------------------
+
+  /**
+   * The website's published stories as published articles, so the app's home page and news
+   * list carry the stories the website does. One the website stops showing is unpublished
+   * here, not deleted, and comes back if the website shows it again.
+   *
+   * The website wins for what it has: each language's title, summary and text, the date, the
+   * featured flag, the category and the cover. A language the website does not have, which an
+   * editor added in this API's admin, is kept, and so is a cover an editor set here. An article
+   * an editor deleted in this API's admin stays deleted: that was a decision about the app.
+   *
+   * A new article keeps the slug it is given, so a link to it keeps working when the story's
+   * title is corrected on the website.
+   */
+  async syncNews(): Promise<ClubSiteNewsSummary> {
+    const rows = await this.site.read((db) => this.source.posts(db));
+    const summary: ClubSiteNewsSummary = {
+      created: 0,
+      updated: 0,
+      unpublished: 0,
+      covers: 0,
+      skipped: 0,
+    };
+
+    const stories: Story[] = [];
+    for (const row of rows) {
+      const story = sitePost(row);
+      if (story) stories.push(story);
+      else summary.skipped += 1;
+    }
+
+    const existing = await this.prisma.article.findMany({
+      where: { externalRef: { startsWith: siteRef('post', '') } },
+      include: { translations: true },
+    });
+    const byRef = new Map(existing.map((a) => [a.externalRef!, a]));
+    const categories = new Map<string, string>();
+    const coversUntil = Date.now() + ClubSiteImportService.COVER_BUDGET_MS;
+
+    for (const s of stories) {
+      try {
+        const before = byRef.get(s.ref);
+        if (before?.deletedAt) continue;
+        const fields = {
+          status: 'published' as const,
+          publishedAt: s.publishedAt,
+          isFeatured: s.isFeatured,
+          categoryId: s.category ? await this.storyCategory(s.category, categories) : null,
+        };
+        const translations = Object.entries<StoryTranslation>(s.translations);
+        let article: { id: string; coverImageId: string | null };
+
+        if (!before) {
+          const id = uuidv7();
+          await this.prisma.article.create({
+            data: {
+              id,
+              externalRef: s.ref,
+              slug: await this.freeSlug(s.slug, id),
+              ...fields,
+              translations: {
+                create: translations.map(([locale, t]) => ({ locale, ...t })),
+              },
+            },
+          });
+          article = { id, coverImageId: null };
+          summary.created += 1;
+        } else {
+          article = before;
+          const changedFields =
+            before.status !== fields.status ||
+            before.publishedAt?.getTime() !== fields.publishedAt.getTime() ||
+            before.isFeatured !== fields.isFeatured ||
+            before.categoryId !== fields.categoryId;
+          const changed = translations.filter(([locale, t]) => {
+            const was = before.translations.find((x) => x.locale === locale);
+            return (
+              !was || was.title !== t.title || was.summary !== t.summary || was.body !== t.body
+            );
+          });
+          if (changedFields || changed.length > 0) {
+            await this.prisma.$transaction([
+              // A new version, so an editor who opened the article in this API's admin before
+              // the website changed it is told, rather than saving over the website's text.
+              this.prisma.article.update({
+                where: { id: before.id },
+                data: { ...fields, version: { increment: 1 } },
+              }),
+              ...changed.map(([locale, t]) =>
+                this.prisma.articleTranslation.upsert({
+                  where: { articleId_locale: { articleId: before.id, locale } },
+                  update: t,
+                  create: { articleId: before.id, locale, ...t },
+                }),
+              ),
+            ]);
+            summary.updated += 1;
+          }
+        }
+
+        // The first import of a long news archive copies many covers: the rest wait for the
+        // next pass rather than holding this one past its lock.
+        if (Date.now() < coversUntil && (await this.ensureCover(article, s))) {
+          summary.covers += 1;
+        }
+      } catch (error) {
+        this.logger.warn({ err: error, story: s.ref }, 'Club website story not stored');
+      }
+    }
+
+    const shown = new Set(stories.map((s) => s.ref));
+    const gone = existing.filter(
+      (a) => a.status === 'published' && !a.deletedAt && !shown.has(a.externalRef!),
+    );
+    if (gone.length > 0) {
+      const { count } = await this.prisma.article.updateMany({
+        where: { id: { in: gone.map((a) => a.id) } },
+        data: { status: 'draft', version: { increment: 1 } },
+      });
+      summary.unpublished = count;
+    }
+    return summary;
+  }
+
+  /** The website's category as ours: the one with the same slug, created with its names if none. */
+  private async storyCategory(
+    category: NonNullable<Story['category']>,
+    known: Map<string, string>,
+  ): Promise<string> {
+    const cached = known.get(category.slug);
+    if (cached) return cached;
+    const row = await this.prisma.category.findUnique({
+      where: { slug: category.slug },
+      select: { id: true },
+    });
+    let id = row?.id;
+    if (!id) {
+      id = uuidv7();
+      await this.prisma.category.create({
+        data: {
+          id,
+          slug: category.slug,
+          translations: {
+            create: Object.entries(category.names).map(([locale, name]) => ({ locale, name })),
+          },
+        },
+      });
+    }
+    known.set(category.slug, id);
+    return id;
+  }
+
+  /** `slug`, or `slug` with the article's id at its end if one of the club's own has it. */
+  private async freeSlug(slug: string, id: string): Promise<string> {
+    const taken = await this.prisma.article.findUnique({
+      where: { slug },
+      select: { id: true },
+    });
+    return taken ? `${slug}-${id.slice(-8)}` : slug;
+  }
+
+  // -------------------------------------------------------------------------
+  // The squad
+  // -------------------------------------------------------------------------
+
+  /**
+   * The first team as the website's Players page lists it, so the app's squad and each player's
+   * page show the players the website does, with its numbers, positions, photos and season
+   * figures.
+   *
+   * **One row per website player**, found by the website's id (players.club_site_id). The first
+   * time the website lists a player, one already here becomes theirs when their names agree
+   * (`squadAdoptions`, never by shirt number alone), keeping the slug, followers and poll
+   * history they have; otherwise the player is created, with a slug from their English name.
+   * Every such match is logged as a warning, for the club's staff to check.
+   *
+   * **The website is the source of truth** for a player it lists, from the pass that links them
+   * on: the shirt number, position and detailed position, date of birth, height, nationality,
+   * each language's biography, and the season's appearances, goals and assists are the
+   * website's, and one it has none of is cleared rather than left as it was. Each language's
+   * full name is the website's where it has one; a language it has no name in is kept, and so
+   * is a short name the club chose that still belongs to the full name. The website's photo
+   * replaces even one an editor uploaded in this API's admin (that upload is left in storage,
+   * never deleted); a player the website shows no photo of loses the copy of an earlier one,
+   * but keeps an editor's own upload. Each country's name is copied as the website writes it.
+   * A player is written only over the version this pass read, so an editor's save made while
+   * the pass ran is never written over: the next pass brings the player back in line.
+   *
+   * **Leaving.** Every player of the club's the website does not list is made inactive, never
+   * deleted: supporters follow them and polls name them. That is a linked player the website
+   * stops listing, who comes back if the website lists them again, and a player entered here
+   * that no player of the website's took over, so the app's squad is the website's. If the
+   * website lists nobody at all, nothing changes: an empty first team is far likelier a read
+   * gone wrong than a club without players.
+   */
+  async syncPlayers(): Promise<ClubSiteSquadSummary> {
+    const clubExt = this.env.CLUB_SITE_TEAM_ID;
+    const { season, excludedPlayerIds } = SITE_FIRST_TEAM;
+    const { rows, stats } = await this.site.read(async (db) => {
+      const rows = await this.source.players(db, {
+        clubExt,
+        season,
+        excludedIds: excludedPlayerIds,
+      });
+      const stats = await this.source.playerSeasonStats(db, {
+        playerIds: rows.map((r) => r.id),
+        season,
+        clubExt,
+      });
+      return { rows, stats };
+    });
+    const summary: ClubSiteSquadSummary = {
+      created: 0,
+      updated: 0,
+      deactivated: 0,
+      photos: 0,
+      skipped: 0,
+    };
+
+    if (rows.length === 0) {
+      this.logger.warn(
+        { season },
+        'The club website lists no first-team players; the squad is left as it is',
+      );
+      return summary;
+    }
+    const club = await this.prisma.team.findFirst({
+      where: { isClub: true },
+      select: { id: true },
+    });
+    if (!club) {
+      this.logger.warn("No club team to hold the squad; the website's players are not stored");
+      return summary;
+    }
+
+    const players: SquadPlayer[] = [];
+    for (const row of rows) {
+      const player = sitePlayer(row, stats.get(row.id));
+      if (player) {
+        players.push(player);
+        continue;
+      }
+      summary.skipped += 1;
+      // A warning: the website shows them, under "Other players", and the app does not.
+      this.logger.warn(
+        { clubSitePlayer: row.id, role: row.role, position: row.positionPrimary },
+        'A player the club website lists is left out of the squad: no position the app groups, or no name',
+      );
+    }
+    this.warnSharedShirts(players);
+    await this.storeCountryNames(players);
+
+    const ours = await this.prisma.player.findMany({
+      where: { OR: [{ teamId: club.id }, { clubSiteId: { not: null } }] },
+      include: { translations: true },
+    });
+    const linked = new Map(ours.flatMap((p) => (p.clubSiteId ? [[p.clubSiteId, p]] : [])));
+    const adoptions = squadAdoptions(
+      players.filter((p) => !linked.has(p.clubSiteId)),
+      ours
+        .filter((p) => p.clubSiteId === null && p.teamId === club.id)
+        .map((p) => ({
+          id: p.id,
+          isActive: p.isActive,
+          squadNumber: p.squadNumber,
+          fullNames: p.translations.map((t) => t.fullName),
+        })),
+    );
+    const photosUntil = Date.now() + ClubSiteImportService.PHOTO_BUDGET_MS;
+
+    for (const p of players) {
+      try {
+        const adoptedId = linked.has(p.clubSiteId) ? undefined : adoptions.get(p.clubSiteId);
+        const before =
+          linked.get(p.clubSiteId) ??
+          ours.find((o) => adoptedId !== undefined && o.id === adoptedId);
+        let player: { id: string; photoAssetId: string | null };
+
+        if (!before) {
+          const id = uuidv7();
+          await this.prisma.player.create({
+            data: {
+              id,
+              slug: await this.freePlayerSlug(p.slug, id),
+              teamId: club.id,
+              clubSiteId: p.clubSiteId,
+              squadNumber: p.squadNumber,
+              position: p.position,
+              detailedPosition: p.detailedPosition,
+              dateOfBirth: p.dateOfBirth,
+              heightCm: p.heightCm,
+              nationality: p.nationality,
+              appearances: p.appearances,
+              goals: p.goals,
+              assists: p.assists,
+              translations: {
+                create: Object.entries(p.names).map(([locale, name]) => ({
+                  locale,
+                  fullName: name.fullName,
+                  shortName: name.shortName,
+                  biography: p.biographies[locale as Locale] ?? null,
+                })),
+              },
+            },
+          });
+          player = { id, photoAssetId: null };
+          summary.created += 1;
+        } else {
+          player = before;
+          if (adoptedId) {
+            // A warning, for the club's staff to check: from now on the row is the website
+            // player's, with the page, followers and poll history it had.
+            this.logger.warn(
+              {
+                playerId: before.id,
+                slug: before.slug,
+                names: before.translations.map((t) => t.fullName),
+                clubSitePlayer: p.clubSiteId,
+                clubSiteNames: p.fullNames,
+              },
+              "A squad player matched by name to the club website's",
+            );
+          }
+          const outcome = await this.updateSquadPlayer(before, p, club.id);
+          if (outcome === 'updated') summary.updated += 1;
+          // Changed by an editor since this pass read it: the photo too waits for the next.
+          if (outcome === 'stale') continue;
+        }
+
+        // The first read copies every photo: the rest wait for the next pass rather than
+        // holding this one past its lock.
+        if (Date.now() < photosUntil && (await this.ensurePlayerPhoto(player, p))) {
+          summary.photos += 1;
+        }
+      } catch (error) {
+        this.logger.warn(
+          { err: error, clubSitePlayer: p.clubSiteId },
+          'Club website player not stored',
+        );
+      }
+    }
+
+    // Every player the website lists counts as listed, the ones the app cannot show included:
+    // they are left as they were rather than taken off. Every other player of the club's goes,
+    // a player entered here included, so the squad is the website's; but not one of ours this
+    // pass matched to a website player, even if writing them failed: the next pass writes them.
+    const listed = new Set(rows.map((r) => r.id));
+    const takenOver = new Set(adoptions.values());
+    const gone = ours.filter(
+      (p) =>
+        p.isActive &&
+        (p.clubSiteId !== null
+          ? !listed.has(p.clubSiteId)
+          : p.teamId === club.id && !takenOver.has(p.id)),
+    );
+    if (gone.length > 0) {
+      const { count } = await this.prisma.player.updateMany({
+        where: { id: { in: gone.map((p) => p.id) }, isActive: true },
+        data: { isActive: false, version: { increment: 1 } },
+      });
+      summary.deactivated = count;
+    }
+    return summary;
+  }
+
+  /**
+   * A website player's row brought in line with the website, which is the source of truth for
+   * them (see syncPlayers): what it has replaces ours, and what it does not have is cleared,
+   * except a language's name, which a player cannot be without. 'stale' when the row changed
+   * since this pass read it, and nothing was written.
+   */
+  private async updateSquadPlayer(
+    before: Prisma.PlayerGetPayload<{ include: { translations: true } }>,
+    p: SquadPlayer,
+    teamId: string,
+  ): Promise<'updated' | 'unchanged' | 'stale'> {
+    const fields = {
+      clubSiteId: p.clubSiteId,
+      teamId,
+      isActive: true,
+      position: p.position,
+      detailedPosition: p.detailedPosition,
+      squadNumber: p.squadNumber,
+      dateOfBirth: p.dateOfBirth,
+      heightCm: p.heightCm,
+      nationality: p.nationality,
+      appearances: p.appearances,
+      goals: p.goals,
+      assists: p.assists,
+    };
+    const changedFields =
+      before.clubSiteId !== fields.clubSiteId ||
+      before.teamId !== fields.teamId ||
+      before.isActive !== fields.isActive ||
+      before.position !== fields.position ||
+      before.detailedPosition !== fields.detailedPosition ||
+      before.squadNumber !== fields.squadNumber ||
+      before.dateOfBirth?.getTime() !== fields.dateOfBirth?.getTime() ||
+      before.heightCm !== fields.heightCm ||
+      before.nationality !== fields.nationality ||
+      before.appearances !== fields.appearances ||
+      before.goals !== fields.goals ||
+      before.assists !== fields.assists;
+
+    // Each language the player has here or the website names them in, or writes a biography
+    // in: the website's biography in it, or none.
+    const locales = new Set<string>([
+      ...before.translations.map((t) => t.locale),
+      ...Object.keys(p.names),
+      ...Object.keys(p.biographies),
+    ]);
+    const translations: {
+      locale: string;
+      fullName: string;
+      shortName: string;
+      biography: string | null;
+    }[] = [];
+    for (const locale of locales) {
+      const was = before.translations.find((t) => t.locale === locale);
+      const name = p.names[locale as Locale];
+      if (!name && !was) continue; // A biography with no name to file it under.
+      const fullName = name?.fullName ?? was!.fullName;
+      const shortName =
+        name && !(was && shortNameFits(name.fullName, was.shortName))
+          ? name.shortName
+          : was!.shortName;
+      const biography = p.biographies[locale as Locale] ?? null;
+      if (
+        !was ||
+        was.fullName !== fullName ||
+        was.shortName !== shortName ||
+        was.biography !== biography
+      ) {
+        translations.push({ locale, fullName, shortName, biography });
+      }
+    }
+
+    if (!changedFields && translations.length === 0) return 'unchanged';
+    const written = await this.prisma.$transaction(async (tx) => {
+      // Only over the version this pass read. An editor who saved the player since keeps the
+      // save until the next pass reads it, rather than losing it to what this pass worked out
+      // from the row before it. A new version, so an editor who opened the player in this
+      // API's admin before the website changed them is told, rather than saving over it.
+      const { count } = await tx.player.updateMany({
+        where: { id: before.id, version: before.version },
+        data: { ...fields, version: { increment: 1 } },
+      });
+      if (count === 0) return false;
+      for (const { locale, ...t } of translations) {
+        await tx.playerTranslation.upsert({
+          where: { playerId_locale: { playerId: before.id, locale } },
+          update: t,
+          create: { playerId: before.id, locale, ...t },
+        });
+      }
+      return true;
+    });
+    if (!written) {
+      this.logger.log(
+        { playerId: before.id, clubSitePlayer: p.clubSiteId },
+        'A squad player changed while the club website was read; the next pass brings them in line',
+      );
+    }
+    return written ? 'updated' : 'stale';
+  }
+
+  /**
+   * A warning naming the players the website gives one shirt number, for the club's staff to
+   * correct there: the squad shows them all, as the website does, but a lineup tells its
+   * players apart by number, and the admin cannot give either of them another.
+   */
+  private warnSharedShirts(players: readonly SquadPlayer[]): void {
+    const shirts = groupBy(
+      players.filter((p) => p.squadNumber !== null),
+      (p) => p.squadNumber!,
+    );
+    for (const [squadNumber, wearers] of shirts) {
+      if (wearers.length < 2) continue;
+      this.logger.warn(
+        {
+          squadNumber,
+          players: wearers.map((p) => ({
+            clubSitePlayer: p.clubSiteId,
+            name: firstText(p.fullNames),
+          })),
+        },
+        'The club website gives more than one of its players the same shirt number',
+      );
+    }
+  }
+
+  /**
+   * Each country the website's players play for, by name in each language as the website writes
+   * it, so a player's nationality can be shown by name (squad.service.ts). Written only when
+   * the website's names differ from the ones stored.
+   */
+  private async storeCountryNames(players: readonly SquadPlayer[]): Promise<void> {
+    const names = new Map<string, Localized>();
+    for (const p of players) {
+      if (p.nationality && firstText(p.nationalityNames))
+        names.set(p.nationality, p.nationalityNames);
+    }
+    if (names.size === 0) return;
+    try {
+      const stored = new Map(
+        (
+          await this.prisma.country.findMany({ where: { code: { in: [...names.keys()] } } })
+        ).map((c) => [c.code, c]),
+      );
+      for (const [code, n] of names) {
+        const values = { nameAr: n.ar ?? null, nameHe: n.he ?? null, nameEn: n.en ?? null };
+        const was = stored.get(code);
+        if (
+          was &&
+          was.nameAr === values.nameAr &&
+          was.nameHe === values.nameHe &&
+          was.nameEn === values.nameEn
+        ) {
+          continue;
+        }
+        await this.prisma.country.upsert({
+          where: { code },
+          update: values,
+          create: { code, ...values },
+        });
+      }
+    } catch (error) {
+      // The players matter more than their countries' names: those wait for the next pass.
+      this.logger.warn({ err: error }, "Countries' names from the club website not stored");
+    }
+  }
+
+  /** `slug`, or `slug` with the player's id at its end if another player has it. */
+  private async freePlayerSlug(slug: string, id: string): Promise<string> {
+    const taken = await this.prisma.player.findUnique({
+      where: { slug },
+      select: { id: true },
+    });
+    return taken ? `${slug}-${id.slice(-8)}` : slug;
+  }
+
+  /**
+   * The club's copy of a player's photo, as the website's Players page picks it. Unlike a
+   * story's cover, it replaces a photo an editor uploaded here: the squad shows the website's
+   * photos wherever the website has one. Where it has none, a copy of an earlier one is taken
+   * off the player, and an editor's own upload is kept.
+   */
+  private async ensurePlayerPhoto(
+    player: { id: string; photoAssetId: string | null },
+    p: SquadPlayer,
+  ): Promise<boolean> {
+    if (p.photoSources.length === 0) return this.dropPlayerPhotoCopy(player);
+    if (!p.photoSources.some(isSiteImage)) {
+      // The website shows it, from wherever its editors typed; the backend downloads only
+      // from the hosts it trusts, so the player keeps the photo they have until the website's
+      // staff upload it to the website's own media server.
+      this.logger.warn(
+        { playerId: player.id, clubSitePlayer: p.clubSiteId, sources: p.photoSources },
+        "A player's photo on the club website is on a host the backend does not copy from",
+      );
+      return false;
+    }
+    return this.ensureSiteImage(
+      player.photoAssetId,
+      p.photoSources,
+      p.fullNames,
+      (assetId) =>
+        this.prisma.player.update({
+          where: { id: player.id },
+          // A new version, as for the website's other changes.
+          data: { photoAssetId: assetId, version: { increment: 1 } },
+        }),
+      { playerId: player.id },
+      { replaceUploads: true },
+    );
+  }
+
+  /**
+   * A player the website shows no photo of, without the copy of the one it showed before, which
+   * is deleted once nothing else shows it. A photo an editor uploaded here is not the website's,
+   * and stays. True when the player's photo changed.
+   */
+  private async dropPlayerPhotoCopy(player: {
+    id: string;
+    photoAssetId: string | null;
+  }): Promise<boolean> {
+    if (!player.photoAssetId) return false;
+    const current = await this.prisma.mediaAsset.findUnique({
+      where: { id: player.photoAssetId },
+      select: { id: true, storageKey: true },
+    });
+    if (!current?.storageKey.startsWith(THUMB_PREFIX)) return false;
+    // Only while the player still shows it: an editor may have given them a photo since.
+    const { count } = await this.prisma.player.updateMany({
+      where: { id: player.id, photoAssetId: current.id },
+      data: { photoAssetId: null, version: { increment: 1 } },
+    });
+    if (count === 0) return false;
+    await this.dropThumbnail(current);
+    return true;
+  }
+
+  /** The club's copy of a story's picture, as the website picks it. */
+  private ensureCover(
+    article: { id: string; coverImageId: string | null },
+    s: Story,
+  ): Promise<boolean> {
+    return this.ensureSiteImage(
+      article.coverImageId,
+      s.coverSources,
+      s.titles,
+      (assetId) =>
+        this.prisma.article.update({
+          where: { id: article.id },
+          data: { coverImageId: assetId },
+        }),
+      { articleId: article.id },
+    );
+  }
+
   /**
    * The club's copy of a highlight's picture: the cover the website's staff chose, or else
-   * YouTube's. Downloaded by the backend once and served from this API's storage, like every
-   * other image the app shows. A picture an editor set in this API's admin is never replaced.
+   * YouTube's. A picture an editor set in this API's admin is never replaced.
    */
-  private async ensureThumbnail(
+  private ensureThumbnail(
     video: { id: string; thumbnailImageId: string | null },
     h: Highlight,
   ): Promise<boolean> {
+    return this.ensureSiteImage(
+      video.thumbnailImageId,
+      h.thumbnailSources,
+      h.titles,
+      (assetId) =>
+        this.prisma.video.update({
+          where: { id: video.id },
+          data: { thumbnailImageId: assetId },
+        }),
+      { videoId: video.id },
+    );
+  }
+
+  /**
+   * The club's copy of a picture from the website, for a row that shows it: downloaded by the
+   * backend once and served from this API's storage, like every other image the app shows.
+   * `use` points the row at the copy. A picture that is not a copy of the website's — one an
+   * editor set in this API's admin — is never replaced, unless `replaceUploads`; even then it
+   * is never deleted. True when the row's picture changed.
+   */
+  private async ensureSiteImage(
+    currentId: string | null,
+    sources: readonly string[],
+    alt: Localized,
+    use: (assetId: string) => Promise<unknown>,
+    context: Record<string, string>,
+    options: { replaceUploads?: boolean } = {},
+  ): Promise<boolean> {
     if (!this.storage) return false;
-    const current = video.thumbnailImageId
+    const current = currentId
       ? await this.prisma.mediaAsset.findUnique({
-          where: { id: video.thumbnailImageId },
+          where: { id: currentId },
           select: { id: true, storageKey: true },
         })
       : null;
-    if (current && !current.storageKey.startsWith(THUMB_PREFIX)) return false;
+    const copy = current?.storageKey.startsWith(THUMB_PREFIX) ? current : null;
+    if (current && !copy && !options.replaceUploads) return false;
 
-    for (const source of h.thumbnailSources) {
+    for (const source of sources) {
       const key = `${THUMB_PREFIX}${createHash('sha256').update(source).digest('hex').slice(0, 32)}`;
       if (current?.storageKey === key) return false;
       try {
@@ -761,9 +1455,9 @@ export class ClubSiteImportService {
             detectedMimeType: image.type,
             sizeBytes: image.bytes.length,
             confirmedAt: new Date(),
-            altTextAr: h.titles.ar?.slice(0, 300) ?? null,
-            altTextHe: h.titles.he?.slice(0, 300) ?? null,
-            altTextEn: h.titles.en?.slice(0, 300) ?? null,
+            altTextAr: alt.ar?.slice(0, 300) ?? null,
+            altTextHe: alt.he?.slice(0, 300) ?? null,
+            altTextEn: alt.en?.slice(0, 300) ?? null,
           };
           asset = await this.prisma.mediaAsset.upsert({
             where: { storageKey: key },
@@ -772,25 +1466,36 @@ export class ClubSiteImportService {
             select: { id: true, status: true },
           });
         }
-        await this.prisma.video.update({
-          where: { id: video.id },
-          data: { thumbnailImageId: asset.id },
-        });
-        if (current) await this.dropThumbnail(current);
+        await use(asset.id);
+        if (copy) await this.dropThumbnail(copy);
         return true;
       } catch (error) {
         this.logger.warn(
-          { err: error, videoId: video.id, source },
-          'Highlight thumbnail not copied; the next run retries',
+          { err: error, ...context, source },
+          'Picture from the club website not copied; the next run retries',
         );
       }
     }
     return false;
   }
 
-  /** A copied thumbnail no video uses any more: the object, then the row. */
+  /**
+   * A copied picture nothing uses any more: the object, then the row. The same picture can be
+   * a highlight's thumbnail, a story's cover and a player's photo — the copy is keyed by its
+   * address — and this API's admin accepts any ready picture for a staff member, a product, a
+   * post or a supporter's profile too, so every table that can point at one is counted.
+   */
   private async dropThumbnail(asset: { id: string; storageKey: string }): Promise<void> {
-    const users = await this.prisma.video.count({ where: { thumbnailImageId: asset.id } });
+    const counts = await Promise.all([
+      this.prisma.video.count({ where: { thumbnailImageId: asset.id } }),
+      this.prisma.article.count({ where: { coverImageId: asset.id } }),
+      this.prisma.player.count({ where: { photoAssetId: asset.id } }),
+      this.prisma.staffMember.count({ where: { photoAssetId: asset.id } }),
+      this.prisma.product.count({ where: { imageAssetId: asset.id } }),
+      this.prisma.post.count({ where: { imageAssetId: asset.id } }),
+      this.prisma.userProfile.count({ where: { photoAssetId: asset.id } }),
+    ]);
+    const users = counts.reduce((sum, n) => sum + n, 0);
     if (users > 0 || !this.storage) return;
     if (await this.storage.delete(asset.storageKey)) {
       await this.prisma.mediaAsset.delete({ where: { id: asset.id } });

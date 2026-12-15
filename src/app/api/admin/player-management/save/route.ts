@@ -15,6 +15,7 @@ import {
 import PlayerQueries, {PlayerWithRelations} from "@/db/queries/PlayerQueries";
 import {fullValidationSchema} from "@/custom_validations/admin/playerManagement/savePlayerValidation.server";
 import {playerToListInTableRow} from "@/custom_services/admin/playerManagement/formatTableData";
+import {signalAppBackend} from "@/custom_services/appSignal";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -108,6 +109,8 @@ const requestHandlerFun = withErrorHandling(
             pinnedOrder: sanitizedData.pinnedOrder ?? null,
             publishedAt: sanitizedData.publishedAt ?? null,
         });
+        // The mobile app's squad shows the players this page edits.
+        if (saved) await signalAppBackend("players");
 
         const row: PlayerListInTableModel | null = saved ? await playerToListInTableRow({
             entity: saved,

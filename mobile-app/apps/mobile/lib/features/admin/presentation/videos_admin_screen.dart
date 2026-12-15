@@ -52,7 +52,8 @@ class VideosAdminScreen extends ConsumerWidget {
         itemBuilder: (context, v) => AdminRow(
           title: v.title.trim().isEmpty ? l10n.adminUntitled : v.title,
           subtitle: [
-            durationText(v.duration),
+            // A website highlight may have no length; the date alone then.
+            if (v.duration case final length?) durationText(length),
             material.formatMediumDate((v.publishedAt ?? v.updatedAt).toLocal()),
           ].join('  ·  '),
           status: v.status,

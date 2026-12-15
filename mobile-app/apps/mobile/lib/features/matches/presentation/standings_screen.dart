@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 // The framework's bundled Material library is deprecated in favour of package:material_ui.
 // Every file in the app still imports it, and the move is one app-wide change rather than
 // a file at a time, so this file follows its neighbours.
@@ -11,8 +13,10 @@ import '../../../core/api/api_exception_l10n.dart';
 import '../../../design_system/app_theme.dart';
 import '../../../design_system/floodlight.dart';
 import '../../../design_system/state_views.dart';
+import '../../../design_system/whole_words.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/standing.dart';
+import 'competition_badge.dart';
 import 'matches_screen.dart';
 import 'next_match.dart';
 
@@ -155,6 +159,7 @@ class _StandingsViewState extends ConsumerState<StandingsView> {
         children: [
           _LeagueHeader(
             competition: table.competition ?? l10n.standingsTitle,
+            competitionSlug: table.competitionSlug,
             season: table.season,
           ),
           // The club's last five, read at a glance before the grid of numbers.
@@ -181,80 +186,107 @@ class _StandingsViewState extends ConsumerState<StandingsView> {
 /// The competition over the table, its mark boxed at the start as on the match cards, and
 /// the season on a chip at the end.
 ///
-/// A trophy stands in the box where the website shows the league's badge: the API has no
-/// league badge, and the club's crest would claim a competition that is not the club's.
+/// The box holds the league's own badge, as the website's does ([CompetitionMark]): never
+/// the club's crest, which would claim a competition that is not the club's.
+///
+/// When the mark would leave the name less than its longest word, or the season's chip
+/// less than its own width — a narrow phone, or large text — the mark takes a line of its
+/// own and the name runs the full width under it, so no word breaks through the middle
+/// ([roomBesideMark]). At a text size where even that line is narrower than a word, the
+/// name is set only as much smaller as keeps the word whole ([wholeWordScaler]).
 class _LeagueHeader extends StatelessWidget {
-  const _LeagueHeader({required this.competition, this.season});
+  const _LeagueHeader({
+    required this.competition,
+    this.competitionSlug,
+    this.season,
+  });
 
   final String competition;
+  final String? competitionSlug;
   final String? season;
+
+  /// The chip's padding and its hairline border, either side of the season.
+  static const _chipInset = 2 * (SakhninTokens.space2 + 1);
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colours = SakhninColours.of(context);
-    final box = MediaQuery.textScalerOf(context).scale(SakhninTokens.space10);
-    return Semantics(
-      header: true,
-      child: Row(
-        children: [
-          Container(
-            width: box,
-            height: box,
+    final nameStyle = theme.textTheme.titleLarge?.copyWith(
+      fontWeight: FontWeight.w800,
+    );
+    final seasonStyle = theme.textTheme.labelMedium?.copyWith(
+      fontWeight: FontWeight.w700,
+    );
+
+    // The season at the far end of the line while both fit; under the name once they do
+    // not — a narrow phone, or large text.
+    Widget words({TextScaler? nameScaler}) => Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: SakhninTokens.space2,
+      runSpacing: SakhninTokens.space1,
+      children: [
+        Text(competition, style: nameStyle, textScaler: nameScaler),
+        if (season != null)
+          DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: const BorderRadius.all(
                 Radius.circular(SakhninTokens.radiusSm),
               ),
               border: Border.all(color: colours.border),
             ),
-            child: Icon(
-              Icons.emoji_events_outlined,
-              size: SakhninTokens.iconSm,
-              color: colours.brandPrimary,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: SakhninTokens.space2,
+                vertical: SakhninTokens.space1,
+              ),
+              child: Text(
+                season!,
+                textDirection: TextDirection.ltr,
+                style: seasonStyle,
+              ),
             ),
           ),
-          const SizedBox(width: SakhninTokens.space3),
-          // The season at the far end of the line while both fit; under the name once
-          // they do not — a narrow phone, or large text.
-          Expanded(
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: SakhninTokens.space2,
-              runSpacing: SakhninTokens.space1,
+      ],
+    );
+
+    return Semantics(
+      header: true,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final mark = CompetitionMark(slug: competitionSlug);
+          final needs = math.max(
+            widestWord(context, competition, nameStyle),
+            season == null
+                ? 0.0
+                : widestWord(context, season, seasonStyle) + _chipInset,
+          );
+          if (roomBesideMark(context, constraints.maxWidth, needs)) {
+            return Row(
               children: [
-                Text(
-                  competition,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                if (season != null)
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: const BorderRadius.all(
-                        Radius.circular(SakhninTokens.radiusSm),
-                      ),
-                      border: Border.all(color: colours.border),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.symmetric(
-                        horizontal: SakhninTokens.space2,
-                        vertical: SakhninTokens.space1,
-                      ),
-                      child: Text(
-                        season!,
-                        textDirection: TextDirection.ltr,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
+                mark,
+                const SizedBox(width: SakhninTokens.space3),
+                Expanded(child: words()),
               ],
-            ),
-          ),
-        ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              mark,
+              const SizedBox(height: SakhninTokens.space2),
+              words(
+                nameScaler: wholeWordScaler(
+                  context,
+                  competition,
+                  nameStyle,
+                  constraints.maxWidth,
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

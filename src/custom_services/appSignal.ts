@@ -3,7 +3,8 @@ import logger from "@/custom_services/logger";
 
 /**
  * What changed, as the club's mobile-app backend is told it: the auto-sync's task names, and the
- * admin screens that edit the same data.
+ * admin screens that edit the same data — "posts" is the news, which the app shows as the
+ * website does.
  */
 export type AppSignal =
     | "rounds"
@@ -13,13 +14,14 @@ export type AppSignal =
     | "players"
     | "admin-match"
     | "admin-team"
-    | "highlights";
+    | "highlights"
+    | "posts";
 
 /** The channel the mobile-app backend LISTENs on (mobile-app/apps/api, club-site-signals.ts). */
 const CHANNEL = "club_site_sync";
 
 /**
- * Tells the club's mobile-app backend that football data changed, so the app shows it now
+ * Tells the club's mobile-app backend that football data or news changed, so the app shows it now
  * rather than at its next poll.
  *
  * A PostgreSQL NOTIFY on this database: the backend keeps one connection open that LISTENs on

@@ -165,6 +165,7 @@ describe('loadEnv', () => {
       CLUB_SITE_SSH_PORT: '2020',
       CLUB_SITE_SSH_USER: 'reader',
       CLUB_SITE_SSH_PASSWORD: 'secret',
+      CLUB_SITE_SSH_HOST_FINGERPRINTS: FP,
     };
 
     it('is off until a database is set, empty values included', () => {
@@ -187,6 +188,32 @@ describe('loadEnv', () => {
       expect(() => loadEnv({ ...base, ...site, CLUB_SITE_SSH_USER: undefined })).toThrow(
         /CLUB_SITE_SSH_USER is required/,
       );
+    });
+
+    it("will not open a tunnel without the server's key pinned, in any environment", () => {
+      // The password is the live website's wherever the API runs: a development or staging
+      // machine that trusted whichever server answered would hand it to an impostor.
+      for (const nodeEnv of ['development', 'test', 'staging']) {
+        for (const unpinned of [undefined, '', ' ']) {
+          expect(() =>
+            loadEnv({
+              ...base,
+              ...site,
+              NODE_ENV: nodeEnv,
+              CLUB_SITE_SSH_HOST_FINGERPRINTS: unpinned,
+            }),
+          ).toThrow(
+            /CLUB_SITE_SSH_HOST_FINGERPRINTS is required when CLUB_SITE_SSH_HOST is set/,
+          );
+        }
+      }
+      // A database reached without a tunnel has no server key to pin.
+      expect(
+        loadEnv({
+          ...base,
+          CLUB_SITE_DATABASE_URL: site.CLUB_SITE_DATABASE_URL,
+        }).CLUB_SITE_SSH_HOST_FINGERPRINTS,
+      ).toBeUndefined();
     });
 
     it('refuses a database URL that is not PostgreSQL, and malformed host key fingerprints', () => {
@@ -281,7 +308,7 @@ describe('loadEnv', () => {
         CLUB_SITE_SSH_PASSWORD: 'secret',
       };
       expect(() => loadEnv(tunnel as NodeJS.ProcessEnv)).toThrow(
-        /CLUB_SITE_SSH_HOST_FINGERPRINTS is required in production/,
+        /CLUB_SITE_SSH_HOST_FINGERPRINTS is required when CLUB_SITE_SSH_HOST is set/,
       );
       expect(() =>
         loadEnv({

@@ -1,18 +1,23 @@
 import { describe, expect, it } from 'vitest';
+import { PlayerDetailedPosition } from '@prisma/client';
 
 import {
+  SITE_FIRST_TEAM,
   appSeasonLabel,
   foldTeamName,
   inLocaleScript,
   recentFormFor,
   seasonStartYear,
   seasonWindow,
+  shortNameFits,
   siteHighlight,
   siteKickoff,
   siteLineup,
   siteLogoUrl,
   siteMatchState,
   siteMediaUrl,
+  sitePlayer,
+  sitePlayerNames,
   siteRef,
   siteRefNumber,
   siteRoundLabel,
@@ -22,9 +27,16 @@ import {
   siteTeamStats,
   siteText,
   siteVenueName,
+  squadAdoptions,
+  squadDetailedPosition,
+  squadPosition,
+  squadShortName,
+  squadSlug,
   youtubeVideoId,
   type SiteHighlightRow,
   type SiteLineupRow,
+  type SitePlayerRow,
+  type SquadPlayer,
 } from './club-site.mapping';
 
 describe('refs', () => {
@@ -382,10 +394,358 @@ describe('highlights', () => {
     });
   });
 
-  it('leaves out what the app cannot show: no video, no title, no length', () => {
+  it('leaves out what the app cannot show: no YouTube video, no title', () => {
     expect(siteHighlight({ ...row, youtubeUrl: 'https://vimeo.com/1' })).toBeNull();
     expect(siteHighlight({ ...row, title: { ara: ' ' } })).toBeNull();
-    expect(siteHighlight({ ...row, durationSeconds: null })).toBeNull();
-    expect(siteHighlight({ ...row, durationSeconds: 0 })).toBeNull();
+  });
+
+  it('keeps a highlight without a length, as the website shows it, and stores none', () => {
+    expect(siteHighlight({ ...row, durationSeconds: null })).toMatchObject({
+      ref: 'club-site:highlight:35a396fd-06fc-4f73-b3c6-37b72f8185a1',
+      durationSeconds: null,
+    });
+    // Zero is a blank on the website's form; this API stores only a positive length.
+    expect(siteHighlight({ ...row, durationSeconds: 0 })?.durationSeconds).toBeNull();
+  });
+});
+
+describe('the squad', () => {
+  const PHOTO =
+    'https://media-1.sakhninfc.com/media/image/2026/10/10/10/48/1791618512056-108717041.png';
+  const row: SitePlayerRow = {
+    id: '6c142f02-02e0-4894-a5cd-cae360cb0c15',
+    name: { ara: 'محمد  أبو النيل', heb: 'מוחמד אבו ניל', eng: 'Muhamad Abu Nil' },
+    biography: {
+      ara: '<p>حارس المرمى</p>',
+      heb: '',
+      eng: '<p>Goalkeeper since <strong>2015</strong>.</p>',
+    },
+    role: 'GK',
+    positionPrimary: 'GK',
+    shirtNumber: 22,
+    dateOfBirth: new Date('1996-01-01T00:00:00Z'),
+    heightCm: 185,
+    nationality: 'il',
+    // As the website's countries are: most have no Hebrew name.
+    nationalityName: { ara: 'إسرائيل', eng: ' Israel ' },
+    photoMediaUrl: PHOTO,
+    photoUrl: null,
+  };
+
+  it('follows the website file the first team is configured in', () => {
+    // src/config/firstTeamRoster.ts in the website's code: change both together.
+    expect(SITE_FIRST_TEAM.season).toMatch(/^\d{2}\/\d{2}$/);
+    expect(SITE_FIRST_TEAM.excludedPlayerIds).toHaveLength(3);
+    for (const id of SITE_FIRST_TEAM.excludedPlayerIds) {
+      expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+    }
+  });
+
+  it('places a player in the group the website shows them in', () => {
+    expect(squadPosition('GK', 'GK')).toBe('goalkeeper');
+    expect(squadPosition('DF', 'CB')).toBe('defender');
+    expect(squadPosition('MF', 'LWB')).toBe('defender'); // the detailed position decides
+    expect(squadPosition('FW', 'DM')).toBe('midfielder');
+    expect(squadPosition('MF', 'SS')).toBe('forward');
+    // Without a detailed position the website places, the broad role.
+    expect(squadPosition('FW', null)).toBe('forward');
+    expect(squadPosition('DF', 'SW')).toBe('defender');
+    // "Other players" on the website: a group the app does not have.
+    expect(squadPosition(null, null)).toBeNull();
+    expect(squadPosition('COACH', 'XX')).toBeNull();
+    expect(squadPosition(null, 'cb')).toBeNull(); // the website compares exactly
+  });
+
+  it('keeps the detailed position the website writes on the card, one of its sixteen', () => {
+    // The website's PlayerPosition enum, which this API's own copy must follow.
+    expect(Object.values(PlayerDetailedPosition).sort()).toEqual(
+      [
+        'GK',
+        'RB',
+        'RWB',
+        'CB',
+        'LB',
+        'LWB',
+        'DM',
+        'CM',
+        'AM',
+        'RM',
+        'LM',
+        'RW',
+        'LW',
+        'SS',
+        'ST',
+        'CF',
+      ].sort(),
+    );
+    for (const code of Object.values(PlayerDetailedPosition)) {
+      expect(squadDetailedPosition(code)).toBe(code);
+      expect(squadPosition(null, code)).not.toBeNull(); // and each has a group
+    }
+    expect(squadDetailedPosition(null)).toBeNull();
+    expect(squadDetailedPosition('cb')).toBeNull(); // compared exactly, as the website does
+    expect(squadDetailedPosition('SW')).toBeNull();
+    expect(sitePlayer({ ...row, role: 'DF', positionPrimary: 'RWB' })).toMatchObject({
+      position: 'defender',
+      detailedPosition: 'RWB',
+    });
+  });
+
+  it('names a player as the website shows them, in each language written in its script', () => {
+    expect(sitePlayerNames(row.name)).toEqual({
+      ar: 'محمد أبو النيل',
+      he: 'מוחמד אבו ניל',
+      en: 'Muhamad Abu Nil',
+    });
+    // The website's Arabic for a few players is their Latin name; its pages show the spelling
+    // it keeps for them, found by the English name.
+    expect(
+      sitePlayerNames({ ara: 'Leroy Owusu', heb: 'לירוי אווסו', eng: 'Leroy Owusu' }),
+    ).toEqual({ ar: 'ليروي أووسو', he: 'לירוי אווסו', en: 'Leroy Owusu' });
+    expect(
+      sitePlayerNames({ ara: 'Daniel Paraschiv', eng: 'Daniel George Paraschiv' }).ar,
+    ).toBe('دانييل جورج باراشكيف');
+    expect(sitePlayerNames({ ara: 'Ilay Hajaj' })).toEqual({ ar: 'إيلاي حجاج' });
+    // One the website keeps no spelling for is left out: the reader is served another
+    // language, marked as a fallback, rather than Latin letters labelled Arabic.
+    expect(sitePlayerNames({ ara: 'John Smith', eng: 'John Smith' })).toEqual({
+      en: 'John Smith',
+    });
+    expect(sitePlayerNames(null)).toEqual({});
+  });
+
+  it('makes a short name of the family name, particles included', () => {
+    expect(squadShortName('محمد أبو النيل', 'ar')).toBe('أبو النيل');
+    expect(squadShortName("מת'יו קדג'ו אנים", 'he')).toBe("קדג'ו אנים");
+    expect(squadShortName('Muhamad Abu Nil', 'en')).toBe('Abu Nil');
+    expect(squadShortName('Daniel George Paraschiv', 'en')).toBe('Paraschiv');
+    expect(squadShortName('Luan de Campos Cristiano da Silva', 'en')).toBe('da Silva');
+    expect(squadShortName('Abu Nil', 'en')).toBe('Nil'); // never the first name
+    expect(squadShortName('Carlitos', 'en')).toBe('Carlitos');
+  });
+
+  it('keeps a short name the club chose while it still belongs to the full name', () => {
+    expect(shortNameFits('Saná Gomes', 'Saná')).toBe(true);
+    expect(shortNameFits('Mathew Anim Cudjoe', 'anim cudjoe')).toBe(true);
+    expect(shortNameFits('Jabier Boshank', 'Bushnak')).toBe(false);
+    expect(shortNameFits('Saná Gomes', 'Gom')).toBe(false);
+    expect(shortNameFits('Saná Gomes', ' ')).toBe(false);
+  });
+
+  it('turns a listed player into a squad player, with the season as the website counts it', () => {
+    expect(sitePlayer(row, { appearances: 14, goals: 0, assists: 1 })).toEqual({
+      clubSiteId: '6c142f02-02e0-4894-a5cd-cae360cb0c15',
+      names: {
+        ar: { fullName: 'محمد أبو النيل', shortName: 'أبو النيل' },
+        he: { fullName: 'מוחמד אבו ניל', shortName: 'אבו ניל' },
+        en: { fullName: 'Muhamad Abu Nil', shortName: 'Abu Nil' },
+      },
+      fullNames: { ar: 'محمد أبو النيل', he: 'מוחמד אבו ניל', en: 'Muhamad Abu Nil' },
+      biographies: { ar: 'حارس المرمى', en: 'Goalkeeper since 2015.' },
+      position: 'goalkeeper',
+      detailedPosition: 'GK',
+      squadNumber: 22,
+      dateOfBirth: new Date('1996-01-01T00:00:00Z'),
+      heightCm: 185,
+      nationality: 'IL',
+      nationalityNames: { ar: 'إسرائيل', en: 'Israel' },
+      appearances: 14,
+      goals: 0,
+      assists: 1,
+      // Through the website's resizer first: the original is a PNG of up to a megabyte.
+      photoSources: [
+        `https://sakhninfc.com/_next/image?url=${encodeURIComponent(PHOTO)}&w=384&q=75`,
+        PHOTO,
+      ],
+      slug: 'muhamad-abu-nil',
+    } satisfies SquadPlayer);
+  });
+
+  it('leaves out what the website does not have, so the importer stores it as not had', () => {
+    const bare = sitePlayer({
+      ...row,
+      biography: null,
+      positionPrimary: null,
+      shirtNumber: 0,
+      dateOfBirth: null,
+      heightCm: 90,
+      nationality: 'ISR',
+      photoMediaUrl: null,
+      photoUrl: 'http://example.com/photo.png',
+    });
+    expect(bare).toMatchObject({
+      biographies: {},
+      position: 'goalkeeper', // by the broad role
+      detailedPosition: null,
+      squadNumber: null,
+      dateOfBirth: null,
+      heightCm: null,
+      nationality: null,
+      // A name is no use without the code it names.
+      nationalityNames: {},
+      appearances: 0,
+      goals: 0,
+      assists: 0,
+      photoSources: [],
+    });
+    expect(sitePlayer({ ...row, shirtNumber: 100 })?.squadNumber).toBeNull();
+  });
+
+  it('skips a player the app cannot show: in "Other players", or without a name', () => {
+    expect(sitePlayer({ ...row, role: null, positionPrimary: null })).toBeNull();
+    expect(sitePlayer({ ...row, name: { ara: 'Unknown Player' } })).toBeNull();
+  });
+
+  it("slugs a new player by their English name, else by the website's id", () => {
+    expect(
+      sitePlayer({ ...row, name: { ...(row.name as object), eng: 'Saná Gomes' } })?.slug,
+    ).toBe('sana-gomes');
+    expect(squadSlug('6c142f02-02e0-4894-a5cd-cae360cb0c15', undefined)).toBe(
+      'player-6c142f0202e0',
+    );
+  });
+
+  describe('matching the players already here', () => {
+    const site = (id: string, eng: string, ara: string, shirtNumber: number | null) =>
+      sitePlayer({ ...row, id, name: { ara, eng }, shirtNumber })!;
+    const boshank = site('a', 'Jabier Boshank', 'جابر بشناق', 11);
+    const gnameh = site('b', 'Ali Gnameh', 'علي غنامة', 44);
+    const ganame = site('c', 'Mohamad Ganame', 'محمد غنامة', 20);
+    const abuRia = site('d', 'Muhammad Abu Ria', 'محمد ابوريا', 21);
+
+    it('by name, over the usual differences in spelling, never by shirt number alone', () => {
+      const adopted = squadAdoptions(
+        [boshank, gnameh, ganame, abuRia],
+        [
+          // Wears 21, which the website gives Abu Ria, and is the website's #11.
+          { id: 'bushnak', isActive: true, squadNumber: 21, fullNames: ['Jubayer Bushnak'] },
+          // Wears 44, which the website gives Gnameh: another player.
+          { id: 'zbedat', isActive: true, squadNumber: 44, fullNames: ['Akram Zbedat'] },
+          { id: 'ganame', isActive: false, squadNumber: null, fullNames: ['محمد غنامة'] },
+        ],
+      );
+      expect(Object.fromEntries(adopted)).toEqual({ a: 'bushnak', c: 'ganame' });
+    });
+
+    it('one to one: the active player of two that agree, else neither', () => {
+      const ours = [
+        { id: 'old', isActive: false, squadNumber: null, fullNames: ['Mohamad Ganame'] },
+        { id: 'new', isActive: true, squadNumber: null, fullNames: ['Mohammad Ganame'] },
+      ];
+      expect(Object.fromEntries(squadAdoptions([ganame], ours))).toEqual({ c: 'new' });
+      expect(
+        squadAdoptions(
+          [ganame],
+          ours.map((o) => ({ ...o, isActive: true })),
+        ).size,
+      ).toBe(0);
+      // Their shirt settles it.
+      expect(
+        Object.fromEntries(
+          squadAdoptions(
+            [ganame],
+            ours.map((o) => ({ ...o, isActive: true, squadNumber: o.id === 'old' ? 20 : 5 })),
+          ),
+        ),
+      ).toEqual({ c: 'old' });
+    });
+
+    it('never hands a former player to a new signing with the same initial and family name', () => {
+      // The development seed's former players, in their own words in every language, against
+      // new signings whose Latin names share an initial and a family name with theirs.
+      const legacy = [
+        {
+          id: 'majid',
+          isActive: false,
+          squadNumber: 32,
+          fullNames: ['مجد سليمان', "מג'ד סלימאן", 'Majid Suleiman'],
+        },
+        {
+          id: 'rani',
+          isActive: false,
+          squadNumber: null,
+          fullNames: ['راني سيف', 'ראני סיף', 'Rani Sif'],
+        },
+        {
+          id: 'shaker',
+          isActive: false,
+          squadNumber: 16,
+          fullNames: ['شاكر أبو حسين', 'שאקר אבו חוסיין', 'Shaker Abu Husein'],
+        },
+      ];
+      const signings = [
+        site('e', 'Mahmoud Suleiman', 'محمود سليمان', 32),
+        site('f', 'Rami Saif', 'رامي سيف', 8),
+        site('g', 'Shadi Abu Hussein', 'شادي أبو حسين', 16),
+      ];
+      expect(squadAdoptions(signings, legacy).size).toBe(0);
+      // Not even while still in the squad: their Arabic names disagree.
+      expect(
+        squadAdoptions(
+          signings,
+          legacy.map((o) => ({ ...o, isActive: true })),
+        ).size,
+      ).toBe(0);
+    });
+
+    it('takes no Latin spelling over a disagreeing name in Arabic or Hebrew letters', () => {
+      // The same Latin name, two people by their Arabic names.
+      expect(
+        squadAdoptions(
+          [gnameh],
+          [
+            {
+              id: 'other',
+              isActive: true,
+              squadNumber: 44,
+              fullNames: ['Ali Gnameh', 'علي غنيم'],
+            },
+          ],
+        ).size,
+      ).toBe(0);
+      // A name agreeing in one script is enough where the other is spelled differently.
+      const ali = sitePlayer({
+        ...row,
+        id: 'h',
+        name: { ara: 'علي غنامة', heb: 'עלי גנאמה', eng: 'Ali Gnameh' },
+      })!;
+      for (const fullNames of [
+        ['علي غنامة', 'עלי גנאימה'],
+        ['علي غنايمة', 'עלי גנאמה'],
+      ]) {
+        expect(
+          Object.fromEntries(
+            squadAdoptions(
+              [ali],
+              [{ id: 'same', isActive: false, squadNumber: null, fullNames }],
+            ),
+          ),
+        ).toEqual({ h: 'same' });
+      }
+    });
+
+    it('on Latin letters alone, only by the whole given name, and only for an active player', () => {
+      const mahmoud = site('e', 'Mahmoud Suleiman', '', 32);
+      const ours = (fullName: string, isActive = true) => [
+        { id: 'ours', isActive, squadNumber: null, fullNames: [fullName] },
+      ];
+      // The initial and the family name agree; the given name does not.
+      expect(squadAdoptions([mahmoud], ours('Majid Suleiman')).size).toBe(0);
+      expect(squadAdoptions([mahmoud], ours('M. Suleiman')).size).toBe(0);
+      expect(squadAdoptions([mahmoud], ours('Suleiman')).size).toBe(0);
+      // Spelled another way, the same given name.
+      for (const spelling of ['Mahmud Suleiman', 'Mahmoud Sulaiman']) {
+        expect(Object.fromEntries(squadAdoptions([mahmoud], ours(spelling)))).toEqual({
+          e: 'ours',
+        });
+      }
+      expect(
+        Object.fromEntries(
+          squadAdoptions([site('i', 'Fady Kassimov', '', 87)], ours('Fadi Qasimov')),
+        ),
+      ).toEqual({ i: 'ours' });
+      // A former player is never taken back on Latin letters alone.
+      expect(squadAdoptions([mahmoud], ours('Mahmud Suleiman', false)).size).toBe(0);
+    });
   });
 });

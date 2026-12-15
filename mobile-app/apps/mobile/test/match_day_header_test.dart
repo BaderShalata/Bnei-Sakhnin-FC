@@ -30,42 +30,77 @@ import 'package:sakhnin_mobile/l10n/app_localizations.dart';
 MatchTeam _team(String slug, {required bool isClub}) =>
     MatchTeam(slug: slug, name: slug, shortName: slug, isClub: isClub);
 
-MatchView _match(String id, {required int home, required int away}) =>
-    MatchView(
-      id: id,
-      kickoffAt: DateTime.utc(2026, 8, 20, 18),
-      status: MatchStatus.finished,
-      homeTeam: _team('HOME', isClub: true),
-      awayTeam: _team('AWAY', isClub: false),
-      homeScore: home,
-      awayScore: away,
-      venueName: 'Doha Stadium',
-      round: 'Round 4',
-      competition: 'Ligat ha\'Al',
-    );
+MatchView _match(
+  String id, {
+  required int home,
+  required int away,
+  String? competitionSlug = 'israeli-premier-league',
+}) => MatchView(
+  id: id,
+  kickoffAt: DateTime.utc(2026, 8, 20, 18),
+  status: MatchStatus.finished,
+  homeTeam: _team('HOME', isClub: true),
+  awayTeam: _team('AWAY', isClub: false),
+  homeScore: home,
+  awayScore: away,
+  venueName: 'Doha Stadium',
+  round: 'Round 4',
+  competition: 'Ligat ha\'Al',
+  competitionSlug: competitionSlug,
+);
 
 MatchDetail _played(String id) => MatchDetail(
   match: _match(id, home: 2, away: 1),
   events: const [
-    MatchEvent(id: 'e1', type: 'goal', minute: 12, side: 'home',
-        playerName: 'Scorer', relatedPlayerName: 'Assister'),
-    MatchEvent(id: 'e2', type: 'yellow_card', minute: 30, side: 'away',
-        playerName: 'Fouler'),
+    MatchEvent(
+      id: 'e1',
+      type: 'goal',
+      minute: 12,
+      side: 'home',
+      playerName: 'Scorer',
+      relatedPlayerName: 'Assister',
+    ),
+    MatchEvent(
+      id: 'e2',
+      type: 'yellow_card',
+      minute: 30,
+      side: 'away',
+      playerName: 'Fouler',
+    ),
     // A period marker belongs to neither side and must render on the spine,
     // not on the away edge with a raw wire string for a label.
     MatchEvent(id: 'e3', type: 'period_end', minute: 45, stoppageMinute: 2),
-    MatchEvent(id: 'e4', type: 'substitution', minute: 61, side: 'home',
-        playerName: 'Off', relatedPlayerName: 'On'),
+    MatchEvent(
+      id: 'e4',
+      type: 'substitution',
+      minute: 61,
+      side: 'home',
+      playerName: 'Off',
+      relatedPlayerName: 'On',
+    ),
   ],
   homeLineup: const [
-    LineupEntry(playerName: 'Keeper', isStarting: true, isCaptain: true,
-        squadNumber: 22, position: 'GK'),
-    LineupEntry(playerName: 'Sub', isStarting: false, isCaptain: false,
-        squadNumber: 7),
+    LineupEntry(
+      playerName: 'Keeper',
+      isStarting: true,
+      isCaptain: true,
+      squadNumber: 22,
+      position: 'GK',
+    ),
+    LineupEntry(
+      playerName: 'Sub',
+      isStarting: false,
+      isCaptain: false,
+      squadNumber: 7,
+    ),
   ],
   awayLineup: const [
-    LineupEntry(playerName: 'Their keeper', isStarting: true,
-        isCaptain: false, squadNumber: 30),
+    LineupEntry(
+      playerName: 'Their keeper',
+      isStarting: true,
+      isCaptain: false,
+      squadNumber: 30,
+    ),
   ],
   homeStats: const TeamStats(possessionPercent: 60, shots: 13, yellowCards: 0),
   awayStats: const TeamStats(possessionPercent: 40, shots: 7, yellowCards: 1),
@@ -75,8 +110,13 @@ MatchDetail _played(String id) => MatchDetail(
 MatchDetail _ownGoal(String id) => MatchDetail(
   match: _match(id, home: 1, away: 0),
   events: const [
-    MatchEvent(id: 'o1', type: 'own_goal', minute: 70, side: 'away',
-        playerName: 'Unlucky'),
+    MatchEvent(
+      id: 'o1',
+      type: 'own_goal',
+      minute: 70,
+      side: 'away',
+      playerName: 'Unlucky',
+    ),
   ],
   homeLineup: const [],
   awayLineup: const [],
@@ -115,26 +155,28 @@ class _FakeMatches implements MatchesRepository {
       throw UnimplementedError();
 }
 
-Widget _app(Locale locale, MatchDetail Function(String id) detail) =>
-    ProviderScope(
-      overrides: [
-        matchesRepositoryProvider.overrideWithValue(_FakeMatches(detail)),
-      ],
-      child: MaterialApp(
-        locale: locale,
-        // The generated list rather than main.dart's, so this file does not compile the
-        // whole app to test one screen.
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        theme: AppTheme.light(locale),
-        home: const MatchDetailScreen(matchId: 'm1'),
-      ),
-    );
+Widget _app(
+  Locale locale,
+  MatchDetail Function(String id) detail,
+) => ProviderScope(
+  overrides: [
+    matchesRepositoryProvider.overrideWithValue(_FakeMatches(detail)),
+  ],
+  child: MaterialApp(
+    locale: locale,
+    // The generated list rather than main.dart's, so this file does not compile the
+    // whole app to test one screen.
+    supportedLocales: AppLocalizations.supportedLocales,
+    localizationsDelegates: const [
+      AppLocalizations.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    theme: AppTheme.light(locale),
+    home: const MatchDetailScreen(matchId: 'm1'),
+  ),
+);
 
 Future<void> _pumpLoaded(
   WidgetTester tester,
@@ -163,39 +205,71 @@ AppLocalizations _l10n(WidgetTester tester) =>
     AppLocalizations.of(tester.element(find.byType(MatchDetailScreen)))!;
 
 void main() {
-  testWidgets('the hero scoreline keeps each score beside its team, LTR and RTL', (
-    tester,
-  ) async {
-    for (final (locale, label) in [
-      (const Locale('en'), 'LTR'),
-      (const Locale('ar'), 'RTL'),
-    ]) {
-      await _pumpLoaded(tester, locale);
+  testWidgets(
+    "the hero shows the league's badge, as the website's match page does",
+    (tester) async {
+      await _pumpLoaded(tester, const Locale('ar'));
+      expect(
+        _inHero(
+          find.byKey(
+            const ValueKey('competition-badge-israeli-premier-league'),
+          ),
+        ),
+        findsOneWidget,
+      );
 
-      final homeTeamX = tester.getCenter(_inHero(find.text('HOME'))).dx;
-      final awayTeamX = tester.getCenter(_inHero(find.text('AWAY'))).dx;
-      final homeScoreX = tester.getCenter(_inHero(find.text('2'))).dx;
-      final awayScoreX = tester.getCenter(_inHero(find.text('1'))).dx;
-
-      expect(
-        (homeScoreX - homeTeamX).abs() < (awayScoreX - homeTeamX).abs(),
-        isTrue,
-        reason: '$label: the home score must sit beside the home team',
+      // A competition the website has no badge for: its name alone, no red trophy on the
+      // red hero.
+      await _pumpLoaded(
+        tester,
+        const Locale('en'),
+        detail: (id) => MatchDetail(
+          match: _match(id, home: 1, away: 1, competitionSlug: 'toto-cup'),
+          events: const [],
+          homeLineup: const [],
+          awayLineup: const [],
+        ),
       );
-      expect(
-        (awayScoreX - awayTeamX).abs() < (homeScoreX - awayTeamX).abs(),
-        isTrue,
-        reason: '$label: the away score must sit beside the away team',
-      );
-      // The home side at the reading start.
-      expect(
-        homeTeamX > awayTeamX,
-        locale.languageCode == 'ar',
-        reason: '$label: the home side sits at the reading start',
-      );
+      expect(_inHero(find.byIcon(Icons.emoji_events_outlined)), findsNothing);
+      expect(_inHero(find.textContaining("Ligat ha'Al")), findsOneWidget);
       expect(tester.takeException(), isNull);
-    }
-  });
+    },
+  );
+
+  testWidgets(
+    'the hero scoreline keeps each score beside its team, LTR and RTL',
+    (tester) async {
+      for (final (locale, label) in [
+        (const Locale('en'), 'LTR'),
+        (const Locale('ar'), 'RTL'),
+      ]) {
+        await _pumpLoaded(tester, locale);
+
+        final homeTeamX = tester.getCenter(_inHero(find.text('HOME'))).dx;
+        final awayTeamX = tester.getCenter(_inHero(find.text('AWAY'))).dx;
+        final homeScoreX = tester.getCenter(_inHero(find.text('2'))).dx;
+        final awayScoreX = tester.getCenter(_inHero(find.text('1'))).dx;
+
+        expect(
+          (homeScoreX - homeTeamX).abs() < (awayScoreX - homeTeamX).abs(),
+          isTrue,
+          reason: '$label: the home score must sit beside the home team',
+        );
+        expect(
+          (awayScoreX - awayTeamX).abs() < (homeScoreX - awayTeamX).abs(),
+          isTrue,
+          reason: '$label: the away score must sit beside the away team',
+        );
+        // The home side at the reading start.
+        expect(
+          homeTeamX > awayTeamX,
+          locale.languageCode == 'ar',
+          reason: '$label: the home side sits at the reading start',
+        );
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
 
   testWidgets('every view of the redesigned screen paints without throwing', (
     tester,

@@ -146,10 +146,16 @@ class AppLocalizationsHe extends AppLocalizations {
   String get fixturesTab => 'משחקים';
 
   @override
-  String get videosTab => 'וידאו';
+  String get videosTab => 'BSTV';
 
   @override
   String get videosEmpty => 'אין סרטונים עדיין';
+
+  @override
+  String get aboutClubTitle => 'אודות המועדון';
+
+  @override
+  String get aboutLinkFailed => 'לא ניתן לפתוח את הקישור. נסו שוב.';
 
   @override
   String get videoPlay => 'הפעלה';
@@ -169,6 +175,9 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get videoPlaybackError =>
       'לא ניתן להפעיל את הסרטון כרגע. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get videoUnavailable => 'הסרטון הזה אינו זמין לצפייה.';
 
   @override
   String videoHours(int count) {
@@ -417,7 +426,7 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get squadTab => 'הסגל';
+  String get squadTab => 'הקבוצה';
 
   @override
   String get squadEmpty => 'אין נתוני סגל';
@@ -426,13 +435,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get positionGoalkeepers => 'שוערים';
 
   @override
-  String get positionDefenders => 'מגנים';
+  String get positionDefenders => 'הגנה';
 
   @override
-  String get positionMidfielders => 'קשרים';
+  String get positionMidfielders => 'קישור';
 
   @override
-  String get positionForwards => 'חלוצים';
+  String get positionForwards => 'התקפה';
 
   @override
   String get statAppearances => 'הופעות';
@@ -1431,7 +1440,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get adminShopSubtitle => 'מוצרים, תמונות, מידות ומלאי';
 
   @override
-  String get adminVideos => 'סרטונים';
+  String get adminVideos => 'BSTV';
 
   @override
   String get adminVideosSubtitle => 'הוספה ופרסום של סרטוני המועדון';
@@ -1510,7 +1519,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get adminFeaturedArticleHint => 'מוצג בגדול בראש החדשות';
 
   @override
-  String get adminFeaturedVideoHint => 'מוצג ראשון בסרטונים';
+  String get adminFeaturedVideoHint => 'מוצג ראשון ב-BSTV';
 
   @override
   String get adminFieldPrice => 'מחיר (₪)';

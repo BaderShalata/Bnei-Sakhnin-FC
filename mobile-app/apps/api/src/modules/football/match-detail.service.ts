@@ -7,6 +7,7 @@ import { MediaService } from '../media/media.service';
 import { clubNationalityCode, countryCode } from './feed/countries';
 import { lineupFormation, lineupGrid } from './feed/feed.mapping';
 import { FootballService, type MatchView } from './football.service';
+import { CLUB_SITE_COPY_PREFIX } from './club-site-feed/club-site.mapping';
 import { lineupFacts, type LineupFacts } from './lineup-facts';
 import { publicPlayerPhotoUrl } from './player-photos/player-photo';
 import {
@@ -153,21 +154,41 @@ export class MatchDetailService {
         ])
       : [[], []];
     const feedPhotoVersion = new Map(feedPhotos.map((p) => [p.externalRef, p.version]));
-    const clubPhotos = new Map<string, string>();
-    for (const player of players) {
-      if (!player.photoAssetId || !match.lineup.some((e) => e.playerId === player.id))
-        continue;
-      const photo = await this.media.resolve(player.photoAssetId, locale);
-      if (photo) clubPhotos.set(player.id, photo.url);
-    }
-    // The club's own players in the club's kit, from the club website's squad page
-    // (club-site/), matched by name and shirt number. Resolved here rather than stored, so
-    // every past lineup has them too.
     const clubTeamId = match.homeTeam.isClub
       ? match.homeTeamId
       : match.awayTeam.isClub
         ? match.awayTeamId
         : null;
+    // The squad's own photos are for the club's rows only. The feed still knows a former
+    // player by the id he was linked by, so he can turn up in an opponent's lineup, where a
+    // studio photo in the club's kit is not him.
+    const withPhoto = players.filter(
+      (p) =>
+        p.photoAssetId &&
+        match.lineup.some((e) => e.playerId === p.id && e.teamId === clubTeamId),
+    );
+    // A squad photo copied from the club website (club-site-feed) is its studio photo in the
+    // club's kit, as the kit photos below are, and is drawn like them.
+    const sitePhotos = withPhoto.length
+      ? await this.prisma.mediaAsset.findMany({
+          where: {
+            id: { in: withPhoto.map((p) => p.photoAssetId!) },
+            storageKey: { startsWith: CLUB_SITE_COPY_PREFIX },
+          },
+          select: { id: true },
+        })
+      : [];
+    const inKit = new Set(sitePhotos.map((a) => a.id));
+    const clubPhotos = new Map<string, { url: string; kit: boolean }>();
+    for (const player of withPhoto) {
+      const photo = await this.media.resolve(player.photoAssetId!, locale);
+      if (photo) {
+        clubPhotos.set(player.id, { url: photo.url, kit: inKit.has(player.photoAssetId!) });
+      }
+    }
+    // The club's own players in the club's kit, from the club website's squad page
+    // (club-site/), matched by name and shirt number. Resolved here rather than stored, so
+    // every past lineup has them too.
     const sitePlayers =
       clubTeamId && match.lineup.some((e) => e.teamId === clubTeamId)
         ? await this.prisma.clubSitePlayer.findMany({
@@ -217,12 +238,20 @@ export class MatchDetailService {
       return site ?? entry.playerName ?? '—';
     };
 
-    // The club's own upload first, then the photo in the club's kit, then the feed's.
+    // An editor's upload first. Then the photo in the club's kit, matched by name, under its
+    // versioned path, which apps can cache for a year. A player whose own photo is the
+    // website's copy gets that path too: it is the same picture, and the copy's storage
+    // address is signed afresh every 15 minutes, so the copy is used only when the kit photo
+    // is missing. Then the feed's.
     const photoOf = (entry: LineupRow): { url: string | null; kit: boolean } => {
-      const upload = entry.playerId ? clubPhotos.get(entry.playerId) : undefined;
-      if (upload) return { url: upload, kit: false };
+      const own =
+        entry.playerId && entry.teamId === clubTeamId
+          ? clubPhotos.get(entry.playerId)
+          : undefined;
+      if (own && !own.kit) return own;
       const kit = kitPhotoOf(entry);
       if (kit) return { url: kit, kit: true };
+      if (own) return own;
       return {
         url: publicPlayerPhotoUrl(
           entry.externalRef,
